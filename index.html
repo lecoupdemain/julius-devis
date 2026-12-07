@@ -361,28 +361,28 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <button type="button" id="btn-mic-step2" onclick="toggleVoiceInput('step2-input', 'btn-mic-step2', false)" class="px-4 py-2.5 rounded-xl bg-brick-600 hover:bg-brick-700 text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition">
-            <span>🎙️</span><span>Dicter le chantier</span>
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-mic-step2" onclick="toggleVoiceInput('step2-input', 'btn-mic-step2', false)" class="px-4 py-2.5 rounded-xl bg-brick-600 hover:bg-brick-700 text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition">
+              <span>🎙️</span><span>Dicter le chantier</span>
+            </button>
+            <label class="px-4 py-2.5 rounded-xl bg-sage-700 hover:bg-sage-800 text-sage-100 border border-sage-300 font-bold text-xs sm:text-sm flex items-center gap-2 shadow-sm cursor-pointer transition">
+              <span>📸</span><span>Photo du chantier</span>
+              <input type="file" id="step2-photo-input" accept="image/*" capture="environment" onchange="handleStep2PhotoUpload(event)" class="hidden" />
+            </label>
+          </div>
           <span class="text-[11px] text-gray-500 font-medium">Ex : <em>"Mitigeur cuisine Grohe avec douchette, serrure connectée SwitchBot..."</em></span>
         </div>
 
-        <textarea id="step2-input" rows="4" oninput="resetStep2Questions()" placeholder="Décris les travaux : pièce, équipements, qui fournit le matériel, logement de plus de 2 ans ou neuf..." class="w-full rounded-2xl border-2 border-sage-200 focus:border-sage-700 bg-sage-50/40 focus:bg-white p-4 text-base text-gray-900 leading-relaxed focus:outline-none transition"></textarea>
-
-        <div id="step2-questions-box" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex items-start gap-2.5">
-            <span class="text-xl">🤔</span>
-            <div>
-              <h3 class="font-extrabold text-amber-950 text-sm">Quelques précisions pour chiffrer juste :</h3>
-              <p class="text-xs text-amber-800 mt-0.5">Sélectionne les options ci-dessous pour que Julius calcule tes lots et la TVA.</p>
-            </div>
+        <div id="step2-photo-preview-box" class="hidden bg-sage-50 border-2 border-sage-300 rounded-2xl p-3 flex items-center gap-3">
+          <img id="step2-photo-thumb" src="" alt="Aperçu chantier" class="w-20 h-20 rounded-xl object-cover border border-sage-300 shrink-0" />
+          <div class="flex-1 text-xs">
+            <div id="step2-photo-status" class="font-extrabold text-sage-800">📸 Photo du chantier chargée</div>
+            <p class="text-[11px] text-gray-600 mt-0.5">Julius identifie l'équipement sur la photo pour pré-remplir les travaux.</p>
           </div>
-          <div id="step2-questions-container" class="space-y-3 text-xs"></div>
+          <button type="button" onclick="clearStep2Photo()" class="px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-600 hover:text-red-600 font-bold text-xs shrink-0">✕</button>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-          <button type="button" onclick="skipToEmptyDevis()" class="text-xs text-gray-500 hover:text-gray-700 underline font-semibold">Ouvrir un devis vierge</button>
-          <button type="button" onclick="analyzeStep2Chantier()" class="px-6 py-3.5 rounded-2xl bg-sage-700 hover:bg-sage-800 text-sage-100 border-2 border-sage-300 font-extrabold text-sm sm:text-base shadow-lg flex items-center gap-2 transition">
+        <textarea id="step2-input" rows="4" oninput="resetStep2Questions()" placeholder="Décris les travaux ou prends une photo : pièce, équipements, qui fournit le matériel..." class="w-full rounded-2xl border-2 border-sage-200 focus:border-sage-700 bg-sage-50/40 focus:bg-white p-4 text-base text-gray-900 leading-relaxed focus:outline-none transition"></textarea>
             <span id="btn-step2-label">Générer le devis détaillé</span>
             <span class="text-sage-300">✨</span>
           </button>
@@ -432,7 +432,7 @@
             <div class="flex items-start gap-4">
               <div id="doc-logo-container" class="w-24 h-24 rounded-full border-2 border-sage-300 bg-sage-800 flex items-center justify-center overflow-hidden shrink-0 shadow-sm"></div>
               <div class="text-xs leading-relaxed text-gray-700">
-                <h2 id="disp-company-name" class="text-lg font-black text-sage-800 tracking-tight">Le Coup de Main Services SASU</h2>
+                <h2 id="disp-company-name" class="text-lg font-black text-sage-800 tracking-tight">Le Coup de Main Services EURL</h2>
                 <p class="font-bold text-sage-700 uppercase text-[10px] tracking-wider mb-1">Artisan de Confiance • Services à Domicile</p>
                 <p id="disp-company-address">22A rue du Rhin, 68680 KEMBS</p>
                 <p>Tél : <span id="disp-company-phone" class="font-semibold">06 46 66 42 22</span></p>
@@ -580,7 +580,7 @@
           <div id="signature-block" class="mt-3.5 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center bg-white border border-gray-300 rounded-2xl p-3.5">
             <div class="sm:col-span-7 text-[10px] text-gray-600 leading-relaxed">
               <p class="font-extrabold text-gray-800 uppercase mb-0.5">Bon pour accord & acceptation des CGV</p>
-              <p>En signant ce document, le client reconnaît avoir pris connaissance et accepter sans réserve les Conditions Générales de Vente de la SASU Le Coup de Main Services, consultables sur <span class="underline font-semibold text-sage-700">https://www.lecoupdemain-services.fr/#cgv</span>.</p>
+              <p>En signant ce document, le client reconnaît avoir pris connaissance et accepter sans réserve les Conditions Générales de Vente de l'EURL Le Coup de Main Services, consultables sur <span class="underline font-semibold text-sage-700">https://www.lecoupdemain-services.fr/#cgv</span>.</p>
               <p class="mt-1 font-semibold text-gray-700">Mention manuscrite « Bon pour accord » + Signature du client :</p>
             </div>
             <div class="sm:col-span-5">
@@ -593,7 +593,7 @@
           </div>
 
           <div class="mt-3 pt-2 border-t border-gray-200 text-center text-[9.5px] text-gray-500 leading-tight">
-            <p id="disp-footer-legal">Le Coup de Main Services SASU – Siège social : 22A rue du Rhin, 68680 Kembs – RCS Mulhouse. Devis gratuit valable 30 jours.</p>
+            <p id="disp-footer-legal">Le Coup de Main Services EURL – Siège social : 22A rue du Rhin, 68680 Kembs – RCS Mulhouse. Devis gratuit valable 30 jours.</p>
           </div>
         </div>
       </div>
@@ -865,9 +865,12 @@
       <div class="bg-sage-700 px-5 py-4 text-sage-100 border-b-2 border-sage-300 flex items-center justify-between">
         <div>
           <h3 class="font-extrabold text-base text-white">Catalogue Tarifs & Pièces Détaillées</h3>
-          <p class="text-[11px] text-sage-200">Clique sur une prestation ou pièce pour l'ajouter en 1 clic</p>
+          <p class="text-[11px] text-sage-200">Recherche une pièce (ex: K-Line, 1/2 14, moteur, PER, PVC) ou parcours les rayons</p>
         </div>
         <button onclick="closeCatalogModal()" class="text-sage-200 hover:text-white text-lg font-bold">✕</button>
+      </div>
+      <div class="px-4 pt-3 pb-2 bg-sage-50 border-b border-sage-200">
+        <input id="catalog-search-input" type="text" oninput="filterCatalogSearch(this.value)" placeholder="🔍 Rechercher une pièce (ex: raccord 1/2 14, multicouche, K-Line, moteur Somfy, siphon...)" class="w-full rounded-xl border border-sage-300 bg-white px-3.5 py-2 text-xs font-semibold focus:outline-none focus:border-sage-700" />
       </div>
       <div id="catalog-tabs" class="flex gap-1.5 overflow-x-auto p-3 bg-sage-50 border-b border-sage-200 no-scrollbar"></div>
       <div id="catalog-items-list" class="p-4 overflow-y-auto space-y-2 text-xs flex-1"></div>
@@ -1009,481 +1012,92 @@
 
   <script>
     // =========================================================================
-    // 1. LOGO, DONNÉES ENTREPRISE & CATALOGUE MÉTIER
+    // 5. ÉTAPE 2 : ANALYSE PHOTO + CHANTIER & GÉNÉRATION DÉTAILLÉE (3 NIVEAUX)
     // =========================================================================
-    const SVG_MEDALLION_FALLBACK = `
-      <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="100" cy="100" r="97" fill="#1B4D54" stroke="#D4BA6A" stroke-width="5"/>
-        <circle cx="100" cy="100" r="88" fill="none" stroke="#D4BA6A" stroke-width="1.5"/>
-        <circle cx="100" cy="100" r="72" fill="#F7F3E3"/>
-        <path d="M 28 100 A 72 72 0 0 1 172 100 L 172 106 L 28 106 Z" fill="#1B4D54"/>
-        <text x="100" y="23" text-anchor="middle" fill="#F7F3E3" font-size="11" font-weight="800" font-family="Inter, sans-serif" letter-spacing="1.2">DEPUIS 2024</text>
-        <g transform="translate(100, 62)">
-          <circle cx="0" cy="0" r="19" fill="#D4BA6A" stroke="#143B41" stroke-width="2"/>
-          <circle cx="0" cy="0" r="9" fill="#1B4D54"/>
-          <rect x="-3" y="-23" width="6" height="6" fill="#D4BA6A"/><rect x="-3" y="17" width="6" height="6" fill="#D4BA6A"/>
-          <rect x="-23" y="-3" width="6" height="6" fill="#D4BA6A"/><rect x="17" y="-3" width="6" height="6" fill="#D4BA6A"/>
-        </g>
-        <g transform="translate(52, 54) rotate(-14)">
-          <rect x="0" y="0" width="9" height="19" fill="#1E3A8A"/><rect x="9" y="0" width="9" height="19" fill="#FFFFFF"/><rect x="18" y="0" width="9" height="19" fill="#B83B2B"/>
-        </g>
-        <g transform="translate(122, 48) rotate(14)">
-          <rect x="0" y="0" width="27" height="9.5" fill="#B83B2B"/><rect x="0" y="9.5" width="27" height="9.5" fill="#FFFFFF"/>
-          <circle cx="13.5" cy="9.5" r="4" fill="none" stroke="#D4BA6A" stroke-width="1.8"/>
-        </g>
-        <g transform="translate(100, 64) rotate(-32)">
-          <rect x="-24" y="-4" width="48" height="8" rx="3" fill="#B83B2B" stroke="#143B41" stroke-width="1.8"/>
-          <circle cx="-25" cy="0" r="8" fill="#B83B2B" stroke="#143B41" stroke-width="1.8"/><rect x="-33" y="-3" width="8" height="6" fill="#1B4D54"/>
-          <circle cx="25" cy="0" r="8" fill="#B83B2B" stroke="#143B41" stroke-width="1.8"/><rect x="25" y="-3" width="8" height="6" fill="#1B4D54"/>
-        </g>
-        <rect x="14" y="83" width="172" height="33" rx="10" fill="#1B4D54" stroke="#D4BA6A" stroke-width="3"/>
-        <text x="100" y="105" text-anchor="middle" fill="#F7F3E3" font-size="18.5" font-weight="900" font-style="italic" font-family="Georgia, serif">Le Coup de Main</text>
-        <rect x="38" y="122" width="124" height="16" rx="5" fill="#1B4D54" stroke="#D4BA6A" stroke-width="1.5"/>
-        <text x="100" y="133" text-anchor="middle" fill="#F7F3E3" font-size="8.2" font-weight="800" font-family="Inter, sans-serif" letter-spacing="0.8">SERVICES À DOMICILE</text>
-        <text x="100" y="182" text-anchor="middle" fill="#F7F3E3" font-size="10.2" font-weight="800" font-family="Inter, sans-serif" letter-spacing="1">ARTISAN DE CONFIANCE</text>
-      </svg>`;
+    let step2PhotoBase64 = '';
 
-    const DEFAULT_COMPANY = {
-      name: "Le Coup de Main Services SASU",
-      capital: "1 000",
-      address: "22A rue du Rhin, 68680 KEMBS",
-      phone: "06 46 66 42 22",
-      email: "contact@lecoupdemain-services.fr",
-      web: "www.lecoupdemain-services.fr",
-      siret: "",
-      vatNumber: "",
-      rcs: "RCS Mulhouse",
-      insurer: "",
-      policy: "",
-      logoDataUrl: ""
-    };
-
-    const CATALOG_DATA = {
-      "Forfaits & Déplacement": [
-        { chapter: "DÉPLACEMENT", subchapter: "Déplacement & logistique", kind: "service", title: "Forfait Arrivée – Zone 1 (≤ 20 km de Kembs)", desc: "Déplacement aller-retour, prise en charge et diagnostic initial sur site (60 € TTC).", unit: "f", pu: 50.00 },
-        { chapter: "DÉPLACEMENT", subchapter: "Déplacement & logistique", kind: "service", title: "Forfait Arrivée – Zone 2 (21 à 35 km de Kembs)", desc: "Déplacement aller-retour et diagnostic initial sur site (Mulhouse agglomération / Saint-Louis sud).", unit: "f", pu: 60.00 },
-        { chapter: "DÉPLACEMENT", subchapter: "Déplacement & logistique", kind: "service", title: "Déplacement hors zone (> 35 km de Kembs)", desc: "Forfait kilométrique convenu sur devis avant déplacement.", unit: "f", pu: 80.00 },
-        { chapter: "CHANTIER", subchapter: "Main-d'œuvre", kind: "service", title: "Heure de main-d'œuvre qualifiée", desc: "Intervention multiservices soignée (1ère heure indivisible puis par tranche de 15 min).", unit: "h", pu: 60.00 },
-        { chapter: "CHANTIER", subchapter: "Préparation & protection", kind: "service", title: "Forfait Protection & Nettoyage (petit chantier < 3h)", desc: "Bâchage de protection des sols et zones de passage, aspiration et nettoyage complet en fin d'intervention.", unit: "f", pu: 35.00 },
-        { chapter: "CHANTIER", subchapter: "Préparation & protection", kind: "service", title: "Forfait Protection & Nettoyage (demi-journée / journée)", desc: "Protection intégrale des accès, nettoyage soigné et remise en état des lieux.", unit: "f", pu: 60.00 }
-      ],
-      "Gestes Commerciaux Offerts": [
-        { chapter: "DÉPLACEMENT", subchapter: "Déplacement & logistique", kind: "service", title: "Forfait Arrivée – Zone 1 (≤ 20 km de Kembs)", desc: "Déplacement aller-retour et diagnostic initial offerts dans le cadre de ce devis.", unit: "f", pu: 50.00, isGifted: true },
-        { chapter: "CHANTIER", subchapter: "Déplacement & logistique", kind: "service", title: "Évacuation des déchets en déchetterie professionnelle", desc: "Chargement, transport et mise en déchetterie professionnelle agréée offerts.", unit: "f", pu: 45.00, isGifted: true },
-        { chapter: "CHANTIER", subchapter: "Préparation & protection", kind: "service", title: "Forfait Protection & Nettoyage de fin de chantier", desc: "Protection complète des sols et nettoyage fin de chantier offerts.", unit: "f", pu: 35.00, isGifted: true },
-        { chapter: "CHANTIER", subchapter: "Déplacement & logistique", kind: "service", title: "Forfait approvisionnement fournisseur", desc: "Enlèvement et livraison des fournitures sur chantier offerts.", unit: "f", pu: 35.00, isGifted: true }
-      ],
-      "Parquet & Sols": [
-        { chapter: "SOLS", subchapter: "Main-d'œuvre", kind: "service", title: "Dépose de l'ancien revêtement de sol", desc: "Arrachage soigné de l'ancien parquet ou moquette, retrait des clous/agrafes, aspiration et contrôle de planéité du support.", unit: "m²", pu: 8.50 },
-        { chapter: "SOLS", subchapter: "Main-d'œuvre", kind: "service", title: "Pose de sous-couche acoustique et parquet flottant", desc: "Déroulage de la sous-couche isolante avec pontage adhésif, pose flottante du revêtement stratifié avec respect des joints de dilatation périphériques.", unit: "m²", pu: 22.00 },
-        { chapter: "SOLS", subchapter: "Main-d'œuvre", kind: "service", title: "Pose des plinthes assorties et seuils", desc: "Découpe d'onglet soignée des plinthes, collage haute adhérence et pose des barres de seuil de transition.", unit: "ml", pu: 7.50 },
-        { chapter: "SOLS", subchapter: "Main-d'œuvre", kind: "service", title: "Rabotage bas de porte pour passage du nouveau sol", desc: "Dégondage du vantail, recoupe précise en partie basse et remise en place avec réglage des paumelles.", unit: "u", pu: 25.00 },
-        { chapter: "SOLS", subchapter: "Fourniture et pose", kind: "material", title: "Lames de parquet stratifié AC4/AC5 + sous-couche acoustique", desc: "Fourniture des lames stratifiées haute résistance (marge 10 % incluse), sous-couche pare-vapeur 2 mm, adhésif aluminium et cales.", unit: "m²", pu: 26.40, buyPrice: 22.00, marginPct: 20 },
-        { chapter: "SOLS", subchapter: "Fourniture et pose", kind: "material", title: "Plinthes assorties, barres de seuil et cartouches colle", desc: "Fourniture des plinthes assorties au décor, barres de seuil aluminium anodisé, cartouches de colle mastic haute prise et acrylique de finition.", unit: "ml", pu: 6.60, buyPrice: 5.50, marginPct: 20 }
-      ],
-      "Plomberie & Sanitaire": [
-        { chapter: "PLOMBERIE", subchapter: "Main-d'œuvre", kind: "service", title: "Remplacement mitigeur cuisine à douchette (type Grohe)", desc: "Fermeture des vannes, dépose ancien robinet, pose du mitigeur cuisine à douchette, installation contrepoids, raccordement et contrôle d'étanchéité.", unit: "h", pu: 60.00 },
-        { chapter: "PLOMBERIE", subchapter: "Main-d'œuvre", kind: "service", title: "Mise en sécurité réseau et dépose des anciens équipements", desc: "Fermeture des vannes d'isolement, vidange partielle, dépose soignée de l'ancien ensemble sanitaire et nettoyage des portées.", unit: "f", pu: 60.00 },
-        { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Mitigeur d'évier cuisine avec douchette extractible (Grohe)", desc: "Fourniture d'un mitigeur de cuisine à douchette extractible qualité professionnelle, flexibles d'alimentation inox NF et kit de fixation.", unit: "u", pu: 198.00, buyPrice: 165.00, marginPct: 20 },
-        { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Vannes d'arrêt quart de tour, flexibles inox et raccords laiton", desc: "Fourniture et pose de 2 vannes d'isolement laiton chromé 1/4 de tour, flexibles d'alimentation tressés inox NF, joints fibre et téflon.", unit: "f", pu: 54.00, buyPrice: 45.00, marginPct: 20 },
-        { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Mitigeur chromé, bonde clic-clac et siphon PVC", desc: "Fourniture et pose d'un mitigeur céramique NF, bonde de vidage chromée, siphon réglable, rosaces et joint silicone sanitaire.", unit: "u", pu: 114.00, buyPrice: 95.00, marginPct: 20 },
-        { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Meuble vasque complet (caisson, vasque, miroir)", desc: "Fourniture, assemblage et fixation murale renforcée du meuble sous-vasque, pose de la vasque et réalisation du joint d'étanchéité périphérique.", unit: "u", pu: 348.00, buyPrice: 290.00, marginPct: 20 }
-      ],
-      "Serrurerie & Volets": [
-        { chapter: "SERRURERIE", subchapter: "Main-d'œuvre", kind: "service", title: "Installation serrure connectée SwitchBot + reconnaissance faciale", desc: "Pose sur cylindre existant, fixation du clavier extérieur à reconnaissance faciale, paramétrage application, calibration et essais.", unit: "h", pu: 60.00 },
-        { chapter: "SERRURERIE", subchapter: "Fourniture et pose", kind: "material", title: "Pack serrure connectée SwitchBot + module reconnaissance faciale", desc: "Fourniture de la serrure connectée grand modèle et du clavier extérieur à reconnaissance faciale avec kit de fixation.", unit: "u", pu: 288.00, buyPrice: 240.00, marginPct: 20 },
-        { chapter: "SERRURERIE", subchapter: "Fourniture et pose", kind: "material", title: "Cylindre européen haute sécurité débrayable + 4 clés", desc: "Fourniture et pose d'un cylindre européen laiton nickelé anti-crochetage, vis de fixation inox et remise de 4 clés sous carte.", unit: "u", pu: 96.00, buyPrice: 80.00, marginPct: 20 },
-        { chapter: "VOLETS", subchapter: "Main-d'œuvre", kind: "service", title: "Réglage et programmation des fins de course – Volet roulant", desc: "Réglage moteur / programmation des butées hautes et basses du volet roulant, contrôle de l'alignement du tablier et essais.", unit: "h", pu: 60.00 },
-        { chapter: "VOLETS", subchapter: "Fourniture et pose", kind: "material", title: "Kit treuil, cardan, manivelle et attaches de tablier", desc: "Fourniture et pose de pièces d'origine (treuil de renvoi, sortie de caisson, verrous d'attache tablier et visserie inox).", unit: "f", pu: 78.00, buyPrice: 65.00, marginPct: 20 }
-      ],
-      "Abonnements Sérénité": [
-        { chapter: "ABONNEMENTS", subchapter: "Contrat annuel", kind: "service", title: "Abonnement Essentiel (19 € TTC / mois)", desc: "2 visites préventives/an (1h30), diagnostics complets, priorité sous 24h et -10% sur main-d'œuvre.", unit: "mois", pu: 15.83 },
-        { chapter: "ABONNEMENTS", subchapter: "Contrat annuel", kind: "service", title: "Abonnement Sérénité (40 € TTC / mois)", desc: "4 visites préventives/an (2h), 2 interventions d'urgence incluses, priorité sous 4h et -15% sur main-d'œuvre.", unit: "mois", pu: 33.33 }
-      ]
-    };
-
-    // =========================================================================
-    // 2. UTILITAIRES DATES, ARRONDIS, PRESSE-PAPIER & ÉTAT GLOBAL
-    // =========================================================================
-    const round2 = n => Math.round((Number(n) || 0) * 100) / 100;
-    const todayLocal = () => {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    };
-    const isLabourLine = l => l.kind === 'service' && !['f', 'mois'].includes(l.unit) && l.chapter !== 'ABONNEMENTS';
-
-    let company = safeLoadJson('lcdms_company', { ...DEFAULT_COMPANY });
-    let documents = safeLoadJson('lcdms_documents', []);
-    let clientsDb = safeLoadJson('lcdms_clients', []);
-    let currentDoc = null;
-    let activeSpeechRecognition = null;
-    let pendingLogo = null;
-    let resetConfirmPending = false;
-    let pendingClientDeleteId = null;
-    let pendingDocDeleteId = null;
-
-    function safeLoadJson(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return fallback;
-      }
+    function clearStep2Photo() {
+      step2PhotoBase64 = '';
+      const inp = document.getElementById('step2-photo-input');
+      if (inp) inp.value = '';
+      document.getElementById('step2-photo-preview-box').classList.add('hidden');
     }
 
-    function formatEuro(val) {
-      return (Number(val) || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    async function handleStep2PhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async e => {
+        const img = new Image();
+        img.onload = async () => {
+          const canvas = document.createElement('canvas');
+          const maxDim = 1024;
+          const scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          step2PhotoBase64 = dataUrl.split(',')[1];
+
+          document.getElementById('step2-photo-thumb').src = dataUrl;
+          document.getElementById('step2-photo-preview-box').classList.remove('hidden');
+          const statusEl = document.getElementById('step2-photo-status');
+          statusEl.textContent = "⏳ Analyse visuelle du chantier en cours...";
+
+          await analyzePhotoWithGemini(step2PhotoBase64, statusEl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
+    async function analyzePhotoWithGemini(base64Data, statusEl) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const prompt = "Tu es l'assistant technique d'un artisan multiservices à domicile (plomberie, serrurerie, volets roulants, parquet, menuiserie K-Line, électricité). Analyse cette photo prise chez un client et résume en 2 ou 3 phrases courtes et précises en français : l'équipement visible (ex: mitigeur cuisine avec douchette, volet roulant, serrure, poignée fenêtre K-Line, sol parquet, siphon/raccord cuivre...), son état et les travaux à prévoir pour établir le devis.";
 
-    function copyTextSafely(text) {
-      if (!text) return;
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-      } catch (e) { /* silencieux */ }
-    }
-
-    function autoGrow(el) {
-      if (!el) return;
-      el.style.height = 'auto';
-      el.style.height = Math.max(el.scrollHeight, 22) + 'px';
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast-banner');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add('hidden'), 4200);
-    }
-
-    function persistDocuments() {
-      try {
-        localStorage.setItem('lcdms_documents', JSON.stringify(documents));
-        localStorage.setItem('lcdms_clients', JSON.stringify(clientsDb));
-      } catch (e) {
-        showToast("⚠️ Mémoire pleine : fais une sauvegarde 💾 puis supprime d'anciens dossiers.");
-      }
-      updateBadges();
-    }
-
-    function updateBadges() {
-      document.getElementById('docs-count-badge').textContent = documents.length;
-      document.getElementById('clients-count-badge').textContent = clientsDb.length;
-    }
-
-    function renderLogoHtml() {
-      if (company.logoDataUrl) {
-        return `<img src="${company.logoDataUrl}" alt="Logo Le Coup de Main" class="w-full h-full object-cover" />`;
-      }
-      return `
-        <img src="./logo.png" alt="Logo Le Coup de Main" class="w-full h-full object-cover"
-             onerror="if(!this.dataset.triedJpg){this.dataset.triedJpg='1';this.src='./logo.jpg';}else{this.style.display='none';this.nextElementSibling.style.display='block';}" />
-        <div style="display:none" class="w-full h-full">${SVG_MEDALLION_FALLBACK}</div>`;
-    }
-
-    function applyCompanyToUI() {
-      const logoMarkup = renderLogoHtml();
-      ['topbar-logo-wrap', 'step1-logo-wrap', 'doc-logo-container'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.innerHTML = logoMarkup;
-      });
-      document.getElementById('disp-company-name').textContent = company.name;
-      document.getElementById('disp-company-address').textContent = company.address;
-      document.getElementById('disp-company-phone').textContent = company.phone;
-      document.getElementById('disp-company-email').textContent = company.email;
-      document.getElementById('disp-company-web').textContent = company.web;
-      document.getElementById('disp-company-siret').textContent = company.siret || "En cours d'immatriculation";
-      document.getElementById('disp-company-vat').textContent = company.vatNumber || 'FR (TVA 10% / 20%)';
-      updateFooter();
-    }
-
-    function updateFooter() {
-      const isDevis = !currentDoc || currentDoc.type === 'DEVIS';
-      const cap = company.capital ? `au capital de ${company.capital} € ` : '';
-      const ins = company.insurer ? `${company.insurer} (Police n° ${company.policy || 'en cours'})` : 'Souscrite auprès de notre assureur RC Pro';
-      document.getElementById('disp-footer-legal').textContent =
-        `${company.name} ${cap}– Siège social : ${company.address} – ${company.rcs}. Assurance RC Professionnelle : ${ins}. ` +
-        (isDevis ? 'Devis gratuit valable 30 jours.' : "Pas d'escompte pour paiement anticipé.");
-      syncFrenchDates();
-    }
-
-    function formatDateFR(iso) {
-      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
-      const [y, m, d] = iso.split('-');
-      return `${d}/${m}/${y}`;
-    }
-
-    function syncFrenchDates() {
-      const pairs = [
-        ['doc-date', 'doc-date-fr'],
-        ['doc-valid-until', 'doc-valid-until-fr'],
-        ['doc-start', 'doc-start-fr']
-      ];
-      pairs.forEach(([inputId, spanId]) => {
-        const inp = document.getElementById(inputId);
-        const sp = document.getElementById(spanId);
-        if (inp && sp) sp.textContent = formatDateFR(inp.value);
-      });
-    }
-
-    function syncStartDateClass() {
-      const el = document.getElementById('doc-start');
-      const row = document.getElementById('doc-start-row');
-      if (el && row) {
-        row.classList.toggle('is-empty-date', !el.value);
-      }
-      syncFrenchDates();
-    }
-
-    // =========================================================================
-    // 3. NAVIGATION & DICTÉE VOCALE
-    // =========================================================================
-    function goToStep(stepNum, resetDraft = false) {
-      if (stepNum === 1 && resetDraft) {
-        clearStep1Fields();
-      }
-      if (stepNum === 3 && !currentDoc) {
-        if (documents.length > 0) loadDocumentById(documents[0].id);
-        else { skipToEmptyDevis(); return; }
-      }
-      document.getElementById('step-1-view').classList.toggle('hidden', stepNum !== 1);
-      document.getElementById('step-2-view').classList.toggle('hidden', stepNum !== 2);
-      document.getElementById('step-3-view').classList.toggle('hidden', stepNum !== 3);
-
-      [1, 2, 3].forEach(n => {
-        const navBtn = document.getElementById(`nav-step-${n}`);
-        if (!navBtn) return;
-        navBtn.className = n === stepNum
-          ? "px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 bg-sage-100 text-sage-800 shadow-sm"
-          : "px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-sage-100 hover:text-sage-300";
-      });
-
-      if (stepNum === 3) {
-        setTimeout(() => {
-          window.dispatchEvent(new Event('resize'));
-          ['client-address', 'site-address', 'doc-subject'].forEach(id => autoGrow(document.getElementById(id)));
-        }, 60);
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function toggleVoiceInput(textareaId, btnId, parseIntoStep1 = false) {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        showToast("⚠️ Dictée vocale non supportée : utilise le micro du clavier Samsung !");
-        return;
-      }
-      const btn = document.getElementById(btnId);
-      const textarea = document.getElementById(textareaId);
-      if (!btn.dataset.idle) btn.dataset.idle = btn.innerHTML;
-      if (activeSpeechRecognition) { activeSpeechRecognition.stop(); return; }
-
-      const rec = new SR();
-      rec.lang = 'fr-FR';
-      rec.continuous = true;
-      rec.interimResults = false;
-      let lastIdx = 0;
-
-      const reset = () => {
-        btn.classList.remove('mic-recording');
-        btn.innerHTML = btn.dataset.idle;
-        activeSpeechRecognition = null;
+      const payload = {
+        contents: [{
+          role: "user",
+          parts: [
+            { text: prompt },
+            { inlineData: { mimeType: "image/jpeg", data: base64Data } }
+          ]
+        }]
       };
 
-      rec.onstart = () => {
-        activeSpeechRecognition = rec;
-        btn.classList.add('mic-recording');
-        btn.innerHTML = `<span>⏹️</span><span>J'écoute... (Stopper)</span>`;
-      };
-      rec.onresult = e => {
-        let t = '';
-        for (let i = lastIdx; i < e.results.length; i++) {
-          if (e.results[i].isFinal) t += e.results[i][0].transcript + ' ';
-        }
-        lastIdx = e.results.length;
-        if (parseIntoStep1) {
-          textarea.value = t.trim();
-          applyVoiceToStep1Fields(textarea.value);
-        } else {
-          textarea.value = (textarea.value + ' ' + t).trim();
-          resetStep2Questions();
-        }
-      };
-      rec.onerror = reset;
-      rec.onend = reset;
-      rec.start();
-    }
-
-    // =========================================================================
-    // 4. ÉTAPE 1 : CLIENT + GPS + COMMUNES 68
-    // =========================================================================
-    function clearStep1Fields() {
-      ['s1-name', 's1-street', 's1-city', 's1-phone', 's1-email', 's1-lat', 's1-lng'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = '';
-      });
-      document.getElementById('s1-type').value = 'B2C';
-      document.getElementById('s1-gps-badge').classList.add('hidden');
-      document.getElementById('step1-warning-box').classList.add('hidden');
-    }
-
-    function clearStep1Gps() {
-      document.getElementById('s1-lat').value = '';
-      document.getElementById('s1-lng').value = '';
-      document.getElementById('s1-gps-badge').classList.add('hidden');
-    }
-
-    function applyVoiceToStep1Fields(rawText) {
-      const clean = rawText.replace(/\s+/g, ' ').trim();
-      if (!clean) return;
-
-      const nameMatch = clean.match(/(?:^|\s)((?:M\.|Mr|Mme|Monsieur|Madame|Société|SAS|SARL|SCI)\s+[A-ZÀ-Ý][a-zà-ÿ'-]+(?:\s+(?:et\s+(?:M\.|Mme|Monsieur|Madame)\s+)?[A-ZÀ-Ý][a-zà-ÿ'-]+)?)/);
-      const phoneMatch = clean.match(/(?:0|\+33\s?)[1-9](?:[\s.-]?\d{2}){4}/);
-      const emailMatch = clean.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-      const cpCityMatch = clean.match(/(\d{5})\s+([A-Za-zÀ-ÿ\s-]{2,28})/);
-      const streetMatch = clean.match(/(\d+\s*(?:bis|ter|[a-d])?\s+(?:rue|avenue|av\.|boulevard|bd|impasse|chemin|allée|route|place|faubourg)\s+[^,\d]{3,40})/i);
-
-      if (nameMatch && !document.getElementById('s1-name').value) {
-        document.getElementById('s1-name').value = nameMatch[1].trim();
-      }
-      if (streetMatch) document.getElementById('s1-street').value = streetMatch[1].trim();
-      if (cpCityMatch) document.getElementById('s1-city').value = `${cpCityMatch[1]} ${cpCityMatch[2].trim()}`;
-      if (phoneMatch) document.getElementById('s1-phone').value = phoneMatch[0].trim();
-      if (emailMatch) document.getElementById('s1-email').value = emailMatch[0].trim();
-      if (/\b(société|sas|sarl|sci|syndic|entreprise|airbnb)\b/i.test(clean)) {
-        document.getElementById('s1-type').value = 'B2B';
-      }
-      showToast("🎙️ Champs pré-remplis : vérifie l'orthographe avant de valider.");
-    }
-
-    function fillClientAddressFromGPS() {
-      if (!navigator.geolocation) {
-        showToast("⚠️ Géolocalisation non disponible sur ce navigateur.");
-        return;
-      }
-      const btn = document.getElementById('btn-gps-step1');
-      const oldHtml = btn.innerHTML;
-      btn.innerHTML = `<span>⏳</span><span>Recherche position GPS...</span>`;
-
-      navigator.geolocation.getCurrentPosition(async pos => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-        document.getElementById('s1-lat').value = lat.toFixed(6);
-        document.getElementById('s1-lng').value = lng.toFixed(6);
-        document.getElementById('s1-gps-badge').classList.remove('hidden');
-        document.getElementById('s1-gps-text').textContent = `📍 Point GPS enregistré (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
-
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
         try {
-          const resp = await fetch(`https://api-adresse.data.gouv.fr/reverse/?lon=${lng}&lat=${lat}`);
-          const data = await resp.json();
-          if (data && data.features && data.features.length > 0) {
-            const p = data.features[0].properties;
-            if (p.name) document.getElementById('s1-street').value = p.name;
-            if (p.postcode && p.city) document.getElementById('s1-city').value = `${p.postcode} ${p.city}`;
-            showToast(`📍 Adresse détectée : ${p.label || (p.postcode + ' ' + p.city)}`);
-          } else {
-            showToast("📍 Coordonnées GPS enregistrées (complète la rue si besoin).");
+          const resp = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const result = await resp.json();
+          const detectedText = result?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          if (detectedText) {
+            const ta = document.getElementById('step2-input');
+            ta.value = ta.value.trim() ? `${ta.value.trim()}\n${detectedText}` : detectedText;
+            resetStep2Questions();
+            statusEl.textContent = "✅ Équipement identifié sur la photo !";
+            showToast("📸 Photo analysée : description ajoutée au chantier !");
+            return;
           }
-        } catch (e) {
-          showToast("📍 Coordonnées GPS enregistrées (hors ligne pour le nom de rue).");
-        } finally {
-          btn.innerHTML = oldHtml;
+          break;
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          }
         }
-      }, () => {
-        btn.innerHTML = oldHtml;
-        showToast("⚠️ Active la localisation GPS sur ta tablette puis réessaie.");
-      }, { enableHighAccuracy: true, timeout: 9000 });
-    }
-
-    function toggleExistingClientsDropdown() {
-      const dd = document.getElementById('existing-clients-dropdown');
-      dd.classList.toggle('hidden');
-      if (dd.classList.contains('hidden')) return;
-      if (clientsDb.length === 0) {
-        dd.innerHTML = `<div class="p-2.5 text-xs text-gray-500 text-center">Aucun client enregistré</div>`;
-        return;
       }
-      dd.innerHTML = clientsDb.map(c => `
-        <button type="button" onclick="selectExistingClient('${c.id}')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-sage-100 text-xs transition">
-          <div class="font-extrabold text-gray-900">${escapeHtml(c.name)}</div>
-          <div class="text-[11px] text-gray-500 truncate">${escapeHtml(c.address || 'Sans adresse')}</div>
-        </button>
-      `).join('');
+      statusEl.textContent = "📸 Photo enregistrée (ajoute une précision vocale si hors-ligne)";
+      showToast("📸 Photo jointe : complète la description au micro ou au clavier.");
     }
 
-    function selectExistingClient(id) {
-      const c = clientsDb.find(x => x.id === id);
-      if (!c) return;
-      document.getElementById('existing-clients-dropdown').classList.add('hidden');
-      document.getElementById('s1-name').value = c.name || '';
-      document.getElementById('s1-type').value = c.clientType || 'B2C';
-      const parts = (c.address || '').split(',');
-      document.getElementById('s1-street').value = (parts[0] || '').trim();
-      document.getElementById('s1-city').value = (parts.slice(1).join(',') || '').trim();
-      document.getElementById('s1-phone').value = c.phone || '';
-      document.getElementById('s1-email').value = c.email || '';
-      document.getElementById('s1-lat').value = c.lat || '';
-      document.getElementById('s1-lng').value = c.lng || '';
-      if (c.lat && c.lng) {
-        document.getElementById('s1-gps-badge').classList.remove('hidden');
-        document.getElementById('s1-gps-text').textContent = `📍 Point GPS enregistré (${c.lat}, ${c.lng})`;
-      } else {
-        document.getElementById('s1-gps-badge').classList.add('hidden');
-      }
-      showToast(`👤 Fiche de ${c.name} chargée`);
-    }
-
-    function analyzeStep1Client() {
-      const name = document.getElementById('s1-name').value.trim();
-      const street = document.getElementById('s1-street').value.trim();
-      const city = document.getElementById('s1-city').value.trim();
-      if (!name) {
-        showToast("⚠️ Renseigne au moins le nom du client.");
-        document.getElementById('s1-name').focus();
-        return;
-      }
-      if (!street || !city) {
-        document.getElementById('step1-warning-text').textContent = "⚠️ L'adresse complète (rue + code postal/ville) est conseillée pour le devis.";
-        document.getElementById('step1-warning-box').classList.remove('hidden');
-        return;
-      }
-      proceedToStep2(false);
-    }
-
-    function proceedToStep2() {
-      document.getElementById('step1-warning-box').classList.add('hidden');
-      const name = document.getElementById('s1-name').value.trim() || 'Client';
-      const street = document.getElementById('s1-street').value.trim();
-      const city = document.getElementById('s1-city').value.trim();
-      const address = [street, city].filter(Boolean).join(', ');
-      const phone = document.getElementById('s1-phone').value.trim();
-      const email = document.getElementById('s1-email').value.trim();
-      const clientType = document.getElementById('s1-type').value || 'B2C';
-      const lat = document.getElementById('s1-lat').value.trim();
-      const lng = document.getElementById('s1-lng').value.trim();
-
-      upsertClientRecord({ name, address, phone, email, clientType, lat, lng });
-
-      document.getElementById('recap-client-name').textContent = name;
-      document.getElementById('recap-client-addr').textContent = address || '(adresse à compléter)';
-      resetStep2Questions();
-      goToStep(2);
-    }
-
-    // =========================================================================
-    // 5. ÉTAPE 2 : ANALYSE CHANTIER & GÉNÉRATION DÉTAILLÉE (3 NIVEAUX)
-    // =========================================================================
     function resetStep2Questions() {
       document.getElementById('step2-questions-box').classList.add('hidden');
       document.getElementById('btn-step2-label').textContent = "Générer le devis détaillé";
@@ -2435,12 +2049,70 @@
 
     function openCatalogModal() {
       if (!currentDoc || currentDoc.locked) { showToast("⚠️ Document verrouillé."); return; }
+      const searchInp = document.getElementById('catalog-search-input');
+      if (searchInp) searchInp.value = '';
       const tabs = document.getElementById('catalog-tabs');
       tabs.innerHTML = CATALOG_CATEGORIES.map((cat, i) => `
         <button onclick="renderCatalogCategory(${i})" class="cat-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition ${i === 0 ? 'bg-sage-700 text-sage-100' : 'bg-white text-gray-700 border border-gray-200'}">${escapeHtml(cat)}</button>
       `).join('');
       renderCatalogCategory(0);
       document.getElementById('catalog-modal').classList.remove('hidden');
+    }
+
+    function closeCatalogModal() { document.getElementById('catalog-modal').classList.add('hidden'); }
+
+    function renderCatalogItemsHtml(entries) {
+      if (!entries || entries.length === 0) {
+        return `<div class="py-8 text-center text-gray-400">Aucune pièce trouvée. Utilise "+ Ligne Libre" pour saisir un tarif sur mesure !</div>`;
+      }
+      return entries.map(({ item, catIdx, itemIdx }) => `
+        <div class="p-3 rounded-2xl border border-gray-200 hover:border-sage-600 bg-sage-50/40 flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-1.5 py-0.5 rounded bg-sage-200 text-sage-900 text-[10px] font-black">${escapeHtml(item.chapter)} • ${escapeHtml(item.subchapter)}</span>
+              <span class="font-extrabold text-gray-900">${escapeHtml(item.title)}</span>
+              ${item.isGifted ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">🎁 OFFERT</span>' : ''}
+            </div>
+            <p class="text-[11px] text-gray-600 mt-0.5">${escapeHtml(item.desc)}</p>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-black text-sage-800 text-sm">${item.isGifted ? '0,00 €' : formatEuro(item.pu)} <span class="text-[10px] font-normal text-gray-500">/ ${escapeHtml(item.unit)}</span></div>
+            <button onclick="addCatalogItemByIndex(${catIdx}, ${itemIdx})" class="mt-1 px-3 py-1 rounded-lg bg-sage-700 hover:bg-sage-800 text-sage-100 font-bold text-[11px]">+ Ajouter</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterCatalogSearch(query) {
+      const q = (query || '').trim().toLowerCase();
+      if (!q) {
+        renderCatalogCategory(0);
+        return;
+      }
+      document.querySelectorAll('.cat-tab-btn').forEach(b => {
+        b.className = 'cat-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-white text-gray-700 border border-gray-200';
+      });
+      const matches = [];
+      CATALOG_CATEGORIES.forEach((catName, catIdx) => {
+        (CATALOG_DATA[catName] || []).forEach((item, itemIdx) => {
+          const hay = `${catName} ${item.chapter} ${item.title} ${item.desc}`.toLowerCase();
+          if (hay.includes(q)) matches.push({ item, catIdx, itemIdx });
+        });
+      });
+      document.getElementById('catalog-items-list').innerHTML = renderCatalogItemsHtml(matches);
+    }
+
+    function renderCatalogCategory(catIdx) {
+      const searchInp = document.getElementById('catalog-search-input');
+      if (searchInp && searchInp.value) searchInp.value = '';
+      const catName = CATALOG_CATEGORIES[catIdx];
+      document.querySelectorAll('.cat-tab-btn').forEach((b, idx) => {
+        b.className = idx === catIdx
+          ? 'cat-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-sage-700 text-sage-100'
+          : 'cat-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-white text-gray-700 border border-gray-200';
+      });
+      const entries = (CATALOG_DATA[catName] || []).map((item, itemIdx) => ({ item, catIdx, itemIdx }));
+      document.getElementById('catalog-items-list').innerHTML = renderCatalogItemsHtml(entries);
     }
 
     function closeCatalogModal() { document.getElementById('catalog-modal').classList.add('hidden'); }
