@@ -4,35 +4,31 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Julius • Le Coup de Main Services – Devis & Facturation</title>
-
-  <!-- Police Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS v3 + Palette officielle Le Coup de Main Services -->
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
-          },
           colors: {
             sage: {
-              50:  '#F7F8F5',
+              50: '#F8F7F2',
               100: '#F3EFE0',
               200: '#E5DEC2',
               300: '#D4BA6A',
-              400: '#C4A54C',
-              500: '#3B6F76',
-              600: '#275E66',
+              400: '#C4A552',
+              500: '#2E707A',
+              600: '#245B63',
               700: '#1B4D54',
               800: '#143B41',
-              900: '#0D292E'
+              900: '#0E2A2F'
             },
             brick: {
+              500: '#C94A38',
               600: '#B83B2B',
               700: '#962D20'
             }
@@ -1140,6 +1136,14 @@
       return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
     }
 
+    // Règle CGV Art. 4.2 : 1ère heure entière indivisible (min 1h), puis tout quart d'heure entamé
+    function normalizeCgvHours(rawHours) {
+      const h = Number(rawHours) || 0;
+      if (h <= 0) return 1;
+      if (h <= 1) return 1;
+      return Math.ceil((h - 1e-9) * 4) / 4;
+    }
+
     function formatEuro(n) {
       return round2(n).toFixed(2).replace('.', ',') + ' €';
     }
@@ -1773,10 +1777,13 @@
       const includeDepose = depRadio ? (depRadio.value === 'yes') : /(dépose|ancien parquet|moquette|enlever|arracher)/i.test(lower);
 
       const lines = [];
-      const makeLine = (chapter, subchapter, kind, title, desc, qty, unit, pu, tva, buyPrice = 0, marginPct = 20, isGifted = false) => ({
-        id: 'L' + Date.now() + Math.random().toString(36).slice(2, 6),
-        chapter, subchapter, kind, title, desc, qty, unit, pu, tva, buyPrice, marginPct, isOption: false, isGifted
-      });
+      const makeLine = (chapter, subchapter, kind, title, desc, qty, unit, pu, tva, buyPrice = 0, marginPct = 20, isGifted = false) => {
+        const finalQty = unit === 'h' ? normalizeCgvHours(qty) : qty;
+        return {
+          id: 'L' + Date.now() + Math.random().toString(36).slice(2, 6),
+          chapter, subchapter, kind, title, desc, qty: finalQty, unit, pu, tva, buyPrice, marginPct, isOption: false, isGifted
+        };
+      };
 
       const isUrgent = /(urgence|urgent|soir|nuit|dimanche|férié)/i.test(lower);
       if (isUrgent) {
@@ -2361,7 +2368,12 @@
 
       const isB2B = currentDoc.clientType === 'B2B';
       const isDevis = currentDoc.type === 'DEVIS';
-      const notes = ['Modes de règlement acceptés : Carte Bancaire (terminal mobile), Virement bancaire ou Espèces (chèques non acceptés).'];
+      const hasHourlyLines = (currentDoc.lines || []).some(l => l.unit === 'h');
+      const notes = [];
+      if (hasHourlyLines) {
+        notes.push('Main-d’œuvre facturée au temps réel passé conformément à l’article 4.2 des CGV : première heure entière indivisible, puis facturation par quart d’heure entamé.');
+      }
+      notes.push('Modes de règlement acceptés : Carte Bancaire (terminal mobile), Virement bancaire ou Espèces (chèques non acceptés).');
 
       const depBox = document.getElementById('deposit-highlight-box');
       if (isDevis && calc.totalTtc > 500) {
@@ -2518,6 +2530,16 @@
         showToast("⚠️ Marge minimum 20 % appliquée automatiquement.");
       }
 
+      const unit = document.getElementById('edit-line-unit').value;
+      let qty = parseFloat(document.getElementById('edit-line-qty').value) || 1;
+      if (unit === 'h') {
+        const cgvQty = normalizeCgvHours(qty);
+        if (cgvQty !== qty) {
+          qty = cgvQty;
+          showToast(`⏱️ Règle CGV Art. 4.2 appliquée : ${qty.toFixed(2).replace('.', ',')} h (1ère heure entière + quart d'heure entamé).`);
+        }
+      }
+
       const payload = {
         chapter: document.getElementById('edit-line-chapter').value,
         subchapter,
@@ -2526,8 +2548,8 @@
         desc: document.getElementById('edit-line-desc').value.trim(),
         buyPrice,
         marginPct,
-        qty: parseFloat(document.getElementById('edit-line-qty').value) || 1,
-        unit: document.getElementById('edit-line-unit').value,
+        qty,
+        unit,
         pu,
         tva: parseInt(document.getElementById('edit-line-tva').value, 10) || 10,
         isOption: document.getElementById('edit-line-option').checked,
@@ -2778,6 +2800,22 @@
       }
     }
 
+    function getClientShareMessage() {
+      const cleanName = currentDoc.clientName || 'Madame, Monsieur';
+      const subjectPart = currentDoc.subject ? ` concernant « ${currentDoc.subject} »` : '';
+      let docPhrase = `votre devis n° ${currentDoc.number}${subjectPart}`;
+
+      if (currentDoc.type === 'FACTURE_ACOMPTE') {
+        docPhrase = `votre facture d'acompte n° ${currentDoc.number}${subjectPart}`;
+      } else if (currentDoc.type === 'FACTURE') {
+        docPhrase = `votre facture n° ${currentDoc.number}${subjectPart}`;
+      } else if (currentDoc.type === 'AVOIR') {
+        docPhrase = `votre facture d'avoir n° ${currentDoc.number}${subjectPart}`;
+      }
+
+      return `Bonjour ${cleanName},\n\nVeuillez trouver ci-joint ${docPhrase}.\n\nMerci pour votre confiance et à très bientôt !\n\nCordialement,\nJulien – ${company.name}\n📞 ${company.phone}\n✉️ ${company.email}`;
+    }
+
     async function exportDocumentPdf(shareAfter = false) {
       if (!currentDoc) return;
       if (typeof html2pdf === 'undefined') {
@@ -2792,8 +2830,8 @@
 
         if (shareAfter && navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
-            title: `${currentDoc.type} ${currentDoc.number} – ${company.name}`,
-            text: `Bonjour ${currentDoc.clientName || ''}, veuillez trouver ci-joint votre ${currentDoc.type === 'DEVIS' ? 'devis' : 'facture'} n° ${currentDoc.number} (${company.name}).`,
+            title: `${currentDoc.type === 'FACTURE_ACOMPTE' ? "Facture d'acompte" : currentDoc.type} ${currentDoc.number} – ${company.name}`,
+            text: getClientShareMessage(),
             files: [file]
           });
           showToast("✅ Document partagé avec le PDF joint !");
@@ -2819,9 +2857,7 @@
       if (!currentDoc) return;
       saveCurrentDoc();
       const rawPhone = (currentDoc.clientPhone || '').replace(/[^\d+]/g, '');
-      const cleanName = currentDoc.clientName || 'Madame, Monsieur';
-      const docLabel = currentDoc.type === 'DEVIS' ? 'devis' : 'facture';
-      const msg = `Bonjour ${cleanName},\n\nSuite à notre échange, veuillez trouver ci-joint votre ${docLabel} n° ${currentDoc.number} de la part de ${company.name} (Artisan de Confiance à Kembs).\n\nN'hésitez pas à me contacter au ${company.phone} pour toute question.\n\nCordialement,\nJulien – ${company.name}`;
+      const msg = getClientShareMessage();
 
       copyTextSafely(msg);
       showToast("⏳ Préparation du fichier PDF à joindre...");
@@ -2832,7 +2868,7 @@
 
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
-            title: `${currentDoc.type} ${currentDoc.number} – ${company.name}`,
+            title: `${currentDoc.type === 'FACTURE_ACOMPTE' ? "Facture d'acompte" : currentDoc.type} ${currentDoc.number} – ${company.name}`,
             text: msg,
             files: [file]
           });
@@ -2861,17 +2897,18 @@
         ? `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`
         : `https://wa.me/?text=${encodeURIComponent(msg)}`;
       window.open(waUrl, '_blank');
-      showToast("💬 WhatsApp ouvert (joins le PDF téléchargé via le trombone 📎).");
+      showToast("💬 WhatsApp ouvert avec le message pré-rempli !");
     }
 
     async function sendViaEmailClient() {
       if (!currentDoc) return;
       saveCurrentDoc();
       const email = (currentDoc.clientEmail || '').trim();
-      const cleanName = currentDoc.clientName || 'Madame, Monsieur';
-      const docLabel = currentDoc.type === 'DEVIS' ? 'Devis' : 'Facture';
+      const docLabel = currentDoc.type === 'DEVIS'
+        ? 'Devis'
+        : (currentDoc.type === 'FACTURE_ACOMPTE' ? "Facture d'acompte" : (currentDoc.type === 'AVOIR' ? 'Avoir' : 'Facture'));
       const subj = `${docLabel} n° ${currentDoc.number} – ${company.name}`;
-      const body = `Bonjour ${cleanName},\n\nVeuillez trouver ci-joint votre ${docLabel.toLowerCase()} n° ${currentDoc.number} concernant : ${currentDoc.subject || 'nos prestations à domicile'}.\n\nRestant à votre entière disposition au ${company.phone}.\n\nBien cordialement,\nJulien\n${company.name}\n${company.address}`;
+      const body = getClientShareMessage();
 
       if (email) copyTextSafely(email);
       showToast("⏳ Préparation du fichier PDF pour Zoho Mail...");
@@ -2901,7 +2938,7 @@
       }
 
       window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
-      showToast("✉️ Zoho Mail ouvert (joins le PDF téléchargé via le trombone 📎).");
+      showToast("✉️ Zoho Mail ouvert avec le message pré-rempli !");
     }
 
     function exportDocumentCsv() {
