@@ -104,6 +104,20 @@
     .pdf-exporting .hide-if-empty-date.is-empty-date {
       display: none !important;
     }
+    .pdf-exporting .pdf-hide-input {
+      display: none !important;
+    }
+    .pdf-exporting .pdf-only-inline {
+      display: inline !important;
+    }
+    .pdf-exporting #sig-placeholder {
+      display: none !important;
+    }
+    .pdf-exporting tr,
+    .pdf-exporting .avoid-break {
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
 
     @keyframes pulse-mic {
       0%, 100% { box-shadow: 0 0 0 0 rgba(184, 59, 43, 0.55); }
@@ -141,7 +155,10 @@
       .hide-if-empty-date.is-empty-date {
         display: none !important;
       }
-      .avoid-break { break-inside: avoid; page-break-inside: avoid; }
+      .pdf-hide-input { display: none !important; }
+      .pdf-only-inline { display: inline !important; }
+      #sig-placeholder { display: none !important; }
+      tr, .avoid-break { break-inside: avoid; page-break-inside: avoid; }
     }
   </style>
 </head>
@@ -347,10 +364,10 @@
           <button type="button" id="btn-mic-step2" onclick="toggleVoiceInput('step2-input', 'btn-mic-step2', false)" class="px-4 py-2.5 rounded-xl bg-brick-600 hover:bg-brick-700 text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition">
             <span>🎙️</span><span>Dicter le chantier</span>
           </button>
-          <span class="text-[11px] text-gray-500 font-medium">Ex : <em>"Pose parquet flottant 15 m² avec 14 ml de plinthes, logement plus de 2 ans..."</em></span>
+          <span class="text-[11px] text-gray-500 font-medium">Ex : <em>"Mitigeur cuisine Grohe avec douchette, serrure connectée SwitchBot..."</em></span>
         </div>
 
-        <textarea id="step2-input" rows="4" oninput="resetStep2Questions()" placeholder="Décris les travaux : pièce, surface en m² ou mètres linéaires, qui fournit le matériel, logement de plus de 2 ans ou neuf..." class="w-full rounded-2xl border-2 border-sage-200 focus:border-sage-700 bg-sage-50/40 focus:bg-white p-4 text-base text-gray-900 leading-relaxed focus:outline-none transition"></textarea>
+        <textarea id="step2-input" rows="4" oninput="resetStep2Questions()" placeholder="Décris les travaux : pièce, équipements, qui fournit le matériel, logement de plus de 2 ans ou neuf..." class="w-full rounded-2xl border-2 border-sage-200 focus:border-sage-700 bg-sage-50/40 focus:bg-white p-4 text-base text-gray-900 leading-relaxed focus:outline-none transition"></textarea>
 
         <div id="step2-questions-box" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 sm:p-5 space-y-4">
           <div class="flex items-start gap-2.5">
@@ -434,11 +451,13 @@
               <div class="mt-2 text-xs text-gray-700 space-y-1">
                 <div class="flex sm:justify-end items-center gap-1.5">
                   <span class="text-gray-500">En date du :</span>
-                  <input id="doc-date" type="date" onchange="saveCurrentDoc()" class="font-semibold bg-transparent border-b border-dashed border-gray-300 focus:outline-none text-right" />
+                  <input id="doc-date" type="date" onchange="syncFrenchDates(); saveCurrentDoc();" class="pdf-hide-input font-semibold bg-transparent border-b border-dashed border-gray-300 focus:outline-none text-right" />
+                  <span id="doc-date-fr" class="pdf-only-inline hidden font-semibold"></span>
                 </div>
                 <div id="doc-validity-row" class="flex sm:justify-end items-center gap-1.5">
                   <span class="text-gray-500">Valable jusqu'au :</span>
-                  <input id="doc-valid-until" type="date" onchange="saveCurrentDoc()" class="font-semibold bg-transparent border-b border-dashed border-gray-300 focus:outline-none text-right" />
+                  <input id="doc-valid-until" type="date" onchange="syncFrenchDates(); saveCurrentDoc();" class="pdf-hide-input font-semibold bg-transparent border-b border-dashed border-gray-300 focus:outline-none text-right" />
+                  <span id="doc-valid-until-fr" class="pdf-only-inline hidden font-semibold"></span>
                 </div>
                 <div id="doc-origin-ref-row" class="hidden text-[11px] font-bold text-sage-700 pt-1">
                   Réf : <span id="doc-origin-ref"></span>
@@ -496,7 +515,8 @@
             </div>
             <div id="doc-start-row" class="hide-if-empty-date is-empty-date flex items-center gap-2 text-xs">
               <span id="doc-start-label" class="font-extrabold uppercase text-sage-700">Début estimé des travaux :</span>
-              <input id="doc-start" type="date" onchange="syncStartDateClass(); saveCurrentDoc();" class="bg-transparent font-semibold text-sage-900 focus:outline-none" />
+              <input id="doc-start" type="date" onchange="syncStartDateClass(); saveCurrentDoc();" class="pdf-hide-input bg-transparent font-semibold text-sage-900 focus:outline-none" />
+              <span id="doc-start-fr" class="pdf-only-inline hidden font-semibold text-sage-900"></span>
             </div>
           </div>
 
@@ -770,7 +790,7 @@
 
         <div>
           <label class="font-bold text-gray-700 block mb-1">Intitulé de la ligne</label>
-          <input id="edit-line-title" type="text" placeholder="Ex. Fourniture et pose vannes d'arrêt laiton" class="w-full rounded-xl border border-gray-300 px-3 py-2 font-bold text-sm" />
+          <input id="edit-line-title" type="text" placeholder="Ex. Fourniture et pose mitigeur cuisine Grohe" class="w-full rounded-xl border border-gray-300 px-3 py-2 font-bold text-sm" />
         </div>
         <div>
           <label class="font-bold text-gray-700 block mb-1">Description détaillée (visible sur le devis)</label>
@@ -1062,16 +1082,18 @@
         { chapter: "SOLS", subchapter: "Fourniture et pose", kind: "material", title: "Plinthes assorties, barres de seuil et cartouches colle", desc: "Fourniture des plinthes assorties au décor, barres de seuil aluminium anodisé, cartouches de colle mastic haute prise et acrylique de finition.", unit: "ml", pu: 6.60, buyPrice: 5.50, marginPct: 20 }
       ],
       "Plomberie & Sanitaire": [
+        { chapter: "PLOMBERIE", subchapter: "Main-d'œuvre", kind: "service", title: "Remplacement mitigeur cuisine à douchette (type Grohe)", desc: "Fermeture des vannes, dépose ancien robinet, pose du mitigeur cuisine à douchette, installation contrepoids, raccordement et contrôle d'étanchéité.", unit: "h", pu: 60.00 },
         { chapter: "PLOMBERIE", subchapter: "Main-d'œuvre", kind: "service", title: "Mise en sécurité réseau et dépose des anciens équipements", desc: "Fermeture des vannes d'isolement, vidange partielle, dépose soignée de l'ancien ensemble sanitaire et nettoyage des portées.", unit: "f", pu: 60.00 },
-        { chapter: "PLOMBERIE", subchapter: "Main-d'œuvre", kind: "service", title: "Raccordement alimentation, évacuation et mise en eau", desc: "Raccordement sur attentes existantes, montage du siphon et de la bonde, mise en eau sous pression et contrôle d'étanchéité.", unit: "h", pu: 60.00 },
+        { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Mitigeur d'évier cuisine avec douchette extractible (Grohe)", desc: "Fourniture d'un mitigeur de cuisine à douchette extractible qualité professionnelle, flexibles d'alimentation inox NF et kit de fixation.", unit: "u", pu: 198.00, buyPrice: 165.00, marginPct: 20 },
         { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Vannes d'arrêt quart de tour, flexibles inox et raccords laiton", desc: "Fourniture et pose de 2 vannes d'isolement laiton chromé 1/4 de tour, flexibles d'alimentation tressés inox NF, joints fibre et téflon.", unit: "f", pu: 54.00, buyPrice: 45.00, marginPct: 20 },
-        { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Mitigeur chromé, bonde clic-clac et siphon PVC", desc: "Fourniture et pose d'un mitigeur céramique NF, bonde de vidage laiton chromé, siphon réglable, rosaces et joint silicone sanitaire.", unit: "u", pu: 114.00, buyPrice: 95.00, marginPct: 20 },
+        { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Mitigeur chromé, bonde clic-clac et siphon PVC", desc: "Fourniture et pose d'un mitigeur céramique NF, bonde de vidage chromée, siphon réglable, rosaces et joint silicone sanitaire.", unit: "u", pu: 114.00, buyPrice: 95.00, marginPct: 20 },
         { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Meuble vasque complet (caisson, vasque, miroir)", desc: "Fourniture, assemblage et fixation murale renforcée du meuble sous-vasque, pose de la vasque et réalisation du joint d'étanchéité périphérique.", unit: "u", pu: 348.00, buyPrice: 290.00, marginPct: 20 }
       ],
       "Serrurerie & Volets": [
-        { chapter: "SERRURERIE", subchapter: "Main-d'œuvre", kind: "service", title: "Ouverture fine ou dépose de serrure sans dégât", desc: "Intervention technique d'ouverture sur porte claquée/fermée, dépose du cylindre ou boîtier défectueux et contrôle de la gâche.", unit: "h", pu: 60.00 },
+        { chapter: "SERRURERIE", subchapter: "Main-d'œuvre", kind: "service", title: "Installation serrure connectée SwitchBot + reconnaissance faciale", desc: "Pose sur cylindre existant, fixation du clavier extérieur à reconnaissance faciale, paramétrage application, calibration et essais.", unit: "h", pu: 60.00 },
+        { chapter: "SERRURERIE", subchapter: "Fourniture et pose", kind: "material", title: "Pack serrure connectée SwitchBot + module reconnaissance faciale", desc: "Fourniture de la serrure connectée grand modèle et du clavier extérieur à reconnaissance faciale avec kit de fixation.", unit: "u", pu: 288.00, buyPrice: 240.00, marginPct: 20 },
         { chapter: "SERRURERIE", subchapter: "Fourniture et pose", kind: "material", title: "Cylindre européen haute sécurité débrayable + 4 clés", desc: "Fourniture et pose d'un cylindre européen laiton nickelé anti-crochetage, vis de fixation inox et remise de 4 clés sous carte.", unit: "u", pu: 96.00, buyPrice: 80.00, marginPct: 20 },
-        { chapter: "VOLETS", subchapter: "Main-d'œuvre", kind: "service", title: "Dépannage tablier, treuil ou manivelle de volet roulant", desc: "Ouverture du coffre, réalignement des lames, remplacement des attaches tablier ou du treuil, réglage des fins de course.", unit: "h", pu: 60.00 },
+        { chapter: "VOLETS", subchapter: "Main-d'œuvre", kind: "service", title: "Réglage et programmation des fins de course – Volet roulant", desc: "Réglage moteur / programmation des butées hautes et basses du volet roulant, contrôle de l'alignement du tablier et essais.", unit: "h", pu: 60.00 },
         { chapter: "VOLETS", subchapter: "Fourniture et pose", kind: "material", title: "Kit treuil, cardan, manivelle et attaches de tablier", desc: "Fourniture et pose de pièces d'origine (treuil de renvoi, sortie de caisson, verrous d'attache tablier et visserie inox).", unit: "f", pu: 78.00, buyPrice: 65.00, marginPct: 20 }
       ],
       "Abonnements Sérénité": [
@@ -1193,6 +1215,26 @@
       document.getElementById('disp-footer-legal').textContent =
         `${company.name} ${cap}– Siège social : ${company.address} – ${company.rcs}. Assurance RC Professionnelle : ${ins}. ` +
         (isDevis ? 'Devis gratuit valable 30 jours.' : "Pas d'escompte pour paiement anticipé.");
+      syncFrenchDates();
+    }
+
+    function formatDateFR(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function syncFrenchDates() {
+      const pairs = [
+        ['doc-date', 'doc-date-fr'],
+        ['doc-valid-until', 'doc-valid-until-fr'],
+        ['doc-start', 'doc-start-fr']
+      ];
+      pairs.forEach(([inputId, spanId]) => {
+        const inp = document.getElementById(inputId);
+        const sp = document.getElementById(spanId);
+        if (inp && sp) sp.textContent = formatDateFR(inp.value);
+      });
     }
 
     function syncStartDateClass() {
@@ -1201,6 +1243,7 @@
       if (el && row) {
         row.classList.toggle('is-empty-date', !el.value);
       }
+      syncFrenchDates();
     }
 
     // =========================================================================
@@ -1446,228 +1489,312 @@
       document.getElementById('btn-step2-label').textContent = "Générer le devis détaillé";
     }
 
+    function capitalizeBrand(str) {
+      if (!str) return '';
+      const map = {
+        grohe: 'Grohe', hansgrohe: 'Hansgrohe', franke: 'Franke', blanco: 'Blanco',
+        geberit: 'Geberit', switchbot: 'SwitchBot', nuki: 'Nuki', yale: 'Yale',
+        tedee: 'Tedee', aqara: 'Aqara', somfy: 'Somfy', bubendorff: 'Bubendorff'
+      };
+      return map[str.toLowerCase()] || (str.charAt(0).toUpperCase() + str.slice(1).toLowerCase());
+    }
+
     function detectWork(lower) {
+      const isParquet = /(parquet|stratifié|flottant|plinthe)/i.test(lower);
+
+      const isMitigeurCuisine = /(cuisine|évier).{0,45}(robinet|mitigeur)|(robinet|mitigeur).{0,45}(cuisine|évier|douchette)/i.test(lower);
+      const hasDouchette = /douchette/i.test(lower);
+      const plombBrandMatch = lower.match(/\b(grohe|hansgrohe|franke|blanco|geberit)\b/i);
+      const isSanitaireAutre = /(vasque|lavabo|paroi|wc|toilette|fuite|radiateur|chauffage|siphon|chauffe-eau|baignoire)/i.test(lower) ||
+        (/douche\b/i.test(lower) && !hasDouchette);
+      const isPlomberie = isMitigeurCuisine || isSanitaireAutre || /(robinet|mitigeur|plomberie)/i.test(lower);
+
+      const isSmartLock = /(serrure\s+connectée?|switchbot|nuki|yale|tedee|aqara|reconnaissance\s+faciale|digicode|biométrique|empreinte)/i.test(lower);
+      const hasFacial = /(reconnaissance\s+faciale|facial|visage|vision)/i.test(lower);
+      const hasBigSmartLock = /(gros\s+modèle|haut\s+de\s+gamme|le\s+haut|pro|ultra)/i.test(lower);
+      const lockBrandMatch = lower.match(/\b(switchbot|nuki|yale|tedee|aqara|somfy)\b/i);
+      const isClassicLock = !isSmartLock && /(serrure|cylindre|barillet|verrou|serrurerie|porte\s+claquée)/i.test(lower);
+      const isSerrurerie = isSmartLock || isClassicLock;
+
+      const isVolet = /(volet|tablier|manivelle|sangle|fin\s+de\s+course|fins\s+de\s+course)/i.test(lower);
+      const isVoletReglage = /(fin\s+de\s+course|fins\s+de\s+course|régler|réglage|reprogrammer|programmation|butée)/i.test(lower);
+      const isVoletPanne = /(treuil|manivelle|sangle|tablier|cassé|bloqué|remplacer\s+(?:le\s+)?moteur)/i.test(lower);
+      const voletWidthMatch = lower.match(/volet[^.\n]{0,25}?(\d+(?:[.,]\d+)?)\s*m\b/i);
+      const voletBrandMatch = lower.match(/\b(somfy|bubendorff)\b/i);
+
+      const isElec = /(prise\s+électrique|prises|interrupteur|luminaire|applique|lustre|spot|disjoncteur)/i.test(lower);
+      const isMontage = /(monter|montage|meuble|ikea|étagère|tringle|rideau|télé|tv|miroir|fixer|fixation)/i.test(lower) && !isSmartLock;
+
       return {
-        isParquet: /(parquet|stratifié|flottant|plinthe)/i.test(lower),
-        isPlomberie: /(vasque|lavabo|évier|robinet|mitigeur|siphon|douche|paroi|wc|toilette|fuite|plomberie|radiateur|chauffage)/i.test(lower),
-        isSerrurerie: /(serrure|cylindre|barillet|verrou|serrurerie)/i.test(lower),
-        isVolet: /(volet|moteur|tablier|manivelle|sangle)/i.test(lower),
+        isParquet,
+        isPlomberie,
+        isMitigeurCuisine,
+        hasDouchette,
+        plombBrand: plombBrandMatch ? capitalizeBrand(plombBrandMatch[1]) : '',
+        isSanitaireAutre,
+        isSerrurerie,
+        isSmartLock,
+        hasFacial,
+        hasBigSmartLock,
+        lockBrand: lockBrandMatch ? capitalizeBrand(lockBrandMatch[1]) : '',
+        isClassicLock,
+        isVolet,
+        isVoletReglage,
+        isVoletPanne,
+        voletWidth: voletWidthMatch ? parseFloat(voletWidthMatch[1].replace(',', '.')) : 0,
+        voletBrand: voletBrandMatch ? capitalizeBrand(voletBrandMatch[1]) : '',
+        isElec,
+        isMontage,
         m2Match: lower.match(/(\d+(?:[.,]\d+)?)\s*(?:m(?:2|²)|m\s?carrés?|mètres?\s+carrés?)/i),
         mlMatch: lower.match(/(\d+(?:[.,]\d+)?)\s*(?:ml|mètres?\s+linéaires?|m\s?linéaires?)/i)
       };
     }
 
     function analyzeStep2Chantier() {
-      const raw = document.getElementById('step2-input').value.trim();
-      if (!raw) { showToast("⚠️ Décris brièvement les travaux."); return; }
-
-      if (!document.getElementById('step2-questions-box').classList.contains('hidden')) {
-        buildDevisFromStep2(raw, true);
+      const text = document.getElementById('step2-input').value.trim();
+      if (!text) {
+        showToast("⚠️ Décris brièvement les travaux ou clique sur « Ouvrir un devis vierge ».");
+        document.getElementById('step2-input').focus();
         return;
       }
 
-      const lower = raw.toLowerCase();
-      const { isParquet, isPlomberie, isSerrurerie, isVolet, m2Match, mlMatch } = detectWork(lower);
-      const qContainer = document.getElementById('step2-questions-container');
-      qContainer.innerHTML = '';
-      let missingCount = 0;
-
-      if (isParquet && !m2Match) {
-        missingCount++;
-        qContainer.innerHTML += `<div><label class="font-bold text-amber-900 block mb-1">Surface en m² à poser :</label>
-          <input id="q-m2" type="number" step="0.5" value="15" class="w-full rounded-xl border border-amber-400 bg-white px-3 py-2 font-bold" /></div>`;
-      }
-      if (isParquet && !mlMatch) {
-        missingCount++;
-        qContainer.innerHTML += `<div><label class="font-bold text-amber-900 block mb-1">Mètres linéaires (ml) de plinthes :</label>
-          <input id="q-ml" type="number" step="0.5" value="14" class="w-full rounded-xl border border-amber-400 bg-white px-3 py-2 font-bold" /></div>`;
-      }
-
-      const hasSupplyInfo = /(client fournit|fourni par le client|fournies par le client|je fournis|fourni par moi|fourni par l'entreprise)/i.test(lower);
-      if (!hasSupplyInfo) {
-        missingCount++;
-        qContainer.innerHTML += `<div><label class="font-bold text-amber-900 block mb-1">Fourniture du matériel & petites pièces :</label>
-          <select id="q-supply" onchange="toggleQBuyPrice()" class="w-full rounded-xl border border-amber-400 bg-white px-3 py-2 font-semibold">
-            <option value="client">Fournis par le client (pose seule + quincaillerie)</option>
-            <option value="artisan_detail">Fournis par Le Coup de Main (détail pièces +20% marge)</option>
-            <option value="artisan_custom">Fournis par Le Coup de Main (saisir mon prix d'achat HT)</option>
-          </select>
-          <div id="q-buy-price-box" class="hidden mt-2">
-            <input id="q-buy-price" type="number" step="0.01" placeholder="Prix d'achat HT global (€)" class="w-full rounded-xl border border-amber-400 bg-white px-3 py-2 font-bold" />
-          </div></div>`;
-      } else if (/(je fournis|fourni par moi|fourni par l'entreprise)/i.test(lower)) {
-        missingCount++;
-        qContainer.innerHTML += `<div><label class="font-bold text-amber-900 block mb-1">Ton prix d'achat HT matériel (€) (0 = détail catalogue automatique) :</label>
-          <input id="q-buy-price" type="number" step="0.01" value="0" class="w-full rounded-xl border border-amber-400 bg-white px-3 py-2 font-bold" /></div>`;
-      }
-
-      const hasAgeInfo = /(plus de (2|deux) ans|> ?2 ans|logement ancien|maison ancienne|neuf|moins de (2|deux) ans|local pro|bureau|commerce)/i.test(lower);
-      if (!hasAgeInfo) {
-        missingCount++;
-        qContainer.innerHTML += `<div><label class="font-bold text-amber-900 block mb-1">Âge du logement (taux de TVA) :</label>
-          <select id="q-tva" class="w-full rounded-xl border border-amber-400 bg-white px-3 py-2 font-semibold">
-            <option value="10">Logement d'habitation > 2 ans (TVA 10 %)</option>
-            <option value="20">Logement neuf < 2 ans ou Local pro (TVA 20 %)</option>
-          </select></div>`;
-      }
-
-      const cityLower = document.getElementById('s1-city').value.toLowerCase();
-      const isLocalKembs = /(kembs|loechle|niffer|bartenheim|sierentz|rosenau|village-neuf|saint-louis|huningue|blotzheim|ottmarsheim|bantzenheim|uffheim|geispitzen|kappelen|stetten|waltenheim|hégenheim|hésingue|michelbach|schlierbach|dietwiller|landser)/i.test(cityLower);
-      if (!isLocalKembs) {
-        missingCount++;
-        qContainer.innerHTML += `<div><label class="font-bold text-amber-900 block mb-1">Zone de déplacement depuis Kembs :</label>
-          <select id="q-distance" onchange="document.getElementById('q-dist-box').classList.toggle('hidden', this.value!=='other')" class="w-full rounded-xl border border-amber-400 bg-white px-3 py-2 font-semibold">
-            <option value="0">Zone 1 : Jusqu'à 20 km (50 € HT)</option>
-            <option value="60">Zone 2 : 21 à 35 km – Mulhouse agglo (60 € HT)</option>
-            <option value="other">Hors zone : Plus de 35 km (sur devis)</option>
-          </select>
-          <div id="q-dist-box" class="hidden mt-2">
-            <input id="q-distance-price" type="number" step="1" value="80" class="w-full rounded-xl border border-amber-400 bg-white px-3 py-2 font-bold" />
-          </div></div>`;
-      }
-
-      if (!/(déchetterie|déchèterie|évacuation|gravats)/i.test(lower) && (isParquet || isPlomberie || isSerrurerie || isVolet)) {
-        missingCount++;
-        qContainer.innerHTML += `<div><label class="font-bold text-amber-900 block mb-1">Évacuation des anciens matériaux & emballages :</label>
-          <select id="q-waste" class="w-full rounded-xl border border-amber-400 bg-white px-3 py-2 font-semibold">
-            <option value="client">À la charge du client (mentionné sur devis)</option>
-            <option value="incluse">Évacuation déchetterie pro incluse (+45 € HT)</option>
-          </select></div>`;
-      }
-
-      if (missingCount > 0) {
-        document.getElementById('step2-questions-box').classList.remove('hidden');
-        document.getElementById('btn-step2-label').textContent = "Valider & Générer le devis";
-        return;
-      }
-      buildDevisFromStep2(raw, false);
-    }
-
-    function toggleQBuyPrice() {
-      const sel = document.getElementById('q-supply');
-      const box = document.getElementById('q-buy-price-box');
-      if (sel && box) box.classList.toggle('hidden', sel.value !== 'artisan_custom');
-    }
-
-    function makeLine(chapter, subchapter, kind, title, desc, qty, unit, pu, tva, buyPrice = 0, marginPct = 0, isGifted = false) {
-      return {
-        id: 'l_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        chapter,
-        subchapter,
-        kind,
-        title,
-        desc,
-        qty,
-        unit,
-        buyPrice,
-        marginPct,
-        basePu: pu,
-        pu,
-        tva,
-        isOption: false,
-        isGifted
-      };
-    }
-
-    function buildDevisFromStep2(rawText, fromQuestions) {
-      const lower = rawText.toLowerCase();
+      const lower = text.toLowerCase();
+      const qBox = document.getElementById('step2-questions-box');
       const info = detectWork(lower);
 
-      const m2 = info.m2Match ? parseFloat(info.m2Match[1].replace(',', '.')) : (fromQuestions && document.getElementById('q-m2') ? parseFloat(document.getElementById('q-m2').value) || 15 : 15);
-      const ml = info.mlMatch ? parseFloat(info.mlMatch[1].replace(',', '.')) : (fromQuestions && document.getElementById('q-ml') ? parseFloat(document.getElementById('q-ml').value) || 14 : 14);
+      const hasAgeInfo = /(plus de 2 ans|\+\s*2\s*ans|ancien|rénovation|moins de 2 ans|neuf|construction neuve)/i.test(lower);
+      const hasSupplyInfo = /(client fournit|fourni par le client|je fournis|fourniture incluse|fourniture et pose|matériel fourni|j'achète|on fournit)/i.test(lower);
+      const hasOldFloorInfo = /(dépose|ancien parquet|moquette|enlever|arracher|sol nu|prêt à poser)/i.test(lower);
 
+      const questions = [];
+      if (!hasAgeInfo) {
+        questions.push(`
+          <div class="bg-white p-3 rounded-xl border border-amber-200">
+            <div class="font-extrabold text-gray-800 mb-1.5">1. Ancienneté du logement (règle TVA 10 % ou 20 %) :</div>
+            <div class="flex flex-wrap gap-2">
+              <label class="flex items-center gap-1.5 cursor-pointer bg-sage-50 px-2.5 py-1.5 rounded-lg border border-sage-200 font-bold">
+                <input type="radio" name="q_vat_age" value="10" checked class="accent-sage-700" /> Logement &gt; 2 ans (TVA 10 %)
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer bg-sage-50 px-2.5 py-1.5 rounded-lg border border-sage-200 font-bold">
+                <input type="radio" name="q_vat_age" value="20" class="accent-sage-700" /> Logement neuf &lt; 2 ans (TVA 20 %)
+              </label>
+            </div>
+          </div>`);
+      }
+
+      if (!hasSupplyInfo) {
+        questions.push(`
+          <div class="bg-white p-3 rounded-xl border border-amber-200">
+            <div class="font-extrabold text-gray-800 mb-1.5">2. Fourniture des équipements et pièces :</div>
+            <div class="flex flex-wrap gap-2">
+              <label class="flex items-center gap-1.5 cursor-pointer bg-sage-50 px-2.5 py-1.5 rounded-lg border border-sage-200 font-bold">
+                <input type="radio" name="q_supply" value="artisan_detail" checked class="accent-sage-700" /> Je fournis le matériel (détaillé pièce par pièce +20%)
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer bg-sage-50 px-2.5 py-1.5 rounded-lg border border-sage-200 font-bold">
+                <input type="radio" name="q_supply" value="client_supplies" class="accent-sage-700" /> Le client fournit l'équipement (pose + petites fournitures)
+              </label>
+            </div>
+          </div>`);
+      }
+
+      if (info.isParquet && !info.m2Match) {
+        questions.push(`
+          <div class="bg-white p-3 rounded-xl border border-amber-200 flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-gray-800">3. Surface estimée à poser (en m²) :</span>
+            <input id="q_surface_m2" type="number" step="0.5" value="15" class="w-24 rounded-lg border border-sage-300 px-2.5 py-1 font-bold text-right" />
+          </div>`);
+      }
+
+      if (info.isParquet && !hasOldFloorInfo) {
+        questions.push(`
+          <div class="bg-white p-3 rounded-xl border border-amber-200">
+            <div class="font-extrabold text-gray-800 mb-1.5">4. Dépose d'un ancien revêtement de sol ?</div>
+            <div class="flex flex-wrap gap-2">
+              <label class="flex items-center gap-1.5 cursor-pointer bg-sage-50 px-2.5 py-1.5 rounded-lg border border-sage-200 font-bold">
+                <input type="radio" name="q_depose" value="yes" checked class="accent-sage-700" /> Oui, dépose ancien sol incluse
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer bg-sage-50 px-2.5 py-1.5 rounded-lg border border-sage-200 font-bold">
+                <input type="radio" name="q_depose" value="no" class="accent-sage-700" /> Non, support déjà prêt
+              </label>
+            </div>
+          </div>`);
+      }
+
+      if (questions.length > 0 && qBox.classList.contains('hidden')) {
+        document.getElementById('step2-questions-container').innerHTML = questions.join('');
+        qBox.classList.remove('hidden');
+        document.getElementById('btn-step2-label').textContent = "Valider & Créer le devis";
+        return;
+      }
+
+      buildDevisFromChantier(text, lower, info);
+    }
+
+    function buildDevisFromChantier(rawText, lower, info) {
       let defaultTva = 10;
-      if (/(neuf|moins de (2|deux) ans|local pro|bureau|commerce)/i.test(lower)) defaultTva = 20;
-      else if (fromQuestions && document.getElementById('q-tva')) defaultTva = parseInt(document.getElementById('q-tva').value, 10) || 10;
+      if (/(moins de 2 ans|neuf|construction neuve)/i.test(lower)) defaultTva = 20;
+      const vatRadio = document.querySelector('input[name="q_vat_age"]:checked');
+      if (vatRadio) defaultTva = parseInt(vatRadio.value, 10);
 
-      let supplyMode = 'client';
-      if (/(je fournis|fourni par moi|fourni par l'entreprise)/i.test(lower)) supplyMode = 'artisan_detail';
-      else if (fromQuestions && document.getElementById('q-supply')) supplyMode = document.getElementById('q-supply').value;
+      let supplyMode = /(client fournit|fourni par le client)/i.test(lower) ? 'client_supplies' : 'artisan_detail';
+      const supRadio = document.querySelector('input[name="q_supply"]:checked');
+      if (supRadio) supplyMode = supRadio.value;
 
-      const customBuyPrice = document.getElementById('q-buy-price') ? (parseFloat(document.getElementById('q-buy-price').value) || 0) : 0;
-      if (customBuyPrice > 0) supplyMode = 'artisan_custom';
+      const m2Input = document.getElementById('q_surface_m2');
+      const m2 = info.m2Match ? parseFloat(info.m2Match[1].replace(',', '.')) : (m2Input ? parseFloat(m2Input.value) || 15 : 15);
+      const ml = info.mlMatch ? parseFloat(info.mlMatch[1].replace(',', '.')) : Math.max(4, Math.round(Math.sqrt(m2) * 3.8));
 
-      const distSel = (fromQuestions && document.getElementById('q-distance')) ? document.getElementById('q-distance').value : '0';
-      const distanceFee = distSel === 'other'
-        ? (parseFloat(document.getElementById('q-distance-price').value) || 80)
-        : (parseFloat(distSel) || 0);
-
-      let wasteChoice = /(déchetterie|déchèterie|évacuation)/i.test(lower) ? 'incluse' : 'client';
-      if (fromQuestions && document.getElementById('q-waste')) wasteChoice = document.getElementById('q-waste').value;
+      const depRadio = document.querySelector('input[name="q_depose"]:checked');
+      const includeDepose = depRadio ? (depRadio.value === 'yes') : /(dépose|ancien parquet|moquette|enlever|arracher)/i.test(lower);
 
       const lines = [];
-      let zoneLabel = "Local (≤ 20 km Kembs)";
-      if (distanceFee > 0) {
-        const isHorsZone = distSel === 'other';
-        zoneLabel = isHorsZone ? "Hors zone (> 35 km)" : "Zone 2 (21 à 35 km)";
-        lines.push(makeLine('DÉPLACEMENT', 'Déplacement & logistique', 'service',
-          isHorsZone ? 'Déplacement hors zone (> 35 km de Kembs)' : 'Forfait Arrivée – Zone 2 (21 à 35 km de Kembs)',
-          isHorsZone ? 'Forfait kilométrique convenu avant déplacement.' : 'Déplacement aller-retour et diagnostic initial sur site.',
-          1, 'f', distanceFee, defaultTva));
+      const makeLine = (chapter, subchapter, kind, title, desc, qty, unit, pu, tva, buyPrice = 0, marginPct = 20, isGifted = false) => ({
+        id: 'L' + Date.now() + Math.random().toString(36).slice(2, 6),
+        chapter, subchapter, kind, title, desc, qty, unit, pu, tva, buyPrice, marginPct, isOption: false, isGifted
+      });
+
+      const isUrgent = /(urgence|urgent|soir|nuit|dimanche|férié)/i.test(lower);
+      if (isUrgent) {
+        lines.push(makeLine('DÉPLACEMENT', 'Intervention urgente', 'service', 'Forfait Intervention Urgente (soir / dimanche / jour férié)',
+          'Déplacement prioritaire et 1ère heure de diagnostic / mise en sécurité incluse (120 € TTC).', 1, 'f', 100.00, 20));
+      } else {
+        lines.push(makeLine('DÉPLACEMENT', 'Déplacement & logistique', 'service', 'Forfait Arrivée – Zone 1 (≤ 20 km de Kembs)',
+          'Déplacement aller-retour, prise en charge et diagnostic initial sur site (offerts dans le cadre de ce chantier).', 1, 'f', 50.00, defaultTva, 0, 20, true));
       }
 
       if (info.isParquet) {
-        if (/dépose|ancien|enlever/i.test(lower)) {
-          lines.push(makeLine('SOLS', "Main-d'œuvre", 'service', "Dépose de l'ancien revêtement de sol",
-            "Arrachage méthodique de l'ancien revêtement, retrait des pointes/agrafes, aspiration complète et contrôle de planéité du support.", m2, 'm²', 8.50, defaultTva));
+        if (includeDepose) {
+          lines.push(makeLine('SOLS', "Main-d'œuvre", 'service', "Dépose et évacuation de l'ancien revêtement de sol",
+            "Arrachage soigné de l'ancien revêtement, retrait des agrafes/pointes, aspiration complète et contrôle de planéité du support.", m2, 'm²', 8.50, defaultTva));
         }
         lines.push(makeLine('SOLS', "Main-d'œuvre", 'service', "Pose de sous-couche acoustique et parquet flottant",
-          "Déroulage de la sous-couche isolante avec pontage adhésif, pose flottante du parquet stratifié à joints décalés avec cales de dilatation périphériques.", m2, 'm²', 22.00, defaultTva));
+          "Déroulage de la sous-couche pare-vapeur avec pontage adhésif, pose flottante des lames stratifiées avec coupes soignées et respect des joints de dilatation périphériques.", m2, 'm²', 22.00, defaultTva));
         lines.push(makeLine('SOLS', "Main-d'œuvre", 'service', "Pose des plinthes assorties et barres de seuil",
-          "Découpe précise des angles, collage haute adhérence des plinthes, réalisation des joints acryliques de finition et pose des seuils.", ml, 'ml', 7.50, defaultTva));
-        if (/porte|rabot|dégond/i.test(lower)) {
-          lines.push(makeLine('SOLS', "Main-d'œuvre", 'service', "Rabotage bas de porte pour passage du revêtement",
-            "Dégondage du vantail, recoupe droite en partie basse au rail de guidage, ponçage d'arête et repose avec réglage.", 1, 'u', 25.00, defaultTva));
-        }
+          "Coupes d'onglet précises des plinthes, collage haute adhérence et fixation des profilés de transition.", ml, 'ml', 7.50, defaultTva));
+        lines.push(makeLine('SOLS', "Main-d'œuvre", 'service', "Rabotage bas de porte pour passage du nouveau sol",
+          "Dégondage du vantail, recoupe propre en partie basse et remise en place avec contrôle du jeu.", 1, 'u', 25.00, defaultTva));
 
         if (supplyMode === 'artisan_detail') {
-          lines.push(makeLine('SOLS', "Fourniture et pose", 'material', "Lames de parquet stratifié AC4/AC5 + sous-couche pare-vapeur",
-            "Fourniture des lames stratifiées haute résistance (incluant 10 % de marge de coupe), rouleaux de sous-couche acoustique 2 mm et bande adhésive pare-vapeur.", m2, 'm²', 26.40, defaultTva, 22.00, 20));
-          lines.push(makeLine('SOLS', "Fourniture et pose", 'material', "Plinthes assorties, barres de seuil aluminium et cartouches colle",
-            "Fourniture des plinthes assorties au décor, barres de seuil de transition anodisées, cartouches de mastic-colle haute prise et acrylique blanc.", ml, 'ml', 6.60, defaultTva, 5.50, 20));
+          lines.push(makeLine('SOLS', "Fourniture et pose", 'material', "Lames de parquet stratifié AC4/AC5 + sous-couche acoustique",
+            "Fourniture des lames stratifiées haute résistance (marge 10 % chutes incluse), sous-couche isolante 2 mm, bande aluminium et cales de dilatation.", m2, 'm²', 26.40, defaultTva, 22.00, 20));
+          lines.push(makeLine('SOLS', "Fourniture et pose", 'material', "Plinthes assorties, barres de seuil et cartouches colle",
+            "Fourniture des plinthes assorties au décor, barres de seuil aluminium anodisé, cartouches de colle mastic haute prise et acrylique de finition.", ml, 'ml', 6.60, defaultTva, 5.50, 20));
         } else {
-          lines.push(makeLine('SOLS', "Fourniture et pose", 'material', "Consommables de pose, cales, adhésif pare-vapeur et cartouches colle",
-            "Fourniture des cales de dilatation, adhésif pare-vapeur aluminium, cartouches de colle mastic pour plinthes et mastic acrylique de finition (lames et plinthes fournies par le client).", 1, 'f', 42.00, defaultTva, 35.00, 20));
+          lines.push(makeLine('SOLS', "Fourniture et pose", 'material', "Consommables de pose (colle mastic, acrylique, cales, adhésif)",
+            "Fourniture des cartouches de colle haute adhérence, mastic acrylique de finition et adhésif pare-vapeur (lames et plinthes fournies par le client).", 1, 'f', 28.80, defaultTva, 24.00, 20));
         }
       }
 
       if (info.isPlomberie) {
-        lines.push(makeLine('PLOMBERIE', "Main-d'œuvre", 'service', "Mise en sécurité réseau et dépose des anciens équipements",
-          "Fermeture des vannes d'isolement, vidange partielle du circuit, dépose soignée des anciens appareils sanitaires et nettoyage des portées.", 1, 'f', 60.00, defaultTva));
-        lines.push(makeLine('PLOMBERIE', "Main-d'œuvre", 'service', "Raccordement alimentation, évacuation et contrôle d'étanchéité",
-          "Adaptation et raccordement sur attentes eau chaude/eau froide et évacuation PVC, mise en eau sous pression et vérification complète d'étanchéité.", 2, 'h', 60.00, defaultTva));
+        if (info.isMitigeurCuisine || (!info.isSanitaireAutre && /(robinet|mitigeur)/i.test(lower))) {
+          const brandTxt = info.plombBrand ? ` (type ${info.plombBrand})` : '';
+          const douchetteTxt = info.hasDouchette ? ' avec douchette extractible' : '';
+          lines.push(makeLine('PLOMBERIE', "Main-d'œuvre", 'service',
+            `Remplacement mitigeur de cuisine${douchetteTxt}${brandTxt}`,
+            `Fermeture des arrivées d'eau, dépose de l'ancien robinet de cuisine, nettoyage de la portée d'évier, pose et serrage du nouveau mitigeur${douchetteTxt}${brandTxt}${info.hasDouchette ? ', installation du contrepoids de rappel' : ''}, raccordement eau chaude/eau froide, mise en eau et contrôle complet d'étanchéité.`,
+            1.5, 'h', 60.00, defaultTva));
 
-        if (supplyMode === 'artisan_detail') {
-          lines.push(makeLine('PLOMBERIE', "Fourniture et pose", 'material', "Vannes d'arrêt quart de tour, flexibles inox et raccords laiton",
-            "Fourniture et pose de 2 vannes d'isolement laiton chromé 1/4 de tour, flexibles d'alimentation tressés inox NF, mamelons laiton, joints fibre et ruban PTFE.", 1, 'f', 54.00, defaultTva, 45.00, 20));
-          lines.push(makeLine('PLOMBERIE', "Fourniture et pose", 'material', "Robinetterie mitigeur, bonde clic-clac, siphon et étanchéité",
-            "Fourniture et pose d'un mitigeur céramique NF, bonde de vidage chromée, siphon réglable PVC, tube d'évacuation Ø32/40, colle PVC et cartouche silicone sanitaire.", 1, 'f', 114.00, defaultTva, 95.00, 20));
-          if (/vasque|meuble|douche|paroi/i.test(lower)) {
-            lines.push(makeLine('PLOMBERIE', "Fourniture et pose", 'material', "Équipement sanitaire principal (meuble vasque / paroi)",
-              "Fourniture, assemblage et fixation murale renforcée (chevilles adaptées au support, pattes de fixation inox et étanchéité périphérique silicone).", 1, 'u', 348.00, defaultTva, 290.00, 20));
+          if (supplyMode === 'artisan_detail') {
+            lines.push(makeLine('PLOMBERIE', "Fourniture et pose", 'material',
+              `Mitigeur d'évier cuisine${douchetteTxt}${brandTxt}`,
+              `Fourniture d'un mitigeur de cuisine qualité professionnelle${douchetteTxt}${brandTxt}, flexibles d'alimentation inox NF et kit de fixation sur évier.`,
+              1, 'u', info.hasDouchette ? 198.00 : 138.00, defaultTva, info.hasDouchette ? 165.00 : 115.00, 20));
+            lines.push(makeLine('PLOMBERIE', "Fourniture et pose", 'material',
+              "Petites fournitures de raccordement (joints, téflon, raccords)",
+              "Fourniture des joints fibre/caoutchouc NF, ruban PTFE et raccords d'adaptation si nécessaires sous évier.",
+              1, 'f', 18.00, defaultTva, 15.00, 20));
+          } else {
+            lines.push(makeLine('PLOMBERIE', "Fourniture et pose", 'material',
+              "Petites fournitures de raccordement et étanchéité sous évier",
+              "Fourniture des joints fibre/caoutchouc NF, ruban téflon et contrôle des flexibles d'alimentation (mitigeur fourni par le client).",
+              1, 'f', 14.40, defaultTva, 12.00, 20));
           }
-        } else {
-          lines.push(makeLine('PLOMBERIE', "Fourniture et pose", 'material', "Petites fournitures de plomberie, joints, flexibles et silicone",
-            "Fourniture des raccords laiton, flexibles inox d'appoint, joints fibre/caoutchouc, colle PVC, ruban téflon, chevilles et cartouche silicone sanitaire (appareils fournis par le client).", 1, 'f', 48.00, defaultTva, 40.00, 20));
+        }
+
+        if (info.isSanitaireAutre) {
+          lines.push(makeLine('PLOMBERIE', "Main-d'œuvre", 'service', "Mise en sécurité réseau et dépose des anciens équipements sanitaires",
+            "Fermeture des vannes d'isolement, vidange partielle du circuit, dépose soignée de l'ancien ensemble sanitaire et nettoyage des portées.", 1, 'f', 60.00, defaultTva));
+          lines.push(makeLine('PLOMBERIE', "Main-d'œuvre", 'service', "Raccordement alimentation, évacuation et contrôle d'étanchéité",
+            "Adaptation et raccordement sur attentes eau chaude/eau froide et évacuation PVC, mise en eau sous pression et vérification complète d'étanchéité.", 2, 'h', 60.00, defaultTva));
+
+          if (supplyMode === 'artisan_detail') {
+            lines.push(makeLine('PLOMBERIE', "Fourniture et pose", 'material', "Vannes d'arrêt quart de tour, flexibles inox et raccords laiton",
+              "Fourniture et pose de 2 vannes d'isolement laiton chromé 1/4 de tour, flexibles d'alimentation tressés inox NF, mamelons laiton, joints fibre et ruban PTFE.", 1, 'f', 54.00, defaultTva, 45.00, 20));
+            lines.push(makeLine('PLOMBERIE', "Fourniture et pose", 'material', "Robinetterie mitigeur, bonde clic-clac, siphon et étanchéité",
+              "Fourniture et pose d'un mitigeur céramique NF, bonde de vidage chromée, siphon réglable PVC, tube d'évacuation Ø32/40, colle PVC et cartouche silicone sanitaire.", 1, 'f', 114.00, defaultTva, 95.00, 20));
+            if (/vasque|meuble|douche|paroi/i.test(lower)) {
+              lines.push(makeLine('PLOMBERIE', "Fourniture et pose", 'material', "Équipement sanitaire principal (meuble vasque / paroi)",
+                "Fourniture, assemblage et fixation murale renforcée (chevilles adaptées au support, pattes de fixation inox et étanchéité périphérique silicone).", 1, 'u', 348.00, defaultTva, 290.00, 20));
+            }
+          } else {
+            lines.push(makeLine('PLOMBERIE', "Fourniture et pose", 'material', "Petites fournitures de plomberie, joints, flexibles et silicone",
+              "Fourniture des raccords laiton, flexibles inox d'appoint, joints fibre/caoutchouc, colle PVC, ruban téflon, chevilles et cartouche silicone sanitaire (appareils fournis par le client).", 1, 'f', 48.00, defaultTva, 40.00, 20));
+          }
         }
       }
 
       if (info.isSerrurerie) {
-        lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Intervention serrurerie, dépose et réglage de fermeture",
-          "Dépose du mécanisme ou cylindre existant, contrôle de l'alignement gâche/pênes, graissage graphite et essais de verrouillage.", 1, 'h', 60.00, defaultTva));
-        if (supplyMode === 'artisan_detail') {
-          lines.push(makeLine('SERRURERIE', "Fourniture et pose", 'material', "Cylindre européen haute sécurité débrayable + 4 clés",
-            "Fourniture et pose d'un cylindre européen laiton nickelé anti-crochetage/anti-perçage, vis de fixation inox et remise de 4 clés sous carte.", 1, 'u', 96.00, defaultTva, 80.00, 20));
+        if (info.isSmartLock) {
+          const lockBrandTxt = info.lockBrand ? ` ${info.lockBrand}` : '';
+          const facialTxt = info.hasFacial ? ' avec module extérieur à reconnaissance faciale' : '';
+          const modelTxt = info.hasBigSmartLock ? ' (grand modèle haut de gamme)' : '';
+          lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service',
+            `Installation et paramétrage serrure connectée${lockBrandTxt}${facialTxt}`,
+            `Préparation du support porte d'entrée, pose et alignement de la serrure connectée${lockBrandTxt}${modelTxt} sur le cylindre existant${info.hasFacial ? ', pose et fixation sécurisée du clavier extérieur à reconnaissance faciale' : ''}, appairage application mobile, calibration des fins de course de verrouillage et essais complets avec le client.`,
+            1.5, 'h', 60.00, defaultTva));
+
+          if (supplyMode === 'artisan_detail') {
+            const buyAmt = info.hasFacial ? 240.00 : 160.00;
+            const sellAmt = round2(buyAmt * 1.20);
+            lines.push(makeLine('SERRURERIE', "Fourniture et pose", 'material',
+              `Pack serrure connectée${lockBrandTxt}${modelTxt}${facialTxt}`,
+              `Fourniture de la serrure connectée motorisée${lockBrandTxt}${modelTxt}${info.hasFacial ? ', du clavier extérieur à reconnaissance faciale' : ''}, alimentation piles/batterie et kit de fixation renforcé.`,
+              1, 'u', sellAmt, defaultTva, buyAmt, 20));
+          } else {
+            lines.push(makeLine('SERRURERIE', "Fourniture et pose", 'material',
+              "Visserie, chevilles adaptées et consommables de pose extérieure",
+              "Fourniture des fixations adaptées au support (visserie inox / chevilles / primaire d'adhérence) pour la pose durable du module extérieur (serrure connectée fournie par le client).",
+              1, 'f', 14.40, defaultTva, 12.00, 20));
+          }
+        } else {
+          lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Intervention serrurerie, dépose et réglage de fermeture",
+            "Dépose du mécanisme ou cylindre existant, contrôle de l'alignement gâche/pênes, graissage graphite et essais de verrouillage.", 1, 'h', 60.00, defaultTva));
+          if (supplyMode === 'artisan_detail') {
+            lines.push(makeLine('SERRURERIE', "Fourniture et pose", 'material', "Cylindre européen haute sécurité débrayable + 4 clés",
+              "Fourniture et pose d'un cylindre européen laiton nickelé anti-crochetage/anti-perçage, vis de fixation inox et remise de 4 clés sous carte.", 1, 'u', 96.00, defaultTva, 80.00, 20));
+          }
         }
       }
 
       if (info.isVolet) {
-        lines.push(makeLine('VOLETS', "Main-d'œuvre", 'service', "Réparation volet roulant, réalignement tablier et réglages",
-          "Ouverture du caisson, contrôle de l'axe d'enroulement, remise en coulisses du tablier et réglage des fins de course.", 1.5, 'h', 60.00, defaultTva));
-        if (supplyMode === 'artisan_detail') {
-          lines.push(makeLine('VOLETS', "Fourniture et pose", 'material', "Kit treuil, cardan, manivelle et attaches de tablier",
-            "Fourniture et pose de pièces d'origine (treuil de renvoi, sortie de caisson, verrous d'attache tablier et visserie inox).", 1, 'f', 78.00, defaultTva, 65.00, 20));
+        const widthTxt = info.voletWidth > 0 ? ` (${info.voletWidth} m)` : '';
+        const vBrandTxt = info.voletBrand ? ` ${info.voletBrand}` : '';
+        if (info.isVoletReglage && !info.isVoletPanne) {
+          const hrs = info.voletWidth >= 2.5 ? 1.5 : 1;
+          lines.push(makeLine('VOLETS', "Main-d'œuvre", 'service',
+            `Réglage et programmation des fins de course – Volet roulant${vBrandTxt}${widthTxt}`,
+            `Accès au réglage moteur ou programmation des butées hautes et basses sur volet roulant${widthTxt ? ' grande largeur' + widthTxt : ''}, contrôle du bon alignement du tablier dans les coulisses et essais complets de montée et descente sans forçage.`,
+            hrs, 'h', 60.00, defaultTva));
+        } else {
+          lines.push(makeLine('VOLETS', "Main-d'œuvre", 'service',
+            `Réparation volet roulant${vBrandTxt}${widthTxt}, tablier et réglages fins de course`,
+            `Ouverture du caisson, contrôle de l'axe d'enroulement, remise en coulisses du tablier et réglage précis des fins de course haute et basse.`,
+            1.5, 'h', 60.00, defaultTva));
+          if (supplyMode === 'artisan_detail') {
+            lines.push(makeLine('VOLETS', "Fourniture et pose", 'material', "Kit pièces détachées volet roulant (attaches tablier / treuil / visserie)",
+              "Fourniture et pose des pièces nécessaires à la remise en service (verrous d'attache tablier, treuil ou sortie de caisson et visserie inox).", 1, 'f', 78.00, defaultTva, 65.00, 20));
+          }
         }
+      }
+
+      if (info.isElec) {
+        lines.push(makeLine('CHANTIER', "Main-d'œuvre", 'service', "Intervention petit appareillage électrique / luminaires",
+          "Mise hors tension du circuit, dépose de l'ancien appareillage, pose et raccordement conforme du nouvel équipement et tests de fonctionnement.", 1, 'h', 60.00, defaultTva));
+      }
+
+      if (info.isMontage) {
+        lines.push(makeLine('CHANTIER', "Main-d'œuvre", 'service', "Montage, pose et fixation murale soignée",
+          "Traçage au niveau laser, perçage avec chevilles adaptées au support, montage/fixation sécurisée et réglages de finition.", 1.5, 'h', 60.00, defaultTva));
       }
 
       if (lines.filter(l => l.chapter !== 'DÉPLACEMENT').length === 0) {
@@ -1675,179 +1802,185 @@
           rawText, 2, 'h', 60.00, defaultTva));
       }
 
-      if (supplyMode === 'artisan_custom' && customBuyPrice > 0) {
-        const sellPrice = round2(customBuyPrice * 1.20);
-        lines.push(makeLine('CHANTIER', "Fourniture et pose", 'material', "Fourniture du matériel et accessoires de pose (marge +20%)",
-          "Approvisionnement complet des équipements, pièces de raccordement et quincaillerie nécessaires à l'exécution conforme du chantier.", 1, 'f', sellPrice, defaultTva, customBuyPrice, 20));
-      }
+      const isLongJob = lines.reduce((acc, l) => acc + (l.unit === 'h' ? l.qty : (l.unit === 'm²' ? l.qty * 0.25 : 0.5)), 0) >= 4;
+      lines.push(makeLine('CHANTIER', "Préparation & protection", 'service',
+        isLongJob ? "Forfait Protection des sols & Nettoyage fin de chantier" : "Forfait Protection & Nettoyage de fin d'intervention",
+        "Bâchage de protection des zones de passage, aspiration fine et nettoyage complet de l'espace d'intervention.",
+        1, 'f', isLongJob ? 60.00 : 35.00, defaultTva));
 
-      const estServiceTotal = lines.filter(l => l.kind === 'service').reduce((s, l) => s + l.qty * l.pu, 0);
-      const protPrice = estServiceTotal > 180 ? 60.00 : 35.00;
-      lines.push(makeLine('CHANTIER', "Préparation & protection", 'service', "Forfait Protection des sols & Nettoyage fin de chantier",
-        "Bâchage de protection des zones de passage, aspiration fine et nettoyage complet de l'espace d'intervention.", 1, 'f', protPrice, defaultTva));
-
-      if (wasteChoice === 'incluse') {
+      if (includeDepose || info.isPlomberie || /(déchet|gravat|évacuation)/i.test(lower)) {
         lines.push(makeLine('CHANTIER', "Déplacement & logistique", 'service', "Évacuation des déchets en déchetterie professionnelle",
           "Tri, chargement, transport et dépôt en déchetterie professionnelle agréée.", 1, 'f', 45.00, defaultTva));
       }
 
-      if (/meuble lourd/i.test(lower)) {
-        const opt = makeLine('CHANTIER', "Main-d'œuvre", 'service', "Option : Déplacement de meubles lourds dans la pièce",
-          "Manutention spécifique et remise en place après intervention (option facultative par pièce, non incluse dans les totaux).", 1, 'f', 80.00, defaultTva);
-        opt.isOption = true;
-        lines.push(opt);
-      }
+      const name = document.getElementById('s1-name').value.trim() || 'Client';
+      const street = document.getElementById('s1-street').value.trim();
+      const city = document.getElementById('s1-city').value.trim();
+      const address = [street, city].filter(Boolean).join(', ');
 
-      if (distanceFee === 0) {
-        const currentServiceTotal = lines.filter(l => l.kind === 'service' && !l.isOption).reduce((s, l) => s + l.qty * l.pu, 0);
-        const autoGiftArrival = currentServiceTotal > 400;
-        lines.unshift(makeLine('DÉPLACEMENT', "Déplacement & logistique", 'service',
-          "Forfait Arrivée – Zone 1 (≤ 20 km de Kembs)",
-          autoGiftArrival
-            ? "Déplacement aller-retour et diagnostic initial sur site (offerts dans le cadre de ce chantier)."
-            : "Déplacement aller-retour, prise en charge et diagnostic initial sur site (60 € TTC).",
-          1, 'f', 50.00, defaultTva, 0, 0, autoGiftArrival));
-      }
-
-      const today = todayLocal();
-      const valid = new Date(); valid.setDate(valid.getDate() + 30);
-      const validStr = `${valid.getFullYear()}-${String(valid.getMonth() + 1).padStart(2, '0')}-${String(valid.getDate()).padStart(2, '0')}`;
-
-      const cName = document.getElementById('s1-name').value.trim();
-      const cAddr = [document.getElementById('s1-street').value.trim(), document.getElementById('s1-city').value.trim()].filter(Boolean).join(', ');
-      const cPhone = document.getElementById('s1-phone').value.trim();
-      const cEmail = document.getElementById('s1-email').value.trim();
-      const cType = document.getElementById('s1-type').value || 'B2C';
-
-      const newDoc = {
-        id: 'doc_' + Date.now(),
-        type: 'DEVIS',
-        number: getNextDocNumber('DEVIS'),
-        date: today,
-        validUntil: validStr,
-        startDate: '',
-        status: 'Brouillon',
-        locked: false,
-        originRef: '',
-        clientType: cType,
-        clientName: cName,
-        clientAddress: cAddr,
-        clientPhone: cPhone,
-        clientEmail: cEmail,
-        clientSiret: '',
-        clientPo: '',
-        siteAddress: cAddr,
-        siteZone: zoneLabel,
+      createNewDocumentObject({
+        clientName: name,
+        clientAddress: address,
+        clientPhone: document.getElementById('s1-phone').value.trim(),
+        clientEmail: document.getElementById('s1-email').value.trim(),
+        clientType: document.getElementById('s1-type').value || 'B2C',
         subject: buildCleanSubject(info, rawText),
-        wasteClause: wasteChoice,
-        difficultyPct: 0,
-        saturdayMajoration: false,
-        signatureDataUrl: '',
         lines
-      };
-
-      documents.unshift(newDoc);
-      persistDocuments();
-      loadDocumentById(newDoc.id);
-      goToStep(3);
-      showToast("✨ Devis détaillé prêt ! Vérifie les lots ou fais signer le client.");
+      });
     }
 
     function buildCleanSubject(info, rawText) {
-      if (info.isParquet) return "Dépose, fourniture et pose de revêtement de sol stratifié et plinthes";
-      if (info.isPlomberie) return "Intervention de plomberie, raccordement et pose d'équipements sanitaires";
-      if (info.isSerrurerie) return "Intervention de serrurerie et remplacement d'organes de fermeture";
-      if (info.isVolet) return "Réparation, réglage et remise en service de volet roulant";
-      return rawText.slice(0, 75) + (rawText.length > 75 ? '...' : '');
+      const parts = [];
+      if (info.isParquet) parts.push("Pose de revêtement de sol stratifié et plinthes");
+      if (info.isPlomberie) {
+        if (info.isMitigeurCuisine) {
+          parts.push(`Remplacement mitigeur cuisine${info.hasDouchette ? ' à douchette' : ''}${info.plombBrand ? ' (' + info.plombBrand + ')' : ''}`);
+        } else {
+          parts.push("Intervention de plomberie et pose d'équipements sanitaires");
+        }
+      }
+      if (info.isSerrurerie) {
+        if (info.isSmartLock) {
+          parts.push(`Installation serrure connectée${info.lockBrand ? ' ' + info.lockBrand : ''}${info.hasFacial ? ' à reconnaissance faciale' : ''}`);
+        } else {
+          parts.push("Intervention de serrurerie et remplacement d'organes de fermeture");
+        }
+      }
+      if (info.isVolet) {
+        const w = info.voletWidth > 0 ? ` ${info.voletWidth} m` : '';
+        parts.push(info.isVoletReglage && !info.isVoletPanne
+          ? `Réglage fins de course volet roulant${w}`
+          : `Réparation et réglage volet roulant${w}`);
+      }
+      if (info.isElec) parts.push("Pose d'appareillage électrique / luminaires");
+      if (info.isMontage) parts.push("Montage et fixation d'équipements");
+
+      if (parts.length > 0) return parts.join(' • ');
+      return rawText.slice(0, 85) + (rawText.length > 85 ? '...' : '');
     }
 
     function skipToEmptyDevis() {
-      const today = todayLocal();
-      const valid = new Date(); valid.setDate(valid.getDate() + 30);
-      const validStr = `${valid.getFullYear()}-${String(valid.getMonth() + 1).padStart(2, '0')}-${String(valid.getDate()).padStart(2, '0')}`;
-      const cAddr = [document.getElementById('s1-street').value.trim(), document.getElementById('s1-city').value.trim()].filter(Boolean).join(', ');
-      const newDoc = {
-        id: 'doc_' + Date.now(),
-        type: 'DEVIS',
-        number: getNextDocNumber('DEVIS'),
-        date: today,
-        validUntil: validStr,
-        startDate: '',
-        status: 'Brouillon',
-        locked: false,
-        originRef: '',
-        clientType: document.getElementById('s1-type').value || 'B2C',
-        clientName: document.getElementById('s1-name').value.trim(),
-        clientAddress: cAddr,
+      const name = document.getElementById('s1-name').value.trim() || 'Client';
+      const street = document.getElementById('s1-street').value.trim();
+      const city = document.getElementById('s1-city').value.trim();
+      createNewDocumentObject({
+        clientName: name,
+        clientAddress: [street, city].filter(Boolean).join(', '),
         clientPhone: document.getElementById('s1-phone').value.trim(),
         clientEmail: document.getElementById('s1-email').value.trim(),
+        clientType: document.getElementById('s1-type').value || 'B2C',
+        subject: 'Travaux de rénovation et multiservices à domicile',
+        lines: []
+      });
+    }
+
+    // =========================================================================
+    // 6. GESTION DOCUMENTS, NUMÉROTATION, RENDU A4 HIÉRARCHIQUE (1 / 1.1 / 1.1.1)
+    // =========================================================================
+    function generateNextNumber(type) {
+      const year = new Date().getFullYear();
+      const prefix = type === 'DEVIS' ? `D${year}` : (type === 'AVOIR' ? `AV${year}` : `F${year}`);
+      let maxSeq = 0;
+      documents.forEach(d => {
+        if (d.number && d.number.startsWith(prefix)) {
+          const n = parseInt(d.number.slice(prefix.length), 10);
+          if (!isNaN(n) && n > maxSeq) maxSeq = n;
+        }
+      });
+      return prefix + String(maxSeq + 1).padStart(3, '0');
+    }
+
+    function createNewDocumentObject({ clientName, clientAddress, clientPhone, clientEmail, clientType, subject, lines }) {
+      const today = todayLocal();
+      const vDate = new Date();
+      vDate.setDate(vDate.getDate() + 30);
+      const validUntil = `${vDate.getFullYear()}-${String(vDate.getMonth() + 1).padStart(2, '0')}-${String(vDate.getDate()).padStart(2, '0')}`;
+
+      currentDoc = {
+        id: 'DOC-' + Date.now(),
+        type: 'DEVIS',
+        status: 'Brouillon',
+        locked: false,
+        number: generateNextNumber('DEVIS'),
+        date: today,
+        validUntil,
+        startDate: '',
+        originRef: '',
+        depositDeductedTtc: 0,
+        clientType: clientType || 'B2C',
+        clientName: clientName || '',
+        clientAddress: clientAddress || '',
+        clientPhone: clientPhone || '',
+        clientEmail: clientEmail || '',
         clientSiret: '',
         clientPo: '',
-        siteAddress: cAddr,
+        siteAddress: clientAddress || '',
         siteZone: 'Local (≤ 20 km Kembs)',
-        subject: 'Travaux et prestations multiservices à domicile',
-        wasteClause: 'client',
+        subject: subject || '',
         difficultyPct: 0,
         saturdayMajoration: false,
         signatureDataUrl: '',
-        lines: [
-          makeLine('DÉPLACEMENT', 'Déplacement & logistique', 'service', 'Forfait Arrivée – Zone 1 (≤ 20 km de Kembs)', 'Déplacement aller-retour, prise en charge et diagnostic initial sur site.', 1, 'f', 50.00, 10),
-          makeLine('CHANTIER', "Main-d'œuvre", 'service', "Heure de main-d'œuvre qualifiée", 'Intervention multiservices soignée.', 1, 'h', 60.00, 10)
-        ]
+        lines: lines || []
       };
-      documents.unshift(newDoc);
+
+      documents.unshift(currentDoc);
+      upsertClientRecord({
+        name: currentDoc.clientName,
+        address: currentDoc.clientAddress,
+        phone: currentDoc.clientPhone,
+        email: currentDoc.clientEmail,
+        clientType: currentDoc.clientType
+      });
       persistDocuments();
-      loadDocumentById(newDoc.id);
+      loadDocumentIntoEditor(currentDoc);
       goToStep(3);
     }
 
-    function getNextDocNumber(type) {
-      const prefix = type === 'DEVIS' ? 'D' : type === 'AVOIR' ? 'AV' : 'F';
-      const year = String(Math.max(new Date().getFullYear(), 2027));
-      const existing = documents.filter(d => d.type === type && d.number && d.number.startsWith(prefix + year));
-      let maxSeq = 0;
-      existing.forEach(d => {
-        const numPart = parseInt(d.number.replace(prefix + year, ''), 10);
-        if (!isNaN(numPart) && numPart > maxSeq) maxSeq = numPart;
-      });
-      return `${prefix}${year}${String(maxSeq + 1).padStart(3, '0')}`;
+    function loadDocumentById(id) {
+      const found = documents.find(d => d.id === id);
+      if (!found) return;
+      currentDoc = found;
+      loadDocumentIntoEditor(currentDoc);
+      closeDocsModal();
+      closeClientsModal();
+      goToStep(3);
     }
 
-    // =========================================================================
-    // 6. RENDU DU DOCUMENT A4 HIÉRARCHIQUE (1 / 1.1 / 1.1.1) & TOTAUX
-    // =========================================================================
-    function loadDocumentById(id) {
-      const doc = documents.find(d => d.id === id);
-      if (!doc) return;
-      currentDoc = doc;
+    function loadDocumentIntoEditor(doc) {
+      const isDevis = doc.type === 'DEVIS';
+      const isFacture = doc.type === 'FACTURE' || doc.type === 'FACTURE_ACOMPTE';
+      const isAvoir = doc.type === 'AVOIR';
 
-      document.getElementById('doc-badge-type').textContent = doc.type;
-      document.getElementById('doc-type-label').textContent = doc.type;
+      document.getElementById('doc-badge-type').textContent = isDevis ? 'DEVIS' : (doc.type === 'FACTURE_ACOMPTE' ? "FACTURE D'ACOMPTE" : (isAvoir ? 'AVOIR' : 'FACTURE'));
+      document.getElementById('doc-type-label').textContent = isDevis ? 'DEVIS' : (doc.type === 'FACTURE_ACOMPTE' ? "FACTURE D'ACOMPTE" : (isAvoir ? 'FACTURE D’AVOIR' : 'FACTURE'));
       document.getElementById('doc-status-select').value = doc.status || 'Brouillon';
-      document.getElementById('doc-number').value = doc.number || '';
-      document.getElementById('doc-date').value = doc.date || '';
+      document.getElementById('lock-indicator').classList.toggle('hidden', !doc.locked);
+
+      document.getElementById('btn-convert-deposit').classList.toggle('hidden', !isDevis);
+      document.getElementById('btn-convert-invoice').classList.toggle('hidden', !isDevis);
+      document.getElementById('btn-create-credit').classList.toggle('hidden', !isFacture);
+      document.getElementById('doc-validity-row').classList.toggle('hidden', !isDevis);
+      document.getElementById('signature-block').classList.toggle('hidden', !isDevis);
+
+      const startLabel = document.getElementById('doc-start-label');
+      if (startLabel) startLabel.textContent = isDevis ? 'Début estimé des travaux :' : 'Date de réalisation :';
+
+      const originRow = document.getElementById('doc-origin-ref-row');
+      if (doc.originRef) {
+        originRow.classList.remove('hidden');
+        document.getElementById('doc-origin-ref').textContent = doc.originRef;
+      } else {
+        originRow.classList.add('hidden');
+      }
+
+      document.getElementById('doc-number').value = doc.number;
+      document.getElementById('doc-date').value = doc.date;
       document.getElementById('doc-valid-until').value = doc.validUntil || '';
       document.getElementById('doc-start').value = doc.startDate || '';
       syncStartDateClass();
-      document.getElementById('doc-start-label').textContent =
-        doc.type === 'DEVIS' ? 'Début estimé des travaux :' : 'Date de réalisation des travaux :';
-
-      const isDevis = doc.type === 'DEVIS';
-      document.getElementById('doc-validity-row').classList.toggle('hidden', !isDevis);
-      document.getElementById('btn-convert-deposit').classList.toggle('hidden', !isDevis);
-      document.getElementById('btn-convert-invoice').classList.toggle('hidden', !isDevis);
-      document.getElementById('btn-create-credit').classList.toggle('hidden', doc.type !== 'FACTURE');
-      document.getElementById('signature-block').style.display = isDevis ? '' : 'none';
-
-      if (doc.originRef) {
-        document.getElementById('doc-origin-ref-row').classList.remove('hidden');
-        document.getElementById('doc-origin-ref').textContent = doc.originRef;
-      } else {
-        document.getElementById('doc-origin-ref-row').classList.add('hidden');
-      }
+      syncFrenchDates();
 
       document.getElementById('client-type').value = doc.clientType || 'B2C';
-      toggleB2BFields(false);
       document.getElementById('client-name').value = doc.clientName || '';
       document.getElementById('client-address').value = doc.clientAddress || '';
       document.getElementById('client-phone').value = doc.clientPhone || '';
@@ -1858,29 +1991,24 @@
       document.getElementById('site-zone').value = doc.siteZone || 'Local (≤ 20 km Kembs)';
       document.getElementById('doc-subject').value = doc.subject || '';
 
-      ['client-address', 'site-address', 'doc-subject'].forEach(elId => autoGrow(document.getElementById(elId)));
-
       document.getElementById('ck-difficulty-slider').value = doc.difficultyPct || 0;
-      document.getElementById('ck-difficulty-val').textContent = `${doc.difficultyPct || 0}%`;
-      document.getElementById('ck-saturday-toggle').checked = Boolean(doc.saturdayMajoration);
-      document.getElementById('lock-indicator').classList.toggle('hidden', !doc.locked);
+      document.getElementById('ck-difficulty-val').textContent = (doc.difficultyPct || 0) + '%';
+      document.getElementById('ck-saturday-toggle').checked = !!doc.saturdayMajoration;
 
-      loadSignatureOnCanvas(doc.signatureDataUrl);
+      toggleB2BFields(false);
       updateFooter();
-      renderDocument();
-      applyLockUI();
-    }
+      renderDocumentLines();
+      restoreSignatureOnCanvas(doc.signatureDataUrl);
 
-    function applyLockUI() {
-      const locked = Boolean(currentDoc && currentDoc.locked);
-      document.querySelectorAll('#a4-document input, #a4-document textarea, #a4-document select')
-        .forEach(el => { el.disabled = locked; });
-      document.getElementById('signature-pad').style.pointerEvents = locked ? 'none' : 'auto';
+      const lockableIds = ['doc-number', 'doc-date', 'doc-valid-until', 'doc-start', 'client-type', 'client-name', 'client-address', 'client-phone', 'client-email', 'client-siret', 'client-po', 'site-address', 'site-zone', 'doc-subject'];
+      lockableIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !!doc.locked;
+      });
     }
 
     function saveCurrentDoc() {
       if (!currentDoc) return;
-      if (currentDoc.locked) { persistDocuments(); return; }
       currentDoc.number = document.getElementById('doc-number').value.trim();
       currentDoc.date = document.getElementById('doc-date').value;
       currentDoc.validUntil = document.getElementById('doc-valid-until').value;
@@ -1906,13 +2034,12 @@
       persistDocuments();
     }
 
-    function toggleB2BFields(shouldRecalc = true) {
+    function toggleB2BFields(shouldSave = true) {
       const isB2B = document.getElementById('client-type').value === 'B2B';
       document.getElementById('b2b-extra-fields').classList.toggle('hidden', !isB2B);
-      if (shouldRecalc && currentDoc) {
-        saveCurrentDoc();
-        recalculateFinancials();
-      }
+      if (currentDoc) currentDoc.clientType = isB2B ? 'B2B' : 'B2C';
+      recalculateTotals();
+      if (shouldSave) saveCurrentDoc();
     }
 
     function copyClientAddressToSite() {
@@ -1921,349 +2048,365 @@
       siteEl.value = document.getElementById('client-address').value;
       autoGrow(siteEl);
       saveCurrentDoc();
-      showToast("📋 Adresse chantier mise à jour");
+      showToast("📍 Adresse chantier synchronisée avec l'adresse client");
     }
 
-    function renderDocument() {
-      if (!currentDoc) return;
-      const tbody = document.getElementById('doc-lines-tbody');
-      tbody.innerHTML = '';
+    function getEffectiveLinePu(line) {
+      if (line.isGifted) return 0;
+      let pu = Number(line.pu) || 0;
+      if (currentDoc && isLabourLine(line)) {
+        const diff = Number(currentDoc.difficultyPct) || 0;
+        const sat = currentDoc.saturdayMajoration ? 25 : 0;
+        pu = pu * (1 + (diff + sat) / 100);
+      }
+      return round2(pu);
+    }
 
-      if (!currentDoc.lines || currentDoc.lines.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-gray-400 italic">Aucune ligne pour le moment. Utilise « + Ajouter depuis le catalogue » ou « + Ajouter une ligne libre ».</td></tr>`;
-        recalculateFinancials();
+    // Rendu hiérarchique 3 niveaux : 1. LOT -> 1.1 Sous-lot -> 1.1.1 Ligne détaillée
+    function renderDocumentLines() {
+      const tbody = document.getElementById('doc-lines-tbody');
+      if (!currentDoc || currentDoc.lines.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-gray-400 italic">Aucune ligne pour le moment. Clique sur "+ Ajouter depuis le catalogue" ou "+ Ajouter une ligne libre".</td></tr>`;
+        recalculateTotals();
         return;
       }
 
+      const chapterOrder = ['DÉPLACEMENT', 'PLOMBERIE', 'SOLS', 'SERRURERIE', 'VOLETS', 'CHANTIER', 'ABONNEMENTS', 'DÉDUCTION ACOMPTE'];
+      const sorted = [...currentDoc.lines].sort((a, b) => {
+        const ia = chapterOrder.indexOf(a.chapter);
+        const ib = chapterOrder.indexOf(b.chapter);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
+      currentDoc.lines = sorted;
+
+      // Construction de l'arbre Chapitre -> Sous-chapitre -> Lignes
       const chapters = [];
       const chapMap = {};
-      currentDoc.lines.forEach(line => {
-        const chapKey = line.chapter || 'CHANTIER';
-        const subKey = line.subchapter || (line.kind === 'material' ? 'Fourniture et pose' : "Main-d'œuvre");
-        if (!chapMap[chapKey]) {
-          chapMap[chapKey] = { name: chapKey, totalHt: 0, subs: [], subMap: {} };
-          chapters.push(chapMap[chapKey]);
+      sorted.forEach(line => {
+        const chName = line.chapter || 'CHANTIER';
+        const subName = line.subchapter || (line.kind === 'material' ? 'Fourniture et pose' : "Main-d'œuvre");
+        if (!chapMap[chName]) {
+          chapMap[chName] = { name: chName, totalHt: 0, subs: [], subMap: {} };
+          chapters.push(chapMap[chName]);
         }
-        const chapObj = chapMap[chapKey];
-        if (!chapObj.subMap[subKey]) {
-          chapObj.subMap[subKey] = { name: subKey, totalHt: 0, lines: [] };
-          chapObj.subs.push(chapObj.subMap[subKey]);
+        const chObj = chapMap[chName];
+        if (!chObj.subMap[subName]) {
+          chObj.subMap[subName] = { name: subName, totalHt: 0, items: [] };
+          chObj.subs.push(chObj.subMap[subName]);
         }
-        const subObj = chapObj.subMap[subKey];
-        const lineHt = (line.isOption || line.isGifted) ? 0 : round2(line.qty * line.pu);
-        chapObj.totalHt = round2(chapObj.totalHt + lineHt);
-        subObj.totalHt = round2(subObj.totalHt + lineHt);
-        subObj.lines.push(line);
+        const subObj = chObj.subMap[subName];
+        const effPu = getEffectiveLinePu(line);
+        const lineHt = line.isGifted ? 0 : round2((Number(line.qty) || 0) * effPu);
+        if (!line.isOption) {
+          chObj.totalHt = round2(chObj.totalHt + lineHt);
+          subObj.totalHt = round2(subObj.totalHt + lineHt);
+        }
+        subObj.items.push({ line, effPu, lineHt });
       });
 
-      chapters.forEach((chap, cIdx) => {
-        const chapNum = `${cIdx + 1}`;
-        tbody.innerHTML += `
-          <tr class="bg-sage-100 border-y border-sage-300">
-            <td class="py-2 px-2 font-black text-sage-900 text-xs">${chapNum}</td>
-            <td colspan="4" class="py-2 px-2.5 font-black text-sage-900 text-xs uppercase tracking-wider">${escapeHtml(chap.name)}</td>
-            <td class="py-2 px-2.5 text-right font-black text-sage-900 text-xs whitespace-nowrap">${formatEuro(chap.totalHt)}</td>
+      let html = '';
+      chapters.forEach((ch, cIdx) => {
+        const cNum = `${cIdx + 1}`;
+        // Niveau 1 : Grand Lot (ex: 1 PLOMBERIE)
+        html += `
+          <tr class="bg-sage-100/95 border-t-2 border-sage-400">
+            <td class="py-2 px-2 font-black text-sage-900 text-xs">${cNum}</td>
+            <td colspan="4" class="py-2 px-2.5 font-black text-sage-900 text-xs uppercase tracking-wider">${escapeHtml(ch.name)}</td>
+            <td class="py-2 px-2.5 text-right font-black text-sage-900 text-xs whitespace-nowrap">${formatEuro(ch.totalHt)}</td>
             <td class="no-print"></td>
           </tr>`;
 
-        chap.subs.forEach((sub, sIdx) => {
-          const subNum = `${chapNum}.${sIdx + 1}`;
-          tbody.innerHTML += `
-            <tr class="bg-sage-50/90 border-b border-sage-200">
-              <td class="py-1.5 px-2 font-extrabold text-sage-700 text-[11px]">${subNum}</td>
-              <td colspan="4" class="py-1.5 px-2.5 font-extrabold text-sage-800 text-[11px] italic">${escapeHtml(sub.name)}</td>
+        ch.subs.forEach((sub, sIdx) => {
+          const sNum = `${cNum}.${sIdx + 1}`;
+          // Niveau 2 : Sous-chapitre (ex: 1.1 Main-d'œuvre / 1.2 Fourniture et pose)
+          html += `
+            <tr class="bg-sage-50/90 border-t border-sage-200">
+              <td class="py-1.5 px-2 font-extrabold text-sage-700 text-[11px]">${sNum}</td>
+              <td colspan="4" class="py-1.5 px-2.5 font-extrabold text-sage-800 text-[11px] uppercase tracking-wide">${escapeHtml(sub.name)}</td>
               <td class="py-1.5 px-2.5 text-right font-extrabold text-sage-800 text-[11px] whitespace-nowrap">${formatEuro(sub.totalHt)}</td>
               <td class="no-print"></td>
             </tr>`;
 
-          sub.lines.forEach((line, lIdx) => {
-            const lineNum = `${subNum}.${lIdx + 1}`;
-            const rawHt = round2(line.qty * line.pu);
-            const isGifted = Boolean(line.isGifted);
-            const rowClass = line.isOption ? 'bg-amber-50/40' : isGifted ? 'bg-emerald-50/40' : 'hover:bg-gray-50/70';
+          sub.items.forEach(({ line, effPu, lineHt }, iIdx) => {
+            const iNum = `${sNum}.${iIdx + 1}`;
+            const optBadge = line.isOption ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase">Option facultative</span>` : '';
+            const giftBadge = line.isGifted ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase">🎁 Offert (val. ${formatEuro((Number(line.qty) || 1) * (Number(line.pu) || 0))})</span>` : '';
+            const priceCell = line.isGifted
+              ? `<span class="line-through text-gray-400 text-[10px] block">${formatEuro(line.pu)}</span><span class="font-extrabold text-emerald-700">0,00 €</span>`
+              : formatEuro(effPu);
+            const totalCell = line.isGifted
+              ? `<span class="font-black text-emerald-700">OFFERT</span>`
+              : formatEuro(lineHt);
 
-            const puHtml = isGifted
-              ? `<div class="line-through text-gray-400 text-[10px]">${formatEuro(line.pu)}</div><div class="text-emerald-700 font-black">0,00 €</div>`
-              : formatEuro(line.pu);
-
-            const totalHtml = line.isOption
-              ? `<span class="text-amber-700 text-[10px] font-bold">Option<br>${formatEuro(rawHt)}</span>`
-              : isGifted
-                ? `<div class="line-through text-gray-400 text-[10px]">${formatEuro(rawHt)}</div><span class="inline-block px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-black text-[10px]">0,00 € OFFERT</span>`
-                : formatEuro(rawHt);
-
-            const giftBtn = (!currentDoc.locked && line.kind === 'service' && !line.isOption)
-              ? `<button onclick="toggleLineGift('${line.id}')" class="p-1 rounded ${isGifted ? 'bg-emerald-100 text-emerald-700' : 'text-gray-400 hover:text-emerald-600'}" title="${isGifted ? 'Retirer le cadeau' : 'Offrir cette prestation'}">🎁</button>`
-              : '';
-
-            const editBtns = currentDoc.locked ? '' : `
-              <div class="flex items-center justify-end gap-0.5">
-                ${giftBtn}
-                <button onclick="openLineModal('${line.id}')" class="p-1 text-gray-400 hover:text-sage-700" title="Modifier">✏️</button>
-                <button onclick="deleteLine('${line.id}')" class="p-1 text-gray-400 hover:text-red-600" title="Supprimer">🗑️</button>
-              </div>`;
-
-            tbody.innerHTML += `
-              <tr class="${rowClass} align-top avoid-break">
-                <td class="py-2.5 px-2 font-bold text-gray-500 text-[11px] whitespace-nowrap">${lineNum}</td>
+            html += `
+              <tr class="hover:bg-gray-50/80 align-top ${line.isOption ? 'bg-amber-50/30' : ''} ${line.isGifted ? 'bg-emerald-50/30' : ''}">
+                <td class="py-2.5 px-2 font-bold text-gray-500 text-[11px]">${iNum}</td>
                 <td class="py-2.5 px-2.5">
-                  <div class="font-bold text-gray-900 flex flex-wrap items-center gap-1.5">
-                    <span>${escapeHtml(line.title)}</span>
-                    ${line.isOption ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-black uppercase">Option</span>' : ''}
-                    ${isGifted ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-black uppercase">Offert</span>' : ''}
-                  </div>
-                  ${line.desc ? `<p class="text-[11px] text-gray-600 mt-0.5 leading-snug whitespace-pre-line">${escapeHtml(line.desc)}</p>` : ''}
+                  <div class="font-bold text-gray-900 leading-snug">${escapeHtml(line.title)}${optBadge}${giftBadge}</div>
+                  ${line.desc ? `<div class="text-[11px] text-gray-600 mt-0.5 leading-relaxed">${escapeHtml(line.desc)}</div>` : ''}
                 </td>
-                <td class="py-2.5 px-2 text-right font-semibold text-gray-800 whitespace-nowrap">${line.qty} ${escapeHtml(line.unit)}</td>
-                <td class="py-2.5 px-2 text-right font-semibold text-gray-800 whitespace-nowrap">${puHtml}</td>
-                <td class="py-2.5 px-2 text-right text-gray-600 whitespace-nowrap">${line.tva}%</td>
-                <td class="py-2.5 px-2.5 text-right font-extrabold text-gray-900 whitespace-nowrap">${totalHtml}</td>
-                <td class="no-print py-2 px-1 text-center whitespace-nowrap">${editBtns}</td>
+                <td class="py-2.5 px-2 text-right font-semibold whitespace-nowrap">${line.qty} ${escapeHtml(line.unit)}</td>
+                <td class="py-2.5 px-2 text-right font-semibold whitespace-nowrap">${priceCell}</td>
+                <td class="py-2.5 px-2 text-right text-gray-600">${line.tva}%</td>
+                <td class="py-2.5 px-2.5 text-right font-extrabold text-gray-900 whitespace-nowrap">${totalCell}</td>
+                <td class="no-print py-2.5 px-1 text-center whitespace-nowrap">
+                  ${currentDoc.locked ? '<span class="text-gray-300">🔒</span>' : `
+                    <button onclick="openLineModal('${line.id}')" class="p-1 text-sage-700 hover:bg-sage-100 rounded" title="Modifier">✏️</button>
+                    <button onclick="deleteLine('${line.id}')" class="p-1 text-red-600 hover:bg-red-50 rounded" title="Supprimer">🗑️</button>
+                  `}
+                </td>
               </tr>`;
           });
         });
       });
 
-      recalculateFinancials();
+      tbody.innerHTML = html;
+      recalculateTotals();
     }
 
     function computeDocTotals(doc) {
-      let totalHt = 0, totalGiftedHt = 0, totalOptionsHt = 0, totalBuyCost = 0, totalLabourHours = 0;
-      const vatMap = {};
-      (doc.lines || []).forEach(l => {
-        const rawHt = round2(l.qty * l.pu);
-        if (l.isOption) { totalOptionsHt = round2(totalOptionsHt + rawHt); return; }
-        if (l.isGifted) { totalGiftedHt = round2(totalGiftedHt + rawHt); return; }
-        totalHt = round2(totalHt + rawHt);
-        const rate = Number.isFinite(Number(l.tva)) ? Number(l.tva) : 10;
-        if (!vatMap[rate]) vatMap[rate] = { base: 0, tax: 0 };
-        vatMap[rate].base = round2(vatMap[rate].base + rawHt);
-        if (l.kind === 'material') totalBuyCost = round2(totalBuyCost + l.qty * (Number(l.buyPrice) || 0));
-        if (l.kind === 'service' && l.unit === 'h') totalLabourHours += Number(l.qty) || 0;
+      let totalHt = 0, optionsHt = 0, giftedHt = 0, buyCostHt = 0, totalHours = 0;
+      const vatBuckets = {};
+
+      (doc.lines || []).forEach(line => {
+        const qty = Number(line.qty) || 0;
+        const origPu = Number(line.pu) || 0;
+
+        if (line.isGifted) {
+          if (!line.isOption) giftedHt = round2(giftedHt + qty * origPu);
+          return;
+        }
+
+        let pu = origPu;
+        if (isLabourLine(line)) {
+          const diff = Number(doc.difficultyPct) || 0;
+          const sat = doc.saturdayMajoration ? 25 : 0;
+          pu = round2(pu * (1 + (diff + sat) / 100));
+        }
+
+        const lineHt = round2(qty * pu);
+        if (line.isOption) {
+          optionsHt = round2(optionsHt + lineHt);
+        } else {
+          totalHt = round2(totalHt + lineHt);
+          const rate = Number(line.tva) || 10;
+          vatBuckets[rate] = round2((vatBuckets[rate] || 0) + lineHt);
+          if (line.kind === 'material') buyCostHt = round2(buyCostHt + qty * (Number(line.buyPrice) || 0));
+          if (line.unit === 'h') totalHours += qty;
+        }
       });
+
       let totalVat = 0;
-      Object.keys(vatMap).forEach(rateStr => {
-        const r = Number(rateStr);
-        vatMap[rateStr].tax = round2(vatMap[rateStr].base * (r / 100));
-        totalVat = round2(totalVat + vatMap[rateStr].tax);
+      const vatLines = [];
+      Object.keys(vatBuckets).sort().forEach(rateStr => {
+        const rate = Number(rateStr);
+        const base = round2(vatBuckets[rate]);
+        const vatAmt = round2(base * (rate / 100));
+        totalVat = round2(totalVat + vatAmt);
+        vatLines.push({ rate, base, vatAmt });
       });
-      return { totalHt, totalGiftedHt, totalOptionsHt, totalBuyCost, totalLabourHours, vatMap, totalVat, totalTtc: round2(totalHt + totalVat) };
+
+      const totalTtc = round2(totalHt + totalVat);
+      return { totalHt, optionsHt, giftedHt, buyCostHt, totalHours, vatLines, totalVat, totalTtc };
     }
 
-    function recalculateFinancials() {
+    function recalculateTotals() {
       if (!currentDoc) return;
-      const { totalHt, totalGiftedHt, totalOptionsHt, totalBuyCost, totalLabourHours, vatMap, totalTtc } = computeDocTotals(currentDoc);
+      const calc = computeDocTotals(currentDoc);
 
-      const giftedRow = document.getElementById('gifted-summary-row');
-      if (totalGiftedHt > 0) {
-        giftedRow.classList.remove('hidden');
-        document.getElementById('tot-gifted-ht').textContent = `- ${formatEuro(totalGiftedHt)} HT`;
+      document.getElementById('tot-ht').textContent = formatEuro(calc.totalHt);
+      document.getElementById('tot-ttc').textContent = formatEuro(calc.totalTtc);
+
+      const giftRow = document.getElementById('gifted-summary-row');
+      if (calc.giftedHt > 0) {
+        giftRow.classList.remove('hidden');
+        document.getElementById('tot-gifted-ht').textContent = `- ${formatEuro(calc.giftedHt)} HT`;
       } else {
-        giftedRow.classList.add('hidden');
+        giftRow.classList.add('hidden');
       }
 
-      document.getElementById('tot-ht').textContent = formatEuro(totalHt);
       const vatContainer = document.getElementById('vat-breakdown-container');
-      vatContainer.innerHTML = '';
-      Object.keys(vatMap).sort((a, b) => Number(a) - Number(b)).forEach(rateStr => {
-        vatContainer.innerHTML += `
-          <div class="flex justify-between">
-            <span>TVA ${rateStr}% (sur ${formatEuro(vatMap[rateStr].base)}) :</span>
-            <span class="font-bold text-gray-800">${formatEuro(vatMap[rateStr].tax)}</span>
-          </div>`;
-      });
-      document.getElementById('tot-ttc').textContent = formatEuro(totalTtc);
+      vatContainer.innerHTML = calc.vatLines.length === 0
+        ? `<div class="flex justify-between"><span>TVA :</span><span>0,00 €</span></div>`
+        : calc.vatLines.map(v => `<div class="flex justify-between"><span>TVA ${v.rate}% (sur ${formatEuro(v.base)}) :</span><span class="font-bold text-gray-800">${formatEuro(v.vatAmt)}</span></div>`).join('');
 
       const optBox = document.getElementById('options-summary-box');
-      if (totalOptionsHt > 0) {
+      if (calc.optionsHt > 0) {
         optBox.classList.remove('hidden');
-        document.getElementById('tot-options-ht').textContent = `${formatEuro(totalOptionsHt)} HT`;
+        document.getElementById('tot-options-ht').textContent = `${formatEuro(calc.optionsHt)} HT`;
       } else {
         optBox.classList.add('hidden');
       }
 
-      const notes = [
-        "Modes de règlement acceptés : Carte Bancaire (terminal mobile), Virement bancaire ou Espèces (chèques non acceptés)."
-      ];
-      if (currentDoc.wasteClause === 'client') {
-        notes.push("Évacuation et mise en déchetterie des anciens matériaux et emballages : à la charge du client (sauf mention contraire ci-dessus).");
-      }
-
-      const isDevis = currentDoc.type === 'DEVIS';
       const isB2B = currentDoc.clientType === 'B2B';
-      const depositBox = document.getElementById('deposit-highlight-box');
+      const isDevis = currentDoc.type === 'DEVIS';
+      const notes = ['Modes de règlement acceptés : Carte Bancaire (terminal mobile), Virement bancaire ou Espèces (chèques non acceptés).'];
 
-      if (isDevis && totalTtc > 500) {
-        const dep = round2(totalTtc * 0.30);
+      const depBox = document.getElementById('deposit-highlight-box');
+      if (isDevis && calc.totalTtc > 500) {
+        const depTtc = round2(calc.totalTtc * 0.30);
+        const soldeTtc = round2(calc.totalTtc - depTtc);
+        depBox.classList.remove('hidden');
+        document.getElementById('deposit-highlight-label').textContent = isB2B ? 'Acompte 30 % à la commande :' : 'Acompte 30 % (après 7 jours) :';
+        document.getElementById('tot-deposit-ttc').textContent = `${formatEuro(depTtc)} TTC`;
         notes.push(isB2B
-          ? `Acompte de 30 % à la signature (soit ${formatEuro(dep)} TTC), solde de 70 % à réception de facture.`
-          : `Acompte de 30 % (soit ${formatEuro(dep)} TTC), exigible à l'issue du délai légal de 7 jours suivant la signature (contrat conclu à domicile), solde de 70 % à réception de facture.`);
-        depositBox.classList.remove('hidden');
-        document.getElementById('deposit-highlight-label').textContent = isB2B ? 'Acompte 30 % à la signature :' : 'Acompte 30 % (après 7 jours) :';
-        document.getElementById('tot-deposit-ttc').textContent = `${formatEuro(dep)} TTC`;
+          ? `Acompte de 30 % (${formatEuro(depTtc)} TTC) exigible à la signature pour commande de matériel, solde de ${formatEuro(soldeTtc)} TTC à réception.`
+          : `Acompte de 30 % (${formatEuro(depTtc)} TTC), exigible à l'issue du délai légal de 7 jours suivant la signature (contrat conclu à domicile), solde de 70 % à réception de facture.`);
       } else {
-        depositBox.classList.add('hidden');
-        notes.push("Règlement comptant à réception de facture.");
+        depBox.classList.add('hidden');
+        if (isDevis) notes.push('Règlement intégral à la fin des travaux et réception du chantier.');
       }
 
       if (!isDevis) {
         notes.push(isB2B
-          ? "Pénalités de retard : taux BCE + 10 points (minimum 3 × taux d'intérêt légal) dès le lendemain de l'échéance ; indemnité forfaitaire de recouvrement : 40 €."
-          : "Retard de paiement : intérêt au taux légal après mise en demeure restée sans effet sous 15 jours ouvrés.");
+          ? "Règlement à réception de facture. Tout retard entraîne de plein droit des pénalités (taux BCE + 10 pts) ainsi que l'indemnité forfaitaire légale de 40 € pour frais de recouvrement."
+          : 'Règlement comptant à réception de facture. Tout retard de paiement est passible de pénalités au taux légal en vigueur.');
       }
-
       document.getElementById('payment-notes-list').innerHTML = notes.map(n => `<li>${n}</li>`).join('');
 
-      const urssaf = round2(totalHt * 0.23);
-      const netPocket = round2(totalHt - totalBuyCost - urssaf);
-      const estHours = Math.max(totalLabourHours, 1);
-      const realHourly = round2(netPocket / estHours);
+      const urssaf = round2(calc.totalHt * 0.23);
+      const netPocket = round2(calc.totalHt - calc.buyCostHt - urssaf);
+      const hourlyRate = calc.totalHours > 0 ? round2(netPocket / calc.totalHours) : null;
 
-      document.getElementById('ck-ca-ht').textContent = formatEuro(totalHt);
-      document.getElementById('ck-buy-cost').textContent = formatEuro(totalBuyCost);
+      document.getElementById('ck-ca-ht').textContent = formatEuro(calc.totalHt);
+      document.getElementById('ck-buy-cost').textContent = formatEuro(calc.buyCostHt);
       document.getElementById('ck-urssaf').textContent = formatEuro(urssaf);
       document.getElementById('ck-net-pocket').textContent = formatEuro(netPocket);
-      document.getElementById('mini-net-pocket').textContent = `${Math.round(netPocket)} €`;
-      document.getElementById('ck-hourly-rate').textContent = `${realHourly.toFixed(1)} €/h`;
+      document.getElementById('mini-net-pocket').textContent = formatEuro(netPocket);
+      document.getElementById('ck-hourly-rate').textContent = hourlyRate !== null ? `${hourlyRate.toFixed(2)} €/h` : 'Forfait';
     }
 
     // =========================================================================
-    // 7. GESTION LIGNES, CATALOGUE & COCKPIT
+    // 7. COCKPIT SECRET, OFFRES COMMERCIALES, CATALOGUE & MODALE LIGNE
     // =========================================================================
-    function toggleLineGift(lineId) {
-      if (!currentDoc || currentDoc.locked) return;
-      const line = currentDoc.lines.find(l => l.id === lineId);
-      if (!line || line.kind !== 'service') return;
-      line.isGifted = !line.isGifted;
-      saveCurrentDoc();
-      renderDocument();
-      showToast(line.isGifted ? `🎁 Prestation offerte (${formatEuro(line.qty * line.pu)} → 0,00 €)` : "Prestation remise en facturation");
+    function toggleCockpitDrawer() {
+      const body = document.getElementById('cockpit-drawer-body');
+      const hidden = body.classList.toggle('hidden');
+      document.getElementById('cockpit-chevron').textContent = hidden ? '▲ Ouvrir' : '▼ Réduire';
     }
 
-    function applyQuickCommercialGift(kind) {
-      if (!currentDoc || currentDoc.locked) { showToast("⚠️ Document verrouillé"); return; }
-      const defaultTva = currentDoc.lines[0] ? currentDoc.lines[0].tva : 10;
-
-      if (kind === 'arrival') {
-        const existing = currentDoc.lines.find(l => l.chapter === 'DÉPLACEMENT' && l.kind === 'service' && !/hors zone|zone 2/i.test(l.title));
-        if (existing) { existing.isGifted = true; }
-        else {
-          currentDoc.lines.unshift(makeLine('DÉPLACEMENT', 'Déplacement & logistique', 'service',
-            'Forfait Arrivée – Zone 1 (≤ 20 km de Kembs)', 'Déplacement aller-retour et diagnostic initial offerts.', 1, 'f', 50.00, defaultTva, 0, 0, true));
-        }
-        showToast("🎁 Forfait Arrivée (50,00 €) offert !");
-      } else if (kind === 'waste') {
-        const existing = currentDoc.lines.find(l => /déchetterie|déchèterie|évacuation/i.test(l.title));
-        if (existing) { existing.isGifted = true; }
-        else {
-          currentDoc.lines.push(makeLine('CHANTIER', 'Déplacement & logistique', 'service',
-            'Évacuation des déchets en déchetterie professionnelle', 'Chargement et mise en déchetterie agréée offerts.', 1, 'f', 45.00, defaultTva, 0, 0, true));
-        }
-        currentDoc.wasteClause = 'incluse';
-        showToast("🎁 Déchetterie (45,00 €) offerte !");
-      } else if (kind === 'protection') {
-        const existing = currentDoc.lines.find(l => /protection/i.test(l.title) && l.kind === 'service');
-        if (existing) { existing.isGifted = true; }
-        else {
-          currentDoc.lines.push(makeLine('CHANTIER', 'Préparation & protection', 'service',
-            'Forfait Protection & Nettoyage de fin de chantier', 'Bâchage complet et nettoyage de fin de chantier offerts.', 1, 'f', 35.00, defaultTva, 0, 0, true));
-        }
-        showToast("🎁 Protection & Nettoyage (35,00 €) offerts !");
-      }
+    function updateDifficultyMultiplier(val) {
+      if (!currentDoc) return;
+      currentDoc.difficultyPct = parseInt(val, 10) || 0;
+      document.getElementById('ck-difficulty-val').textContent = currentDoc.difficultyPct + '%';
+      renderDocumentLines();
       saveCurrentDoc();
-      renderDocument();
     }
 
-    function openLineModal(lineId = null) {
-      if (!currentDoc || currentDoc.locked) { showToast("⚠️ Document verrouillé"); return; }
-      document.getElementById('line-modal').classList.remove('hidden');
-      if (lineId) {
-        const l = currentDoc.lines.find(x => x.id === lineId);
-        if (!l) return;
-        document.getElementById('line-modal-title').textContent = "Modifier la ligne";
-        document.getElementById('edit-line-id').value = l.id;
-        document.getElementById('edit-line-chapter').value = l.chapter;
-        document.getElementById('edit-line-subchapter').value = l.subchapter || (l.kind === 'material' ? 'Fourniture et pose' : "Main-d'œuvre");
-        document.getElementById('edit-line-kind').value = l.kind;
-        document.getElementById('edit-line-title').value = l.title;
-        document.getElementById('edit-line-desc').value = l.desc || '';
-        document.getElementById('edit-line-qty').value = l.qty;
-        document.getElementById('edit-line-unit').value = l.unit;
-        document.getElementById('edit-line-pu').value = l.pu;
-        document.getElementById('edit-line-tva').value = l.tva;
-        document.getElementById('edit-line-buy').value = l.buyPrice || '';
-        document.getElementById('edit-line-margin').value = l.marginPct || 20;
-        document.getElementById('edit-line-option').checked = Boolean(l.isOption);
-        document.getElementById('edit-line-gifted').checked = Boolean(l.isGifted);
+    function toggleSaturdayMajoration(checked) {
+      if (!currentDoc) return;
+      currentDoc.saturdayMajoration = checked;
+      renderDocumentLines();
+      saveCurrentDoc();
+    }
+
+    function applyQuickCommercialGift(presetKey) {
+      if (!currentDoc || currentDoc.locked) { showToast("⚠️ Document verrouillé."); return; }
+      const presets = {
+        arrival: { chapter: 'DÉPLACEMENT', subchapter: 'Déplacement & logistique', title: 'Forfait Arrivée – Zone 1 (≤ 20 km de Kembs)', desc: 'Déplacement aller-retour et diagnostic initial offerts.', unit: 'f', pu: 50.00 },
+        waste: { chapter: 'CHANTIER', subchapter: 'Déplacement & logistique', title: 'Évacuation des déchets en déchetterie professionnelle', desc: 'Chargement, transport et dépôt en déchetterie professionnelle agréée offerts.', unit: 'f', pu: 45.00 },
+        protection: { chapter: 'CHANTIER', subchapter: 'Préparation & protection', title: 'Forfait Protection & Nettoyage de fin de chantier', desc: 'Protection des sols et nettoyage fin de chantier offerts.', unit: 'f', pu: 35.00 }
+      };
+      const p = presets[presetKey];
+      if (!p) return;
+
+      const existing = currentDoc.lines.find(l => l.kind === 'service' && l.title.toLowerCase().includes(p.title.slice(0, 16).toLowerCase()));
+      if (existing) {
+        existing.isGifted = true;
       } else {
-        document.getElementById('line-modal-title').textContent = "Nouvelle ligne";
-        document.getElementById('edit-line-id').value = '';
-        document.getElementById('edit-line-chapter').value = 'CHANTIER';
-        document.getElementById('edit-line-subchapter').value = "Main-d'œuvre";
-        document.getElementById('edit-line-kind').value = 'service';
-        document.getElementById('edit-line-title').value = '';
-        document.getElementById('edit-line-desc').value = '';
-        document.getElementById('edit-line-qty').value = 1;
-        document.getElementById('edit-line-unit').value = 'h';
-        document.getElementById('edit-line-pu').value = 60.00;
-        document.getElementById('edit-line-tva').value = 10;
-        document.getElementById('edit-line-buy').value = '';
-        document.getElementById('edit-line-margin').value = 20;
-        document.getElementById('edit-line-option').checked = false;
-        document.getElementById('edit-line-gifted').checked = false;
+        currentDoc.lines.push({
+          id: 'L' + Date.now(), chapter: p.chapter, subchapter: p.subchapter, kind: 'service', title: p.title, desc: p.desc,
+          qty: 1, unit: p.unit, pu: p.pu, tva: 10, buyPrice: 0, marginPct: 20, isOption: false, isGifted: true
+        });
       }
-      toggleLineBuyPriceBox();
+      renderDocumentLines();
+      saveCurrentDoc();
+      showToast(`🎁 "${p.title}" offert au client !`);
     }
-
-    function closeLineModal() { document.getElementById('line-modal').classList.add('hidden'); }
 
     function toggleLineBuyPriceBox() {
       const isMat = document.getElementById('edit-line-kind').value === 'material';
       document.getElementById('line-buy-box').classList.toggle('hidden', !isMat);
       document.getElementById('line-gifted-label').classList.toggle('hidden', isMat);
       if (isMat) document.getElementById('edit-line-gifted').checked = false;
-      const subEl = document.getElementById('edit-line-subchapter');
-      if (!document.getElementById('edit-line-id').value) {
-        subEl.value = isMat ? 'Fourniture et pose' : "Main-d'œuvre";
-      }
     }
 
     function recalcSellFromBuy() {
       const buy = parseFloat(document.getElementById('edit-line-buy').value) || 0;
-      const margin = Math.max(parseFloat(document.getElementById('edit-line-margin').value) || 20, 20);
+      const margin = Math.max(20, parseFloat(document.getElementById('edit-line-margin').value) || 20);
       if (buy > 0) document.getElementById('edit-line-pu').value = round2(buy * (1 + margin / 100)).toFixed(2);
     }
 
+    function openLineModal(lineId = null) {
+      if (!currentDoc || currentDoc.locked) { showToast("⚠️ Document verrouillé."); return; }
+      const modal = document.getElementById('line-modal');
+      if (lineId) {
+        const l = currentDoc.lines.find(x => x.id === lineId);
+        if (!l) return;
+        document.getElementById('line-modal-title').textContent = 'Modifier la ligne';
+        document.getElementById('edit-line-id').value = l.id;
+        document.getElementById('edit-line-chapter').value = l.chapter || 'CHANTIER';
+        document.getElementById('edit-line-subchapter').value = l.subchapter || (l.kind === 'material' ? 'Fourniture et pose' : "Main-d'œuvre");
+        document.getElementById('edit-line-kind').value = l.kind || 'service';
+        document.getElementById('edit-line-title').value = l.title || '';
+        document.getElementById('edit-line-desc').value = l.desc || '';
+        document.getElementById('edit-line-buy').value = l.buyPrice || '';
+        document.getElementById('edit-line-margin').value = l.marginPct || 20;
+        document.getElementById('edit-line-qty').value = l.qty;
+        document.getElementById('edit-line-unit').value = l.unit;
+        document.getElementById('edit-line-pu').value = l.pu;
+        document.getElementById('edit-line-tva').value = String(l.tva);
+        document.getElementById('edit-line-option').checked = !!l.isOption;
+        document.getElementById('edit-line-gifted').checked = !!l.isGifted;
+      } else {
+        document.getElementById('line-modal-title').textContent = 'Ajouter une ligne libre';
+        document.getElementById('edit-line-id').value = '';
+        document.getElementById('edit-line-chapter').value = 'CHANTIER';
+        document.getElementById('edit-line-subchapter').value = "Main-d'œuvre";
+        document.getElementById('edit-line-kind').value = 'service';
+        document.getElementById('edit-line-title').value = '';
+        document.getElementById('edit-line-desc').value = '';
+        document.getElementById('edit-line-buy').value = '';
+        document.getElementById('edit-line-margin').value = 20;
+        document.getElementById('edit-line-qty').value = 1;
+        document.getElementById('edit-line-unit').value = 'h';
+        document.getElementById('edit-line-pu').value = 60;
+        document.getElementById('edit-line-tva').value = '10';
+        document.getElementById('edit-line-option').checked = false;
+        document.getElementById('edit-line-gifted').checked = false;
+      }
+      toggleLineBuyPriceBox();
+      modal.classList.remove('hidden');
+    }
+
+    function closeLineModal() { document.getElementById('line-modal').classList.add('hidden'); }
+
     function saveLineFromModal() {
+      if (!currentDoc) return;
       const id = document.getElementById('edit-line-id').value;
       const kind = document.getElementById('edit-line-kind').value;
-      const chapter = document.getElementById('edit-line-chapter').value;
       const subchapter = document.getElementById('edit-line-subchapter').value.trim() || (kind === 'material' ? 'Fourniture et pose' : "Main-d'œuvre");
-      const unit = document.getElementById('edit-line-unit').value;
-      let pu = parseFloat(document.getElementById('edit-line-pu').value) || 0;
-      const buy = parseFloat(document.getElementById('edit-line-buy').value) || 0;
-      const margin = parseFloat(document.getElementById('edit-line-margin').value) || 20;
+      const title = document.getElementById('edit-line-title').value.trim();
+      if (!title) { showToast("⚠️ Indique un intitulé pour la ligne."); return; }
 
-      if (kind === 'material' && buy > 0 && pu < buy * 1.20) {
-        pu = round2(buy * 1.20);
-        showToast("🛡️ Marge minimale +20 % appliquée automatiquement.");
+      const buyPrice = kind === 'material' ? (parseFloat(document.getElementById('edit-line-buy').value) || 0) : 0;
+      const marginPct = Math.max(20, parseFloat(document.getElementById('edit-line-margin').value) || 20);
+      let pu = parseFloat(document.getElementById('edit-line-pu').value) || 0;
+      if (kind === 'material' && buyPrice > 0 && pu < round2(buyPrice * 1.20)) {
+        pu = round2(buyPrice * 1.20);
+        showToast("⚠️ Marge minimum 20 % appliquée automatiquement.");
       }
 
-      const f = (1 + (currentDoc.difficultyPct || 0) / 100) * (currentDoc.saturdayMajoration ? 1.25 : 1);
-      const isLab = kind === 'service' && !['f', 'mois'].includes(unit) && chapter !== 'ABONNEMENTS';
-
       const payload = {
-        id: id || ('l_' + Date.now()),
-        chapter,
+        chapter: document.getElementById('edit-line-chapter').value,
         subchapter,
         kind,
-        title: document.getElementById('edit-line-title').value.trim() || 'Prestation',
+        title,
         desc: document.getElementById('edit-line-desc').value.trim(),
+        buyPrice,
+        marginPct,
         qty: parseFloat(document.getElementById('edit-line-qty').value) || 1,
-        unit,
-        buyPrice: kind === 'material' ? buy : 0,
-        marginPct: kind === 'material' ? Math.max(margin, 20) : 0,
-        basePu: isLab ? round2(pu / f) : pu,
+        unit: document.getElementById('edit-line-unit').value,
         pu,
         tva: parseInt(document.getElementById('edit-line-tva').value, 10) || 10,
         isOption: document.getElementById('edit-line-option').checked,
@@ -2272,222 +2415,118 @@
 
       if (id) {
         const idx = currentDoc.lines.findIndex(x => x.id === id);
-        if (idx !== -1) currentDoc.lines[idx] = payload;
+        if (idx !== -1) currentDoc.lines[idx] = { ...currentDoc.lines[idx], ...payload };
       } else {
-        currentDoc.lines.push(payload);
+        currentDoc.lines.push({ id: 'L' + Date.now(), ...payload });
       }
       closeLineModal();
+      renderDocumentLines();
       saveCurrentDoc();
-      renderDocument();
     }
 
-    function deleteLine(lineId) {
+    function deleteLine(id) {
       if (!currentDoc || currentDoc.locked) return;
-      currentDoc.lines = currentDoc.lines.filter(l => l.id !== lineId);
+      currentDoc.lines = currentDoc.lines.filter(x => x.id !== id);
+      renderDocumentLines();
       saveCurrentDoc();
-      renderDocument();
     }
 
     const CATALOG_CATEGORIES = Object.keys(CATALOG_DATA);
 
     function openCatalogModal() {
-      if (!currentDoc || currentDoc.locked) { showToast("⚠️ Document verrouillé"); return; }
-      document.getElementById('catalog-modal').classList.remove('hidden');
+      if (!currentDoc || currentDoc.locked) { showToast("⚠️ Document verrouillé."); return; }
+      const tabs = document.getElementById('catalog-tabs');
+      tabs.innerHTML = CATALOG_CATEGORIES.map((cat, i) => `
+        <button onclick="renderCatalogCategory(${i})" class="cat-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition ${i === 0 ? 'bg-sage-700 text-sage-100' : 'bg-white text-gray-700 border border-gray-200'}">${escapeHtml(cat)}</button>
+      `).join('');
       renderCatalogCategory(0);
-    }
-
-    function renderCatalogCategory(catIndex) {
-      const catName = CATALOG_CATEGORIES[catIndex] || CATALOG_CATEGORIES[0];
-      const tabsEl = document.getElementById('catalog-tabs');
-      tabsEl.innerHTML = CATALOG_CATEGORIES.map((cat, idx) => `
-        <button onclick="renderCatalogCategory(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition ${idx === catIndex ? 'bg-sage-700 text-sage-100 shadow-sm' : 'bg-white text-sage-800 border border-sage-200 hover:bg-sage-100'}">
-          ${escapeHtml(cat)}
-        </button>`).join('');
-
-      const listEl = document.getElementById('catalog-items-list');
-      const items = CATALOG_DATA[catName] || [];
-      listEl.innerHTML = items.map((item, itemIdx) => `
-        <div class="p-3 rounded-2xl border border-sage-200 hover:border-sage-600 hover:bg-sage-50 flex items-center justify-between gap-3 transition">
-          <div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="px-1.5 py-0.5 rounded bg-sage-100 text-sage-800 font-bold text-[10px]">${escapeHtml(item.chapter)} • ${escapeHtml(item.subchapter)}</span>
-              ${item.isGifted ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-black text-[10px]">🎁 OFFERT</span>' : ''}
-            </div>
-            <div class="font-extrabold text-gray-900 mt-1">${escapeHtml(item.title)}</div>
-            <div class="text-[11px] text-gray-600">${escapeHtml(item.desc)}</div>
-          </div>
-          <button onclick="addCatalogItemByIndex(${catIndex}, ${itemIdx})" class="px-3 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 text-sage-100 border border-sage-300 font-extrabold whitespace-nowrap shrink-0">
-            + ${item.isGifted ? 'Offrir' : formatEuro(item.pu)}
-          </button>
-        </div>`).join('');
-    }
-
-    function addCatalogItemByIndex(catIndex, itemIdx) {
-      if (!currentDoc || currentDoc.locked) return;
-      const catName = CATALOG_CATEGORIES[catIndex];
-      const item = (CATALOG_DATA[catName] || [])[itemIdx];
-      if (!item) return;
-      const defaultTva = currentDoc.lines[0] ? currentDoc.lines[0].tva : 10;
-
-      currentDoc.lines.push(makeLine(
-        item.chapter,
-        item.subchapter || (item.kind === 'material' ? 'Fourniture et pose' : "Main-d'œuvre"),
-        item.kind,
-        item.title,
-        item.desc,
-        1,
-        item.unit,
-        item.pu,
-        defaultTva,
-        item.buyPrice || 0,
-        item.marginPct || 0,
-        Boolean(item.isGifted)
-      ));
-      reapplyServiceMultipliers();
-      showToast(item.isGifted ? `🎁 ${item.title} offert !` : `✅ Ajouté : ${item.title}`);
+      document.getElementById('catalog-modal').classList.remove('hidden');
     }
 
     function closeCatalogModal() { document.getElementById('catalog-modal').classList.add('hidden'); }
 
-    function toggleCockpitDrawer() {
-      const body = document.getElementById('cockpit-drawer-body');
-      const isHidden = body.classList.contains('hidden');
-      body.classList.toggle('hidden');
-      document.getElementById('cockpit-chevron').textContent = isHidden ? '▼ Fermer' : '▲ Ouvrir';
-      document.getElementById('step-3-view').style.paddingBottom = isHidden ? '22rem' : '6rem';
-    }
-
-    function updateDifficultyMultiplier(val) {
-      if (!currentDoc || currentDoc.locked) return;
-      currentDoc.difficultyPct = parseInt(val, 10) || 0;
-      document.getElementById('ck-difficulty-val').textContent = `${currentDoc.difficultyPct}%`;
-      reapplyServiceMultipliers();
-    }
-
-    function toggleSaturdayMajoration(checked) {
-      if (!currentDoc || currentDoc.locked) return;
-      currentDoc.saturdayMajoration = checked;
-      reapplyServiceMultipliers();
-    }
-
-    function reapplyServiceMultipliers() {
-      const diffFactor = 1 + ((currentDoc.difficultyPct || 0) / 100);
-      const satFactor = currentDoc.saturdayMajoration ? 1.25 : 1;
-      currentDoc.lines.forEach(l => {
-        if (l.kind !== 'service') return;
-        if (l.basePu === undefined || l.basePu === null) l.basePu = Number(l.pu) || 0;
-        const base = Number(l.basePu) || 0;
-        l.pu = isLabourLine(l) ? round2(base * diffFactor * satFactor) : base;
+    function renderCatalogCategory(catIdx) {
+      const catName = CATALOG_CATEGORIES[catIdx];
+      document.querySelectorAll('.cat-tab-btn').forEach((b, idx) => {
+        b.className = idx === catIdx
+          ? 'cat-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-sage-700 text-sage-100'
+          : 'cat-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-white text-gray-700 border border-gray-200';
       });
+      const items = CATALOG_DATA[catName] || [];
+      document.getElementById('catalog-items-list').innerHTML = items.map((item, itemIdx) => `
+        <div class="p-3 rounded-2xl border border-gray-200 hover:border-sage-600 bg-sage-50/40 flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-1.5 py-0.5 rounded bg-sage-200 text-sage-900 text-[10px] font-black">${escapeHtml(item.chapter)} • ${escapeHtml(item.subchapter)}</span>
+              <span class="font-extrabold text-gray-900">${escapeHtml(item.title)}</span>
+              ${item.isGifted ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">🎁 OFFERT</span>' : ''}
+            </div>
+            <p class="text-[11px] text-gray-600 mt-0.5">${escapeHtml(item.desc)}</p>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-black text-sage-800 text-sm">${item.isGifted ? '0,00 €' : formatEuro(item.pu)} <span class="text-[10px] font-normal text-gray-500">/ ${escapeHtml(item.unit)}</span></div>
+            <button onclick="addCatalogItemByIndex(${catIdx}, ${itemIdx})" class="mt-1 px-3 py-1 rounded-lg bg-sage-700 hover:bg-sage-800 text-sage-100 font-bold text-[11px]">+ Ajouter</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addCatalogItemByIndex(catIdx, itemIdx) {
+      if (!currentDoc) return;
+      const catName = CATALOG_CATEGORIES[catIdx];
+      const item = (CATALOG_DATA[catName] || [])[itemIdx];
+      if (!item) return;
+      currentDoc.lines.push({
+        id: 'L' + Date.now(), chapter: item.chapter, subchapter: item.subchapter || (item.kind === 'material' ? 'Fourniture et pose' : "Main-d'œuvre"),
+        kind: item.kind, title: item.title, desc: item.desc,
+        qty: 1, unit: item.unit, pu: item.pu, tva: item.chapter === 'ABONNEMENTS' ? 20 : 10,
+        buyPrice: item.buyPrice || 0, marginPct: item.marginPct || 20, isOption: false, isGifted: !!item.isGifted
+      });
+      renderDocumentLines();
       saveCurrentDoc();
-      renderDocument();
+      showToast(`✅ "${item.title}" ajouté`);
     }
 
     // =========================================================================
-    // 8. SIGNATURE S PEN, FACTURATION, EXPORT & PARTAGE PDF NATIF
+    // 8. FACTURATION (ACOMPTE 30%, FACTURE FINALE, AVOIR)
     // =========================================================================
-    function initSignaturePad() {
-      const canvas = document.getElementById('signature-pad');
-      const ctx = canvas.getContext('2d');
-      let drawing = false;
-
-      function resizeCanvas() {
-        const rect = canvas.parentElement.getBoundingClientRect();
-        if (rect.width === 0) return;
-        const saved = currentDoc ? currentDoc.signatureDataUrl : '';
-        canvas.width = rect.width;
-        canvas.height = rect.height;
-        ctx.strokeStyle = '#143B41';
-        ctx.lineWidth = 2.2;
-        ctx.lineCap = 'round';
-        if (saved) loadSignatureOnCanvas(saved);
-      }
-      window.addEventListener('resize', resizeCanvas);
-      setTimeout(resizeCanvas, 200);
-
-      function getPos(e) {
-        const rect = canvas.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        return { x: clientX - rect.left, y: clientY - rect.top };
-      }
-
-      function startDraw(e) {
-        if (currentDoc && currentDoc.locked) return;
-        drawing = true;
-        document.getElementById('sig-placeholder').classList.add('hidden');
-        const pos = getPos(e);
-        ctx.beginPath();
-        ctx.moveTo(pos.x, pos.y);
-      }
-      function moveDraw(e) {
-        if (!drawing) return;
-        e.preventDefault();
-        const pos = getPos(e);
-        ctx.lineTo(pos.x, pos.y);
-        ctx.stroke();
-      }
-      function endDraw() {
-        if (!drawing) return;
-        drawing = false;
-        if (currentDoc) {
-          currentDoc.signatureDataUrl = canvas.toDataURL('image/png');
-          currentDoc.status = 'Signé';
-          document.getElementById('doc-status-select').value = 'Signé';
-          saveCurrentDoc();
-        }
-      }
-
-      canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); startDraw(e); });
-      canvas.addEventListener('pointermove', moveDraw);
-      canvas.addEventListener('pointerup', endDraw);
-      canvas.addEventListener('pointercancel', endDraw);
-    }
-
-    function loadSignatureOnCanvas(dataUrl) {
-      const canvas = document.getElementById('signature-pad');
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const ph = document.getElementById('sig-placeholder');
-      if (!dataUrl) { ph.classList.remove('hidden'); return; }
-      ph.classList.add('hidden');
-      const img = new Image();
-      img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      img.src = dataUrl;
-    }
-
-    function clearSignature() {
-      if (currentDoc && currentDoc.locked) return;
-      const canvas = document.getElementById('signature-pad');
-      canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-      document.getElementById('sig-placeholder').classList.remove('hidden');
-      if (currentDoc) { currentDoc.signatureDataUrl = ''; saveCurrentDoc(); }
-    }
-
     function changeDocStatus(newStatus) {
       if (!currentDoc) return;
       currentDoc.status = newStatus;
-      persistDocuments();
-      showToast(`Statut mis à jour : ${newStatus}`);
+      if (newStatus === 'Payée' && (currentDoc.type === 'FACTURE' || currentDoc.type === 'FACTURE_ACOMPTE')) {
+        currentDoc.locked = true;
+      }
+      saveCurrentDoc();
+      loadDocumentIntoEditor(currentDoc);
     }
 
     function convertToInvoice(mode) {
       if (!currentDoc || currentDoc.type !== 'DEVIS') return;
       saveCurrentDoc();
-
       if (mode === 'deposit') {
-        const depRef = `Facture d'acompte (30%) sur Devis N° ${currentDoc.number}`;
-        if (documents.some(d => d.type === 'FACTURE' && d.originRef === depRef)) {
-          showToast("⚠️ Une facture d'acompte existe déjà pour ce devis.");
-          return;
-        }
-        executeInvoiceConversion('deposit', todayLocal());
+        const calc = computeDocTotals(currentDoc);
+        if (calc.totalTtc <= 0) { showToast("⚠️ Le devis est à 0,00 €."); return; }
+        const depositTtc = round2(calc.totalTtc * 0.30);
+        const depositHt = round2(depositTtc / 1.10);
+        const inv = {
+          ...JSON.parse(JSON.stringify(currentDoc)),
+          id: 'DOC-' + Date.now(), type: 'FACTURE_ACOMPTE', status: 'Envoyé', locked: true,
+          number: generateNextNumber('FACTURE_ACOMPTE'), date: todayLocal(), validUntil: '',
+          originRef: `Acompte 30 % sur Devis ${currentDoc.number}`, depositDeductedTtc: depositTtc,
+          lines: [{
+            id: 'L' + Date.now(), chapter: 'CHANTIER', subchapter: 'Acompte sur travaux', kind: 'service',
+            title: `Acompte de 30 % à la commande – Devis n° ${currentDoc.number}`,
+            desc: `Versement d'acompte conformément aux conditions du devis n° ${currentDoc.number} (${currentDoc.subject}).`,
+            qty: 1, unit: 'f', pu: depositHt, tva: 10, buyPrice: 0, marginPct: 20, isOption: false, isGifted: false
+          }]
+        };
+        currentDoc.status = 'Signé';
+        documents.unshift(inv);
+        currentDoc = inv;
+        persistDocuments();
+        loadDocumentIntoEditor(currentDoc);
+        showToast(`💶 Facture d'acompte ${inv.number} générée !`);
       } else {
-        const fullRef = `Facture finale sur Devis N° ${currentDoc.number}`;
-        if (documents.some(d => d.type === 'FACTURE' && d.originRef === fullRef)) {
-          showToast("⚠️ Une facture finale existe déjà pour ce devis.");
-          return;
-        }
         document.getElementById('modal-realization-date').value = currentDoc.startDate || todayLocal();
         document.getElementById('invoice-date-modal').classList.remove('hidden');
       }
@@ -2496,388 +2535,419 @@
     function closeInvoiceDateModal() { document.getElementById('invoice-date-modal').classList.add('hidden'); }
 
     function confirmFullInvoiceCreation() {
-      const rDate = document.getElementById('modal-realization-date').value || todayLocal();
+      const realDate = document.getElementById('modal-realization-date').value || todayLocal();
       closeInvoiceDateModal();
-      executeInvoiceConversion('full', rDate);
-    }
-
-    function executeInvoiceConversion(mode, realizationDate) {
-      const today = todayLocal();
-      const clone = JSON.parse(JSON.stringify(currentDoc));
-      clone.id = 'doc_' + Date.now();
-      clone.type = 'FACTURE';
-      clone.number = getNextDocNumber('FACTURE');
-      clone.date = today;
-      clone.startDate = realizationDate;
-      clone.status = 'Envoyé';
-      clone.locked = true;
-
-      if (mode === 'deposit') {
-        const { totalHt } = computeDocTotals(currentDoc);
-        const depositHt = round2(totalHt * 0.30);
-        const defaultTva = currentDoc.lines[0] ? currentDoc.lines[0].tva : 10;
-        clone.originRef = `Facture d'acompte (30%) sur Devis N° ${currentDoc.number}`;
-        clone.lines = [makeLine('ACOMPTE', 'Règlement', 'service',
-          `Acompte de 30 % sur Devis N° ${currentDoc.number}`,
-          `Acompte à la commande pour approvisionnement et planification du chantier (${currentDoc.subject}).`,
-          1, 'f', depositHt, defaultTva)];
-      } else {
-        clone.originRef = `Facture finale sur Devis N° ${currentDoc.number}`;
-        const dep = documents.find(d => d.type === 'FACTURE' && d.originRef === `Facture d'acompte (30%) sur Devis N° ${currentDoc.number}`);
-        if (dep) {
-          const depHt = computeDocTotals(dep).totalHt;
-          clone.lines.push(makeLine('DÉDUCTION ACOMPTE', 'Règlement', 'service',
-            `Acompte déjà facturé (Facture N° ${dep.number})`,
-            "Montant déjà facturé au titre de l'acompte, à déduire du total.",
-            1, 'f', -depHt, dep.lines[0] ? dep.lines[0].tva : 10));
-        }
+      const existingDeposit = documents.find(d => d.type === 'FACTURE_ACOMPTE' && d.originRef && d.originRef.includes(currentDoc.number));
+      const invLines = JSON.parse(JSON.stringify(currentDoc.lines.filter(l => !l.isOption)));
+      if (existingDeposit) {
+        const depHt = round2(existingDeposit.depositDeductedTtc / 1.10);
+        invLines.push({
+          id: 'L' + Date.now(), chapter: 'DÉDUCTION ACOMPTE', subchapter: 'Acompte déjà réglé', kind: 'service',
+          title: `Déduction acompte déjà réglé (Facture ${existingDeposit.number})`,
+          desc: `Acompte de ${formatEuro(existingDeposit.depositDeductedTtc)} TTC encaissé le ${formatDateFR(existingDeposit.date)}.`,
+          qty: 1, unit: 'f', pu: -depHt, tva: 10, buyPrice: 0, marginPct: 20, isOption: false, isGifted: false
+        });
       }
-
-      documents.unshift(clone);
+      const inv = {
+        ...JSON.parse(JSON.stringify(currentDoc)),
+        id: 'DOC-' + Date.now(), type: 'FACTURE', status: 'Envoyé', locked: true,
+        number: generateNextNumber('FACTURE'), date: todayLocal(), startDate: realDate, validUntil: '',
+        originRef: `Devis n° ${currentDoc.number}`, lines: invLines
+      };
+      currentDoc.status = 'Signé';
+      documents.unshift(inv);
+      currentDoc = inv;
       persistDocuments();
-      loadDocumentById(clone.id);
-      showToast(`🧾 ${clone.number} créée et verrouillée !`);
+      loadDocumentIntoEditor(currentDoc);
+      showToast(`🧾 Facture ${inv.number} générée et verrouillée !`);
     }
 
     function createCreditNote() {
-      if (!currentDoc || currentDoc.type !== 'FACTURE') { showToast("Un avoir se crée uniquement sur une facture."); return; }
-      const avRef = `Avoir d'annulation sur Facture N° ${currentDoc.number}`;
-      if (documents.some(d => d.type === 'AVOIR' && d.originRef === avRef)) {
-        showToast("⚠️ Un avoir existe déjà pour cette facture.");
+      if (!currentDoc || (currentDoc.type !== 'FACTURE' && currentDoc.type !== 'FACTURE_ACOMPTE')) return;
+      const alreadyCredited = documents.find(d => d.type === 'AVOIR' && d.originRef && d.originRef.includes(currentDoc.number));
+      if (alreadyCredited) {
+        showToast(`⚠️ Un avoir (${alreadyCredited.number}) existe déjà pour cette facture.`);
         return;
       }
-      const av = JSON.parse(JSON.stringify(currentDoc));
-      av.id = 'doc_' + Date.now();
-      av.type = 'AVOIR';
-      av.number = getNextDocNumber('AVOIR');
-      av.date = todayLocal();
-      av.status = 'Envoyé';
-      av.locked = true;
-      av.originRef = avRef;
-      av.lines.forEach(l => {
-        if (!l.isGifted && !l.isOption) {
-          l.pu = -l.pu;
-          l.basePu = -l.basePu;
-        }
-      });
-      documents.unshift(av);
+      const credit = {
+        ...JSON.parse(JSON.stringify(currentDoc)),
+        id: 'DOC-' + Date.now(), type: 'AVOIR', status: 'Envoyé', locked: true,
+        number: generateNextNumber('AVOIR'), date: todayLocal(), originRef: `Annulation / Avoir sur Facture ${currentDoc.number}`,
+        lines: currentDoc.lines.map(l => ({ ...l, pu: l.isGifted ? 0 : -Math.abs(l.pu) }))
+      };
+      documents.unshift(credit);
+      currentDoc = credit;
       persistDocuments();
-      loadDocumentById(av.id);
-      showToast(`↩️ Avoir ${av.number} généré !`);
+      loadDocumentIntoEditor(currentDoc);
+      showToast(`↩️ Avoir ${credit.number} créé !`);
     }
 
+    // =========================================================================
+    // 9. EXPORT & PARTAGE (PDF EN PIÈCE JOINTE, WHATSAPP, EMAIL ZOHO, EXCEL, CSV)
+    // =========================================================================
     function openExportDrawer() {
-      if (!currentDoc) return;
       saveCurrentDoc();
       document.getElementById('export-drawer').classList.remove('hidden');
     }
-    function closeExportDrawer() { document.getElementById('export-drawer').classList.add('hidden'); }
+    function closeExportDrawer() {
+      document.getElementById('export-drawer').classList.add('hidden');
+    }
 
     function printDocument() {
       saveCurrentDoc();
-      if (currentDoc && currentDoc.type === 'DEVIS' && !currentDoc.startDate) {
-        showToast("💡 Astuce CGV : pense à indiquer le « Début estimé des travaux » si connu.");
-      }
       window.print();
     }
 
-    async function generatePdfBlobAndFile() {
-      const el = document.getElementById('a4-document');
-      const cleanClient = (currentDoc.clientName || 'Client').replace(/[^a-zA-Z0-9À-ÿ_-]+/g, '_');
-      const fileName = `${currentDoc.type === 'DEVIS' ? 'Devis' : currentDoc.type === 'AVOIR' ? 'Avoir' : 'Facture'}_${currentDoc.number}_${cleanClient}.pdf`;
+    async function buildPdfBlobAndName() {
+      saveCurrentDoc();
+      syncFrenchDates();
+      syncStartDateClass();
+      const element = document.getElementById('a4-document');
+      const safeClient = (currentDoc.clientName || 'Client').replace(/[^a-zA-Z0-9À-ÿ_-]/g, '_');
+      const prefix = currentDoc.type === 'DEVIS' ? 'Devis' : (currentDoc.type === 'AVOIR' ? 'Avoir' : 'Facture');
+      const fileName = `${prefix}_${currentDoc.number}_${safeClient}.pdf`;
 
-      if (typeof html2pdf === 'undefined') {
-        return { blob: null, file: null, fileName };
-      }
-
-      const prevScrollX = window.scrollX;
-      const prevScrollY = window.scrollY;
-      window.scrollTo(0, 0);
-      ['client-address', 'site-address', 'doc-subject'].forEach(id => autoGrow(document.getElementById(id)));
-      el.classList.add('pdf-exporting');
+      element.classList.add('pdf-exporting');
+      await new Promise(r => setTimeout(r, 80));
 
       const opt = {
         margin: [6, 6, 6, 6],
         filename: fileName,
         image: { type: 'jpeg', quality: 0.96 },
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
-          allowTaint: false,
-          logging: false,
-          scrollX: 0,
-          scrollY: 0,
-          backgroundColor: '#ffffff'
-        },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        html2canvas: { scale: 2, useCORS: true, allowTaint: false, scrollY: 0 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'] }
       };
 
       try {
-        const pdfBlob = await html2pdf().set(opt).from(el).outputPdf('blob');
-        const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
-        return { blob: pdfBlob, file: pdfFile, fileName };
+        const blob = await html2pdf().set(opt).from(element).outputPdf('blob');
+        return { blob, fileName };
       } finally {
-        el.classList.remove('pdf-exporting');
-        window.scrollTo(prevScrollX, prevScrollY);
+        element.classList.remove('pdf-exporting');
       }
     }
 
-    function triggerBlobDownload(blob, fileName) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-    }
-
-    async function exportDocumentPdf(shareViaNative = false) {
+    async function exportDocumentPdf(shareAfter = false) {
       if (!currentDoc) return;
-      saveCurrentDoc();
-      showToast("⏳ Préparation du PDF A4 en cours...");
-
+      if (typeof html2pdf === 'undefined') {
+        showToast("⚠️ Module PDF hors ligne : ouverture de l'impression A4...");
+        window.print();
+        return;
+      }
+      showToast("⏳ Création du fichier PDF en cours...");
       try {
-        const { blob, file, fileName } = await generatePdfBlobAndFile();
-        if (!blob) {
-          showToast("⚠️ Générateur PDF hors ligne : ouverture de l'impression...");
-          window.print();
-          return;
-        }
-        if (shareViaNative && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        const { blob, fileName } = await buildPdfBlobAndName();
+        const file = new File([blob], fileName, { type: 'application/pdf' });
+
+        if (shareAfter && navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
-            files: [file],
-            title: `${currentDoc.type} ${currentDoc.number} – ${company.name}`
+            title: `${currentDoc.type} ${currentDoc.number} – ${company.name}`,
+            text: `Bonjour ${currentDoc.clientName || ''}, veuillez trouver ci-joint votre ${currentDoc.type === 'DEVIS' ? 'devis' : 'facture'} n° ${currentDoc.number} (${company.name}).`,
+            files: [file]
           });
-          showToast("✅ Document PDF partagé !");
+          showToast("✅ Document partagé avec le PDF joint !");
           return;
         }
-        triggerBlobDownload(blob, fileName);
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
         showToast(`✅ PDF téléchargé : ${fileName}`);
-      } catch (err) {
-        if (err && err.name !== 'AbortError') {
-          showToast("⚠️ Export PDF interrompu.");
+      } catch (e) {
+        if (e && e.name !== 'AbortError') {
+          showToast("⚠️ Bascule sur l'impression PDF système...");
+          window.print();
         }
       }
-    }
-
-    function normalizeFrenchPhoneForWhatsApp(rawPhone) {
-      let digits = (rawPhone || '').replace(/[^\d+]/g, '');
-      if (!digits) return '';
-      if (digits.startsWith('00')) digits = '+' + digits.slice(2);
-      if (digits.startsWith('+')) digits = digits.slice(1);
-      else if (digits.startsWith('0') && digits.length === 10) digits = '33' + digits.slice(1);
-      return digits;
     }
 
     async function sendViaWhatsAppClient() {
       if (!currentDoc) return;
       saveCurrentDoc();
-      const totals = computeDocTotals(currentDoc);
-      const docLabel = currentDoc.type === 'DEVIS' ? 'devis' : currentDoc.type === 'AVOIR' ? 'avoir' : 'facture';
-      const msg =
-        `Bonjour ${currentDoc.clientName || ''},\n\n` +
-        `C'est Julien de *${company.name}* (Artisan de confiance – Kembs).\n` +
-        `Suite à notre échange, voici en pièce jointe votre *${docLabel} n° ${currentDoc.number}* d'un montant de *${formatEuro(totals.totalTtc)} TTC*.\n\n` +
-        `À votre disposition au ${company.phone} !\n` +
-        `🌐 www.lecoupdemain-services.fr`;
+      const rawPhone = (currentDoc.clientPhone || '').replace(/[^\d+]/g, '');
+      const cleanName = currentDoc.clientName || 'Madame, Monsieur';
+      const docLabel = currentDoc.type === 'DEVIS' ? 'devis' : 'facture';
+      const msg = `Bonjour ${cleanName},\n\nSuite à notre échange, veuillez trouver ci-joint votre ${docLabel} n° ${currentDoc.number} de la part de ${company.name} (Artisan de Confiance à Kembs).\n\nN'hésitez pas à me contacter au ${company.phone} pour toute question.\n\nCordialement,\nJulien – ${company.name}`;
 
-      showToast("⏳ Création du PDF à joindre sur WhatsApp...");
+      copyTextSafely(msg);
+      showToast("⏳ Préparation du fichier PDF à joindre...");
+
       try {
-        const { blob, file, fileName } = await generatePdfBlobAndFile();
-        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-          if (currentDoc.clientPhone) copyTextSafely(currentDoc.clientPhone);
-          showToast(`💬 Choisis WhatsApp (${currentDoc.clientPhone || currentDoc.clientName || 'client'}) : le PDF est déjà joint !`);
+        const { blob, fileName } = await buildPdfBlobAndName();
+        const file = new File([blob], fileName, { type: 'application/pdf' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
-            files: [file],
-            title: `${docLabel.toUpperCase()} ${currentDoc.number} – ${company.name}`,
-            text: msg
+            title: `${currentDoc.type} ${currentDoc.number} – ${company.name}`,
+            text: msg,
+            files: [file]
           });
+          showToast(`✅ PDF "${fileName}" partagé !`);
           return;
         }
 
-        if (blob) triggerBlobDownload(blob, fileName);
-        const waPhone = normalizeFrenchPhoneForWhatsApp(currentDoc.clientPhone);
-        const waUrl = waPhone
-          ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
-          : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-        showToast("💬 PDF téléchargé dans Téléchargements : joins-le dans WhatsApp !");
-        setTimeout(() => window.open(waUrl, '_blank', 'noopener'), 450);
-      } catch (err) {
-        if (err && err.name !== 'AbortError') showToast("⚠️ Partage WhatsApp interrompu.");
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
       }
+
+      let waNumber = '';
+      if (rawPhone) {
+        if (rawPhone.startsWith('+')) waNumber = rawPhone.slice(1);
+        else if (rawPhone.startsWith('00')) waNumber = rawPhone.slice(2);
+        else if (rawPhone.startsWith('0') && rawPhone.length === 10) waNumber = '33' + rawPhone.slice(1);
+        else waNumber = rawPhone;
+      }
+      const waUrl = waNumber
+        ? `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank');
+      showToast("💬 WhatsApp ouvert (joins le PDF téléchargé via le trombone 📎).");
     }
 
     async function sendViaEmailClient() {
       if (!currentDoc) return;
       saveCurrentDoc();
-      const totals = computeDocTotals(currentDoc);
-      const docLabel = currentDoc.type === 'DEVIS' ? 'Devis' : currentDoc.type === 'AVOIR' ? 'Avoir' : 'Facture';
-      const subject = `${docLabel} n° ${currentDoc.number} – ${company.name}`;
-      const body =
-        `Bonjour ${currentDoc.clientName || ''},\n\n` +
-        `Veuillez trouver en pièce jointe votre ${docLabel.toLowerCase()} n° ${currentDoc.number} d'un montant de ${formatEuro(totals.totalTtc)} TTC.\n\n` +
-        `Je reste à votre entière disposition pour toute question.\n\n` +
-        `Bien cordialement,\n` +
-        `Julien – ${company.name}\n` +
-        `Tél : ${company.phone}\n` +
-        `Site : www.lecoupdemain-services.fr`;
+      const email = (currentDoc.clientEmail || '').trim();
+      const cleanName = currentDoc.clientName || 'Madame, Monsieur';
+      const docLabel = currentDoc.type === 'DEVIS' ? 'Devis' : 'Facture';
+      const subj = `${docLabel} n° ${currentDoc.number} – ${company.name}`;
+      const body = `Bonjour ${cleanName},\n\nVeuillez trouver ci-joint votre ${docLabel.toLowerCase()} n° ${currentDoc.number} concernant : ${currentDoc.subject || 'nos prestations à domicile'}.\n\nRestant à votre entière disposition au ${company.phone}.\n\nBien cordialement,\nJulien\n${company.name}\n${company.address}`;
 
-      showToast("⏳ Création du PDF pour Zoho Mail...");
+      if (email) copyTextSafely(email);
+      showToast("⏳ Préparation du fichier PDF pour Zoho Mail...");
+
       try {
-        const { blob, file, fileName } = await generatePdfBlobAndFile();
-        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-          if (currentDoc.clientEmail) copyTextSafely(currentDoc.clientEmail);
-          showToast(`✉️ Choisis Zoho Mail (email copié : ${currentDoc.clientEmail || 'client'}) : le PDF est déjà joint !`);
+        const { blob, fileName } = await buildPdfBlobAndName();
+        const file = new File([blob], fileName, { type: 'application/pdf' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
-            files: [file],
-            title: subject,
-            text: body
+            title: subj,
+            text: body,
+            files: [file]
           });
+          if (email) showToast(`✅ PDF partagé ! (Adresse ${email} copiée si besoin)`);
           return;
         }
 
-        if (blob) triggerBlobDownload(blob, fileName);
-        const to = encodeURIComponent((currentDoc.clientEmail || '').trim());
-        const mailUrl = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-        showToast("✉️ PDF téléchargé dans Téléchargements : joins-le dans Zoho Mail !");
-        setTimeout(() => { window.location.href = mailUrl; }, 450);
-      } catch (err) {
-        if (err && err.name !== 'AbortError') showToast("⚠️ Envoi email interrompu.");
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
       }
+
+      window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+      showToast("✉️ Zoho Mail ouvert (joins le PDF téléchargé via le trombone 📎).");
     }
 
     function exportDocumentCsv() {
       if (!currentDoc) return;
       saveCurrentDoc();
+      const sep = ';';
       const rows = [
-        ['Lot', 'Sous-chapitre', 'Nature', 'Désignation', 'Description', 'Quantité', 'Unité', 'PU HT', 'TVA (%)', 'Total HT', 'Statut']
+        ['N° Document', currentDoc.number, 'Date', formatDateFR(currentDoc.date), 'Client', currentDoc.clientName],
+        ['Lot', 'Sous-chapitre', 'Désignation', 'Description', 'Qté', 'Unité', 'PU HT', 'TVA %', 'Total HT']
       ];
       currentDoc.lines.forEach(l => {
-        const tot = (l.isOption || l.isGifted) ? 0 : round2(l.qty * l.pu);
+        const pu = getEffectiveLinePu(l);
+        const ht = l.isGifted ? 0 : round2((Number(l.qty) || 0) * pu);
         rows.push([
-          l.chapter, l.subchapter || '', l.kind === 'material' ? 'Fourniture' : "Main-d'œuvre",
-          l.title, (l.desc || '').replace(/\n/g, ' '), l.qty, l.unit, l.pu.toFixed(2), l.tva, tot.toFixed(2),
-          l.isOption ? 'Option' : l.isGifted ? 'Offert' : 'Inclus'
+          l.chapter,
+          l.subchapter || '',
+          l.title,
+          l.desc || '',
+          String(l.qty).replace('.', ','),
+          l.unit,
+          pu.toFixed(2).replace('.', ','),
+          l.tva,
+          ht.toFixed(2).replace('.', ',')
         ]);
       });
-      const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
+      const csvContent = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(sep)).join('\r\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      triggerBlobDownload(blob, `${currentDoc.number}_${(currentDoc.clientName || 'Client').replace(/\s+/g, '_')}.csv`);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${currentDoc.number}_${(currentDoc.clientName || 'Client').replace(/\s+/g, '_')}.csv`;
+      a.click();
       showToast("📊 Fichier CSV exporté !");
     }
 
-    function exportDocumentExcel(styled = true) {
+    function exportDocumentExcel(formatted = true) {
       if (!currentDoc) return;
       saveCurrentDoc();
-      const { totalHt, totalVat, totalTtc } = computeDocTotals(currentDoc);
-      const headerStyle = styled ? 'style="background:#1B4D54;color:#F7F3E3;font-weight:bold;"' : '';
-      const rowsHtml = currentDoc.lines.map((l, idx) => {
-        const tot = (l.isOption || l.isGifted) ? 0 : round2(l.qty * l.pu);
+      const calc = computeDocTotals(currentDoc);
+      const rowsHtml = currentDoc.lines.map(l => {
+        const pu = getEffectiveLinePu(l);
+        const ht = l.isGifted ? 0 : round2((Number(l.qty) || 0) * pu);
         return `<tr>
-          <td>${idx + 1}</td>
           <td>${escapeHtml(l.chapter)}</td>
           <td>${escapeHtml(l.subchapter || '')}</td>
-          <td>${escapeHtml(l.title)}</td>
-          <td>${escapeHtml(l.desc || '')}</td>
-          <td>${l.qty}</td>
-          <td>${escapeHtml(l.unit)}</td>
-          <td>${l.pu.toFixed(2)}</td>
-          <td>${l.tva}%</td>
-          <td>${tot.toFixed(2)}</td>
+          <td><strong>${escapeHtml(l.title)}</strong>${l.desc ? '<br/><small>' + escapeHtml(l.desc) + '</small>' : ''}</td>
+          <td align="right">${l.qty} ${escapeHtml(l.unit)}</td>
+          <td align="right">${pu.toFixed(2).replace('.', ',')} €</td>
+          <td align="right">${l.tva} %</td>
+          <td align="right"><strong>${ht.toFixed(2).replace('.', ',')} €</strong></td>
         </tr>`;
       }).join('');
 
+      const tableStyle = formatted
+        ? `border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px;`
+        : `font-family:Arial,sans-serif;font-size:12px;`;
+      const thStyle = formatted ? `background:#1B4D54;color:#F3EFE0;font-weight:bold;padding:6px;` : ``;
+
       const html = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
-        <head><meta charset="UTF-8"></head>
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8" /></head>
         <body>
-          ${styled ? `<h2>${escapeHtml(company.name)} – ${currentDoc.type} N° ${escapeHtml(currentDoc.number)}</h2>
-          <p><strong>Client :</strong> ${escapeHtml(currentDoc.clientName)} (${escapeHtml(currentDoc.clientAddress)})</p>` : ''}
-          <table border="1">
+          <h3>${escapeHtml(company.name)} – ${escapeHtml(currentDoc.type)} N° ${escapeHtml(currentDoc.number)}</h3>
+          <p>Client : <strong>${escapeHtml(currentDoc.clientName)}</strong> (${escapeHtml(currentDoc.clientAddress)}) – Date : ${formatDateFR(currentDoc.date)}</p>
+          <table border="1" style="${tableStyle}">
             <thead>
-              <tr ${headerStyle}>
-                <th>N°</th><th>Lot</th><th>Sous-chapitre</th><th>Désignation</th><th>Description</th><th>Qté</th><th>Unité</th><th>PU HT</th><th>TVA</th><th>Total HT</th>
+              <tr>
+                <th style="${thStyle}">Lot</th>
+                <th style="${thStyle}">Sous-chapitre</th>
+                <th style="${thStyle}">Désignation</th>
+                <th style="${thStyle}">Qté</th>
+                <th style="${thStyle}">PU HT</th>
+                <th style="${thStyle}">TVA</th>
+                <th style="${thStyle}">Total HT</th>
               </tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
-            ${styled ? `<tfoot>
-              <tr><td colspan="9" align="right"><strong>Total HT</strong></td><td><strong>${totalHt.toFixed(2)} €</strong></td></tr>
-              <tr><td colspan="9" align="right"><strong>Total TVA</strong></td><td><strong>${totalVat.toFixed(2)} €</strong></td></tr>
-              <tr><td colspan="9" align="right"><strong>Total TTC</strong></td><td><strong>${totalTtc.toFixed(2)} €</strong></td></tr>
-            </tfoot>` : ''}
+            <tfoot>
+              <tr><td colspan="6" align="right"><strong>Total HT</strong></td><td align="right"><strong>${calc.totalHt.toFixed(2).replace('.', ',')} €</strong></td></tr>
+              <tr><td colspan="6" align="right"><strong>Total TVA</strong></td><td align="right"><strong>${calc.totalVat.toFixed(2).replace('.', ',')} €</strong></td></tr>
+              <tr><td colspan="6" align="right"><strong>Net à payer TTC</strong></td><td align="right"><strong>${calc.totalTtc.toFixed(2).replace('.', ',')} €</strong></td></tr>
+            </tfoot>
           </table>
         </body></html>`;
 
       const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
-      triggerBlobDownload(blob, `${currentDoc.number}_${styled ? 'Detail' : 'Brut'}.xls`);
-      showToast(styled ? "📗 Fichier Excel formaté exporté !" : "📄 Tableau Excel brut exporté !");
-    }
-
-    function exportFacturXml(docId) {
-      const doc = documents.find(d => d.id === docId);
-      if (!doc) return;
-      const { totalHt, totalVat, totalTtc } = computeDocTotals(doc);
-      const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rsm:CrossIndustryInvoice xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100" xmlns:udt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100">
-  <rsm:ExchangedDocumentContext><ram:GuidelineSpecifiedDocumentContextParameter><ram:ID>urn:factur-x.eu:1p0:minimum</ram:ID></ram:GuidelineSpecifiedDocumentContextParameter></rsm:ExchangedDocumentContext>
-  <rsm:ExchangedDocument>
-    <ram:ID>${escapeHtml(doc.number)}</ram:ID>
-    <ram:TypeCode>${doc.type === 'AVOIR' ? '381' : '380'}</ram:TypeCode>
-    <ram:IssueDateTime><udt:DateTimeString format="102">${(doc.date || '').replace(/-/g, '')}</udt:DateTimeString></ram:IssueDateTime>
-  </rsm:ExchangedDocument>
-  <rsm:SupplyChainTradeTransaction>
-    <ram:ApplicableHeaderTradeAgreement>
-      <ram:SellerTradeParty><ram:Name>${escapeHtml(company.name)}</ram:Name><ram:SpecifiedLegalOrganization><ram:ID schemeID="0002">${escapeHtml(company.siret)}</ram:ID></ram:SpecifiedLegalOrganization></ram:SellerTradeParty>
-      <ram:BuyerTradeParty><ram:Name>${escapeHtml(doc.clientName)}</ram:Name></ram:BuyerTradeParty>
-    </ram:ApplicableHeaderTradeAgreement>
-    <ram:ApplicableHeaderTradeSettlement>
-      <ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>
-      <ram:SpecifiedTradeSettlementHeaderMonetarySummation>
-        <ram:TaxBasisTotalAmount>${totalHt.toFixed(2)}</ram:TaxBasisTotalAmount>
-        <ram:TaxTotalAmount currencyID="EUR">${totalVat.toFixed(2)}</ram:TaxTotalAmount>
-        <ram:GrandTotalAmount>${totalTtc.toFixed(2)}</ram:GrandTotalAmount>
-        <ram:DuePayableAmount>${totalTtc.toFixed(2)}</ram:DuePayableAmount>
-      </ram:SpecifiedTradeSettlementHeaderMonetarySummation>
-    </ram:ApplicableHeaderTradeSettlement>
-  </rsm:SupplyChainTradeTransaction>
-</rsm:CrossIndustryInvoice>`;
-      const blob = new Blob([xml], { type: 'application/xml' });
-      triggerBlobDownload(blob, `FacturX_Brouillon_${doc.number}.xml`);
-      showToast(`📄 XML brouillon exporté pour ${doc.number}`);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${currentDoc.number}_${(currentDoc.clientName || 'Client').replace(/\s+/g, '_')}.xls`;
+      a.click();
+      showToast("📗 Fichier Excel exporté !");
     }
 
     // =========================================================================
-    // 9. BASE CLIENTS (GPS WAZE/MAPS + SUPPRESSION) & DOSSIERS
+    // 10. SIGNATURE TACTILE / S PEN
     // =========================================================================
-    function upsertClientRecord(data) {
-      if (!data.name) return;
-      const key = data.name.toLowerCase().trim();
-      const idx = clientsDb.findIndex(c => c.name.toLowerCase().trim() === key);
-      if (idx !== -1) {
-        clientsDb[idx] = {
-          ...clientsDb[idx],
-          address: data.address || clientsDb[idx].address,
-          phone: data.phone || clientsDb[idx].phone,
-          email: data.email || clientsDb[idx].email,
-          clientType: data.clientType || clientsDb[idx].clientType,
-          lat: data.lat || clientsDb[idx].lat || '',
-          lng: data.lng || clientsDb[idx].lng || '',
-          updatedAt: todayLocal()
-        };
+    const sigCanvas = document.getElementById('signature-pad');
+    const sigCtx = sigCanvas.getContext('2d');
+    let isDrawingSig = false;
+
+    function resizeSigCanvas() {
+      const rect = sigCanvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const saved = currentDoc ? currentDoc.signatureDataUrl : '';
+      sigCanvas.width = rect.width;
+      sigCanvas.height = rect.height;
+      sigCtx.lineWidth = 2.4;
+      sigCtx.lineCap = 'round';
+      sigCtx.strokeStyle = '#1B4D54';
+      if (saved) restoreSignatureOnCanvas(saved);
+    }
+
+    function getPointerPos(e) {
+      const rect = sigCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function startSig(e) {
+      if (currentDoc && currentDoc.locked) return;
+      isDrawingSig = true;
+      document.getElementById('sig-placeholder').classList.add('hidden');
+      const pos = getPointerPos(e);
+      sigCtx.beginPath();
+      sigCtx.moveTo(pos.x, pos.y);
+      if (e.cancelable) e.preventDefault();
+    }
+
+    function moveSig(e) {
+      if (!isDrawingSig) return;
+      const pos = getPointerPos(e);
+      sigCtx.lineTo(pos.x, pos.y);
+      sigCtx.stroke();
+      if (e.cancelable) e.preventDefault();
+    }
+
+    function endSig() {
+      if (!isDrawingSig) return;
+      isDrawingSig = false;
+      if (currentDoc) {
+        currentDoc.signatureDataUrl = sigCanvas.toDataURL('image/png');
+        saveCurrentDoc();
+      }
+    }
+
+    function clearSignature() {
+      if (currentDoc && currentDoc.locked) return;
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      document.getElementById('sig-placeholder').classList.remove('hidden');
+      if (currentDoc) { currentDoc.signatureDataUrl = ''; saveCurrentDoc(); }
+    }
+
+    function restoreSignatureOnCanvas(dataUrl) {
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      const ph = document.getElementById('sig-placeholder');
+      if (!dataUrl) { ph.classList.remove('hidden'); return; }
+      ph.classList.add('hidden');
+      const img = new Image();
+      img.onload = () => sigCtx.drawImage(img, 0, 0, sigCanvas.width, sigCanvas.height);
+      img.src = dataUrl;
+    }
+
+    sigCanvas.addEventListener('mousedown', startSig);
+    sigCanvas.addEventListener('mousemove', moveSig);
+    window.addEventListener('mouseup', endSig);
+    sigCanvas.addEventListener('touchstart', startSig, { passive: false });
+    sigCanvas.addEventListener('touchmove', moveSig, { passive: false });
+    sigCanvas.addEventListener('touchend', endSig);
+    window.addEventListener('resize', resizeSigCanvas);
+
+    // =========================================================================
+    // 11. GESTION CLIENTS, GPS GUIDAGE (WAZE / MAPS), DOSSIERS & PARAMÈTRES
+    // =========================================================================
+    function upsertClientRecord({ name, address, phone, email, clientType, lat, lng }) {
+      if (!name || name === 'Client') return;
+      const key = name.trim().toLowerCase();
+      let existing = clientsDb.find(c => c.name.trim().toLowerCase() === key);
+      if (existing) {
+        if (address) existing.address = address;
+        if (phone) existing.phone = phone;
+        if (email) existing.email = email;
+        if (clientType) existing.clientType = clientType;
+        if (lat) existing.lat = lat;
+        if (lng) existing.lng = lng;
+        existing.updatedAt = new Date().toISOString();
       } else {
         clientsDb.unshift({
-          id: 'cli_' + Date.now(),
-          name: data.name,
-          address: data.address || '',
-          phone: data.phone || '',
-          email: data.email || '',
-          clientType: data.clientType || 'B2C',
-          lat: data.lat || '',
-          lng: data.lng || '',
+          id: 'CLI-' + Date.now() + Math.random().toString(36).slice(2, 5),
+          name: name.trim(),
+          address: address || '',
+          phone: phone || '',
+          email: email || '',
+          clientType: clientType || 'B2C',
+          lat: lat || '',
+          lng: lng || '',
           notes: '',
-          updatedAt: todayLocal()
+          updatedAt: new Date().toISOString()
         });
       }
       persistDocuments();
@@ -2885,60 +2955,15 @@
 
     function openClientsModal() {
       pendingClientDeleteId = null;
-      document.getElementById('clients-modal').classList.remove('hidden');
+      document.getElementById('clients-search-input').value = '';
       renderClientsList();
+      document.getElementById('clients-modal').classList.remove('hidden');
     }
     function closeClientsModal() { document.getElementById('clients-modal').classList.add('hidden'); }
 
-    function renderClientsList() {
-      const q = (document.getElementById('clients-search-input').value || '').toLowerCase();
-      const container = document.getElementById('clients-list-container');
-      const filtered = clientsDb.filter(c =>
-        c.name.toLowerCase().includes(q) || (c.address || '').toLowerCase().includes(q) || (c.phone || '').includes(q)
-      );
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="text-center text-gray-400 py-8">Aucun client trouvé.</div>`;
-        return;
-      }
-      container.innerHTML = filtered.map(c => {
-        const clientDocs = documents.filter(d => (d.clientName || '').toLowerCase() === c.name.toLowerCase());
-        const totalCa = clientDocs.filter(d => d.type === 'FACTURE').reduce((s, d) => s + computeDocTotals(d).totalHt, 0);
-        const destQuery = (c.lat && c.lng) ? `${c.lat},${c.lng}` : encodeURIComponent(c.address || c.name);
-        const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${destQuery}`;
-        const wazeUrl = (c.lat && c.lng)
-          ? `https://waze.com/ul?ll=${c.lat},${c.lng}&navigate=yes`
-          : `https://waze.com/ul?q=${encodeURIComponent(c.address || c.name)}&navigate=yes`;
-        const isConfirming = pendingClientDeleteId === c.id;
-
-        return `
-          <div class="p-3.5 rounded-2xl border border-sage-200 bg-sage-50/50 space-y-2.5">
-            <div class="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <div class="font-extrabold text-sm text-gray-900 flex items-center gap-1.5">
-                  <span>${escapeHtml(c.name)}</span>
-                  ${c.lat && c.lng ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-black">📍 GPS</span>' : ''}
-                </div>
-                <div class="text-gray-600">${escapeHtml(c.address || 'Adresse non renseignée')}</div>
-                <div class="text-gray-500 mt-0.5">📞 ${escapeHtml(c.phone || '—')} • ✉️ ${escapeHtml(c.email || '—')}</div>
-              </div>
-              <div class="text-right">
-                <div class="font-black text-sage-800">${formatEuro(totalCa)} HT</div>
-                <div class="text-[11px] text-gray-500">${clientDocs.length} dossier(s)</div>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-sage-200">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <a href="${mapsUrl}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px]">🚗 Google Maps</a>
-                <a href="${wazeUrl}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px]">🚙 Waze</a>
-                <button onclick="createNewDevisForClient('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-sage-700 text-sage-100 font-bold text-[11px]">+ Nouveau devis</button>
-              </div>
-              <button onclick="deleteClientAndDocs('${c.id}')" class="px-2.5 py-1.5 rounded-lg ${isConfirming ? 'bg-rose-600 text-white' : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'} font-bold text-[11px] transition">
-                ${isConfirming ? '⚠️ Confirmer suppression' : '🗑️ Supprimer client'}
-              </button>
-            </div>
-          </div>`;
-      }).join('');
+    function updateClientNote(clientId, val) {
+      const c = clientsDb.find(x => x.id === clientId);
+      if (c) { c.notes = val; persistDocuments(); }
     }
 
     function deleteClientAndDocs(clientId) {
@@ -2947,167 +2972,288 @@
       if (pendingClientDeleteId !== clientId) {
         pendingClientDeleteId = clientId;
         renderClientsList();
-        showToast(`⚠️ Clique une 2e fois pour supprimer ${c.name} et ses dossiers.`);
+        showToast(`⚠️ Appuie une 2ᵉ fois sur "Confirmer" pour effacer ${c.name} et ses dossiers.`);
         return;
       }
       pendingClientDeleteId = null;
-      const targetName = c.name.toLowerCase().trim();
+      const key = c.name.trim().toLowerCase();
       clientsDb = clientsDb.filter(x => x.id !== clientId);
-      documents = documents.filter(d => (d.clientName || '').toLowerCase().trim() !== targetName);
-      if (currentDoc && (currentDoc.clientName || '').toLowerCase().trim() === targetName) {
-        currentDoc = documents[0] || null;
+      documents = documents.filter(d => (d.clientName || '').trim().toLowerCase() !== key);
+      if (currentDoc && (currentDoc.clientName || '').trim().toLowerCase() === key) {
+        currentDoc = null;
       }
       persistDocuments();
       renderClientsList();
-      showToast(`🗑️ Client ${c.name} supprimé de la base.`);
+      showToast(`🗑️ Client "${c.name}" et ses dossiers supprimés.`);
     }
 
-    function createNewDevisForClient(clientId) {
-      closeClientsModal();
-      selectExistingClient(clientId);
-      proceedToStep2();
-    }
+    function renderClientsList() {
+      const q = (document.getElementById('clients-search-input').value || '').toLowerCase();
+      const container = document.getElementById('clients-list-container');
+      const filtered = clientsDb.filter(c =>
+        (c.name || '').toLowerCase().includes(q) ||
+        (c.address || '').toLowerCase().includes(q) ||
+        (c.phone || '').toLowerCase().includes(q)
+      );
 
-    function openDocsModal() {
-      pendingDocDeleteId = null;
-      document.getElementById('docs-modal').classList.remove('hidden');
-      renderDocsList();
-    }
-
-    function renderDocsList() {
-      const container = document.getElementById('docs-list-container');
-      if (documents.length === 0) {
-        container.innerHTML = `<div class="text-center text-gray-400 py-8">Aucun document enregistré.</div>`;
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="py-10 text-center text-gray-400">Aucun client trouvé.</div>`;
         return;
       }
-      container.innerHTML = documents.map(d => {
-        const { totalTtc } = computeDocTotals(d);
-        const isConfirming = pendingDocDeleteId === d.id;
+
+      container.innerHTML = filtered.map(c => {
+        const clientDocs = documents.filter(d => (d.clientName || '').trim().toLowerCase() === c.name.trim().toLowerCase());
+        const totalCaTtc = clientDocs
+          .filter(d => d.type === 'FACTURE' || d.type === 'FACTURE_ACOMPTE')
+          .reduce((sum, d) => sum + computeDocTotals(d).totalTtc, 0);
+
+        const navQuery = (c.lat && c.lng) ? `${c.lat},${c.lng}` : encodeURIComponent(c.address || c.name);
+        const mapsUrl = (c.lat && c.lng)
+          ? `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`
+          : `https://www.google.com/maps/search/?api=1&query=${navQuery}`;
+        const wazeUrl = (c.lat && c.lng)
+          ? `https://waze.com/ul?ll=${c.lat},${c.lng}&navigate=yes`
+          : `https://waze.com/ul?q=${navQuery}&navigate=yes`;
+
+        const isConfirming = pendingClientDeleteId === c.id;
+
         return `
-          <div class="p-3 rounded-2xl border border-gray-200 hover:border-sage-400 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded font-black text-[10px] ${d.type === 'FACTURE' ? 'bg-emerald-100 text-emerald-800' : d.type === 'AVOIR' ? 'bg-rose-100 text-rose-800' : 'bg-sage-100 text-sage-800'}">${d.type}</span>
-                <span class="font-extrabold text-gray-900">${escapeHtml(d.number)}</span>
-                <span class="text-gray-500">• ${d.date}</span>
+          <div class="p-4 rounded-2xl border border-sage-300 bg-sage-50/40 space-y-2.5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-black text-sm text-sage-900">${escapeHtml(c.name)}</span>
+                  <span class="px-2 py-0.5 rounded bg-sage-200 text-sage-800 text-[10px] font-bold">${c.clientType === 'B2B' ? 'Pro' : 'Particulier'}</span>
+                  ${c.lat && c.lng ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">📍 GPS précis</span>' : ''}
+                </div>
+                <div class="text-gray-600 mt-0.5">${escapeHtml(c.address || 'Adresse non renseignée')}</div>
+                <div class="text-gray-600">${c.phone ? '📞 ' + escapeHtml(c.phone) : ''} ${c.email ? '• ✉️ ' + escapeHtml(c.email) : ''}</div>
               </div>
-              <div class="font-bold text-gray-800 mt-1">${escapeHtml(d.clientName || 'Client sans nom')}</div>
-              <div class="text-[11px] text-gray-500 truncate max-w-md">${escapeHtml(d.subject || '')}</div>
+              <div class="text-right">
+                <div class="text-[11px] font-bold text-gray-500">${clientDocs.length} document(s)</div>
+                <div class="font-black text-sage-800">Facturé : ${formatEuro(totalCaTtc)}</div>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="font-black text-sage-800 text-sm mr-1">${formatEuro(totalTtc)} TTC</span>
-              ${d.type !== 'DEVIS' ? `<button onclick="exportFacturXml('${d.id}')" class="px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 font-bold">XML</button>` : ''}
-              <button onclick="openDocumentFromList('${d.id}')" class="px-3 py-1.5 rounded-lg bg-sage-700 text-sage-100 font-bold">Ouvrir</button>
-              <button onclick="deleteDocumentFromList('${d.id}')" class="px-2 py-1.5 rounded-lg ${isConfirming ? 'bg-rose-600 text-white font-bold' : 'text-gray-400 hover:text-red-600'}" title="Supprimer">
-                ${isConfirming ? 'Confirmer' : '🗑️'}
+
+            <!-- Boutons GPS voiture + Actions client -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex flex-wrap gap-1.5">
+                <a href="${mapsUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px] flex items-center gap-1 shadow-sm">
+                  <span>🚗</span><span>Google Maps</span>
+                </a>
+                <a href="${wazeUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-[11px] flex items-center gap-1 shadow-sm">
+                  <span>🚙</span><span>Waze</span>
+                </a>
+                <button onclick="startNewDevisForClient('${c.id}')" class="px-3 py-1.5 rounded-xl bg-sage-700 hover:bg-sage-800 text-sage-100 font-bold text-[11px]">
+                  + Nouveau devis
+                </button>
+              </div>
+              <button onclick="deleteClientAndDocs('${c.id}')" class="px-3 py-1.5 rounded-xl ${isConfirming ? 'bg-red-600 text-white' : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'} font-bold text-[11px] transition">
+                ${isConfirming ? '⚠️ Confirmer suppression' : '🗑️ Supprimer ce client'}
               </button>
             </div>
+
+            <div>
+              <input type="text" value="${escapeHtml(c.notes || '')}" onchange="updateClientNote('${c.id}', this.value)" placeholder="Mémo chantier (digicode, marque chaudière, références peinture, chien...)" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 focus:outline-none" />
+            </div>
+
+            ${clientDocs.length > 0 ? `
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${clientDocs.map(d => `
+                  <button onclick="loadDocumentById('${d.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-sage-300 hover:bg-sage-100 text-[11px] font-bold text-sage-800">
+                    ${d.type === 'DEVIS' ? '📄' : '🧾'} ${escapeHtml(d.number)} (${formatEuro(computeDocTotals(d).totalTtc)})
+                  </button>
+                `).join('')}
+              </div>` : ''}
           </div>`;
       }).join('');
     }
 
-    function closeDocsModal() { document.getElementById('docs-modal').classList.add('hidden'); }
-    function openDocumentFromList(id) { closeDocsModal(); loadDocumentById(id); goToStep(3); }
+    function startNewDevisForClient(clientId) {
+      closeClientsModal();
+      goToStep(1, true);
+      selectExistingClient(clientId);
+    }
 
-    function deleteDocumentFromList(id) {
+    function openDocsModal() {
+      pendingDocDeleteId = null;
+      const container = document.getElementById('docs-list-container');
+      if (documents.length === 0) {
+        container.innerHTML = `<div class="py-10 text-center text-gray-400">Aucun devis ou facture enregistré.</div>`;
+      } else {
+        container.innerHTML = documents.map(d => {
+          const ttc = computeDocTotals(d).totalTtc;
+          const badge = d.type === 'DEVIS' ? 'bg-sage-100 text-sage-800' : (d.type === 'AVOIR' ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800');
+          const isDelConfirm = pendingDocDeleteId === d.id;
+          return `
+            <div class="p-3 rounded-2xl border border-gray-200 hover:border-sage-600 flex flex-wrap items-center justify-between gap-2">
+              <div onclick="loadDocumentById('${d.id}')" class="cursor-pointer flex-1 min-w-[200px]">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded font-black text-[10px] ${badge}">${escapeHtml(d.type)}</span>
+                  <span class="font-extrabold text-gray-900">${escapeHtml(d.number)}</span>
+                  <span class="text-gray-500">• ${escapeHtml(formatDateFR(d.date))}</span>
+                  <span class="px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-bold text-[10px]">${escapeHtml(d.status)}</span>
+                </div>
+                <div class="font-bold text-gray-800 mt-0.5">${escapeHtml(d.clientName || 'Client')} — <span class="font-normal text-gray-500">${escapeHtml(d.subject || '')}</span></div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-black text-sm text-sage-800">${formatEuro(ttc)}</span>
+                ${d.type !== 'DEVIS' ? `<button onclick="exportFacturXXml('${d.id}')" class="px-2 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 font-bold text-[10px]" title="Export XML Factur-X">XML</button>` : ''}
+                <button onclick="deleteDocById('${d.id}')" class="px-2 py-1 rounded-lg ${isDelConfirm ? 'bg-red-600 text-white font-bold text-[10px]' : 'text-red-500 hover:bg-red-50'}">
+                  ${isDelConfirm ? 'Confirmer' : '🗑️'}
+                </button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+      document.getElementById('docs-modal').classList.remove('hidden');
+    }
+
+    function closeDocsModal() { document.getElementById('docs-modal').classList.add('hidden'); }
+
+    function deleteDocById(id) {
       if (pendingDocDeleteId !== id) {
         pendingDocDeleteId = id;
-        renderDocsList();
-        showToast("⚠️ Clique une 2e fois pour supprimer ce dossier.");
+        openDocsModal();
+        showToast("⚠️ Appuie une 2ᵉ fois sur Confirmer pour supprimer ce document.");
         return;
       }
       pendingDocDeleteId = null;
       documents = documents.filter(d => d.id !== id);
-      if (currentDoc && currentDoc.id === id) currentDoc = documents[0] || null;
+      if (currentDoc && currentDoc.id === id) currentDoc = null;
       persistDocuments();
-      renderDocsList();
-      showToast("🗑️ Dossier supprimé.");
+      openDocsModal();
+      showToast("🗑️ Document supprimé.");
+    }
+
+    function exportFacturXXml(docId) {
+      const d = documents.find(x => x.id === docId);
+      if (!d) return;
+      const calc = computeDocTotals(d);
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<rsm:CrossIndustryInvoice xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100" xmlns:udt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100">
+  <rsm:ExchangedDocumentContext><ram:GuidelineSpecifiedDocumentContextParameter><ram:ID>urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic</ram:ID></ram:GuidelineSpecifiedDocumentContextParameter></rsm:ExchangedDocumentContext>
+  <rsm:ExchangedDocument>
+    <ram:ID>${escapeHtml(d.number)}</ram:ID>
+    <ram:TypeCode>${d.type === 'AVOIR' ? '381' : '380'}</ram:TypeCode>
+    <ram:IssueDateTime><udt:DateTimeString format="102">${(d.date || '').replace(/-/g, '')}</udt:DateTimeString></ram:IssueDateTime>
+  </rsm:ExchangedDocument>
+  <rsm:SupplyChainTradeTransaction>
+    <ram:ApplicableHeaderTradeAgreement>
+      <ram:SellerTradeParty><ram:Name>${escapeHtml(company.name)}</ram:Name></ram:SellerTradeParty>
+      <ram:BuyerTradeParty><ram:Name>${escapeHtml(d.clientName)}</ram:Name></ram:BuyerTradeParty>
+    </ram:ApplicableHeaderTradeAgreement>
+    <ram:ApplicableHeaderTradeSettlement>
+      <ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>
+      <ram:SpecifiedTradeSettlementHeaderMonetarySummation>
+        <ram:TaxBasisTotalAmount>${calc.totalHt.toFixed(2)}</ram:TaxBasisTotalAmount>
+        <ram:TaxTotalAmount currencyID="EUR">${calc.totalVat.toFixed(2)}</ram:TaxTotalAmount>
+        <ram:GrandTotalAmount>${calc.totalTtc.toFixed(2)}</ram:GrandTotalAmount>
+        <ram:DuePayableAmount>${calc.totalTtc.toFixed(2)}</ram:DuePayableAmount>
+      </ram:SpecifiedTradeSettlementHeaderMonetarySummation>
+    </ram:ApplicableHeaderTradeSettlement>
+  </rsm:SupplyChainTradeTransaction>
+</rsm:CrossIndustryInvoice>`;
+      const blob = new Blob([xml], { type: 'application/xml' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `FacturX_${d.number}.xml`;
+      a.click();
+      showToast(`📄 XML Factur-X généré pour ${d.number}`);
     }
 
     function exportBackupJson() {
-      const blob = new Blob([JSON.stringify({ company, documents, clientsDb }, null, 2)], { type: 'application/json' });
-      triggerBlobDownload(blob, `Sauvegarde_Julius_LCDMS_${todayLocal()}.json`);
-      showToast("💾 Sauvegarde téléchargée !");
+      const payload = { exportedAt: new Date().toISOString(), company, documents, clientsDb };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Sauvegarde_LeCoupDeMain_${todayLocal()}.json`;
+      a.click();
+      showToast("💾 Sauvegarde complète téléchargée !");
     }
 
-    function importBackupJson(e) {
-      const file = e.target.files[0];
+    function importBackupJson(event) {
+      const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = ev => {
+      reader.onload = e => {
         try {
-          const data = JSON.parse(ev.target.result);
-          if (data.company) { company = data.company; localStorage.setItem('lcdms_company', JSON.stringify(company)); applyCompanyToUI(); }
+          const data = JSON.parse(e.target.result);
+          if (data.company) { company = { ...DEFAULT_COMPANY, ...data.company }; localStorage.setItem('lcdms_company', JSON.stringify(company)); applyCompanyToUI(); }
           if (Array.isArray(data.documents)) documents = data.documents;
           if (Array.isArray(data.clientsDb)) clientsDb = data.clientsDb;
           persistDocuments();
-          renderDocsList();
-          showToast("✅ Sauvegarde restaurée !");
-        } catch (err) { showToast("⚠️ Fichier de sauvegarde invalide."); }
+          openDocsModal();
+          showToast("✅ Sauvegarde restaurée avec succès !");
+        } catch (err) {
+          showToast("❌ Fichier JSON invalide.");
+        }
       };
       reader.readAsText(file);
     }
 
-    // =========================================================================
-    // 10. PARAMÈTRES ENTREPRISE, LOGO & REMISE À ZÉRO
-    // =========================================================================
     function openSettingsModal() {
       pendingLogo = null;
       resetConfirmPending = false;
       const resetBtn = document.getElementById('btn-reset-test-data');
-      if (resetBtn) resetBtn.textContent = '🧹 Vider les données de test (D2027001)';
-      document.getElementById('settings-modal').classList.remove('hidden');
+      if (resetBtn) resetBtn.textContent = "🧹 Vider les données de test (D2027001)";
       document.getElementById('set-name').value = company.name;
-      document.getElementById('set-capital').value = company.capital;
+      document.getElementById('set-capital').value = company.capital || '';
       document.getElementById('set-address').value = company.address;
       document.getElementById('set-phone').value = company.phone;
       document.getElementById('set-email').value = company.email;
-      document.getElementById('set-siret').value = company.siret;
-      document.getElementById('set-vat').value = company.vatNumber;
-      document.getElementById('set-insurer').value = company.insurer;
-      document.getElementById('set-policy').value = company.policy;
+      document.getElementById('set-siret').value = company.siret || '';
+      document.getElementById('set-vat').value = company.vatNumber || '';
+      document.getElementById('set-insurer').value = company.insurer || '';
+      document.getElementById('set-policy').value = company.policy || '';
+      document.getElementById('settings-modal').classList.remove('hidden');
     }
-    function closeSettingsModal() { pendingLogo = null; document.getElementById('settings-modal').classList.add('hidden'); }
+    function closeSettingsModal() { document.getElementById('settings-modal').classList.add('hidden'); }
 
-    function handleLogoUpload(e) {
-      const file = e.target.files[0];
+    function handleLogoUpload(event) {
+      const file = event.target.files[0];
       if (!file) return;
-      const img = new Image(), url = URL.createObjectURL(file);
-      img.onload = () => {
-        const s = Math.min(1, 400 / Math.max(img.width, img.height));
-        const c = document.createElement('canvas');
-        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        pendingLogo = c.toDataURL('image/jpeg', 0.9);
-        URL.revokeObjectURL(url);
-        showToast("🖼️ Logo prêt : clique sur Enregistrer !");
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          const max = 320;
+          const scale = Math.min(max / img.width, max / img.height, 1);
+          c.width = img.width * scale;
+          c.height = img.height * scale;
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          pendingLogo = c.toDataURL('image/png');
+          showToast("🖼️ Logo chargé ! Clique sur Enregistrer.");
+        };
+        img.src = e.target.result;
       };
-      img.src = url;
+      reader.readAsDataURL(file);
     }
 
     function saveCompanySettings() {
-      if (pendingLogo) { company.logoDataUrl = pendingLogo; pendingLogo = null; }
       company.name = document.getElementById('set-name').value.trim() || DEFAULT_COMPANY.name;
       company.capital = document.getElementById('set-capital').value.trim();
-      company.address = document.getElementById('set-address').value.trim();
-      company.phone = document.getElementById('set-phone').value.trim();
-      company.email = document.getElementById('set-email').value.trim();
+      company.address = document.getElementById('set-address').value.trim() || DEFAULT_COMPANY.address;
+      company.phone = document.getElementById('set-phone').value.trim() || DEFAULT_COMPANY.phone;
+      company.email = document.getElementById('set-email').value.trim() || DEFAULT_COMPANY.email;
       company.siret = document.getElementById('set-siret').value.trim();
       company.vatNumber = document.getElementById('set-vat').value.trim();
       company.insurer = document.getElementById('set-insurer').value.trim();
       company.policy = document.getElementById('set-policy').value.trim();
+      if (pendingLogo) { company.logoDataUrl = pendingLogo; pendingLogo = null; }
       localStorage.setItem('lcdms_company', JSON.stringify(company));
       applyCompanyToUI();
       closeSettingsModal();
-      showToast("✅ Paramètres enregistrés !");
+      showToast("✅ Paramètres entreprise enregistrés !");
     }
 
     function resetAllTestData() {
       const btn = document.getElementById('btn-reset-test-data');
       if (!resetConfirmPending) {
         resetConfirmPending = true;
-        btn.textContent = "⚠️ Confirmer la suppression de tous les essais";
-        showToast("⚠️ Appuie une 2e fois pour remettre la base à zéro (D2027001 / F2027001).");
+        btn.textContent = "⚠️ Cliquer à nouveau pour tout vider";
+        showToast("⚠️ Appuie une 2ᵉ fois pour effacer tous les tests et repartir à D2027001.");
         return;
       }
       resetConfirmPending = false;
@@ -3117,15 +3263,12 @@
       persistDocuments();
       closeSettingsModal();
       goToStep(1, true);
-      showToast("🧹 Base nettoyée ! Prochains numéros : D2027001 et F2027001.");
+      showToast("🧹 Base remise à zéro : prêt pour le 1er vrai devis !");
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      applyCompanyToUI();
-      updateBadges();
-      initSignaturePad();
-      if (documents.length > 0) loadDocumentById(documents[0].id);
-    });
+    // Initialisation au chargement
+    applyCompanyToUI();
+    updateBadges();
   </script>
 </body>
 </html>
