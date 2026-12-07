@@ -338,14 +338,14 @@
     </div>
   </section>
 
-  <!-- ÉTAPE 2 : CHANTIER -->
+  <!-- ÉTAPE 2 : CHANTIER + PHOTO + DICTÉE -->
   <section id="step-2-view" class="no-print hidden flex-1 max-w-3xl w-full mx-auto px-4 py-6 sm:py-8">
     <div class="bg-white rounded-3xl shadow-lg border border-sage-300/60 overflow-hidden">
       <div class="bg-sage-700 px-6 py-5 text-sage-100 border-b-2 border-sage-300 flex items-center justify-between gap-2">
         <div>
           <span class="inline-block px-2.5 py-0.5 rounded-full bg-sage-300 text-sage-900 text-[11px] font-black uppercase tracking-wider mb-1">Étape 2 sur 3 • Description des travaux</span>
           <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Explique-moi le chantier à réaliser</h1>
-          <p class="text-xs sm:text-sm text-sage-200 mt-0.5">Julius découpe en chapitres détaillés (Main-d'œuvre + Fourniture et pose pièce par pièce).</p>
+          <p class="text-xs sm:text-sm text-sage-200 mt-0.5">Dicte les travaux ou prends une photo : Julius prépare les chapitres détaillés.</p>
         </div>
         <button onclick="goToStep(1)" class="px-3 py-1.5 rounded-xl bg-sage-800 hover:bg-sage-900 border border-sage-400 text-xs font-bold text-sage-100 shrink-0">← Client</button>
       </div>
@@ -383,6 +383,16 @@
         </div>
 
         <textarea id="step2-input" rows="4" oninput="resetStep2Questions()" placeholder="Décris les travaux ou prends une photo : pièce, équipements, qui fournit le matériel..." class="w-full rounded-2xl border-2 border-sage-200 focus:border-sage-700 bg-sage-50/40 focus:bg-white p-4 text-base text-gray-900 leading-relaxed focus:outline-none transition"></textarea>
+
+        <!-- Questions complémentaires automatiques -->
+        <div id="step2-questions-box" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 space-y-3 text-xs">
+          <div class="font-extrabold text-amber-900 text-sm">Précisions rapides avant chiffrage :</div>
+          <div id="step2-questions-container" class="space-y-2.5"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button type="button" onclick="skipToEmptyDevis()" class="text-xs font-bold text-gray-500 hover:text-sage-700 underline">Ouvrir un devis vierge</button>
+          <button type="button" onclick="analyzeStep2Chantier()" class="px-6 py-3.5 rounded-2xl bg-sage-700 hover:bg-sage-800 text-sage-100 border-2 border-sage-300 font-extrabold text-sm sm:text-base shadow-lg flex items-center gap-2 transition">
             <span id="btn-step2-label">Générer le devis détaillé</span>
             <span class="text-sage-300">✨</span>
           </button>
@@ -409,7 +419,7 @@
 
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <button onclick="openCatalogModal()" class="px-3 py-1.5 rounded-xl bg-sage-700 hover:bg-sage-800 text-sage-100 border border-sage-300 text-xs font-bold flex items-center gap-1 transition">
-            <span>+</span><span>Catalogue / Offre</span>
+            <span>+</span><span>Catalogue / Pièces</span>
           </button>
           <button onclick="openLineModal()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-gray-50 text-gray-800 border border-gray-300 text-xs font-bold flex items-center gap-1 transition">
             <span>+</span><span>Ligne Libre</span>
@@ -1011,6 +1021,507 @@
   <div id="toast-banner" class="no-print hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-50 bg-sage-900 text-sage-100 border border-sage-300 px-4 py-2.5 rounded-2xl shadow-xl text-xs font-extrabold max-w-[92vw] text-center"></div>
 
   <script>
+    // =========================================================================
+    // 1. DONNÉES ENTREPRISE, ÉTAT GLOBAL & CATALOGUE COMPLET
+    // =========================================================================
+    const DEFAULT_COMPANY = {
+      name: "Le Coup de Main Services EURL",
+      capital: "1 000",
+      address: "22A rue du Rhin, 68680 KEMBS",
+      phone: "06 46 66 42 22",
+      email: "contact@lecoupdemain-services.fr",
+      web: "www.lecoupdemain-services.fr",
+      siret: "En cours d'immatriculation",
+      vatNumber: "FR (TVA 10% / 20%)",
+      insurer: "",
+      policy: "",
+      logoDataUrl: ""
+    };
+
+    function safeLoadStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    let company = { ...DEFAULT_COMPANY, ...safeLoadStorage('lcdms_company', {}) };
+    if (company.name && company.name.includes('SASU')) {
+      company.name = company.name.replace(/SASU/g, 'EURL');
+      localStorage.setItem('lcdms_company', JSON.stringify(company));
+    }
+
+    let documents = safeLoadStorage('lcdms_documents', []);
+    let clientsDb = safeLoadStorage('lcdms_clients', []);
+    let currentDoc = null;
+    let pendingLogo = null;
+    let resetConfirmPending = false;
+    let pendingClientDeleteId = null;
+    let pendingDocDeleteId = null;
+
+    const CATALOG_DATA = {
+      "🎁 Offres & Forfaits": [
+        { chapter: "DÉPLACEMENT", subchapter: "Déplacement & logistique", kind: "service", title: "Forfait Arrivée – Zone 1 (≤ 20 km de Kembs)", desc: "Déplacement aller-retour et diagnostic initial offerts.", unit: "f", pu: 50.00, isGifted: true },
+        { chapter: "DÉPLACEMENT", subchapter: "Déplacement & logistique", kind: "service", title: "Forfait Arrivée – Zone 1 (≤ 20 km de Kembs)", desc: "Déplacement aller-retour, prise en charge et diagnostic sur site.", unit: "f", pu: 50.00 },
+        { chapter: "DÉPLACEMENT", subchapter: "Déplacement & logistique", kind: "service", title: "Forfait Déplacement – Zone 2 (21 à 35 km)", desc: "Déplacement aller-retour secteur élargi.", unit: "f", pu: 70.00 },
+        { chapter: "DÉPLACEMENT", subchapter: "Intervention urgente", kind: "service", title: "Forfait Intervention Urgente (soir / dimanche / férié)", desc: "Déplacement prioritaire et 1ère heure de diagnostic / mise en sécurité incluse.", unit: "f", pu: 100.00 },
+        { chapter: "CHANTIER", subchapter: "Déplacement & logistique", kind: "service", title: "Évacuation des déchets en déchetterie professionnelle", desc: "Tri, chargement, transport et dépôt en déchetterie professionnelle agréée.", unit: "f", pu: 45.00 },
+        { chapter: "CHANTIER", subchapter: "Préparation & protection", kind: "service", title: "Forfait Protection & Nettoyage de fin de chantier", desc: "Bâchage des zones de passage, aspiration fine et nettoyage complet.", unit: "f", pu: 35.00 }
+      ],
+      "🛠️ Main-d'œuvre": [
+        { chapter: "CHANTIER", subchapter: "Main-d'œuvre", kind: "service", title: "Main-d'œuvre qualifiée – Petits travaux / Entretien", desc: "Intervention horaire tous corps d'état (fixations, réglages, montage).", unit: "h", pu: 55.00 },
+        { chapter: "PLOMBERIE", subchapter: "Main-d'œuvre", kind: "service", title: "Main-d'œuvre spécialisée – Plomberie & Sanitaire", desc: "Intervention technique plomberie, raccordement, soudure / sertissage et essais.", unit: "h", pu: 60.00 },
+        { chapter: "SERRURERIE", subchapter: "Main-d'œuvre", kind: "service", title: "Main-d'œuvre spécialisée – Serrurerie & Menuiserie", desc: "Pose serrure, cylindre, réglage ouvrants et quincaillerie K-Line.", unit: "h", pu: 60.00 },
+        { chapter: "VOLETS", subchapter: "Main-d'œuvre", kind: "service", title: "Main-d'œuvre spécialisée – Volets roulants & Motorisation", desc: "Dépannage tablier, remplacement moteur et programmation fins de course.", unit: "h", pu: 60.00 },
+        { chapter: "CHANTIER", subchapter: "Main-d'œuvre", kind: "service", title: "Main-d'œuvre spécialisée – Petit appareillage électrique", desc: "Remplacement prises, interrupteurs, luminaires et mise en sécurité.", unit: "h", pu: 60.00 }
+      ],
+      "🚰 Cuivre, PER, Multicouche & PVC": [
+        { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Raccord laiton 1/2\" (15/21) – Cuivre Ø14 (bicône ou à souder)", desc: "Fourniture raccord laiton massif mâle/femelle 1/2\" pour tube cuivre Ø14, joint fibre/PTFE.", unit: "u", buyPrice: 4.50, marginPct: 20, pu: 5.40 },
+        { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Raccord laiton 3/4\" (20/27) ou 1/2\" – Cuivre Ø12 / Ø16", desc: "Fourniture raccord laiton bicône / à souder pour réseau cuivre sanitaire.", unit: "u", buyPrice: 5.50, marginPct: 20, pu: 6.60 },
+        { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Tube cuivre écroui / recuit Ø14 ou Ø16 (au mètre)", desc: "Fourniture tube cuivre sanitaire NF + colliers isophoniques et chevilles.", unit: "ml", buyPrice: 8.50, marginPct: 20, pu: 10.20 },
+        { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Raccord Multicouche à sertir / compression Ø16 ou Ø20", desc: "Fourniture raccord laiton multicouche (coude, té, manchon ou raccord fileté 1/2\"-3/4\").", unit: "u", buyPrice: 6.00, marginPct: 20, pu: 7.20 },
+        { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Tube Multicouche isolé ou nu Ø16 / Ø20 (au mètre)", desc: "Fourniture tube multicouche sanitaire/chauffage BAO + fixations.", unit: "ml", buyPrice: 4.00, marginPct: 20, pu: 4.80 },
+        { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Raccord PER à glissement / compression Ø12 ou Ø16", desc: "Fourniture raccord laiton PER (coude, té, sortie de cloison ou écrou libre 1/2\").", unit: "u", buyPrice: 4.50, marginPct: 20, pu: 5.40 },
+        { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Tube PER gainé bleu/rouge Ø12 ou Ø16 (au mètre)", desc: "Fourniture tube PER BAO sous gaine annelée + colliers.", unit: "ml", buyPrice: 2.50, marginPct: 20, pu: 3.00 },
+        { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Vanne d'arrêt quart de tour laiton chromé 1/2\" ou 3/4\"", desc: "Fourniture vanne d'isolement sphérique NF poignée papillon ou levier.", unit: "u", buyPrice: 12.00, marginPct: 20, pu: 14.40 },
+        { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Paire de flexibles inox tressés NF (3/8\" – 1/2\" ou M10)", desc: "Fourniture de 2 flexibles d'alimentation eau chaude/froide inox NF avec joints.", unit: "f", buyPrice: 12.50, marginPct: 20, pu: 15.00 },
+        { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Tube PVC évacuation Ø32 / Ø40 + coudes, manchons et colle PVC", desc: "Fourniture tube PVC rigide NF, raccords d'évacuation, colliers lyre et colle gel.", unit: "f", buyPrice: 18.00, marginPct: 20, pu: 21.60 },
+        { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Tube PVC évacuation Ø100 + raccords et manchon dilatation", desc: "Fourniture canalisation PVC Ø100 pour évacuation WC / colonne.", unit: "ml", buyPrice: 14.00, marginPct: 20, pu: 16.80 },
+        { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Siphon réglable PVC/laiton + bonde clic-clac évier ou lavabo", desc: "Fourniture ensemble vidage complet avec joints d'étanchéité.", unit: "f", buyPrice: 24.00, marginPct: 20, pu: 28.80 },
+        { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Mécanisme complet chasse d'eau WC double touche + robinet flotteur", desc: "Fourniture mécanisme silencieux NF (type Geberit / Siamp) et joint cuvette.", unit: "f", buyPrice: 42.00, marginPct: 20, pu: 50.40 },
+        { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Groupe de sécurité chauffe-eau 3/4\" NF + siphon", desc: "Fourniture groupe de sécurité laiton/inox anti-calcaire + entonnoir siphon.", unit: "f", buyPrice: 35.00, marginPct: 20, pu: 42.00 },
+        { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Mitigeur cuisine avec douchette extractible (type Grohe)", desc: "Fourniture mitigeur d'évier haute qualité avec douchette 2 jets et contrepoids.", unit: "u", buyPrice: 165.00, marginPct: 20, pu: 198.00 },
+        { chapter: "PLOMBERIE", subchapter: "Fourniture et pose", kind: "material", title: "Kit consommables plomberie (joints fibre/caoutchouc, téflon, filasse, silicone)", desc: "Assortiment de joints NF, ruban PTFE, pâte à joint, brasure et cartouche silicone sanitaire.", unit: "f", buyPrice: 15.00, marginPct: 20, pu: 18.00 }
+      ],
+      "🪟 Volets Roulants & Moteurs": [
+        { chapter: "VOLETS", subchapter: "Main-d'œuvre", kind: "service", title: "Réglage et programmation fins de course volet roulant", desc: "Réglage des butées hautes et basses, contrôle alignement tablier et essais.", unit: "h", pu: 60.00 },
+        { chapter: "VOLETS", subchapter: "Fourniture et pose", kind: "material", title: "Moteur tubulaire filaire volet roulant (type Somfy / Simu 10 à 30 Nm)", desc: "Fourniture moteur tubulaire 230V avec bagues d'adaptation et support moteur.", unit: "u", buyPrice: 115.00, marginPct: 20, pu: 138.00 },
+        { chapter: "VOLETS", subchapter: "Fourniture et pose", kind: "material", title: "Moteur tubulaire radio volet roulant + télécommande (Somfy RTS/io / Bubendorff)", desc: "Fourniture kit motorisation radio sans fil complet avec émetteur mural.", unit: "u", buyPrice: 185.00, marginPct: 20, pu: 222.00 },
+        { chapter: "VOLETS", subchapter: "Fourniture et pose", kind: "material", title: "Condensateur de démarrage moteur volet roulant (3,5 à 8 µF)", desc: "Fourniture condensateur permanent 450V à cosses pour réparation moteur volet.", unit: "u", buyPrice: 12.00, marginPct: 20, pu: 14.40 },
+        { chapter: "VOLETS", subchapter: "Fourniture et pose", kind: "material", title: "Jeu de verrous automatiques / attaches rigides de tablier (lot de 3)", desc: "Fourniture attaches anti-relevage pour tube octogonal 40 ou 60 mm.", unit: "f", buyPrice: 22.00, marginPct: 20, pu: 26.40 },
+        { chapter: "VOLETS", subchapter: "Fourniture et pose", kind: "material", title: "Kit treuil, cardan, sortie de caisson et manivelle", desc: "Fourniture ensemble mécanique complet pour volet roulant manuel.", unit: "f", buyPrice: 65.00, marginPct: 20, pu: 78.00 },
+        { chapter: "VOLETS", subchapter: "Fourniture et pose", kind: "material", title: "Remplacement lames PVC / Aluminium tablier volet roulant (au ml)", desc: "Fourniture lames ajourées sur mesure avec embouts anti-glissement.", unit: "ml", buyPrice: 18.00, marginPct: 20, pu: 21.60 }
+      ],
+      "🚪 Poignées K-Line & Serrurerie": [
+        { chapter: "SERRURERIE", subchapter: "Fourniture et pose", kind: "material", title: "Poignée fenêtre / porte-fenêtre aluminium K-Line (carré 7 mm)", desc: "Fourniture poignée béquille aluminium laqué K-Line d'origine avec visserie.", unit: "u", buyPrice: 32.00, marginPct: 20, pu: 38.40 },
+        { chapter: "SERRURERIE", subchapter: "Fourniture et pose", kind: "material", title: "Poignée fenêtre K-Line à clé (sécurité enfant / anti-effraction)", desc: "Fourniture poignée verrouillable à clé d'origine menuiserie K-Line.", unit: "u", buyPrice: 48.00, marginPct: 20, pu: 57.60 },
+        { chapter: "SERRURERIE", subchapter: "Fourniture et pose", kind: "material", title: "Double poignée porte-fenêtre / baie coulissante K-Line", desc: "Fourniture ensemble poignée intérieure/extérieure avec carré traversant.", unit: "u", buyPrice: 68.00, marginPct: 20, pu: 81.60 },
+        { chapter: "SERRURERIE", subchapter: "Fourniture et pose", kind: "material", title: "Crémone / serrure multipoints porte-fenêtre ou porte d'entrée", desc: "Fourniture crémone à rouleaux ou galets champignons + gâches de réglage.", unit: "u", buyPrice: 95.00, marginPct: 20, pu: 114.00 },
+        { chapter: "SERRURERIE", subchapter: "Fourniture et pose", kind: "material", title: "Pack serrure connectée SwitchBot Pro + module reconnaissance faciale", desc: "Fourniture serrure motorisée connectée + clavier extérieur biométrique facial.", unit: "u", buyPrice: 240.00, marginPct: 20, pu: 288.00 },
+        { chapter: "SERRURERIE", subchapter: "Fourniture et pose", kind: "material", title: "Cylindre européen haute sécurité débrayable + 4 clés", desc: "Cylindre laiton nickelé anti-crochetage/anti-perçage avec carte de propriété.", unit: "u", buyPrice: 80.00, marginPct: 20, pu: 96.00 }
+      ],
+      "🪵 Sols & Parquet": [
+        { chapter: "SOLS", subchapter: "Main-d'œuvre", kind: "service", title: "Dépose de l'ancien revêtement de sol", desc: "Arrachage ancien revêtement, retrait agrafes/pointes et aspiration support.", unit: "m²", pu: 8.50 },
+        { chapter: "SOLS", subchapter: "Main-d'œuvre", kind: "service", title: "Pose sous-couche acoustique et parquet flottant stratifié", desc: "Déroulage sous-couche pare-vapeur et pose flottante des lames avec joints de dilatation.", unit: "m²", pu: 22.00 },
+        { chapter: "SOLS", subchapter: "Main-d'œuvre", kind: "service", title: "Pose des plinthes assorties et barres de seuil", desc: "Coupes d'onglet précises, collage haute adhérence et fixation profilés de transition.", unit: "ml", pu: 7.50 },
+        { chapter: "SOLS", subchapter: "Fourniture et pose", kind: "material", title: "Lames parquet stratifié AC4/AC5 + sous-couche isolante", desc: "Fourniture lames stratifiées haute résistance (chutes incluses) et sous-couche 2 mm.", unit: "m²", buyPrice: 22.00, marginPct: 20, pu: 26.40 },
+        { chapter: "SOLS", subchapter: "Fourniture et pose", kind: "material", title: "Plinthes assorties, barres de seuil et cartouches colle", desc: "Plinthes assorties au décor, barres de seuil alu et colle mastic haute prise.", unit: "ml", buyPrice: 5.50, marginPct: 20, pu: 6.60 }
+      ]
+    };
+
+    // =========================================================================
+    // 2. OUTILS & FORMATAGE
+    // =========================================================================
+    function todayLocal() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatDateFR(isoDate) {
+      if (!isoDate) return '';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function round2(n) {
+      return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+    }
+
+    function formatEuro(n) {
+      return round2(n).toFixed(2).replace('.', ',') + ' €';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, duration = 3400) {
+      const el = document.getElementById('toast-banner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), duration);
+    }
+
+    function copyTextSafely(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+    }
+
+    function autoGrow(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = el.scrollHeight + 'px';
+    }
+
+    function syncFrenchDates() {
+      const d1 = document.getElementById('doc-date')?.value || '';
+      const d2 = document.getElementById('doc-valid-until')?.value || '';
+      const d3 = document.getElementById('doc-start')?.value || '';
+      const f1 = document.getElementById('doc-date-fr');
+      const f2 = document.getElementById('doc-valid-until-fr');
+      const f3 = document.getElementById('doc-start-fr');
+      if (f1) f1.textContent = formatDateFR(d1);
+      if (f2) f2.textContent = formatDateFR(d2);
+      if (f3) f3.textContent = formatDateFR(d3);
+    }
+
+    function syncStartDateClass() {
+      const row = document.getElementById('doc-start-row');
+      const val = document.getElementById('doc-start')?.value || '';
+      if (row) row.classList.toggle('is-empty-date', !val);
+      syncFrenchDates();
+    }
+
+    function isLabourLine(line) {
+      return line && line.kind === 'service' && line.unit === 'h';
+    }
+
+    function persistDocuments() {
+      try {
+        localStorage.setItem('lcdms_documents', JSON.stringify(documents));
+        localStorage.setItem('lcdms_clients', JSON.stringify(clientsDb));
+      } catch (e) {}
+      updateBadges();
+    }
+
+    function updateBadges() {
+      const cBadge = document.getElementById('clients-count-badge');
+      const dBadge = document.getElementById('docs-count-badge');
+      if (cBadge) cBadge.textContent = clientsDb.length;
+      if (dBadge) dBadge.textContent = documents.length;
+    }
+
+    // =========================================================================
+    // 3. LOGO OFFICIEL & PARAMÈTRES ENTREPRISE
+    // =========================================================================
+    function buildFallbackSvg() {
+      return `<svg viewBox="0 0 100 100" class="w-full h-full">
+        <circle cx="50" cy="50" r="46" fill="#1B4D54" stroke="#D4BA6A" stroke-width="4"/>
+        <text x="50" y="45" text-anchor="middle" fill="#F3EFE0" font-size="14" font-weight="900" font-family="Inter,sans-serif">LE COUP</text>
+        <text x="50" y="61" text-anchor="middle" fill="#D4BA6A" font-size="12" font-weight="800" font-family="Inter,sans-serif">DE MAIN</text>
+      </svg>`;
+    }
+
+    function buildLogoHtml() {
+      if (company.logoDataUrl) {
+        return `<img src="${company.logoDataUrl}" alt="Logo" class="w-full h-full object-cover" />`;
+      }
+      return `<img src="./logo.png" alt="Le Coup de Main Services" class="w-full h-full object-cover"
+        onerror="if(!this.dataset.triedJpg){this.dataset.triedJpg='1';this.src='./logo.jpg';}else{this.parentElement.innerHTML=buildFallbackSvg();}" />`;
+    }
+
+    function applyCompanyToUI() {
+      const logoHtml = buildLogoHtml();
+      ['topbar-logo-wrap', 'step1-logo-wrap', 'doc-logo-container'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = logoHtml;
+      });
+
+      document.getElementById('disp-company-name').textContent = company.name;
+      document.getElementById('disp-company-address').textContent = company.address;
+      document.getElementById('disp-company-phone').textContent = company.phone;
+      document.getElementById('disp-company-email').textContent = company.email;
+      document.getElementById('disp-company-web').textContent = company.web || 'www.lecoupdemain-services.fr';
+      document.getElementById('disp-company-siret').textContent = company.siret || "En cours d'immatriculation";
+      document.getElementById('disp-company-vat').textContent = company.vatNumber || "FR (TVA 10% / 20%)";
+      updateFooter();
+    }
+
+    function updateFooter() {
+      const capTxt = company.capital ? ` au capital de ${company.capital} €` : '';
+      const insTxt = company.insurer ? ` – Assurance RC Pro : ${company.insurer}${company.policy ? ' (Contrat n° ' + company.policy + ')' : ''}` : '';
+      document.getElementById('disp-footer-legal').textContent =
+        `${company.name}${capTxt} – Siège social : ${company.address} – RCS Mulhouse${insTxt}. Devis gratuit valable 30 jours.`;
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION ÉTAPES, DICTÉE VOCALE & GPS CLIENT
+    // =========================================================================
+    function goToStep(stepNum, forceReset = false) {
+      if (stepNum === 3 && !currentDoc) {
+        skipToEmptyDevis();
+        return;
+      }
+
+      [1, 2, 3].forEach(n => {
+        const view = document.getElementById(`step-${n}-view`);
+        const btn = document.getElementById(`nav-step-${n}`);
+        if (view) view.classList.toggle('hidden', n !== stepNum);
+        if (btn) {
+          btn.className = n === stepNum
+            ? 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 bg-sage-100 text-sage-800 shadow-sm'
+            : 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-sage-100 hover:text-sage-300';
+        }
+      });
+
+      if (stepNum === 1 && forceReset) {
+        document.getElementById('step1-warning-box').classList.add('hidden');
+      }
+
+      if (stepNum === 2) {
+        const name = document.getElementById('s1-name').value.trim() || 'Client';
+        const addr = [document.getElementById('s1-street').value.trim(), document.getElementById('s1-city').value.trim()].filter(Boolean).join(', ');
+        document.getElementById('recap-client-name').textContent = name;
+        document.getElementById('recap-client-addr').textContent = addr ? `(${addr})` : '';
+      }
+
+      if (stepNum === 3) {
+        setTimeout(() => {
+          resizeSigCanvas();
+          autoGrow(document.getElementById('client-address'));
+          autoGrow(document.getElementById('site-address'));
+          autoGrow(document.getElementById('doc-subject'));
+        }, 40);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    let activeRecognition = null;
+    let activeMicBtnId = null;
+
+    function toggleVoiceInput(targetId, btnId, isClientStep = false) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast("⚠️ Dictée vocale non supportée sur ce navigateur (utilise Chrome ou le micro du clavier).");
+        return;
+      }
+
+      if (activeRecognition) {
+        activeRecognition.stop();
+        return;
+      }
+
+      const btn = document.getElementById(btnId);
+      const target = document.getElementById(targetId);
+      const rec = new SpeechRec();
+      rec.lang = 'fr-FR';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      activeRecognition = rec;
+      activeMicBtnId = btnId;
+      btn.classList.add('mic-recording');
+      showToast("🎙️ Parle maintenant... (appui à nouveau pour arrêter)");
+
+      rec.onresult = event => {
+        const transcript = event.results[0][0].transcript.trim();
+        if (isClientStep) {
+          parseSpokenClientIntoFields(transcript);
+        } else {
+          target.value = target.value.trim() ? `${target.value.trim()} ${transcript}` : transcript;
+          resetStep2Questions();
+          showToast("✅ Dictée ajoutée !");
+        }
+      };
+
+      rec.onerror = () => {
+        showToast("⚠️ Micro interrompu ou autorisation refusée.");
+      };
+
+      rec.onend = () => {
+        if (activeMicBtnId) {
+          const b = document.getElementById(activeMicBtnId);
+          if (b) b.classList.remove('mic-recording');
+        }
+        activeRecognition = null;
+        activeMicBtnId = null;
+      };
+
+      rec.start();
+    }
+
+    function parseSpokenClientIntoFields(text) {
+      const phoneMatch = text.match(/(?:0|\+33)[1-9](?:[\s.-]?\d{2}){4}/);
+      if (phoneMatch) {
+        document.getElementById('s1-phone').value = phoneMatch[0].trim();
+        text = text.replace(phoneMatch[0], '').trim();
+      }
+      const emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+      if (emailMatch) {
+        document.getElementById('s1-email').value = emailMatch[0].trim();
+        text = text.replace(emailMatch[0], '').trim();
+      }
+      const cpMatch = text.match(/\b(68\d{3}|67\d{3}|90\d{3})\s+([A-Za-zÀ-ÿ-]+)/);
+      if (cpMatch) {
+        document.getElementById('s1-city').value = `${cpMatch[1]} ${cpMatch[2]}`;
+        text = text.replace(cpMatch[0], '').trim();
+      }
+      const streetMatch = text.match(/\b(\d+\s*(?:bis|ter|a|b)?\s+(?:rue|avenue|boulevard|impasse|allée|chemin|place|route)\s+[^,]+)/i);
+      if (streetMatch) {
+        document.getElementById('s1-street').value = streetMatch[1].trim();
+        text = text.replace(streetMatch[0], '').trim();
+      }
+      const cleanName = text.replace(/^[,.\s-]+|[,.\s-]+$/g, '');
+      if (cleanName && !document.getElementById('s1-name').value.trim()) {
+        document.getElementById('s1-name').value = cleanName;
+      }
+      showToast("🎙️ Champs client pré-remplis — vérifie l'orthographe !");
+    }
+
+    async function fillClientAddressFromGPS() {
+      if (!navigator.geolocation) {
+        showToast("⚠️ Géolocalisation GPS non disponible sur cet appareil.");
+        return;
+      }
+      const btn = document.getElementById('btn-gps-step1');
+      const origHtml = btn.innerHTML;
+      btn.innerHTML = `<span>⏳</span><span>Recherche position GPS...</span>`;
+
+      navigator.geolocation.getCurrentPosition(
+        async pos => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          document.getElementById('s1-lat').value = lat;
+          document.getElementById('s1-lng').value = lng;
+
+          const badge = document.getElementById('s1-gps-badge');
+          const badgeTxt = document.getElementById('s1-gps-text');
+          badge.classList.remove('hidden');
+          badgeTxt.textContent = `📍 Point GPS enregistré (${lat}, ${lng})`;
+
+          try {
+            const resp = await fetch(`https://api-adresse.data.gouv.fr/reverse/?lon=${lng}&lat=${lat}`);
+            const data = await resp.json();
+            const props = data?.features?.[0]?.properties;
+            if (props) {
+              if (props.name) document.getElementById('s1-street').value = props.name;
+              if (props.postcode && props.city) document.getElementById('s1-city').value = `${props.postcode} ${props.city}`;
+              badgeTxt.textContent = `📍 Adresse détectée : ${props.label || (lat + ', ' + lng)}`;
+              showToast("📍 Adresse et point GPS remplis automatiquement !");
+            } else {
+              showToast("📍 Point GPS mémorisé (saisis la rue manuellement).");
+            }
+          } catch (e) {
+            showToast("📍 Point GPS mémorisé (hors-ligne pour l'adresse postale).");
+          }
+          btn.innerHTML = origHtml;
+        },
+        () => {
+          btn.innerHTML = origHtml;
+          showToast("⚠️ Active la localisation GPS sur ta tablette pour utiliser ce bouton.");
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function clearStep1Gps() {
+      document.getElementById('s1-lat').value = '';
+      document.getElementById('s1-lng').value = '';
+      document.getElementById('s1-gps-badge').classList.add('hidden');
+    }
+
+    function toggleExistingClientsDropdown() {
+      const dd = document.getElementById('existing-clients-dropdown');
+      if (!dd.classList.contains('hidden')) {
+        dd.classList.add('hidden');
+        return;
+      }
+      if (clientsDb.length === 0) {
+        dd.innerHTML = `<div class="p-3 text-xs text-gray-400 text-center">Aucun client enregistré</div>`;
+      } else {
+        dd.innerHTML = clientsDb.map(c => `
+          <button type="button" onclick="selectExistingClient('${c.id}')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-sage-100 text-xs transition">
+            <div class="font-extrabold text-sage-900">${escapeHtml(c.name)}</div>
+            <div class="text-[11px] text-gray-500 truncate">${escapeHtml(c.address || c.phone || '')}</div>
+          </button>
+        `).join('');
+      }
+      dd.classList.remove('hidden');
+    }
+
+    function selectExistingClient(clientId) {
+      const c = clientsDb.find(x => x.id === clientId);
+      document.getElementById('existing-clients-dropdown').classList.add('hidden');
+      if (!c) return;
+      document.getElementById('s1-name').value = c.name || '';
+      document.getElementById('s1-type').value = c.clientType || 'B2C';
+      document.getElementById('s1-phone').value = c.phone || '';
+      document.getElementById('s1-email').value = c.email || '';
+      const parts = (c.address || '').split(',');
+      document.getElementById('s1-street').value = (parts[0] || '').trim();
+      document.getElementById('s1-city').value = (parts.slice(1).join(',') || '').trim();
+      if (c.lat && c.lng) {
+        document.getElementById('s1-lat').value = c.lat;
+        document.getElementById('s1-lng').value = c.lng;
+        document.getElementById('s1-gps-badge').classList.remove('hidden');
+        document.getElementById('s1-gps-text').textContent = `📍 Point GPS enregistré (${c.lat}, ${c.lng})`;
+      } else {
+        clearStep1Gps();
+      }
+      showToast(`👤 Fiche de ${c.name} chargée`);
+    }
+
+    function clearStep1Fields() {
+      ['s1-name', 's1-street', 's1-city', 's1-phone', 's1-email'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('s1-type').value = 'B2C';
+      clearStep1Gps();
+      document.getElementById('step1-warning-box').classList.add('hidden');
+    }
+
+    function analyzeStep1Client() {
+      const name = document.getElementById('s1-name').value.trim();
+      const street = document.getElementById('s1-street').value.trim();
+      const city = document.getElementById('s1-city').value.trim();
+
+      if (!name || (!street && !city)) {
+        document.getElementById('step1-warning-text').textContent = !name
+          ? "⚠️ Indique au moins le nom du client (ou continue quand même)."
+          : "⚠️ Il manque l'adresse complète du client.";
+        document.getElementById('step1-warning-box').classList.remove('hidden');
+        return;
+      }
+      proceedToStep2(false);
+    }
+
+    function proceedToStep2() {
+      document.getElementById('step1-warning-box').classList.add('hidden');
+      const name = document.getElementById('s1-name').value.trim();
+      const street = document.getElementById('s1-street').value.trim();
+      const city = document.getElementById('s1-city').value.trim();
+      const address = [street, city].filter(Boolean).join(', ');
+      if (name) {
+        upsertClientRecord({
+          name,
+          address,
+          phone: document.getElementById('s1-phone').value.trim(),
+          email: document.getElementById('s1-email').value.trim(),
+          clientType: document.getElementById('s1-type').value || 'B2C',
+          lat: document.getElementById('s1-lat').value.trim(),
+          lng: document.getElementById('s1-lng').value.trim()
+        });
+      }
+      goToStep(2);
+    }
+
     // =========================================================================
     // 5. ÉTAPE 2 : ANALYSE PHOTO + CHANTIER & GÉNÉRATION DÉTAILLÉE (3 NIVEAUX)
     // =========================================================================
@@ -1676,7 +2187,6 @@
       return round2(pu);
     }
 
-    // Rendu hiérarchique 3 niveaux : 1. LOT -> 1.1 Sous-lot -> 1.1.1 Ligne détaillée
     function renderDocumentLines() {
       const tbody = document.getElementById('doc-lines-tbody');
       if (!currentDoc || currentDoc.lines.length === 0) {
@@ -1693,7 +2203,6 @@
       });
       currentDoc.lines = sorted;
 
-      // Construction de l'arbre Chapitre -> Sous-chapitre -> Lignes
       const chapters = [];
       const chapMap = {};
       sorted.forEach(line => {
@@ -1721,7 +2230,6 @@
       let html = '';
       chapters.forEach((ch, cIdx) => {
         const cNum = `${cIdx + 1}`;
-        // Niveau 1 : Grand Lot (ex: 1 PLOMBERIE)
         html += `
           <tr class="bg-sage-100/95 border-t-2 border-sage-400">
             <td class="py-2 px-2 font-black text-sage-900 text-xs">${cNum}</td>
@@ -1732,7 +2240,6 @@
 
         ch.subs.forEach((sub, sIdx) => {
           const sNum = `${cNum}.${sIdx + 1}`;
-          // Niveau 2 : Sous-chapitre (ex: 1.1 Main-d'œuvre / 1.2 Fourniture et pose)
           html += `
             <tr class="bg-sage-50/90 border-t border-sage-200">
               <td class="py-1.5 px-2 font-extrabold text-sage-700 text-[11px]">${sNum}</td>
@@ -2113,34 +2620,6 @@
       });
       const entries = (CATALOG_DATA[catName] || []).map((item, itemIdx) => ({ item, catIdx, itemIdx }));
       document.getElementById('catalog-items-list').innerHTML = renderCatalogItemsHtml(entries);
-    }
-
-    function closeCatalogModal() { document.getElementById('catalog-modal').classList.add('hidden'); }
-
-    function renderCatalogCategory(catIdx) {
-      const catName = CATALOG_CATEGORIES[catIdx];
-      document.querySelectorAll('.cat-tab-btn').forEach((b, idx) => {
-        b.className = idx === catIdx
-          ? 'cat-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-sage-700 text-sage-100'
-          : 'cat-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-white text-gray-700 border border-gray-200';
-      });
-      const items = CATALOG_DATA[catName] || [];
-      document.getElementById('catalog-items-list').innerHTML = items.map((item, itemIdx) => `
-        <div class="p-3 rounded-2xl border border-gray-200 hover:border-sage-600 bg-sage-50/40 flex items-center justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="px-1.5 py-0.5 rounded bg-sage-200 text-sage-900 text-[10px] font-black">${escapeHtml(item.chapter)} • ${escapeHtml(item.subchapter)}</span>
-              <span class="font-extrabold text-gray-900">${escapeHtml(item.title)}</span>
-              ${item.isGifted ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">🎁 OFFERT</span>' : ''}
-            </div>
-            <p class="text-[11px] text-gray-600 mt-0.5">${escapeHtml(item.desc)}</p>
-          </div>
-          <div class="text-right shrink-0">
-            <div class="font-black text-sage-800 text-sm">${item.isGifted ? '0,00 €' : formatEuro(item.pu)} <span class="text-[10px] font-normal text-gray-500">/ ${escapeHtml(item.unit)}</span></div>
-            <button onclick="addCatalogItemByIndex(${catIdx}, ${itemIdx})" class="mt-1 px-3 py-1 rounded-lg bg-sage-700 hover:bg-sage-800 text-sage-100 font-bold text-[11px]">+ Ajouter</button>
-          </div>
-        </div>
-      `).join('');
     }
 
     function addCatalogItemByIndex(catIdx, itemIdx) {
@@ -2707,7 +3186,6 @@
               </div>
             </div>
 
-            <!-- Boutons GPS voiture + Actions client -->
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
               <div class="flex flex-wrap gap-1.5">
                 <a href="${mapsUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px] flex items-center gap-1 shadow-sm">
