@@ -2,66 +2,69 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Julius – Le Coup de Main Services | Devis & Facturation</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Julius • Le Coup de Main Services – Devis & Facturation</title>
+
+  <!-- Police Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS v3 + Palette officielle Le Coup de Main Services -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          },
           colors: {
             sage: {
-              50: '#FAF8F0',
-              100: '#F7F3E3',
-              200: '#EFE6C8',
+              50:  '#F7F8F5',
+              100: '#F3EFE0',
+              200: '#E5DEC2',
               300: '#D4BA6A',
-              400: '#B89B48',
-              500: '#2A6B74',
-              600: '#215B63',
+              400: '#C4A54C',
+              500: '#3B6F76',
+              600: '#275E66',
               700: '#1B4D54',
               800: '#143B41',
-              900: '#0D282C',
+              900: '#0D292E'
             },
             brick: {
-              500: '#C94635',
               600: '#B83B2B',
-              700: '#962D20',
+              700: '#962D20'
             }
           }
         }
       }
     };
   </script>
+
+  <!-- Générateur PDF A4 côté client -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #EFECE0;
-      color: #143B41;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .a4-sheet {
-      width: 210mm;
-      min-height: 297mm;
-      background: #ffffff;
-      box-shadow: 0 18px 40px -12px rgba(20, 59, 65, 0.22);
-      border-top: 6px solid #1B4D54;
-      position: relative;
-      box-sizing: border-box;
-    }
-
-    @media (max-width: 840px) {
-      .a4-wrapper {
-        overflow-x: auto;
-        padding-bottom: 1rem;
-      }
+      color: #1F2937;
     }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Feuille A4 à l'écran */
+    .a4-sheet {
+      width: 100%;
+      max-width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      border-radius: 1rem;
+      box-shadow: 0 10px 30px rgba(20, 59, 65, 0.14);
+      border: 1px solid #E5DEC2;
+    }
 
     #signature-pad {
       touch-action: none;
@@ -76,6 +79,16 @@
       color: inherit;
     }
 
+    /* Styles propres lors de la capture PDF */
+    .pdf-exporting {
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      border: none !important;
+      width: 198mm !important;
+      max-width: 198mm !important;
+      min-height: auto !important;
+      padding: 6mm !important;
+    }
     .pdf-exporting .no-print,
     .pdf-exporting .no-pdf {
       display: none !important;
@@ -87,6 +100,9 @@
       background: transparent !important;
       appearance: none !important;
       -webkit-appearance: none !important;
+    }
+    .pdf-exporting .hide-if-empty-date.is-empty-date {
+      display: none !important;
     }
 
     @keyframes pulse-mic {
@@ -104,14 +120,16 @@
       @page { size: A4 portrait; margin: 10mm; }
       body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
       .no-print { display: none !important; }
-      .a4-wrapper { overflow: visible !important; padding: 0 !important; }
+      .a4-wrapper { overflow: visible !important; padding: 0 !important; max-width: none !important; }
       .a4-sheet {
         width: 100% !important;
+        max-width: none !important;
         min-height: auto !important;
         box-shadow: none !important;
         margin: 0 !important;
         padding: 0 !important;
         border: none !important;
+        border-radius: 0 !important;
       }
       input, textarea, select {
         border-color: transparent !important;
@@ -120,12 +138,14 @@
         appearance: none !important;
         -webkit-appearance: none !important;
       }
-      input[type="date"]:not(.has-date) { color: transparent !important; }
+      .hide-if-empty-date.is-empty-date {
+        display: none !important;
+      }
       .avoid-break { break-inside: avoid; page-break-inside: avoid; }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col overflow-x-hidden">
 
   <!-- BARRE SUPÉRIEURE -->
   <header class="no-print sticky top-0 z-40 bg-sage-700 border-b-2 border-sage-300 shadow-md">
@@ -154,7 +174,7 @@
       </nav>
 
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <button onclick="openClientsModal()" class="px-2.5 py-2 rounded-xl bg-sage-800 hover:bg-sage-900 text-sage-100 border border-sage-500 text-xs font-bold flex items-center gap-1.5 transition" title="Base clients et historiques">
+        <button onclick="openClientsModal()" class="px-2.5 py-2 rounded-xl bg-sage-800 hover:bg-sage-900 text-sage-100 border border-sage-500 text-xs font-bold flex items-center gap-1.5 transition" title="Base clients et guidage GPS">
           <span>👥</span><span class="hidden sm:inline">Clients</span>
           <span id="clients-count-badge" class="bg-sage-300 text-sage-900 text-[10px] font-black px-1.5 py-0.5 rounded-full">0</span>
         </button>
@@ -182,15 +202,15 @@
       <div class="p-5 sm:p-7 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 bg-sage-50 p-3 rounded-2xl border border-sage-200">
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="btn-mic-step1" onclick="toggleVoiceInput('step1-voice-buffer', 'btn-mic-step1', true)" class="px-3.5 py-2 rounded-xl bg-brick-600 hover:bg-brick-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition">
+            <button type="button" id="btn-mic-step1" onclick="toggleVoiceInput('step1-voice-buffer', 'btn-mic-step1', true)" class="px-3.5 py-2.5 rounded-xl bg-brick-600 hover:bg-brick-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition">
               <span>🎙️</span><span>Dicter au micro</span>
             </button>
-            <button type="button" id="btn-gps-step1" onclick="fillClientAddressFromGPS()" class="px-3.5 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 text-sage-100 border border-sage-300 font-bold text-xs flex items-center gap-1.5 shadow-sm transition">
+            <button type="button" id="btn-gps-step1" onclick="fillClientAddressFromGPS()" class="px-3.5 py-2.5 rounded-xl bg-sage-700 hover:bg-sage-800 text-sage-100 border border-sage-300 font-bold text-xs flex items-center gap-1.5 shadow-sm transition">
               <span>📍</span><span>Position GPS (Je suis chez le client)</span>
             </button>
           </div>
           <div class="relative">
-            <button type="button" onclick="toggleExistingClientsDropdown()" class="px-3 py-2 rounded-xl bg-white hover:bg-sage-100 text-sage-800 border border-sage-300 font-bold text-xs flex items-center gap-1.5 transition">
+            <button type="button" onclick="toggleExistingClientsDropdown()" class="px-3 py-2.5 rounded-xl bg-white hover:bg-sage-100 text-sage-800 border border-sage-300 font-bold text-xs flex items-center gap-1.5 transition">
               <span>👤</span><span>Client existant</span>
             </button>
             <div id="existing-clients-dropdown" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-sage-300 z-30 max-h-64 overflow-y-auto p-2 space-y-1"></div>
@@ -208,11 +228,11 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
           <div class="sm:col-span-8">
-            <label class="block text-xs font-extrabold uppercase tracking-wider text-sage-800 mb-1">Nom & Prénom (ou Société) *</label>
+            <label for="s1-name" class="block text-xs font-extrabold uppercase tracking-wider text-sage-800 mb-1">Nom & Prénom (ou Société) *</label>
             <input id="s1-name" type="text" placeholder="Ex. Madame et Monsieur Schmitt / SCI Rhin" class="w-full rounded-xl border-2 border-sage-200 focus:border-sage-700 bg-sage-50/40 focus:bg-white px-3.5 py-2.5 text-sm font-bold text-gray-900 focus:outline-none" />
           </div>
           <div class="sm:col-span-4">
-            <label class="block text-xs font-extrabold uppercase tracking-wider text-sage-800 mb-1">Statut client</label>
+            <label for="s1-type" class="block text-xs font-extrabold uppercase tracking-wider text-sage-800 mb-1">Statut client</label>
             <select id="s1-type" class="w-full rounded-xl border-2 border-sage-200 focus:border-sage-700 bg-sage-50/40 focus:bg-white px-3 py-2.5 text-sm font-bold text-gray-900 focus:outline-none">
               <option value="B2C">Particulier (B2C)</option>
               <option value="B2B">Professionnel / Syndic</option>
@@ -220,11 +240,11 @@
           </div>
 
           <div class="sm:col-span-7">
-            <label class="block text-xs font-extrabold uppercase tracking-wider text-sage-800 mb-1">Numéro & Rue *</label>
+            <label for="s1-street" class="block text-xs font-extrabold uppercase tracking-wider text-sage-800 mb-1">Numéro & Rue *</label>
             <input id="s1-street" type="text" placeholder="Ex. 22A rue du Rhin" class="w-full rounded-xl border-2 border-sage-200 focus:border-sage-700 bg-sage-50/40 focus:bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none" />
           </div>
           <div class="sm:col-span-5">
-            <label class="block text-xs font-extrabold uppercase tracking-wider text-sage-800 mb-1">Code Postal & Commune *</label>
+            <label for="s1-city" class="block text-xs font-extrabold uppercase tracking-wider text-sage-800 mb-1">Code Postal & Commune *</label>
             <input id="s1-city" list="communes-68-list" type="text" placeholder="Ex. 68680 Kembs" class="w-full rounded-xl border-2 border-sage-200 focus:border-sage-700 bg-sage-50/40 focus:bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none" />
             <datalist id="communes-68-list">
               <option value="68680 Kembs"></option>
@@ -245,7 +265,6 @@
               <option value="68330 Huningue"></option>
               <option value="68220 Hégenheim"></option>
               <option value="68220 Hésingue"></option>
-              <option value="68220 Blotzheim"></option>
               <option value="68220 Buschwiller"></option>
               <option value="68220 Ranspach-le-Bas"></option>
               <option value="68220 Ranspach-le-Haut"></option>
@@ -277,16 +296,16 @@
           </div>
 
           <div class="sm:col-span-6">
-            <label class="block text-xs font-extrabold uppercase tracking-wider text-sage-800 mb-1">Téléphone (pour WhatsApp & appel)</label>
+            <label for="s1-phone" class="block text-xs font-extrabold uppercase tracking-wider text-sage-800 mb-1">Téléphone (pour WhatsApp & appel)</label>
             <input id="s1-phone" type="tel" placeholder="Ex. 06 12 34 56 78" class="w-full rounded-xl border-2 border-sage-200 focus:border-sage-700 bg-sage-50/40 focus:bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none" />
           </div>
           <div class="sm:col-span-6">
-            <label class="block text-xs font-extrabold uppercase tracking-wider text-sage-800 mb-1">Adresse Email (optionnel)</label>
+            <label for="s1-email" class="block text-xs font-extrabold uppercase tracking-wider text-sage-800 mb-1">Adresse Email (optionnel)</label>
             <input id="s1-email" type="email" placeholder="Ex. client@email.fr" class="w-full rounded-xl border-2 border-sage-200 focus:border-sage-700 bg-sage-50/40 focus:bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none" />
           </div>
         </div>
 
-        <div id="step1-warning-box" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 text-xs text-amber-950 flex items-center justify-between gap-2">
+        <div id="step1-warning-box" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
           <span id="step1-warning-text" class="font-bold">⚠️ Il manque l'adresse complète du client.</span>
           <button type="button" onclick="proceedToStep2(true)" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold shrink-0">Continuer quand même</button>
         </div>
@@ -315,13 +334,13 @@
       </div>
 
       <div class="p-6 sm:p-8 space-y-5">
-        <div id="step2-client-recap" class="bg-sage-100 border border-sage-300 rounded-2xl px-4 py-3 flex items-center justify-between text-xs">
-          <div>
+        <div id="step2-client-recap" class="bg-sage-100 border border-sage-300 rounded-2xl px-4 py-3 flex items-center justify-between text-xs gap-2">
+          <div class="truncate">
             <span class="font-extrabold text-sage-800 uppercase">Client :</span>
             <span id="recap-client-name" class="font-bold text-gray-900 ml-1">—</span>
             <span id="recap-client-addr" class="text-gray-600 ml-2">—</span>
           </div>
-          <button onclick="goToStep(1)" class="text-sage-700 font-extrabold underline">Modifier</button>
+          <button onclick="goToStep(1)" class="text-sage-700 font-extrabold underline shrink-0">Modifier</button>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -357,7 +376,7 @@
 
   <!-- ÉTAPE 3 : ÉDITEUR A4, SIGNATURE, COCKPIT & EXPORT -->
   <section id="step-3-view" class="hidden flex-1 pb-24">
-    <div class="no-print bg-white border-b border-gray-200 shadow-xs sticky top-16 z-30">
+    <div class="no-print bg-white border-b border-gray-200 shadow-sm sticky top-16 z-30">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
           <span id="doc-badge-type" class="px-2.5 py-1 rounded-lg bg-sage-100 text-sage-800 border border-sage-300 text-xs font-black uppercase tracking-wider">DEVIS</span>
@@ -389,7 +408,7 @@
     </div>
 
     <div class="a4-wrapper max-w-5xl mx-auto px-2 sm:px-4 pt-5">
-      <div id="a4-document" class="a4-sheet mx-auto p-6 sm:p-10 text-gray-800 flex flex-col justify-between">
+      <div id="a4-document" class="a4-sheet mx-auto p-5 sm:p-10 text-gray-800 flex flex-col justify-between">
         <div>
           <!-- En-tête entreprise -->
           <div class="flex flex-col sm:flex-row justify-between items-start gap-5 pb-5 border-b-2 border-sage-700">
@@ -402,7 +421,7 @@
                 <p>Tél : <span id="disp-company-phone" class="font-semibold">06 46 66 42 22</span></p>
                 <p>Email : <span id="disp-company-email">contact@lecoupdemain-services.fr</span></p>
                 <p>Site : <span id="disp-company-web" class="text-sage-700 font-semibold">www.lecoupdemain-services.fr</span></p>
-                <p class="text-[11px] text-gray-500 mt-1">SIRET : <span id="disp-company-siret">—</span> • TVA : <span id="disp-company-vat">Non applicable / FR</span></p>
+                <p class="text-[11px] text-gray-500 mt-1">SIRET : <span id="disp-company-siret">—</span> • TVA : <span id="disp-company-vat">FR (TVA 10% / 20%)</span></p>
               </div>
             </div>
 
@@ -439,7 +458,7 @@
                 </select>
               </div>
               <input id="client-name" type="text" placeholder="Nom & Prénom / Société" onchange="saveCurrentDoc()" class="w-full font-extrabold text-sm text-gray-900 bg-transparent border-b border-dashed border-gray-300 focus:outline-none mb-1" />
-              <textarea id="client-address" rows="2" placeholder="Adresse complète" onchange="saveCurrentDoc()" class="w-full text-xs text-gray-700 bg-transparent border-b border-dashed border-gray-300 focus:outline-none leading-snug"></textarea>
+              <textarea id="client-address" rows="2" placeholder="Adresse complète" oninput="autoGrow(this)" onchange="saveCurrentDoc()" class="w-full text-xs text-gray-700 bg-transparent border-b border-dashed border-gray-300 focus:outline-none leading-snug resize-none overflow-hidden"></textarea>
               <div class="grid grid-cols-2 gap-2 mt-1.5 text-xs">
                 <input id="client-phone" type="text" placeholder="Téléphone" onchange="saveCurrentDoc()" class="bg-transparent border-b border-dashed border-gray-300 focus:outline-none text-gray-700" />
                 <input id="client-email" type="email" placeholder="Email" onchange="saveCurrentDoc()" class="bg-transparent border-b border-dashed border-gray-300 focus:outline-none text-gray-700" />
@@ -456,7 +475,7 @@
                   <span class="text-[10px] font-extrabold uppercase tracking-wider text-sage-700">Adresse du chantier</span>
                   <button type="button" onclick="copyClientAddressToSite()" class="no-print text-[10px] font-bold text-sage-700 hover:underline">Identique client</button>
                 </div>
-                <textarea id="site-address" rows="2" placeholder="Lieu d'exécution des travaux" onchange="saveCurrentDoc()" class="w-full text-xs font-semibold text-gray-800 bg-transparent border-b border-dashed border-gray-300 focus:outline-none leading-snug"></textarea>
+                <textarea id="site-address" rows="2" placeholder="Lieu d'exécution des travaux" oninput="autoGrow(this)" onchange="saveCurrentDoc()" class="w-full text-xs font-semibold text-gray-800 bg-transparent border-b border-dashed border-gray-300 focus:outline-none leading-snug resize-none overflow-hidden"></textarea>
               </div>
               <div class="mt-2 pt-2 border-t border-sage-200 flex items-center justify-between text-xs">
                 <span class="text-gray-600 font-medium">Zone déplacement :</span>
@@ -471,11 +490,11 @@
 
           <!-- Objet & Date travaux -->
           <div class="mb-4 bg-sage-100 border border-sage-300 rounded-xl px-4 py-2.5 space-y-1.5">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-extrabold uppercase text-sage-800 shrink-0">Objet :</span>
-              <input id="doc-subject" type="text" placeholder="Ex. Rénovation et pose de revêtement de sol stratifié..." onchange="saveCurrentDoc()" class="w-full text-xs sm:text-sm font-bold text-sage-900 bg-transparent focus:outline-none" />
+            <div class="flex items-start gap-2">
+              <span class="text-xs font-extrabold uppercase text-sage-800 shrink-0 pt-0.5">Objet :</span>
+              <textarea id="doc-subject" rows="1" placeholder="Ex. Rénovation et pose de revêtement de sol stratifié..." oninput="autoGrow(this)" onchange="saveCurrentDoc()" class="w-full text-xs sm:text-sm font-bold text-sage-900 bg-transparent focus:outline-none resize-none overflow-hidden leading-snug"></textarea>
             </div>
-            <div id="doc-start-row" class="flex items-center gap-2 text-xs">
+            <div id="doc-start-row" class="hide-if-empty-date is-empty-date flex items-center gap-2 text-xs">
               <span id="doc-start-label" class="font-extrabold uppercase text-sage-700">Début estimé des travaux :</span>
               <input id="doc-start" type="date" onchange="syncStartDateClass(); saveCurrentDoc();" class="bg-transparent font-semibold text-sage-900 focus:outline-none" />
             </div>
@@ -511,13 +530,13 @@
             <div class="sm:col-span-7 text-[11px] text-gray-700 space-y-2 bg-gray-50 p-3.5 rounded-2xl border border-gray-200">
               <div class="font-extrabold text-sage-800 uppercase tracking-wider text-[10px]">Conditions de règlement & mentions légales</div>
               <ul id="payment-notes-list" class="list-disc pl-4 space-y-1 leading-snug"></ul>
-              <div id="deposit-highlight-box" class="hidden mt-2 p-2.5 rounded-xl bg-sage-100 border border-sage-300 text-sage-900 font-bold flex items-center justify-between">
+              <div id="deposit-highlight-box" class="hidden mt-2 p-2.5 rounded-xl bg-sage-100 border border-sage-300 text-sage-900 font-bold flex items-center justify-between gap-2">
                 <span id="deposit-highlight-label">Acompte 30 % (après 7 jours) :</span>
-                <span id="tot-deposit-ttc" class="text-sm font-black">0,00 € TTC</span>
+                <span id="tot-deposit-ttc" class="text-sm font-black whitespace-nowrap">0,00 € TTC</span>
               </div>
-              <div id="options-summary-box" class="hidden mt-1 p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-semibold flex items-center justify-between">
+              <div id="options-summary-box" class="hidden mt-1 p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-semibold flex items-center justify-between gap-2">
                 <span>Total des options facultatives (non incluses) :</span>
-                <span id="tot-options-ht" class="font-extrabold">0,00 € HT</span>
+                <span id="tot-options-ht" class="font-extrabold whitespace-nowrap">0,00 € HT</span>
               </div>
             </div>
 
@@ -625,34 +644,26 @@
     </div>
   </section>
 
-  <!-- PANNEAU EXPORT & PARTAGE (PDF, WHATSAPP, EMAIL Zoho, EXCEL, CSV) -->
+  <!-- PANNEAU EXPORT & PARTAGE (PDF, WHATSAPP, EMAIL ZOHO, EXCEL, CSV) -->
   <div id="export-drawer" class="no-print hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex justify-end">
     <div class="bg-white w-full max-w-sm h-full shadow-2xl border-l-2 border-sage-300 flex flex-col justify-between overflow-y-auto">
       <div>
         <div class="bg-sage-700 px-5 py-4 text-sage-100 border-b-2 border-sage-300 flex items-center justify-between">
           <div>
             <h3 class="font-extrabold text-base text-white">Exporter & Partager</h3>
-            <p class="text-[11px] text-sage-200">PDF personnalisé, WhatsApp client, Email & Excel</p>
+            <p class="text-[11px] text-sage-200">PDF en pièce jointe, WhatsApp, Zoho Mail & Excel</p>
           </div>
           <button onclick="closeExportDrawer()" class="text-sage-200 hover:text-white text-xl font-bold px-2">✕</button>
         </div>
 
         <div class="p-5 space-y-3">
-          <p class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">Fichier prêt à partager</p>
-
-          <button type="button" onclick="exportDocumentPdf(false); closeExportDrawer();" class="w-full p-3.5 rounded-2xl border-2 border-sage-200 hover:border-sage-600 hover:bg-sage-50 flex items-center gap-3.5 text-left transition">
-            <div class="w-11 h-11 rounded-xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center font-black text-xs shrink-0">PDF</div>
-            <div>
-              <div class="font-extrabold text-sm text-gray-900">PDF personnalisé</div>
-              <div class="text-xs text-gray-500">Télécharger le fichier PDF A4</div>
-            </div>
-          </button>
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">Envoi direct avec pièce jointe PDF</p>
 
           <button type="button" onclick="sendViaWhatsAppClient(); closeExportDrawer();" class="w-full p-3.5 rounded-2xl border-2 border-emerald-300 bg-emerald-50/70 hover:bg-emerald-100 flex items-center gap-3.5 text-left transition">
             <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shrink-0">💬</div>
             <div>
               <div class="font-extrabold text-sm text-emerald-950">Envoyer sur WhatsApp</div>
-              <div class="text-xs text-emerald-700">PDF + ouvre la discussion du client</div>
+              <div class="text-xs text-emerald-700">Joint le fichier PDF + message client</div>
             </div>
           </button>
 
@@ -660,15 +671,15 @@
             <div class="w-11 h-11 rounded-xl bg-sky-600 text-white flex items-center justify-center text-lg shrink-0">✉️</div>
             <div>
               <div class="font-extrabold text-sm text-sky-950">Envoyer par Email (Zoho)</div>
-              <div class="text-xs text-sky-700">PDF + mail pré-rempli au client</div>
+              <div class="text-xs text-sky-700">Joint le fichier PDF + texte pré-rempli</div>
             </div>
           </button>
 
-          <button type="button" onclick="exportDocumentExcel(true); closeExportDrawer();" class="w-full p-3.5 rounded-2xl border-2 border-sage-200 hover:border-sage-600 hover:bg-sage-50 flex items-center gap-3.5 text-left transition">
-            <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center font-black text-xs shrink-0">XLS</div>
+          <button type="button" onclick="exportDocumentPdf(false); closeExportDrawer();" class="w-full p-3.5 rounded-2xl border-2 border-sage-200 hover:border-sage-600 hover:bg-sage-50 flex items-center gap-3.5 text-left transition">
+            <div class="w-11 h-11 rounded-xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center font-black text-xs shrink-0">PDF</div>
             <div>
-              <div class="font-extrabold text-sm text-gray-900">Excel</div>
-              <div class="text-xs text-gray-500">Excel avec formules et styles</div>
+              <div class="font-extrabold text-sm text-gray-900">Télécharger le PDF</div>
+              <div class="text-xs text-gray-500">Enregistrer le PDF A4 sur la tablette</div>
             </div>
           </button>
 
@@ -680,21 +691,21 @@
             </div>
           </button>
 
-          <p class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400 pt-2">Fichier à exporter</p>
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400 pt-2">Tableurs & comptabilité</p>
+
+          <button type="button" onclick="exportDocumentExcel(true); closeExportDrawer();" class="w-full p-3 rounded-2xl border border-gray-200 hover:bg-gray-50 flex items-center gap-3.5 text-left transition">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center font-black text-xs shrink-0">XLS</div>
+            <div>
+              <div class="font-extrabold text-sm text-gray-900">Excel mis en page</div>
+              <div class="text-xs text-gray-500">Tableau détaillé avec totaux</div>
+            </div>
+          </button>
 
           <button type="button" onclick="exportDocumentCsv(); closeExportDrawer();" class="w-full p-3 rounded-2xl border border-gray-200 hover:bg-gray-50 flex items-center gap-3.5 text-left transition">
             <div class="w-10 h-10 rounded-xl bg-gray-100 text-gray-700 flex items-center justify-center font-black text-xs shrink-0">CSV</div>
             <div>
               <div class="font-extrabold text-sm text-gray-900">CSV</div>
-              <div class="text-xs text-gray-500">Données CSV pour analyse</div>
-            </div>
-          </button>
-
-          <button type="button" onclick="exportDocumentExcel(false); closeExportDrawer();" class="w-full p-3 rounded-2xl border border-gray-200 hover:bg-gray-50 flex items-center gap-3.5 text-left transition">
-            <div class="w-10 h-10 rounded-xl bg-gray-100 text-gray-700 flex items-center justify-center font-black text-xs shrink-0">TAB</div>
-            <div>
-              <div class="font-extrabold text-sm text-gray-900">Excel non formaté</div>
-              <div class="text-xs text-gray-500">Tableau brut pour import</div>
+              <div class="text-xs text-gray-500">Données CSV pour analyse / import</div>
             </div>
           </button>
 
@@ -704,7 +715,7 @@
             <div class="w-11 h-11 rounded-xl bg-sage-300 text-sage-900 flex items-center justify-center font-black text-base shrink-0">🧾</div>
             <div>
               <div class="font-extrabold text-sm text-white">Activer la Facturation</div>
-              <div class="text-xs text-sage-200">Transformez vos devis en factures</div>
+              <div class="text-xs text-sage-200">Transformer ce devis en facture</div>
             </div>
           </button>
         </div>
@@ -718,12 +729,12 @@
 
   <!-- MODALE ÉDITION / AJOUT DE LIGNE HIÉRARCHIQUE -->
   <div id="line-modal" class="no-print hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-sage-300 overflow-hidden">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl border border-sage-300 overflow-hidden">
       <div class="bg-sage-700 px-5 py-4 text-sage-100 border-b-2 border-sage-300 flex items-center justify-between">
         <h3 id="line-modal-title" class="font-extrabold text-base text-white">Ajouter / Modifier une ligne</h3>
         <button onclick="closeLineModal()" class="text-sage-200 hover:text-white text-lg font-bold">✕</button>
       </div>
-      <div class="p-5 space-y-3.5 text-xs">
+      <div class="p-5 space-y-3.5 text-xs overflow-y-auto">
         <input type="hidden" id="edit-line-id" />
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div>
@@ -780,7 +791,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-4 gap-2">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <div>
             <label class="font-bold text-gray-700 block mb-1">Qté</label>
             <input id="edit-line-qty" type="number" step="0.25" value="1" class="w-full rounded-xl border border-gray-300 px-2.5 py-2 font-bold" />
@@ -884,7 +895,7 @@
   <!-- MODALE HISTORIQUE DEVIS / FACTURES -->
   <div id="docs-modal" class="no-print hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-sage-300 overflow-hidden">
-      <div class="bg-sage-700 px-5 py-4 text-sage-100 border-b-2 border-sage-300 flex items-center justify-between">
+      <div class="bg-sage-700 px-5 py-4 text-sage-100 border-b-2 border-sage-300 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="font-extrabold text-base text-white">Mes Devis & Factures</h3>
           <p class="text-[11px] text-sage-200">Sauvegarde locale + Export XML Factur-X brouillon</p>
@@ -974,11 +985,11 @@
   </div>
 
   <!-- TOAST -->
-  <div id="toast-banner" class="no-print hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-50 bg-sage-900 text-sage-100 border border-sage-300 px-4 py-2.5 rounded-2xl shadow-xl text-xs font-extrabold"></div>
+  <div id="toast-banner" class="no-print hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-50 bg-sage-900 text-sage-100 border border-sage-300 px-4 py-2.5 rounded-2xl shadow-xl text-xs font-extrabold max-w-[92vw] text-center"></div>
 
   <script>
     // =========================================================================
-    // 1. LOGO & DONNÉES ENTREPRISE
+    // 1. LOGO, DONNÉES ENTREPRISE & CATALOGUE MÉTIER
     // =========================================================================
     const SVG_MEDALLION_FALLBACK = `
       <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -1070,7 +1081,7 @@
     };
 
     // =========================================================================
-    // 2. UTILITAIRES DATES, ARRONDIS & ÉTAT GLOBAL
+    // 2. UTILITAIRES DATES, ARRONDIS, PRESSE-PAPIER & ÉTAT GLOBAL
     // =========================================================================
     const round2 = n => Math.round((Number(n) || 0) * 100) / 100;
     const todayLocal = () => {
@@ -1079,14 +1090,24 @@
     };
     const isLabourLine = l => l.kind === 'service' && !['f', 'mois'].includes(l.unit) && l.chapter !== 'ABONNEMENTS';
 
-    let company = JSON.parse(localStorage.getItem('lcdms_company') || 'null') || { ...DEFAULT_COMPANY };
-    let documents = JSON.parse(localStorage.getItem('lcdms_documents') || '[]');
-    let clientsDb = JSON.parse(localStorage.getItem('lcdms_clients') || '[]');
+    let company = safeLoadJson('lcdms_company', { ...DEFAULT_COMPANY });
+    let documents = safeLoadJson('lcdms_documents', []);
+    let clientsDb = safeLoadJson('lcdms_clients', []);
     let currentDoc = null;
     let activeSpeechRecognition = null;
     let pendingLogo = null;
     let resetConfirmPending = false;
     let pendingClientDeleteId = null;
+    let pendingDocDeleteId = null;
+
+    function safeLoadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
 
     function formatEuro(val) {
       return (Number(val) || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
@@ -1096,12 +1117,32 @@
       return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
+    function copyTextSafely(text) {
+      if (!text) return;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      } catch (e) { /* silencieux */ }
+    }
+
+    function autoGrow(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = Math.max(el.scrollHeight, 22) + 'px';
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast-banner');
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add('hidden'), 3800);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 4200);
     }
 
     function persistDocuments() {
@@ -1140,7 +1181,7 @@
       document.getElementById('disp-company-phone').textContent = company.phone;
       document.getElementById('disp-company-email').textContent = company.email;
       document.getElementById('disp-company-web').textContent = company.web;
-      document.getElementById('disp-company-siret').textContent = company.siret || 'En cours d\'immatriculation';
+      document.getElementById('disp-company-siret').textContent = company.siret || "En cours d'immatriculation";
       document.getElementById('disp-company-vat').textContent = company.vatNumber || 'FR (TVA 10% / 20%)';
       updateFooter();
     }
@@ -1151,12 +1192,15 @@
       const ins = company.insurer ? `${company.insurer} (Police n° ${company.policy || 'en cours'})` : 'Souscrite auprès de notre assureur RC Pro';
       document.getElementById('disp-footer-legal').textContent =
         `${company.name} ${cap}– Siège social : ${company.address} – ${company.rcs}. Assurance RC Professionnelle : ${ins}. ` +
-        (isDevis ? 'Devis gratuit valable 30 jours.' : 'Pas d\'escompte pour paiement anticipé.');
+        (isDevis ? 'Devis gratuit valable 30 jours.' : "Pas d'escompte pour paiement anticipé.");
     }
 
     function syncStartDateClass() {
       const el = document.getElementById('doc-start');
-      if (el) el.classList.toggle('has-date', Boolean(el.value));
+      const row = document.getElementById('doc-start-row');
+      if (el && row) {
+        row.classList.toggle('is-empty-date', !el.value);
+      }
     }
 
     // =========================================================================
@@ -1182,7 +1226,12 @@
           : "px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-sage-100 hover:text-sage-300";
       });
 
-      if (stepNum === 3) setTimeout(() => window.dispatchEvent(new Event('resize')), 60);
+      if (stepNum === 3) {
+        setTimeout(() => {
+          window.dispatchEvent(new Event('resize'));
+          ['client-address', 'site-address', 'doc-subject'].forEach(id => autoGrow(document.getElementById(id)));
+        }, 60);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1256,10 +1305,10 @@
       const clean = rawText.replace(/\s+/g, ' ').trim();
       if (!clean) return;
 
-      const nameMatch = clean.match(/(?<![\p{L}])((?:[Mm]\.|Mr|[Mm]me|[Mm]onsieur|[Mm]adame|[Ss]ociété|SAS|SARL|SCI)\s+\p{Lu}[\p{L}'-]*(?:\s+(?:et\s+(?:[Mm]\.|[Mm]me|[Mm]onsieur|[Mm]adame)\s+)?\p{Lu}[\p{L}'-]*)?)/u);
+      const nameMatch = clean.match(/(?:^|\s)((?:M\.|Mr|Mme|Monsieur|Madame|Société|SAS|SARL|SCI)\s+[A-ZÀ-Ý][a-zà-ÿ'-]+(?:\s+(?:et\s+(?:M\.|Mme|Monsieur|Madame)\s+)?[A-ZÀ-Ý][a-zà-ÿ'-]+)?)/);
       const phoneMatch = clean.match(/(?:0|\+33\s?)[1-9](?:[\s.-]?\d{2}){4}/);
       const emailMatch = clean.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-      const cpCityMatch = clean.match(/(\d{5})\s+([\p{L}\s-]{2,28})/u);
+      const cpCityMatch = clean.match(/(\d{5})\s+([A-Za-zÀ-ÿ\s-]{2,28})/);
       const streetMatch = clean.match(/(\d+\s*(?:bis|ter|[a-d])?\s+(?:rue|avenue|av\.|boulevard|bd|impasse|chemin|allée|route|place|faubourg)\s+[^,\d]{3,40})/i);
 
       if (nameMatch && !document.getElementById('s1-name').value) {
@@ -1269,7 +1318,7 @@
       if (cpCityMatch) document.getElementById('s1-city').value = `${cpCityMatch[1]} ${cpCityMatch[2].trim()}`;
       if (phoneMatch) document.getElementById('s1-phone').value = phoneMatch[0].trim();
       if (emailMatch) document.getElementById('s1-email').value = emailMatch[0].trim();
-      if (/(?<![\p{L}])(?:société|sas|sarl|sci|syndic|entreprise|airbnb)(?![\p{L}])/iu.test(clean)) {
+      if (/\b(société|sas|sarl|sci|syndic|entreprise|airbnb)\b/i.test(clean)) {
         document.getElementById('s1-type').value = 'B2B';
       }
       showToast("🎙️ Champs pré-remplis : vérifie l'orthographe avant de valider.");
@@ -1369,7 +1418,7 @@
       proceedToStep2(false);
     }
 
-    function proceedToStep2(force) {
+    function proceedToStep2() {
       document.getElementById('step1-warning-box').classList.add('hidden');
       const name = document.getElementById('s1-name').value.trim() || 'Client';
       const street = document.getElementById('s1-street').value.trim();
@@ -1400,7 +1449,7 @@
     function detectWork(lower) {
       return {
         isParquet: /(parquet|stratifié|flottant|plinthe)/i.test(lower),
-        isPlomberie: /(vasque|lavabo|évier|robinet|mitigeur|siphon|douche|paroi|wc|toilette|fuite|plomberie)/i.test(lower),
+        isPlomberie: /(vasque|lavabo|évier|robinet|mitigeur|siphon|douche|paroi|wc|toilette|fuite|plomberie|radiateur|chauffage)/i.test(lower),
         isSerrurerie: /(serrure|cylindre|barillet|verrou|serrurerie)/i.test(lower),
         isVolet: /(volet|moteur|tablier|manivelle|sangle)/i.test(lower),
         m2Match: lower.match(/(\d+(?:[.,]\d+)?)\s*(?:m(?:2|²)|m\s?carrés?|mètres?\s+carrés?)/i),
@@ -1649,7 +1698,6 @@
         lines.push(opt);
       }
 
-      // Forfait Arrivée Zone 1 (50 € HT) : inclus par défaut, offert automatiquement si prestations > 400 € HT
       if (distanceFee === 0) {
         const currentServiceTotal = lines.filter(l => l.kind === 'service' && !l.isOption).reduce((s, l) => s + l.qty * l.pu, 0);
         const autoGiftArrival = currentServiceTotal > 400;
@@ -1717,6 +1765,7 @@
       const today = todayLocal();
       const valid = new Date(); valid.setDate(valid.getDate() + 30);
       const validStr = `${valid.getFullYear()}-${String(valid.getMonth() + 1).padStart(2, '0')}-${String(valid.getDate()).padStart(2, '0')}`;
+      const cAddr = [document.getElementById('s1-street').value.trim(), document.getElementById('s1-city').value.trim()].filter(Boolean).join(', ');
       const newDoc = {
         id: 'doc_' + Date.now(),
         type: 'DEVIS',
@@ -1729,12 +1778,12 @@
         originRef: '',
         clientType: document.getElementById('s1-type').value || 'B2C',
         clientName: document.getElementById('s1-name').value.trim(),
-        clientAddress: [document.getElementById('s1-street').value.trim(), document.getElementById('s1-city').value.trim()].filter(Boolean).join(', '),
+        clientAddress: cAddr,
         clientPhone: document.getElementById('s1-phone').value.trim(),
         clientEmail: document.getElementById('s1-email').value.trim(),
         clientSiret: '',
         clientPo: '',
-        siteAddress: '',
+        siteAddress: cAddr,
         siteZone: 'Local (≤ 20 km Kembs)',
         subject: 'Travaux et prestations multiservices à domicile',
         wasteClause: 'client',
@@ -1809,6 +1858,8 @@
       document.getElementById('site-zone').value = doc.siteZone || 'Local (≤ 20 km Kembs)';
       document.getElementById('doc-subject').value = doc.subject || '';
 
+      ['client-address', 'site-address', 'doc-subject'].forEach(elId => autoGrow(document.getElementById(elId)));
+
       document.getElementById('ck-difficulty-slider').value = doc.difficultyPct || 0;
       document.getElementById('ck-difficulty-val').textContent = `${doc.difficultyPct || 0}%`;
       document.getElementById('ck-saturday-toggle').checked = Boolean(doc.saturdayMajoration);
@@ -1866,7 +1917,9 @@
 
     function copyClientAddressToSite() {
       if (currentDoc && currentDoc.locked) return;
-      document.getElementById('site-address').value = document.getElementById('client-address').value;
+      const siteEl = document.getElementById('site-address');
+      siteEl.value = document.getElementById('client-address').value;
+      autoGrow(siteEl);
       saveCurrentDoc();
       showToast("📋 Adresse chantier mise à jour");
     }
@@ -1876,7 +1929,12 @@
       const tbody = document.getElementById('doc-lines-tbody');
       tbody.innerHTML = '';
 
-      // Regroupement hiérarchique : 1. LOT -> 1.1 Sous-chapitre -> 1.1.1 Ligne
+      if (!currentDoc.lines || currentDoc.lines.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-gray-400 italic">Aucune ligne pour le moment. Utilise « + Ajouter depuis le catalogue » ou « + Ajouter une ligne libre ».</td></tr>`;
+        recalculateFinancials();
+        return;
+      }
+
       const chapters = [];
       const chapMap = {};
       currentDoc.lines.forEach(line => {
@@ -1900,7 +1958,6 @@
 
       chapters.forEach((chap, cIdx) => {
         const chapNum = `${cIdx + 1}`;
-        // Niveau 1 : Grand chapitre (ex: 1 | PLOMBERIE | 5 661,02 €)
         tbody.innerHTML += `
           <tr class="bg-sage-100 border-y border-sage-300">
             <td class="py-2 px-2 font-black text-sage-900 text-xs">${chapNum}</td>
@@ -1911,7 +1968,6 @@
 
         chap.subs.forEach((sub, sIdx) => {
           const subNum = `${chapNum}.${sIdx + 1}`;
-          // Niveau 2 : Sous-chapitre (ex: 1.1 | Main-d'œuvre | 1 060,82 €)
           tbody.innerHTML += `
             <tr class="bg-sage-50/90 border-b border-sage-200">
               <td class="py-1.5 px-2 font-extrabold text-sage-700 text-[11px]">${subNum}</td>
@@ -1920,7 +1976,6 @@
               <td class="no-print"></td>
             </tr>`;
 
-          // Niveau 3 : Lignes détaillées (ex: 1.1.1, 1.1.2...)
           sub.lines.forEach((line, lIdx) => {
             const lineNum = `${subNum}.${lIdx + 1}`;
             const rawHt = round2(line.qty * line.pu);
@@ -1949,7 +2004,7 @@
               </div>`;
 
             tbody.innerHTML += `
-              <tr class="${rowClass} align-top">
+              <tr class="${rowClass} align-top avoid-break">
                 <td class="py-2.5 px-2 font-bold text-gray-500 text-[11px] whitespace-nowrap">${lineNum}</td>
                 <td class="py-2.5 px-2.5">
                   <div class="font-bold text-gray-900 flex flex-wrap items-center gap-1.5">
@@ -1997,7 +2052,7 @@
 
     function recalculateFinancials() {
       if (!currentDoc) return;
-      const { totalHt, totalGiftedHt, totalOptionsHt, totalBuyCost, totalLabourHours, vatMap, totalVat, totalTtc } = computeDocTotals(currentDoc);
+      const { totalHt, totalGiftedHt, totalOptionsHt, totalBuyCost, totalLabourHours, vatMap, totalTtc } = computeDocTotals(currentDoc);
 
       const giftedRow = document.getElementById('gifted-summary-row');
       if (totalGiftedHt > 0) {
@@ -2124,6 +2179,7 @@
       document.getElementById('line-modal').classList.remove('hidden');
       if (lineId) {
         const l = currentDoc.lines.find(x => x.id === lineId);
+        if (!l) return;
         document.getElementById('line-modal-title').textContent = "Modifier la ligne";
         document.getElementById('edit-line-id').value = l.id;
         document.getElementById('edit-line-chapter').value = l.chapter;
@@ -2232,43 +2288,60 @@
       renderDocument();
     }
 
+    const CATALOG_CATEGORIES = Object.keys(CATALOG_DATA);
+
     function openCatalogModal() {
       if (!currentDoc || currentDoc.locked) { showToast("⚠️ Document verrouillé"); return; }
       document.getElementById('catalog-modal').classList.remove('hidden');
-      const categories = Object.keys(CATALOG_DATA);
-      const tabsEl = document.getElementById('catalog-tabs');
-      tabsEl.innerHTML = categories.map((cat, idx) => `
-        <button onclick="renderCatalogCategory('${cat.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap ${idx === 0 ? 'bg-sage-700 text-sage-100' : 'bg-white text-sage-800 border border-sage-200'}">
-          ${cat}
-        </button>`).join('');
-      renderCatalogCategory(categories[0]);
+      renderCatalogCategory(0);
     }
 
-    function renderCatalogCategory(catName) {
+    function renderCatalogCategory(catIndex) {
+      const catName = CATALOG_CATEGORIES[catIndex] || CATALOG_CATEGORIES[0];
+      const tabsEl = document.getElementById('catalog-tabs');
+      tabsEl.innerHTML = CATALOG_CATEGORIES.map((cat, idx) => `
+        <button onclick="renderCatalogCategory(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition ${idx === catIndex ? 'bg-sage-700 text-sage-100 shadow-sm' : 'bg-white text-sage-800 border border-sage-200 hover:bg-sage-100'}">
+          ${escapeHtml(cat)}
+        </button>`).join('');
+
       const listEl = document.getElementById('catalog-items-list');
       const items = CATALOG_DATA[catName] || [];
-      const defaultTva = currentDoc && currentDoc.lines[0] ? currentDoc.lines[0].tva : 10;
-      listEl.innerHTML = items.map(item => `
+      listEl.innerHTML = items.map((item, itemIdx) => `
         <div class="p-3 rounded-2xl border border-sage-200 hover:border-sage-600 hover:bg-sage-50 flex items-center justify-between gap-3 transition">
           <div>
-            <div class="flex items-center gap-1.5">
-              <span class="px-1.5 py-0.5 rounded bg-sage-100 text-sage-800 font-bold text-[10px]">${item.chapter} • ${item.subchapter}</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-1.5 py-0.5 rounded bg-sage-100 text-sage-800 font-bold text-[10px]">${escapeHtml(item.chapter)} • ${escapeHtml(item.subchapter)}</span>
               ${item.isGifted ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-black text-[10px]">🎁 OFFERT</span>' : ''}
             </div>
             <div class="font-extrabold text-gray-900 mt-1">${escapeHtml(item.title)}</div>
             <div class="text-[11px] text-gray-600">${escapeHtml(item.desc)}</div>
           </div>
-          <button onclick='addCatalogItem(${JSON.stringify({ ...item, tva: defaultTva })})' class="px-3 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 text-sage-100 border border-sage-300 font-extrabold whitespace-nowrap shrink-0">
+          <button onclick="addCatalogItemByIndex(${catIndex}, ${itemIdx})" class="px-3 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 text-sage-100 border border-sage-300 font-extrabold whitespace-nowrap shrink-0">
             + ${item.isGifted ? 'Offrir' : formatEuro(item.pu)}
           </button>
         </div>`).join('');
     }
 
-    function addCatalogItem(item) {
+    function addCatalogItemByIndex(catIndex, itemIdx) {
       if (!currentDoc || currentDoc.locked) return;
+      const catName = CATALOG_CATEGORIES[catIndex];
+      const item = (CATALOG_DATA[catName] || [])[itemIdx];
+      if (!item) return;
+      const defaultTva = currentDoc.lines[0] ? currentDoc.lines[0].tva : 10;
+
       currentDoc.lines.push(makeLine(
-        item.chapter, item.subchapter || (item.kind === 'material' ? 'Fourniture et pose' : "Main-d'œuvre"),
-        item.kind, item.title, item.desc, 1, item.unit, item.pu, item.tva, item.buyPrice || 0, item.marginPct || 0, Boolean(item.isGifted)
+        item.chapter,
+        item.subchapter || (item.kind === 'material' ? 'Fourniture et pose' : "Main-d'œuvre"),
+        item.kind,
+        item.title,
+        item.desc,
+        1,
+        item.unit,
+        item.pu,
+        defaultTva,
+        item.buyPrice || 0,
+        item.marginPct || 0,
+        Boolean(item.isGifted)
       ));
       reapplyServiceMultipliers();
       showToast(item.isGifted ? `🎁 ${item.title} offert !` : `✅ Ajouté : ${item.title}`);
@@ -2302,7 +2375,8 @@
       const satFactor = currentDoc.saturdayMajoration ? 1.25 : 1;
       currentDoc.lines.forEach(l => {
         if (l.kind !== 'service') return;
-        const base = Number(l.basePu) || Number(l.pu) || 0;
+        if (l.basePu === undefined || l.basePu === null) l.basePu = Number(l.pu) || 0;
+        const base = Number(l.basePu) || 0;
         l.pu = isLabourLine(l) ? round2(base * diffFactor * satFactor) : base;
       });
       saveCurrentDoc();
@@ -2310,7 +2384,7 @@
     }
 
     // =========================================================================
-    // 8. SIGNATURE S PEN, FACTURATION, EXPORT & PARTAGE (WHATSAPP / ZOHO EMAIL)
+    // 8. SIGNATURE S PEN, FACTURATION, EXPORT & PARTAGE PDF NATIF
     // =========================================================================
     function initSignaturePad() {
       const canvas = document.getElementById('signature-pad');
@@ -2454,7 +2528,7 @@
           const depHt = computeDocTotals(dep).totalHt;
           clone.lines.push(makeLine('DÉDUCTION ACOMPTE', 'Règlement', 'service',
             `Acompte déjà facturé (Facture N° ${dep.number})`,
-            'Montant déjà facturé au titre de l\'acompte, à déduire du total.',
+            "Montant déjà facturé au titre de l'acompte, à déduire du total.",
             1, 'f', -depHt, dep.lines[0] ? dep.lines[0].tva : 10));
         }
       }
@@ -2502,41 +2576,89 @@
     function printDocument() {
       saveCurrentDoc();
       if (currentDoc && currentDoc.type === 'DEVIS' && !currentDoc.startDate) {
-        showToast("💡 Astuce CGV 3.1 : pense à indiquer le « Début estimé des travaux ».");
+        showToast("💡 Astuce CGV : pense à indiquer le « Début estimé des travaux » si connu.");
       }
       window.print();
     }
 
-    async function exportDocumentPdf(shareViaNative = false) {
-      if (!currentDoc) return;
-      saveCurrentDoc();
+    async function generatePdfBlobAndFile() {
       const el = document.getElementById('a4-document');
       const cleanClient = (currentDoc.clientName || 'Client').replace(/[^a-zA-Z0-9À-ÿ_-]+/g, '_');
       const fileName = `${currentDoc.type === 'DEVIS' ? 'Devis' : currentDoc.type === 'AVOIR' ? 'Avoir' : 'Facture'}_${currentDoc.number}_${cleanClient}.pdf`;
 
       if (typeof html2pdf === 'undefined') {
-        showToast("⚠️ Générateur PDF hors ligne : ouverture de l'impression PDF...");
-        window.print();
-        return;
+        return { blob: null, file: null, fileName };
       }
 
-      showToast("⏳ Génération du PDF personnalisé en cours...");
+      const prevScrollX = window.scrollX;
+      const prevScrollY = window.scrollY;
+      window.scrollTo(0, 0);
+      ['client-address', 'site-address', 'doc-subject'].forEach(id => autoGrow(document.getElementById(id)));
       el.classList.add('pdf-exporting');
+
       const opt = {
         margin: [6, 6, 6, 6],
         filename: fileName,
         image: { type: 'jpeg', quality: 0.96 },
-        html2canvas: { scale: 2, useCORS: true, logging: false },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          allowTaint: false,
+          logging: false,
+          scrollX: 0,
+          scrollY: 0,
+          backgroundColor: '#ffffff'
+        },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
 
       try {
-        await html2pdf().set(opt).from(el).save();
-        showToast(`✅ PDF téléchargé : ${fileName}`);
-      } catch (err) {
-        showToast("⚠️ Export PDF interrompu.");
+        const pdfBlob = await html2pdf().set(opt).from(el).outputPdf('blob');
+        const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+        return { blob: pdfBlob, file: pdfFile, fileName };
       } finally {
         el.classList.remove('pdf-exporting');
+        window.scrollTo(prevScrollX, prevScrollY);
+      }
+    }
+
+    function triggerBlobDownload(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    async function exportDocumentPdf(shareViaNative = false) {
+      if (!currentDoc) return;
+      saveCurrentDoc();
+      showToast("⏳ Préparation du PDF A4 en cours...");
+
+      try {
+        const { blob, file, fileName } = await generatePdfBlobAndFile();
+        if (!blob) {
+          showToast("⚠️ Générateur PDF hors ligne : ouverture de l'impression...");
+          window.print();
+          return;
+        }
+        if (shareViaNative && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: `${currentDoc.type} ${currentDoc.number} – ${company.name}`
+          });
+          showToast("✅ Document PDF partagé !");
+          return;
+        }
+        triggerBlobDownload(blob, fileName);
+        showToast(`✅ PDF téléchargé : ${fileName}`);
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          showToast("⚠️ Export PDF interrompu.");
+        }
       }
     }
 
@@ -2557,22 +2679,34 @@
       const msg =
         `Bonjour ${currentDoc.clientName || ''},\n\n` +
         `C'est Julien de *${company.name}* (Artisan de confiance – Kembs).\n` +
-        `Suite à notre échange, voici votre *${docLabel} n° ${currentDoc.number}* d'un montant de *${formatEuro(totals.totalTtc)} TTC*.\n\n` +
-        `Je vous joins le document PDF juste en dessous 👇\n` +
+        `Suite à notre échange, voici en pièce jointe votre *${docLabel} n° ${currentDoc.number}* d'un montant de *${formatEuro(totals.totalTtc)} TTC*.\n\n` +
         `À votre disposition au ${company.phone} !\n` +
         `🌐 www.lecoupdemain-services.fr`;
 
-      await exportDocumentPdf(false);
+      showToast("⏳ Création du PDF à joindre sur WhatsApp...");
+      try {
+        const { blob, file, fileName } = await generatePdfBlobAndFile();
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          if (currentDoc.clientPhone) copyTextSafely(currentDoc.clientPhone);
+          showToast(`💬 Choisis WhatsApp (${currentDoc.clientPhone || currentDoc.clientName || 'client'}) : le PDF est déjà joint !`);
+          await navigator.share({
+            files: [file],
+            title: `${docLabel.toUpperCase()} ${currentDoc.number} – ${company.name}`,
+            text: msg
+          });
+          return;
+        }
 
-      const waPhone = normalizeFrenchPhoneForWhatsApp(currentDoc.clientPhone);
-      const waUrl = waPhone
-        ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
-        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-
-      showToast(waPhone
-        ? "💬 PDF téléchargé ! Ouverture de WhatsApp sur le numéro du client (joins le PDF)..."
-        : "💬 PDF téléchargé ! Choisis le contact sur WhatsApp et joins le PDF.");
-      setTimeout(() => window.open(waUrl, '_blank', 'noopener'), 450);
+        if (blob) triggerBlobDownload(blob, fileName);
+        const waPhone = normalizeFrenchPhoneForWhatsApp(currentDoc.clientPhone);
+        const waUrl = waPhone
+          ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
+          : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        showToast("💬 PDF téléchargé dans Téléchargements : joins-le dans WhatsApp !");
+        setTimeout(() => window.open(waUrl, '_blank', 'noopener'), 450);
+      } catch (err) {
+        if (err && err.name !== 'AbortError') showToast("⚠️ Partage WhatsApp interrompu.");
+      }
     }
 
     async function sendViaEmailClient() {
@@ -2590,12 +2724,28 @@
         `Tél : ${company.phone}\n` +
         `Site : www.lecoupdemain-services.fr`;
 
-      await exportDocumentPdf(false);
+      showToast("⏳ Création du PDF pour Zoho Mail...");
+      try {
+        const { blob, file, fileName } = await generatePdfBlobAndFile();
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          if (currentDoc.clientEmail) copyTextSafely(currentDoc.clientEmail);
+          showToast(`✉️ Choisis Zoho Mail (email copié : ${currentDoc.clientEmail || 'client'}) : le PDF est déjà joint !`);
+          await navigator.share({
+            files: [file],
+            title: subject,
+            text: body
+          });
+          return;
+        }
 
-      const to = encodeURIComponent((currentDoc.clientEmail || '').trim());
-      const mailUrl = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      showToast("✉️ PDF téléchargé ! Ouverture de Zoho Mail (pense à joindre le PDF).");
-      setTimeout(() => { window.location.href = mailUrl; }, 450);
+        if (blob) triggerBlobDownload(blob, fileName);
+        const to = encodeURIComponent((currentDoc.clientEmail || '').trim());
+        const mailUrl = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        showToast("✉️ PDF téléchargé dans Téléchargements : joins-le dans Zoho Mail !");
+        setTimeout(() => { window.location.href = mailUrl; }, 450);
+      } catch (err) {
+        if (err && err.name !== 'AbortError') showToast("⚠️ Envoi email interrompu.");
+      }
     }
 
     function exportDocumentCsv() {
@@ -2614,12 +2764,7 @@
       });
       const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${currentDoc.number}_${(currentDoc.clientName || 'Client').replace(/\s+/g, '_')}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
+      triggerBlobDownload(blob, `${currentDoc.number}_${(currentDoc.clientName || 'Client').replace(/\s+/g, '_')}.csv`);
       showToast("📊 Fichier CSV exporté !");
     }
 
@@ -2666,12 +2811,7 @@
         </body></html>`;
 
       const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${currentDoc.number}_${styled ? 'Detail' : 'Brut'}.xls`;
-      a.click();
-      URL.revokeObjectURL(url);
+      triggerBlobDownload(blob, `${currentDoc.number}_${styled ? 'Detail' : 'Brut'}.xls`);
       showToast(styled ? "📗 Fichier Excel formaté exporté !" : "📄 Tableau Excel brut exporté !");
     }
 
@@ -2704,10 +2844,7 @@
   </rsm:SupplyChainTradeTransaction>
 </rsm:CrossIndustryInvoice>`;
       const blob = new Blob([xml], { type: 'application/xml' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = `FacturX_Brouillon_${doc.number}.xml`; a.click();
-      URL.revokeObjectURL(url);
+      triggerBlobDownload(blob, `FacturX_Brouillon_${doc.number}.xml`);
       showToast(`📄 XML brouillon exporté pour ${doc.number}`);
     }
 
@@ -2828,11 +2965,16 @@
     function createNewDevisForClient(clientId) {
       closeClientsModal();
       selectExistingClient(clientId);
-      goToStep(2);
+      proceedToStep2();
     }
 
     function openDocsModal() {
+      pendingDocDeleteId = null;
       document.getElementById('docs-modal').classList.remove('hidden');
+      renderDocsList();
+    }
+
+    function renderDocsList() {
       const container = document.getElementById('docs-list-container');
       if (documents.length === 0) {
         container.innerHTML = `<div class="text-center text-gray-400 py-8">Aucun document enregistré.</div>`;
@@ -2840,6 +2982,7 @@
       }
       container.innerHTML = documents.map(d => {
         const { totalTtc } = computeDocTotals(d);
+        const isConfirming = pendingDocDeleteId === d.id;
         return `
           <div class="p-3 rounded-2xl border border-gray-200 hover:border-sage-400 flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -2852,10 +2995,12 @@
               <div class="text-[11px] text-gray-500 truncate max-w-md">${escapeHtml(d.subject || '')}</div>
             </div>
             <div class="flex items-center gap-2">
-              <span class="font-black text-sage-800 text-sm mr-2">${formatEuro(totalTtc)} TTC</span>
+              <span class="font-black text-sage-800 text-sm mr-1">${formatEuro(totalTtc)} TTC</span>
               ${d.type !== 'DEVIS' ? `<button onclick="exportFacturXml('${d.id}')" class="px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 font-bold">XML</button>` : ''}
               <button onclick="openDocumentFromList('${d.id}')" class="px-3 py-1.5 rounded-lg bg-sage-700 text-sage-100 font-bold">Ouvrir</button>
-              <button onclick="deleteDocumentFromList('${d.id}')" class="p-1.5 text-gray-400 hover:text-red-600" title="Supprimer">🗑️</button>
+              <button onclick="deleteDocumentFromList('${d.id}')" class="px-2 py-1.5 rounded-lg ${isConfirming ? 'bg-rose-600 text-white font-bold' : 'text-gray-400 hover:text-red-600'}" title="Supprimer">
+                ${isConfirming ? 'Confirmer' : '🗑️'}
+              </button>
             </div>
           </div>`;
       }).join('');
@@ -2863,19 +3008,25 @@
 
     function closeDocsModal() { document.getElementById('docs-modal').classList.add('hidden'); }
     function openDocumentFromList(id) { closeDocsModal(); loadDocumentById(id); goToStep(3); }
+
     function deleteDocumentFromList(id) {
+      if (pendingDocDeleteId !== id) {
+        pendingDocDeleteId = id;
+        renderDocsList();
+        showToast("⚠️ Clique une 2e fois pour supprimer ce dossier.");
+        return;
+      }
+      pendingDocDeleteId = null;
       documents = documents.filter(d => d.id !== id);
       if (currentDoc && currentDoc.id === id) currentDoc = documents[0] || null;
       persistDocuments();
-      openDocsModal();
+      renderDocsList();
+      showToast("🗑️ Dossier supprimé.");
     }
 
     function exportBackupJson() {
       const blob = new Blob([JSON.stringify({ company, documents, clientsDb }, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = `Sauvegarde_Julius_LCDMS_${todayLocal()}.json`; a.click();
-      URL.revokeObjectURL(url);
+      triggerBlobDownload(blob, `Sauvegarde_Julius_LCDMS_${todayLocal()}.json`);
       showToast("💾 Sauvegarde téléchargée !");
     }
 
@@ -2890,13 +3041,16 @@
           if (Array.isArray(data.documents)) documents = data.documents;
           if (Array.isArray(data.clientsDb)) clientsDb = data.clientsDb;
           persistDocuments();
-          openDocsModal();
+          renderDocsList();
           showToast("✅ Sauvegarde restaurée !");
         } catch (err) { showToast("⚠️ Fichier de sauvegarde invalide."); }
       };
       reader.readAsText(file);
     }
 
+    // =========================================================================
+    // 10. PARAMÈTRES ENTREPRISE, LOGO & REMISE À ZÉRO
+    // =========================================================================
     function openSettingsModal() {
       pendingLogo = null;
       resetConfirmPending = false;
