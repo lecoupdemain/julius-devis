@@ -66,22 +66,18 @@
     };
 
     const CATALOG_ITEMS = [
-      // --- DÉPLACEMENTS & DIVERS ---
       { key: "mo_dep_local", cat: "Déplacements & Forfaits", lot: "DIVERS", sub: "Déplacement", kind: "labor", title: "Forfait déplacement zone locale (Kembs & alentours < 15 km)", desc: "Déplacement aller-retour véhicule utilitaire.", qty: 1, unit: "f", cost: 0, margin: 0, price: 35 },
       { key: "mo_dep_sup", cat: "Déplacements & Forfaits", lot: "DIVERS", sub: "Déplacement", kind: "labor", title: "Forfait déplacement secteur élargi (Mulhouse / Trois-Frontières)", desc: "Déplacement aller-retour > 15 km.", qty: 1, unit: "f", cost: 0, margin: 0, price: 55 },
       { key: "mo_dep_urgence", cat: "Déplacements & Forfaits", lot: "DIVERS", sub: "Urgence", kind: "labor", title: "Forfait intervention rapide / urgence", desc: "Prise en charge prioritaire dépannage.", qty: 1, unit: "f", cost: 0, margin: 0, price: 65 },
       { key: "div_consommables", cat: "Déplacements & Forfaits", lot: "DIVERS", sub: "Fournitures", kind: "material", title: "Petites fournitures, chevilles, visserie, joints & consommables", desc: "Consommables de chantier.", qty: 1, unit: "f", cost: 12, margin: 20, price: 0 },
 
-      // --- PARQUETS & FINITIONS ---
       { key: "parq_plinthes", cat: "Parquets, Stratifiés & Sous-couches (Leroy Merlin)", lot: "PARQUET", sub: "Finitions", kind: "material", title: "Plinthes assorties MDF / stratifié (au ml)", desc: "Plinthes périphériques avec coupes d'angle.", qty: 1, unit: "ml", cost: 3.20, margin: 20, price: 0 },
 
-      // --- VOLETS ROULANTS ---
       { key: "vr_condensateur", cat: "Volets Roulants & Menuiserie", lot: "VOLETS_ROULANTS", sub: "Pièce détachée", kind: "material", title: "Condensateur permanent moteur volet roulant", desc: "Remplacement condensateur moteur asynchrone.", qty: 1, unit: "u", cost: 8.50, margin: 20, price: 0 },
       { key: "vr_attache_tablier", cat: "Volets Roulants & Menuiserie", lot: "VOLETS_ROULANTS", sub: "Pièce détachée", kind: "material", title: "Verrous / attaches-tablier automatiques", desc: "Attaches rigides anti-soulèvement.", qty: 1, unit: "f", cost: 14.00, margin: 20, price: 0 },
       { key: "vr_moteur_filaire", cat: "Volets Roulants & Menuiserie", lot: "VOLETS_ROULANTS", sub: "Motorisation", kind: "material", title: "Moteur tubulaire volet roulant filaire", desc: "Moteur filaire avec fins de course réglables.", qty: 1, unit: "u", cost: 68.00, margin: 20, price: 0 },
       { key: "vr_moteur_radio", cat: "Volets Roulants & Menuiserie", lot: "VOLETS_ROULANTS", sub: "Motorisation", kind: "material", title: "Moteur tubulaire volet roulant radio + commande", desc: "Moteur radio + point de commande local.", qty: 1, unit: "u", cost: 118.00, margin: 20, price: 0 },
 
-      // --- RACCORDS MULTICOUCHE (Discount-Plomberie) ---
       { key: "mc_ecrou_tournant_th", cat: "Raccords Multicouche (Discount-Plomberie)", lot: "PLOMBERIE", sub: "Raccord TH", kind: "material", title: "Raccord multicouche à sertir profil TH écrou tournant femelle", desc: "Raccord laiton profil TH avec joint.", qty: 1, unit: "u", cost: 3.40, margin: 20, price: 0 },
       { key: "mc_droit_male_th", cat: "Raccords Multicouche (Discount-Plomberie)", lot: "PLOMBERIE", sub: "Raccord TH", kind: "material", title: "Raccord droit mâle multicouche à sertir profil TH", desc: "Raccord droit filetage mâle profil TH.", qty: 1, unit: "u", cost: 2.95, margin: 20, price: 0 },
       { key: "mc_coude_applique_comp", cat: "Raccords Multicouche (Discount-Plomberie)", lot: "PLOMBERIE", sub: "Compression", kind: "material", title: "Coude applique multicouche à compression (2,78 € HT)", desc: "Coude mural à compression (3,34 € TTC).", qty: 1, unit: "u", cost: 2.78, margin: 20, price: 0 },
@@ -117,7 +113,6 @@
       { key: "mc_coude_egal_u", cat: "Raccords Multicouche (Discount-Plomberie)", lot: "PLOMBERIE", sub: "Sertir Type U", kind: "material", title: "Raccord coude égal multicouche Type U (2,16 € HT)", desc: "Coude égal profil U (2,59 € TTC).", qty: 1, unit: "u", cost: 2.16, margin: 20, price: 0 },
       { key: "mc_coude_reduit_u", cat: "Raccords Multicouche (Discount-Plomberie)", lot: "PLOMBERIE", sub: "Sertir Type U", kind: "material", title: "Raccord coude réduit multicouche Type U (3,20 € HT)", desc: "Coude réduit profil U (3,84 € TTC).", qty: 1, unit: "u", cost: 3.20, margin: 20, price: 0 },
 
-      // --- TUBES MULTICOUCHE & PER (Discount-Plomberie) ---
       { key: "tube_mc_nu", cat: "Tubes Multicouche & PER (Discount-Plomberie)", lot: "PLOMBERIE", sub: "Multicouche", kind: "material", title: "Tube Multicouche nu (à partir de 80,96 € HT)", desc: "Couronne tube multicouche nu (97,15 € TTC).", qty: 1, unit: "u", cost: 80.96, margin: 20, price: 0 },
       { key: "tube_mc_gaine_50m", cat: "Tubes Multicouche & PER (Discount-Plomberie)", lot: "PLOMBERIE", sub: "Multicouche", kind: "material", title: "Tube Multicouche gainé 50m (à partir de 62,92 € HT)", desc: "Couronne 50m tube multicouche gainé (75,50 € TTC).", qty: 1, unit: "u", cost: 62.92, margin: 20, price: 0 },
       { key: "tube_mc_isole_6mm", cat: "Tubes Multicouche & PER (Discount-Plomberie)", lot: "PLOMBERIE", sub: "Multicouche", kind: "material", title: "Tube Multicouche isolé 6mm (à partir de 64,99 € HT)", desc: "Couronne tube multicouche isolé 6 mm (77,99 € TTC).", qty: 1, unit: "u", cost: 64.99, margin: 20, price: 0 },
@@ -127,7 +122,6 @@
       { key: "tube_mc_pcbt", cat: "Tubes Multicouche & PER (Discount-Plomberie)", lot: "CHAUFFAGE", sub: "Plancher chauffant", kind: "material", title: "Tube Multicouche plancher chauffant PCBT (à partir de 194,25 € HT)", desc: "Couronne tube multicouche plancher chauffant PCBT (233,10 € TTC).", qty: 1, unit: "u", cost: 194.25, margin: 20, price: 0 },
       { key: "tube_mc_100m_16", cat: "Tubes Multicouche & PER (Discount-Plomberie)", lot: "PLOMBERIE", sub: "Multicouche", kind: "material", title: "100m Tube multicouche nu Ø16 (80,96 € HT)", desc: "Couronne 100m multicouche nu Ø16 (97,15 € TTC).", qty: 1, unit: "u", cost: 80.96, margin: 20, price: 0 },
 
-      // --- VANNES, COLLECTEURS & RÉSEAU (Discount-Plomberie) ---
       { key: "vanne_poignee_mm_pi", cat: "Vannes, Collecteurs & Réseau (Discount-Plomberie)", lot: "PLOMBERIE", sub: "Vanne", kind: "material", title: "Vanne à poignée MM Passage intégral (à partir de 6,46 € HT)", desc: "Vanne d'arrêt Mâle/Mâle passage intégral (7,75 € TTC).", qty: 1, unit: "u", cost: 6.46, margin: 20, price: 0 },
       { key: "vanne_papillon_mf_pi", cat: "Vannes, Collecteurs & Réseau (Discount-Plomberie)", lot: "PLOMBERIE", sub: "Vanne", kind: "material", title: "Vanne papillon MF Passage intégral (à partir de 6,04 € HT)", desc: "Vanne papillon Mâle/Femelle passage intégral (7,25 € TTC).", qty: 1, unit: "u", cost: 6.04, margin: 20, price: 0 },
       { key: "vanne_poignee_mf_pi", cat: "Vannes, Collecteurs & Réseau (Discount-Plomberie)", lot: "PLOMBERIE", sub: "Vanne", kind: "material", title: "Vanne à poignée MF Passage intégral (à partir de 5,98 € HT)", desc: "Vanne d'arrêt Mâle/Femelle passage intégral (7,18 € TTC).", qty: 1, unit: "u", cost: 5.98, margin: 20, price: 0 },
@@ -137,7 +131,6 @@
       { key: "vanne_purge_mm_pi", cat: "Vannes, Collecteurs & Réseau (Discount-Plomberie)", lot: "PLOMBERIE", sub: "Vanne à purge", kind: "material", title: "Vanne à Purge Mâle-Mâle - Passage intégral (à partir de 14,18 € HT)", desc: "Vanne à purge M/M passage intégral (17,01 € TTC).", qty: 1, unit: "u", cost: 14.18, margin: 20, price: 0 },
       { key: "vanne_papillon_ff_pi", cat: "Vannes, Collecteurs & Réseau (Discount-Plomberie)", lot: "PLOMBERIE", sub: "Vanne", kind: "material", title: "Vanne papillon FF Passage intégral (à partir de 5,73 € HT)", desc: "Vanne papillon Femelle/Femelle passage intégral (6,87 € TTC).", qty: 1, unit: "u", cost: 5.73, margin: 20, price: 0 },
 
-      // --- ÉVACUATION, SIPHONS & BONDES (Discount-Plomberie & Leroy Merlin) ---
       { key: "evac_siphon_culot", cat: "Évacuation, Siphons & Bondes", lot: "PLOMBERIE", sub: "Évier cuisine", kind: "material", title: "Siphon lavabo / évier à culot (à partir de 2,99 € HT)", desc: "Siphon à culot pour lavabo ou évier (3,59 € TTC).", qty: 1, unit: "u", cost: 2.99, margin: 20, price: 0 },
       { key: "evac_bonde_bouchon_plast", cat: "Évacuation, Siphons & Bondes", lot: "PLOMBERIE", sub: "Évier cuisine", kind: "material", title: "Bonde à bouchon plastique (à partir de 5,04 € HT)", desc: "Bonde d'évier à bouchon plastique (6,05 € TTC).", qty: 1, unit: "u", cost: 5.04, margin: 20, price: 0 },
       { key: "evac_siphon_mal_40", cat: "Évacuation, Siphons & Bondes", lot: "PLOMBERIE", sub: "Évier cuisine", kind: "material", title: "Siphon d'évier avec prise machine à laver Ø40mm (5,14 € HT)", desc: "Siphon d'évier avec piquage MAL Ø40 mm (6,17 € TTC).", qty: 1, unit: "u", cost: 5.14, margin: 20, price: 0 },
@@ -148,7 +141,6 @@
       { key: "evac_bonde_plast_tp", cat: "Évacuation, Siphons & Bondes", lot: "PLOMBERIE", sub: "Évier cuisine", kind: "material", title: "Bonde plastique avec trop-plein (à partir de 4,68 € HT)", desc: "Bonde évier plastique avec trop-plein (5,61 € TTC).", qty: 1, unit: "u", cost: 4.68, margin: 20, price: 0 },
       { key: "evac_ens_2_bondes_tp_lat", cat: "Évacuation, Siphons & Bondes", lot: "PLOMBERIE", sub: "Évier cuisine", kind: "material", title: "Ensemble 2 bondes et trop-plein latéral (à partir de 25,93 € HT)", desc: "Vidage double bac avec 2 bondes et trop-plein latéral (31,12 € TTC).", qty: 1, unit: "u", cost: 25.93, margin: 20, price: 0 },
 
-      // Tubes PVC (Leroy Merlin Mulhouse)
       { key: "pvc_tube_40_1m", cat: "Évacuation, Siphons & Bondes", lot: "PLOMBERIE", sub: "Tube PVC Ø40", kind: "material", title: "Tube PVC d'évacuation Diam. 40 mm, 1m (2,99 € HT)", desc: "Tube évacuation PVC Ø40 mm longueur 1 m (3,59 € TTC).", qty: 1, unit: "u", cost: 2.99, margin: 20, price: 0 },
       { key: "pvc_tube_40_2m_girpi", cat: "Évacuation, Siphons & Bondes", lot: "PLOMBERIE", sub: "Tube PVC Ø40", kind: "material", title: "Tube PVC d'évacuation Diam. 40 mm, 2m GIRPI (5,41 € HT)", desc: "Tube évacuation PVC Ø40 mm 2 m GIRPI (6,49 € TTC).", qty: 1, unit: "u", cost: 5.41, margin: 20, price: 0 },
       { key: "pvc_tube_32_1m_girpi", cat: "Évacuation, Siphons & Bondes", lot: "PLOMBERIE", sub: "Tube PVC Ø32", kind: "material", title: "Tube PVC d'évacuation Diam. 32 mm, 1m GIRPI (4,16 € HT)", desc: "Tube évacuation PVC Ø32 mm 1 m GIRPI (4,99 € TTC).", qty: 1, unit: "u", cost: 4.16, margin: 20, price: 0 },
@@ -168,7 +160,6 @@
       { key: "pvc_tube_50_1m_girpi", cat: "Évacuation, Siphons & Bondes", lot: "PLOMBERIE", sub: "Tube PVC Ø50", kind: "material", title: "Tube PVC d'évacuation Diam. 50 mm, 1m GIRPI (5,49 € HT)", desc: "Tube évacuation PVC Ø50 mm 1 m GIRPI (6,59 € TTC).", qty: 1, unit: "u", cost: 5.49, margin: 20, price: 0 },
       { key: "pvc_tube_50_4m", cat: "Évacuation, Siphons & Bondes", lot: "PLOMBERIE", sub: "Tube PVC Ø50", kind: "material", title: "Tube PVC d'évacuation Diam. 50 mm, 4m (7,49 € HT)", desc: "Tube évacuation PVC Ø50 mm 4 m (8,99 € TTC).", qty: 1, unit: "u", cost: 7.49, margin: 20, price: 0 },
 
-      // Raccords PVC (Leroy Merlin Mulhouse)
       { key: "pvc_coude_45_mf_40", cat: "Évacuation, Siphons & Bondes", lot: "PLOMBERIE", sub: "Raccord PVC", kind: "material", title: "Coude 45° en pvc à coller, femelle / mâle, D.40 (0,74 € HT)", desc: "Coude PVC 45° MF Ø40 (0,89 € TTC).", qty: 1, unit: "u", cost: 0.74, margin: 20, price: 0 },
       { key: "pvc_coude_87_ff_32", cat: "Évacuation, Siphons & Bondes", lot: "PLOMBERIE", sub: "Raccord PVC", kind: "material", title: "Coude 87.3° en pvc à coller, femelle / femelle, D.32 (0,83 € HT)", desc: "Coude PVC 87.3° FF Ø32 (0,99 € TTC).", qty: 1, unit: "u", cost: 0.83, margin: 20, price: 0 },
       { key: "pvc_coude_45_ff_40", cat: "Évacuation, Siphons & Bondes", lot: "PLOMBERIE", sub: "Raccord PVC", kind: "material", title: "Coude 45° en pvc à coller, femelle / femelle, D.40 (0,91 € HT)", desc: "Coude PVC 45° FF Ø40 (1,09 € TTC).", qty: 1, unit: "u", cost: 0.91, margin: 20, price: 0 },
@@ -265,7 +256,6 @@
       { key: "pvc_lot10_coude_45_ff_40_girpi", cat: "Évacuation, Siphons & Bondes", lot: "PLOMBERIE", sub: "Raccord PVC", kind: "material", title: "Lot de 10 coudes Femelle/Femelle, 45°, Diam. 40mm, PVC, GIRPI (7,99 € HT)", desc: "Lot de 10 coudes FF 45° PVC Ø40 GIRPI (9,59 € TTC).", qty: 1, unit: "u", cost: 7.99, margin: 20, price: 0 },
       { key: "pvc_te_87_mf_80_girpi", cat: "Évacuation, Siphons & Bondes", lot: "PLOMBERIE", sub: "Raccord PVC", kind: "material", title: "Té simple mâle / femelle 87° pvc Diam.80 mm GIRPI (4,66 € HT)", desc: "Té simple MF 87° PVC Ø80 GIRPI (5,59 € TTC).", qty: 1, unit: "u", cost: 4.66, margin: 20, price: 0 },
 
-      // --- WC & PACKS SANITAIRES (CEDEO) ---
       { key: "cedeo_wc_4956070", cat: "WC & Packs Sanitaires (CEDEO)", lot: "SANITAIRE", sub: "WC suspendu", kind: "material", title: "Pack wc suspendu Alterna CONCERTO sans bride blanc abattant frein de chute déclipsable [Réf. 4956070]", desc: "Pack WC suspendu sans bride abattant frein de chute (248,40 € TTC).", qty: 1, unit: "u", cost: 207.00, margin: 20, price: 0 },
       { key: "cedeo_wc_6975861", cat: "WC & Packs Sanitaires (CEDEO)", lot: "SANITAIRE", sub: "WC à poser", kind: "material", title: "Pack WC au sol PATIO sortie verticale sans bride blanc abattant standard [Réf. 6975861 / E20209-00]", desc: "Jacob Delafon Patio sortie verticale sans bride (288,26 € TTC).", qty: 1, unit: "u", cost: 240.22, margin: 20, price: 0 },
       { key: "cedeo_wc_4743645", cat: "WC & Packs Sanitaires (CEDEO)", lot: "SANITAIRE", sub: "WC à poser", kind: "material", title: "Pack WC au sol Alterna CONCERTO sortie horizontale sans bride [Réf. 4743645]", desc: "Pack WC au sol Concerto sortie horizontale sans bride (286,82 € TTC).", qty: 1, unit: "u", cost: 239.02, margin: 20, price: 0 },
@@ -291,7 +281,6 @@
       { key: "cedeo_wc_4944503", cat: "WC & Packs Sanitaires (CEDEO)", lot: "SANITAIRE", sub: "WC à poser", kind: "material", title: "Pack WC au sol NOE sortie horizontale [Réf. 4944503 / P114601]", desc: "Porcher Noé pack WC au sol sortie horizontale (153,65 € TTC).", qty: 1, unit: "u", cost: 128.04, margin: 20, price: 0 },
       { key: "cedeo_wc_7803090", cat: "WC & Packs Sanitaires (CEDEO)", lot: "SANITAIRE", sub: "WC à poser", kind: "material", title: "Pack WC au sol ICON sortie horizontale/verticale sans bride blanc abattant frein de chute [Réf. 7803090 / 500.821.00.1]", desc: "Geberit Icon sans bride sortie H/V (1 049,46 € TTC).", qty: 1, unit: "u", cost: 874.55, margin: 20, price: 0 },
 
-      // --- BÂTI-SUPPORTS & PACKS GEBERIT (CEDEO) ---
       { key: "geb_4858246", cat: "Bâti-supports & Packs Geberit (CEDEO)", lot: "SANITAIRE", sub: "Bâti-support", kind: "material", title: "Bâti-support Geberit Duofix WC, 112 cm, Sigma 12 cm autoportant [Réf. 4858246 / 111.333.00.6]", desc: "Duofix 112 cm réservoir Sigma 12 cm autoportant (375,22 € TTC).", qty: 1, unit: "u", cost: 312.68, margin: 20, price: 0 },
       { key: "geb_4896221", cat: "Bâti-supports & Packs Geberit (CEDEO)", lot: "SANITAIRE", sub: "Bâti-support", kind: "material", title: "Bâti-support Duofix WC, 112 cm, Delta 12 cm autoportant NF [Réf. 4896221 / 457.565.00.3]", desc: "Duofix 112 cm réservoir Delta 12 cm autoportant NF (273,07 € TTC).", qty: 1, unit: "u", cost: 227.56, margin: 20, price: 0 },
       { key: "geb_4849086", cat: "Bâti-supports & Packs Geberit (CEDEO)", lot: "SANITAIRE", sub: "Bâti-support", kind: "material", title: "Bâti-support Geberit Duofix pour WC suspendu, 82 cm, Omega 12 cm, autoportant [Réf. 4849086 / 111.009.00.2]", desc: "Duofix bas 82 cm réservoir Omega 12 cm autoportant (570,72 € TTC).", qty: 1, unit: "u", cost: 475.60, margin: 20, price: 0 },
@@ -317,7 +306,6 @@
       { key: "geb_4916237", cat: "Bâti-supports & Packs Geberit (CEDEO)", lot: "SANITAIRE", sub: "Bâti-support", kind: "material", title: "Bâti-support DUOFIX WC, 112 cm, Sigma 12 cm autoportant NF [Réf. 4916237 / 111.933.00.6]", desc: "Duofix 112 cm Sigma 12 cm autoportant NF (671,50 € TTC).", qty: 1, unit: "u", cost: 559.58, margin: 20, price: 0 },
       { key: "geb_4916236", cat: "Bâti-supports & Packs Geberit (CEDEO)", lot: "SANITAIRE", sub: "Bâti-support", kind: "material", title: "Bâti-support DUOFIX WC, 112 cm, Sigma 12 cm autoportant étroit [Réf. 4916236 / 111.389.00.6]", desc: "Duofix 112 cm Sigma 12 cm autoportant étroit (903,97 € TTC).", qty: 1, unit: "u", cost: 753.31, margin: 20, price: 0 },
 
-      // --- ROBINETTERIE & MITIGEURS GROHE (CEDEO) ---
       { key: "grohe_4117360", cat: "Robinetterie & Mitigeurs GROHE (CEDEO)", lot: "SANITAIRE", sub: "Mitigeur lavabo", kind: "material", title: "GROHE Mitigeur lavabo Taille M Eurosmart Chromé [Réf. 2339330E / Code 4117360]", desc: "Eurosmart taille M chromé (155,09 € TTC).", qty: 1, unit: "u", cost: 129.24, margin: 20, price: 0 },
       { key: "grohe_4117391", cat: "Robinetterie & Mitigeurs GROHE (CEDEO)", lot: "SANITAIRE", sub: "Mitigeur lavabo", kind: "material", title: "GROHE Mitigeur lavabo Taille S Eurosmart Chromé [Réf. 32926003 / Code 4117391]", desc: "Eurosmart taille S chromé (100,60 € TTC).", qty: 1, unit: "u", cost: 83.83, margin: 20, price: 0 },
       { key: "grohe_4002877", cat: "Robinetterie & Mitigeurs GROHE (CEDEO)", lot: "SANITAIRE", sub: "Mitigeur lavabo", kind: "material", title: "GROHE Mitigeur lavabo Taille S BauLoop chromé [Réf. 22054001 / Code 4002877]", desc: "BauLoop taille S chromé (85,54 € TTC).", qty: 1, unit: "u", cost: 71.28, margin: 20, price: 0 },
@@ -343,7 +331,6 @@
       { key: "grohe_4000250", cat: "Robinetterie & Mitigeurs GROHE (CEDEO)", lot: "SANITAIRE", sub: "Mitigeur lavabo", kind: "material", title: "GROHE Mitigeur monocommande Lavabo Taille S BauEdge Chromé [Réf. 23330001 / Code 4000250]", desc: "BauEdge taille S chromé (93,04 € TTC).", qty: 1, unit: "u", cost: 77.53, margin: 20, price: 0 },
       { key: "grohe_4000220", cat: "Robinetterie & Mitigeurs GROHE (CEDEO)", lot: "SANITAIRE", sub: "Mitigeur lavabo", kind: "material", title: "GROHE Mitigeur monocommande Lavabo Taille S Essence Chromé [Réf. 24172001 / Code 4000220]", desc: "Essence taille S chromé (270,56 € TTC).", qty: 1, unit: "u", cost: 225.47, margin: 20, price: 0 },
 
-      // Page 2 GROHE CEDEO
       { key: "grohe_4117358", cat: "Robinetterie & Mitigeurs GROHE (CEDEO)", lot: "SANITAIRE", sub: "Mitigeur lavabo", kind: "material", title: "GROHE Mitigeur monocommande Lavabo Taille M Eurosmart Chromé [Réf. 23322003 / Code 4117358]", desc: "Eurosmart taille M chromé (153,17 € TTC).", qty: 1, unit: "u", cost: 127.64, margin: 20, price: 0 },
       { key: "grohe_3663828", cat: "Robinetterie & Mitigeurs GROHE (CEDEO)", lot: "SANITAIRE", sub: "Mitigeur lavabo", kind: "material", title: "GROHE Mitigeur monocommande Lavabo Taille M Eurosmart Cosmopolitan Chromé [Réf. 23327000 / Code 3663828]", desc: "Eurosmart Cosmopolitan taille M chromé (185,63 € TTC).", qty: 1, unit: "u", cost: 154.69, margin: 20, price: 0 },
       { key: "grohe_6825485", cat: "Robinetterie & Mitigeurs GROHE (CEDEO)", lot: "SANITAIRE", sub: "Mitigeur lavabo", kind: "material", title: "GROHE Mitigeur monocommande 2 trous lavabo Taille M Essence Hard Graphite brossé [Réf. 19408AL1 / Code 6825485]", desc: "Essence 2 trous taille M Hard Graphite brossé (320,23 € TTC).", qty: 1, unit: "u", cost: 266.86, margin: 20, price: 0 },
@@ -369,7 +356,6 @@
       { key: "grohe_6696076", cat: "Robinetterie & Mitigeurs GROHE (CEDEO)", lot: "SANITAIRE", sub: "Mitigeur lavabo", kind: "material", title: "GROHE Mitigeur monocommande Lavabo Taille S Lineare Chromé [Réf. 32114001 / Code 6696076]", desc: "Lineare taille S chromé (327,46 € TTC).", qty: 1, unit: "u", cost: 272.88, margin: 20, price: 0 },
       { key: "grohe_4667905", cat: "Robinetterie & Mitigeurs GROHE (CEDEO)", lot: "SANITAIRE", sub: "Mitigeur lavabo", kind: "material", title: "GROHE Mitigeur monocommande Lavabo Taille M Eurosmart Cosmopolitan Chromé [Réf. 23326000 / Code 4667905]", desc: "Eurosmart Cosmopolitan taille M chromé (176,78 € TTC).", qty: 1, unit: "u", cost: 147.32, margin: 20, price: 0 },
 
-      // Page 3 GROHE CEDEO
       { key: "grohe_3821433", cat: "Robinetterie & Mitigeurs GROHE (CEDEO)", lot: "SANITAIRE", sub: "Thermostatique", kind: "material", title: "GROHE Mitigeur thermostatique bain-douche GROHTHERM 2000 C3 NF avec tablette chromé [Réf. 34467001 / Code 3821433]", desc: "Grohtherm 2000 C3 NF avec tablette chromé (598,51 € TTC).", qty: 1, unit: "u", cost: 498.76, margin: 20, price: 0 },
       { key: "grohe_6031279", cat: "Robinetterie & Mitigeurs GROHE (CEDEO)", lot: "SANITAIRE", sub: "Mitigeur lavabo", kind: "material", title: "GROHE Mitigeur monocommande Lavabo Taille L Eurosmart Chromé [Réf. 23537002 / Code 6031279]", desc: "Eurosmart taille L chromé (160,36 € TTC).", qty: 1, unit: "u", cost: 133.63, margin: 20, price: 0 },
       { key: "grohe_6696046", cat: "Robinetterie & Mitigeurs GROHE (CEDEO)", lot: "SANITAIRE", sub: "Mitigeur lavabo", kind: "material", title: "GROHE Mitigeur monocommande Lavabo Taille L Lineare Chromé [Réf. 23296001 / Code 6696046]", desc: "Lineare taille L chromé (457,26 € TTC).", qty: 1, unit: "u", cost: 381.05, margin: 20, price: 0 },
@@ -395,7 +381,6 @@
       { key: "grohe_6258119", cat: "Robinetterie & Mitigeurs GROHE (CEDEO)", lot: "SANITAIRE", sub: "Mitigeur lavabo", kind: "material", title: "GROHE Mitigeur monocommande Lavabo Taille L Eurostyle Chromé [Réf. 23569003 / Code 6258119]", desc: "Eurostyle taille L chromé (340,52 € TTC).", qty: 1, unit: "u", cost: 283.77, margin: 20, price: 0 },
       { key: "grohe_7454116", cat: "Robinetterie & Mitigeurs GROHE (CEDEO)", lot: "SANITAIRE", sub: "Mitigeur lavabo", kind: "material", title: "GROHE Mitigeur monocommande Lavabo Taille L Concetto Chromé [Réf. 32629002 / Code 7454116]", desc: "Concetto taille L chromé (340,43 € TTC).", qty: 1, unit: "u", cost: 283.69, margin: 20, price: 0 },
 
-      // --- MITIGEURS CUISINE & ÉVIER (CEDEO) ---
       { key: "cuis_3384233", cat: "Mitigeurs Cuisine & Évier (CEDEO)", lot: "SANITAIRE", sub: "Mitigeur évier", kind: "material", title: "ALTERNA Mitigeur évier Alterna VERSEAU 2 chromé bec haut [Réf. 3384233]", desc: "Verseau 2 chromé bec haut (92,63 € TTC).", qty: 1, unit: "u", cost: 77.19, margin: 20, price: 0 },
       { key: "cuis_7204128", cat: "Mitigeurs Cuisine & Évier (CEDEO)", lot: "SANITAIRE", sub: "Mitigeur évier", kind: "material", title: "ALTERNA Mitigeur évier Alterna MEZZO chromé C2 [Réf. 7204128]", desc: "Mezzo chromé C2 (51,07 € TTC).", qty: 1, unit: "u", cost: 42.56, margin: 20, price: 0 },
       { key: "cuis_3384236", cat: "Mitigeurs Cuisine & Évier (CEDEO)", lot: "SANITAIRE", sub: "Mitigeur évier", kind: "material", title: "ALTERNA Mitigeur évier Alterna PLENITUDE chromé [Réf. 3384236]", desc: "Plénitude chromé (256,94 € TTC).", qty: 1, unit: "u", cost: 214.12, margin: 20, price: 0 },
@@ -421,7 +406,6 @@
       { key: "cuis_3307334", cat: "Mitigeurs Cuisine & Évier (CEDEO)", lot: "SANITAIRE", sub: "Douchette", kind: "material", title: "ALTERNA Mitigeur évier Alterna SEDUCTA chromé avec douchette [Réf. 3307334 / A30170]", desc: "Seducta chromé avec douchette (241,38 € TTC).", qty: 1, unit: "u", cost: 201.15, margin: 20, price: 0 },
       { key: "cuis_3462182", cat: "Mitigeurs Cuisine & Évier (CEDEO)", lot: "SANITAIRE", sub: "Mitigeur évier", kind: "material", title: "HANSGROHE Mitigeur d'évier FOCUS bec orientable 110°/150°/360° chromé [Réf. 3462182 / 31820000]", desc: "Hansgrohe Focus bec orientable 110°/150°/360° (244,78 € TTC).", qty: 1, unit: "u", cost: 203.98, margin: 20, price: 0 },
 
-      // --- CHAUFFE-EAU & BALLONS ECS (CEDEO) ---
       { key: "ecs_4000320", cat: "Chauffe-eau & Ballons ECS (CEDEO)", lot: "CHAUFFAGE", sub: "Chauffe-eau 200L", kind: "material", title: "ATLANTIC Chauffe-eau Chaufféo Plus stéatite vertical mural 200L [Réf. 4000320 / 053017]", desc: "Atlantic Chaufféo Plus stéatite 200L mural (474,96 € TTC).", qty: 1, unit: "u", cost: 395.80, margin: 20, price: 0 },
       { key: "ecs_4022033", cat: "Chauffe-eau & Ballons ECS (CEDEO)", lot: "CHAUFFAGE", sub: "Chauffe-eau plat", kind: "material", title: "ALTECH Chauffe-eau électrique plat ALTECH 80 litres [Réf. 4022033]", desc: "Altech plat gain de place 80L (465,30 € TTC).", qty: 1, unit: "u", cost: 387.75, margin: 20, price: 0 },
       { key: "ecs_4000490", cat: "Chauffe-eau & Ballons ECS (CEDEO)", lot: "CHAUFFAGE", sub: "Chauffe-eau plat", kind: "material", title: "THERMOR Chauffe-eau électrique MALICIO 3 plat multiposition 80L blanc [Réf. 4000490 / 231070]", desc: "Thermor Malicio 3 plat multiposition 80L (676,80 € TTC).", qty: 1, unit: "u", cost: 564.00, margin: 20, price: 0 },
@@ -447,7 +431,6 @@
       { key: "ecs_4131418", cat: "Chauffe-eau & Ballons ECS (CEDEO)", lot: "CHAUFFAGE", sub: "Chauffe-eau 200L", kind: "material", title: "ATLANTIC Chauffe-eau Chaufféo Plus steatite vertical sur socle 200L mono [Réf. 4131418 / 053021]", desc: "Atlantic Chaufféo Plus stéatite 200L sur socle (932,40 € TTC).", qty: 1, unit: "u", cost: 777.00, margin: 20, price: 0 },
       { key: "ecs_6505302", cat: "Chauffe-eau & Ballons ECS (CEDEO)", lot: "CHAUFFAGE", sub: "Chauffe-eau 300L", kind: "material", title: "ALTECH Chauffe-eau blindé thermoplongé 300 litres stable Ø570 mm mono [Réf. 6505302]", desc: "Altech blindé 300L stable sur socle (623,39 € TTC).", qty: 1, unit: "u", cost: 519.49, margin: 20, price: 0 },
 
-      // --- SERRURERIE & QUINCAILLERIE (Bricozor) ---
       { key: "serr_ferco_ajust_2g", cat: "Serrurerie & Quincaillerie (Bricozor)", lot: "SERRURERIE", sub: "Multipoints", kind: "material", title: "FERCO Serrure ajustable haut et bas par prolongateur - 2 galets - à cylindre", desc: "Serrure ajustable 2 galets Ferco (à partir de 39,08 € HT).", qty: 1, unit: "u", cost: 39.08, margin: 20, price: 0 },
       { key: "serr_ferco_3p_ajust_dt", cat: "Serrurerie & Quincaillerie (Bricozor)", lot: "SERRURERIE", sub: "Multipoints", kind: "material", title: "FERCO Serrure 3 points à cylindre - ajustable en hauteur - à pêne demi-tour", desc: "Serrure 3 points ajustable Ferco (à partir de 45,75 € HT).", qty: 1, unit: "u", cost: 45.75, margin: 20, price: 0 },
       { key: "serr_ferco_3p_auto_16", cat: "Serrurerie & Quincaillerie (Bricozor)", lot: "SERRURERIE", sub: "Multipoints", kind: "material", title: "FERCO Serrure 3 points à cylindre - automatique - têtière 16 mm - Fercomatic", desc: "Fercomatic 3 points automatique têtière 16 mm (à partir de 77,42 € HT).", qty: 1, unit: "u", cost: 77.42, margin: 20, price: 0 },
@@ -489,7 +472,6 @@
       { key: "serr_vachette_d13_50", cat: "Serrurerie & Quincaillerie (Bricozor)", lot: "SERRURERIE", sub: "Condamnation", kind: "material", title: "VACHETTE Serrure à larder réversible D13 Universelle clé L - axe 50 mm", desc: "Vachette D13 axe 50 mm clé L (à partir de 4,92 € HT).", qty: 1, unit: "u", cost: 4.92, margin: 20, price: 0 },
       { key: "serr_assa_6370", cat: "Serrurerie & Quincaillerie (Bricozor)", lot: "SERRURERIE", sub: "Multipoints", kind: "material", title: "ASSA ABLOY Serrure 3 points TF3 - têtière filante - 6370", desc: "Assa Abloy 6370 3 points TF3 têtière filante (à partir de 194,92 € HT).", qty: 1, unit: "u", cost: 194.92, margin: 20, price: 0 },
 
-      // --- CYLINDRES & BARILLETS (Bricozor) ---
       { key: "cyl_abus_d66", cat: "Cylindres & Barillets (Bricozor)", lot: "SERRURERIE", sub: "Cylindre débrayable", kind: "material", title: "ABUS Cylindre débrayable varié à profil européen - 6 goupilles - D66", desc: "Abus D66 débrayable 6 goupilles (à partir de 23,67 € HT).", qty: 1, unit: "u", cost: 23.67, margin: 20, price: 0 },
       { key: "cyl_iseo_isr6_s", cat: "Cylindres & Barillets (Bricozor)", lot: "SERRURERIE", sub: "Cylindre double", kind: "material", title: "ISEO Cylindre double s'entrouvrant - variure AGL697 - ISR6", desc: "Iseo ISR6 double s'entrouvrant AGL697 (à partir de 17,92 € HT).", qty: 1, unit: "u", cost: 17.92, margin: 20, price: 0 },
       { key: "cyl_tesa_te5_v", cat: "Cylindres & Barillets (Bricozor)", lot: "SERRURERIE", sub: "Cylindre double", kind: "material", title: "TESA Sécurité Cylindre double TE-5 varié - 5 goupilles - 3 clés", desc: "Tesa TE-5 varié 5 goupilles 3 clés (à partir de 10,67 € HT).", qty: 1, unit: "u", cost: 10.67, margin: 20, price: 0 },
@@ -531,7 +513,6 @@
       { key: "cyl_couillet_entree_rond", cat: "Cylindres & Barillets (Bricozor)", lot: "SERRURERIE", sub: "Entrée de cylindre", kind: "material", title: "COUILLET Entrée de cylindre rond Ø 23 mm, laiton", desc: "Entrée cylindre rond Ø23 mm laiton (4,33 € HT).", qty: 1, unit: "u", cost: 4.33, margin: 20, price: 0 },
       { key: "cyl_couillet_entree_50", cat: "Cylindres & Barillets (Bricozor)", lot: "SERRURERIE", sub: "Entrée de cylindre", kind: "material", title: "COUILLET Entrée de cylindre européen en laiton - 50x50 mm", desc: "Entrée cylindre européen 50x50 laiton (3,25 € HT).", qty: 1, unit: "u", cost: 3.25, margin: 20, price: 0 },
 
-      // Page 2 Cylindres Bricozor
       { key: "cyl_similaire_passe_s116", cat: "Cylindres & Barillets (Bricozor)", lot: "SERRURERIE", sub: "Clés", kind: "material", title: "SIMILAIRE Clé passe général S1-16 pour cylindre de chantier", desc: "Clé passe général S1-16 chantier (à partir de 4,50 € HT).", qty: 1, unit: "u", cost: 4.50, margin: 20, price: 0 },
       { key: "cyl_vach_demi_first5000_s", cat: "Cylindres & Barillets (Bricozor)", lot: "SERRURERIE", sub: "Demi-cylindre", kind: "material", title: "VACHETTE Demi cylindre - FIRST 5000 - s'entrouvrant - laiton nickelé", desc: "Vachette First 5000 demi-cylindre s'entrouvrant (à partir de 8,08 € HT).", qty: 1, unit: "u", cost: 8.08, margin: 20, price: 0 },
       { key: "cyl_vach_velix_btn", cat: "Cylindres & Barillets (Bricozor)", lot: "SERRURERIE", sub: "Cylindre à bouton", kind: "material", title: "VACHETTE Cylindre à bouton de sûreté - nickelé - 5 clés brevetées - Velix", desc: "Vachette Velix bouton 5 clés brevetées (à partir de 34,17 € HT).", qty: 1, unit: "u", cost: 34.17, margin: 20, price: 0 },
@@ -566,14 +547,13 @@
       { key: "cyl_vach_velix_3010", cat: "Cylindres & Barillets (Bricozor)", lot: "SERRURERIE", sub: "Demi-cylindre", kind: "material", title: "VACHETTE Cylindre de sûreté - 5 clés brevetées - 30x10 - Velix", desc: "Vachette Velix 30x10 5 clés brevetées (23,58 € HT).", qty: 1, unit: "u", cost: 23.58, margin: 20, price: 0 },
       { key: "cyl_tesa_t80p_btn", cat: "Cylindres & Barillets (Bricozor)", lot: "SERRURERIE", sub: "Cylindre à bouton", kind: "material", title: "TESA Sécurité Cylindre à bouton T80-P - 4 clés réversibles + carte", desc: "Tesa T80-P bouton carte propriété (à partir de 47,17 € HT).", qty: 1, unit: "u", cost: 47.17, margin: 20, price: 0 },
       { key: "cyl_vach_volt_a2p1", cat: "Cylindres & Barillets (Bricozor)", lot: "SERRURERIE", sub: "A2P*", kind: "material", title: "VACHETTE Cylindre double haute sûreté Volt A2P* - 30 x 30 mm", desc: "Vachette Volt A2P* 30x30 mm (97,33 € HT).", qty: 1, unit: "u", cost: 97.33, margin: 20, price: 0 },
-      { key: "cyl_jpm_securichauffe", cat: "Serrurerie & Quincaillerie (Bricozor)", lot: "SERRURERIE", sub: "Cylindre simple", kind: "material", title: "JPM Cylindre simple de sûreté - Sécurichauffe - s'entrouvrant", desc: "JPM Sécurichauffe s'entrouvrant (à partir de 58,50 € HT).", qty: 1, unit: "u", cost: 58.50, margin: 20, price: 0 },
+      { key: "cyl_jpm_securichauffe", cat: "Cylindres & Barillets (Bricozor)", lot: "SERRURERIE", sub: "Cylindre simple", kind: "material", title: "JPM Cylindre simple de sûreté - Sécurichauffe - s'entrouvrant", desc: "JPM Sécurichauffe s'entrouvrant (à partir de 58,50 € HT).", qty: 1, unit: "u", cost: 58.50, margin: 20, price: 0 },
       { key: "cyl_vach_prot_a2p2", cat: "Cylindres & Barillets (Bricozor)", lot: "SERRURERIE", sub: "A2P**", kind: "material", title: "VACHETTE Protecteur de cylindre pour serrures TRILOCK SGN2 A2P**", desc: "Protecteur cylindre Trilock SGN2 A2P** (à partir de 92,50 € HT).", qty: 1, unit: "u", cost: 92.50, margin: 20, price: 0 },
       { key: "cyl_dormakaba_europa_d", cat: "Cylindres & Barillets (Bricozor)", lot: "SERRURERIE", sub: "Cylindre double", kind: "material", title: "DORMAKABA Cylindre de sûreté double - usage intensif - Europa", desc: "Dormakaba Europa double usage intensif (à partir de 22,17 € HT).", qty: 1, unit: "u", cost: 22.17, margin: 20, price: 0 },
       { key: "cyl_iseo_cle_kcf", cat: "Cylindres & Barillets (Bricozor)", lot: "SERRURERIE", sub: "Clés", kind: "material", title: "ISEO CITY Clé de cylindre s'entrouvrant City 5G variure KCF005502", desc: "Clé City 5G variure KCF005502 (9,58 € HT).", qty: 1, unit: "u", cost: 9.58, margin: 20, price: 0 },
       { key: "cyl_abus_rhzs", cat: "Cylindres & Barillets (Bricozor)", lot: "SERRURERIE", sub: "Rosace", kind: "material", title: "ABUS Rosace protection de cylindre anti-perçage et anti-arrachement - RHZS", desc: "Rosace blindée Abus RHZS (à partir de 72,17 € HT).", qty: 1, unit: "u", cost: 72.17, margin: 20, price: 0 },
       { key: "cyl_vach_neo_double", cat: "Cylindres & Barillets (Bricozor)", lot: "SERRURERIE", sub: "Cylindre double", kind: "material", title: "VACHETTE Cylindre double varié - anti-perçage et anti crochetage - Néo", desc: "Vachette Néo double varié (à partir de 31,92 € HT).", qty: 1, unit: "u", cost: 31.92, margin: 20, price: 0 },
 
-      // Page 3 Cylindres Bricozor
       { key: "cyl_vach_demi_first5000_v_poli", cat: "Cylindres & Barillets (Bricozor)", lot: "SERRURERIE", sub: "Demi-cylindre", kind: "material", title: "VACHETTE Demi cylindre - FIRST 5000 - varié - laiton poli", desc: "Vachette First 5000 demi-cylindre varié poli (à partir de 11,92 € HT).", qty: 1, unit: "u", cost: 11.92, margin: 20, price: 0 },
       { key: "cyl_abus_p6ps_double_s", cat: "Cylindres & Barillets (Bricozor)", lot: "SERRURERIE", sub: "Cylindre double", kind: "material", title: "ABUS Cylindre P6PS PréSnap double s'entrouvrant - laiton nickelé - 3 clés", desc: "Abus P6PS PréSnap double s'entrouvrant (à partir de 44,42 € HT).", qty: 1, unit: "u", cost: 44.42, margin: 20, price: 0 },
       { key: "cyl_dormakaba_revy20_btn", cat: "Cylindres & Barillets (Bricozor)", lot: "SERRURERIE", sub: "Cylindre à bouton", kind: "material", title: "DORMAKABA Cylindre double à bouton Revy 20 varié - 4 clés", desc: "Dormakaba Revy 20 bouton varié 4 clés (à partir de 54,08 € HT).", qty: 1, unit: "u", cost: 54.08, margin: 20, price: 0 },
@@ -615,7 +595,6 @@
       { key: "cyl_abus_b5lt_s", cat: "Cylindres & Barillets (Bricozor)", lot: "SERRURERIE", sub: "Cylindre double", kind: "material", title: "ABUS Cylindre à double entrée s'entrouvrant - 3 clés - Titalium - B5LT", desc: "Abus B5LT Titalium s'entrouvrant (à partir de 9,17 € HT).", qty: 1, unit: "u", cost: 9.17, margin: 20, price: 0 },
       { key: "cyl_thirard_btn_hg5", cat: "Cylindres & Barillets (Bricozor)", lot: "SERRURERIE", sub: "Cylindre à bouton", kind: "material", title: "FTH THIRARD Cylindre à bouton varié sur passe général - 3 clés - HG5", desc: "Thirard HG5 bouton passe général (à partir de 43,00 € HT).", qty: 1, unit: "u", cost: 43.00, margin: 20, price: 0 },
 
-      // --- PARQUETS, STRATIFIÉS & SOUS-COUCHES (Leroy Merlin Mulhouse) ---
       { key: "lm_strat_jenia_7", cat: "Parquets, Stratifiés & Sous-couches (Leroy Merlin)", lot: "PARQUET", sub: "Stratifié 7 mm", kind: "material", title: "ARTENS Sol stratifié medio Jenia, Ep. 7 mm (7,49 € HT/m²)", desc: "Stratifié medio Artens Jenia 7 mm (8,99 € TTC/m²).", qty: 1, unit: "m²", cost: 7.49, margin: 20, price: 0 },
       { key: "lm_strat_byrne2_7", cat: "Parquets, Stratifiés & Sous-couches (Leroy Merlin)", lot: "PARQUET", sub: "Stratifié 7 mm", kind: "material", title: "ARTENS Sol stratifié medio Byrne 2, Ep. 7 mm (7,49 € HT/m²)", desc: "Stratifié medio Artens Byrne 2 7 mm (8,99 € TTC/m²).", qty: 1, unit: "m²", cost: 7.49, margin: 20, price: 0 },
       { key: "lm_strat_bela_7", cat: "Parquets, Stratifiés & Sous-couches (Leroy Merlin)", lot: "PARQUET", sub: "Stratifié 7 mm", kind: "material", title: "ARTENS Sol stratifié medio Bela, Ep. 7 mm (7,49 € HT/m²)", desc: "Stratifié medio Artens Bela 7 mm (8,99 € TTC/m²).", qty: 1, unit: "m²", cost: 7.49, margin: 20, price: 0 },
@@ -666,7 +645,6 @@
       { key: "lm_strat_ac5_veine_8", cat: "Parquets, Stratifiés & Sous-couches (Leroy Merlin)", lot: "PARQUET", sub: "AC5 Eau", kind: "material", title: "SOL STRATIFIE 8MM AC5 RESISTANT A L'EAU CHENE CLAIR VEINE NOIR (12,49 € HT/m²)", desc: "Stratifié 8 mm AC5 chêne clair veine noire (14,99 € TTC/m²).", qty: 1, unit: "m²", cost: 12.49, margin: 20, price: 0 },
       { key: "lm_strat_qs_madeleine_8", cat: "Parquets, Stratifiés & Sous-couches (Leroy Merlin)", lot: "PARQUET", sub: "Quick-Step", kind: "material", title: "QUICK-STEP Sol stratifié sublime SENS Madeleine, ep. 8 mm, eau 72H (24,99 € HT/m²)", desc: "Quick-Step Sens Madeleine 8 mm 72H (29,99 € TTC/m²).", qty: 1, unit: "m²", cost: 24.99, margin: 20, price: 0 },
 
-      // Page 2 Parquets & Stratifiés Leroy Merlin
       { key: "lm_strat_alma_8", cat: "Parquets, Stratifiés & Sous-couches (Leroy Merlin)", lot: "PARQUET", sub: "Bâton rompu", kind: "material", title: "Sol stratifié bâton rompu CREATIV' Alma, Ep. 8 mm, eau 100H (23,33 € HT/m²)", desc: "Stratifié bâton rompu Creativ' Alma 8 mm 100H (27,99 € TTC/m²).", qty: 1, unit: "m²", cost: 23.33, margin: 20, price: 0 },
       { key: "lm_strat_odyssee_8", cat: "Parquets, Stratifiés & Sous-couches (Leroy Merlin)", lot: "PARQUET", sub: "Creativ Line", kind: "material", title: "ARTENS Sol stratifié intenso CREATIV' Odyssée, Ep. 8 mm (21,66 € HT/m²)", desc: "Stratifié Creativ' Odyssée 8 mm (25,99 € TTC/m²).", qty: 1, unit: "m²", cost: 21.66, margin: 20, price: 0 },
       { key: "lm_strat_egger_loja_8", cat: "Parquets, Stratifiés & Sous-couches (Leroy Merlin)", lot: "PARQUET", sub: "Egger Aqua", kind: "material", title: "EGGER Sol stratifié NatureSense Aqua EL2078 Chêne Loja gris 8mm (14,99 € HT/m²)", desc: "Egger NatureSense Aqua EL2078 8 mm (17,99 € TTC/m²).", qty: 1, unit: "m²", cost: 14.99, margin: 20, price: 0 },
@@ -686,7 +664,6 @@
       { key: "lm_strat_milan_blanchi_8", cat: "Parquets, Stratifiés & Sous-couches (Leroy Merlin)", lot: "PARQUET", sub: "Stratifié 8 mm", kind: "material", title: "PREMIBEL Sol stratifié Chêne Blanchi à la Chaux 8mm Milan (11,66 € HT/m²)", desc: "Premibel Milan Chêne Blanchi à la Chaux 8 mm (13,99 € TTC/m²).", qty: 1, unit: "m²", cost: 11.66, margin: 20, price: 0 },
       { key: "lm_strat_art_gallery", cat: "Parquets, Stratifiés & Sous-couches (Leroy Merlin)", lot: "PARQUET", sub: "Stratifié", kind: "material", title: "Sol flottant Stratifié - Chêne Art Gallery (24,73 € HT/m²)", desc: "Stratifié flottant Chêne Art Gallery (29,68 € TTC/m²).", qty: 1, unit: "m²", cost: 24.73, margin: 20, price: 0 },
 
-      // Sous-couches & Pare-vapeur (Leroy Merlin Mulhouse)
       { key: "lm_sc_axton_silence_2", cat: "Parquets, Stratifiés & Sous-couches (Leroy Merlin)", lot: "PARQUET", sub: "Sous-couche", kind: "material", title: "AXTON Sous-couche sol stratifié Silence Ep. 2 mm (1,99 € HT/m²)", desc: "Sous-couche Axton Silence 2 mm (2,39 € TTC/m²).", qty: 1, unit: "m²", cost: 1.99, margin: 20, price: 0 },
       { key: "lm_sc_basic_16", cat: "Parquets, Stratifiés & Sous-couches (Leroy Merlin)", lot: "PARQUET", sub: "Sous-couche", kind: "material", title: "Sous-couche sol stratifié 1er prix basic Ep. 1.6 mm (0,83 € HT/m²)", desc: "Sous-couche basic 1.6 mm (0,99 € TTC/m²).", qty: 1, unit: "m²", cost: 0.83, margin: 20, price: 0 },
       { key: "lm_sc_axton_radiant_16", cat: "Parquets, Stratifiés & Sous-couches (Leroy Merlin)", lot: "PARQUET", sub: "Plancher chauffant", kind: "material", title: "AXTON Sous-couche sol stratifié/parquet Silence radiant Ep. 1.6mm (3,33 € HT/m²)", desc: "Sous-couche Axton Silence radiant 1.6 mm (3,99 € TTC/m²).", qty: 1, unit: "m²", cost: 3.33, margin: 20, price: 0 },
@@ -706,7 +683,6 @@
       { key: "lm_sc_isofeutre_1", cat: "Parquets, Stratifiés & Sous-couches (Leroy Merlin)", lot: "PARQUET", sub: "Sous-couche", kind: "material", title: "Sous-couche sol Isofeutre universelle Ep. 1 mm (2,74 € HT/m²)", desc: "Isofeutre universelle 1 mm (3,29 € TTC/m²).", qty: 1, unit: "m²", cost: 2.74, margin: 20, price: 0 },
       { key: "lm_sc_dinachoc_s801_3", cat: "Parquets, Stratifiés & Sous-couches (Leroy Merlin)", lot: "PARQUET", sub: "Acoustique", kind: "material", title: "PREMIBEL Sous-Couche caoutchouc Dinachoc S801 3mm rlx 15m² (150,00 € HT)", desc: "Rouleau 15 m² Dinachoc S801 3 mm (180,00 € TTC).", qty: 1, unit: "u", cost: 150.00, margin: 20, price: 0 },
 
-      // --- MAIN D'ŒUVRE ---
       { key: "mo_plomberie", cat: "Main d'œuvre", lot: "PLOMBERIE", sub: "Pose & Raccordement", kind: "labor", title: "Main d'œuvre Plomberie / Sanitaire / Évacuation", desc: "Dépose, pose, raccordement, essais d'étanchéité et mise en service.", qty: 1, unit: "h", cost: 0, margin: 0, price: 0 },
       { key: "mo_chauffage", cat: "Main d'œuvre", lot: "CHAUFFAGE", sub: "Pose & Mise en service", kind: "labor", title: "Main d'œuvre Chauffage / Ballon ECS", desc: "Dépose ancien équipement, pose, raccordement eau/groupe/évacuation et essais.", qty: 1, unit: "h", cost: 0, margin: 0, price: 0 },
       { key: "mo_serrurerie", cat: "Main d'œuvre", lot: "SERRURERIE", sub: "Dépannage & Pose", kind: "labor", title: "Main d'œuvre Serrurerie / Cylindre / Ouverture", desc: "Ouverture, remplacement cylindre ou serrure, réglages pênes et gâche.", qty: 1, unit: "h", cost: 0, margin: 0, price: 0 },
@@ -793,12 +769,10 @@
 
     function computeLineUnitPriceHT(line, settings) {
       if (line.kind === "labor") {
-        if (line.unit === "h") {
-          const custom = Number(line.unitPriceHT);
-          if (custom > 0) return round2(custom);
-          return round2(settings.moRate || 55);
-        }
-        return round2(Number(line.unitPriceHT) || 0);
+        const custom = Number(line.unitPriceHT);
+        if (custom > 0) return round2(custom);
+        if (line.unit === "h") return round2(settings.moRate || 55);
+        return 0;
       }
       const cost = Number(line.costHT) || 0;
       const margin = line.marginPct !== undefined && line.marginPct !== "" ? Number(line.marginPct) : (settings.defaultMargin ?? 20);
@@ -1017,17 +991,14 @@
         newLines.push(line);
       };
 
-      // Détection surface m² (ex: 25 m², 18m2)
       const m2Match = text.match(/(\d+(?:[.,]\d+)?)\s*m(?:²|2)/i);
       const surfaceRaw = m2Match ? parseFloat(m2Match[1].replace(",", ".")) : 0;
 
-      // Détection heures (ex: 3h, 2.5 heures)
       const hourMatch = text.match(/(\d+(?:[.,]\d+)?)\s*h(?:eures?)?\b/i);
       const hoursDetected = hourMatch ? parseFloat(hourMatch[1].replace(",", ".")) : 0;
 
-      // 1. Chauffe-eau / Ballon ECS
       if (text.includes("chauffe-eau") || text.includes("chauffe eau") || text.includes("ballon") || text.includes("ecs") || text.includes("cumulus")) {
-        let ecsKey = "ecs_4000320"; // 200L stéatite mural par défaut
+        let ecsKey = "ecs_4000320";
         if (text.includes("300")) ecsKey = "ecs_6505302";
         else if (text.includes("150") && (text.includes("plat") || text.includes("malicio"))) ecsKey = "ecs_4000493";
         else if (text.includes("150") && (text.includes("stéatite") || text.includes("steatite"))) ecsKey = "ecs_4733381";
@@ -1049,7 +1020,6 @@
         addByKey("mo_chauffage", hoursDetected || 3.5);
       }
 
-      // 2. WC / Bâti-support
       if (text.includes("bâti") || text.includes("bati") || text.includes("duofix")) {
         addByKey(text.includes("pack") ? "geb_4989369" : "geb_4858246", 1);
         addByKey("mo_plomberie", hoursDetected || 4);
@@ -1058,7 +1028,6 @@
         addByKey("mo_plomberie", hoursDetected || 2.5);
       }
 
-      // 3. Robinetterie / Mitigeur / Cuisine / Douche / Lavabo
       if (text.includes("cuisine") || text.includes("évier") || text.includes("evier")) {
         if (text.includes("douchette")) addByKey("cuis_4954287", 1);
         else if (text.includes("minta")) addByKey("cuis_1761191", 1);
@@ -1073,15 +1042,15 @@
         addByKey("mo_plomberie", hoursDetected || 1.2);
       }
 
-      // 4. Évacuation / PVC / Siphon
-      if (!newLines.length && (text.includes("pvc") || text.includes("évacuation") || text.includes("evacuation") || text.includes("siphon") || text.includes("fuite"))) {
+      if (text.includes("pvc") || text.includes("évacuation") || text.includes("evacuation") || text.includes("siphon") || text.includes("fuite")) {
         addByKey("pvc_tube_40_2m", 2);
         addByKey("pvc_coude_87_ff_40", 2);
         addByKey("pvc_manchon_ff_40", 2);
-        addByKey("mo_plomberie", hoursDetected || 1.5);
+        if (!newLines.some((l) => l.lot === "PLOMBERIE" && l.kind === "labor")) {
+          addByKey("mo_plomberie", hoursDetected || 1.5);
+        }
       }
 
-      // 5. Serrurerie / Cylindre / Ouverture
       if (text.includes("cylindre") || text.includes("barillet") || text.includes("serrure") || text.includes("porte") || text.includes("clé") || text.includes("cle")) {
         if (text.includes("a2p") || text.includes("haute sécurité") || text.includes("haute securite")) {
           addByKey("cyl_vach_hdi_a2p1", 1);
@@ -1097,7 +1066,6 @@
         addByKey("mo_serrurerie", hoursDetected || 1);
       }
 
-      // 6. Parquet / Stratifié / Sous-couche
       if (text.includes("parquet") || text.includes("stratifié") || text.includes("stratifie") || text.includes("sol") || surfaceRaw > 0) {
         const baseM2 = surfaceRaw > 0 ? surfaceRaw : 20;
         const withWasteM2 = round2(baseM2 * 1.10);
@@ -1121,7 +1089,6 @@
         addByKey("mo_parquet", poseHours);
       }
 
-      // 7. Volets roulants
       if (text.includes("volet") || text.includes("roulant") || text.includes("condensateur") || text.includes("tablier")) {
         if (text.includes("condensateur")) {
           addByKey("vr_condensateur", 1);
@@ -1137,16 +1104,14 @@
         }
       }
 
-      // Si rien de spécifique n'a été reconnu, proposer une base d'intervention
       if (!newLines.length) {
         addByKey("mo_plomberie", hoursDetected || 1.5);
         addByKey("div_consommables", 1);
       }
 
-      // Déplacement automatique selon la commune
       if (text.includes("urgence") || text.includes("urgent")) {
         addByKey("mo_dep_urgence", 1);
-      } else if (text.includes("mulhouse") || text.includes("saint-louis") || text.includes("huningue") || text.includes("bâle") || text.includes("bale") || text.includes("r ixheim") || text.includes("riedisheim") || text.includes("illzach") || text.includes("belfort")) {
+      } else if (text.includes("mulhouse") || text.includes("saint-louis") || text.includes("huningue") || text.includes("bâle") || text.includes("bale") || text.includes("rixheim") || text.includes("riedisheim") || text.includes("illzach") || text.includes("belfort")) {
         addByKey("mo_dep_sup", 1);
       } else {
         addByKey("mo_dep_local", 1);
@@ -1156,11 +1121,11 @@
     }
 
     const state = {
-      view: "editor", // "editor" | "quotes" | "catalog" | "settings"
+      view: "editor",
       settings: loadSettings(),
       quotes: [],
       activeQuoteId: null,
-      quoteFilter: "all", // "all" | "quote" | "invoice"
+      quoteFilter: "all",
       quoteSearch: "",
       catalogSearch: "",
       catalogCategory: "all"
@@ -1201,7 +1166,7 @@
         type,
         number: nextDocNumber(state.quotes, type),
         date: new Date().toISOString().slice(0, 10),
-        status: type === "invoice" ? "En attente" : "En attente",
+        status: "En attente",
         clientName: "",
         clientPhone: "",
         clientEmail: "",
@@ -1318,9 +1283,7 @@
 
       return `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <!-- Colonne gauche : Saisie & Chiffrage (no-print) -->
           <div class="no-print lg:col-span-5 space-y-5">
-            <!-- Type & Statut du document -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div class="inline-flex rounded-xl bg-slate-100 p-1">
@@ -1389,7 +1352,6 @@
               </div>
             </div>
 
-            <!-- Informations Client -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
               <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Client & Chantier</h2>
               <div>
@@ -1464,7 +1426,6 @@
               </div>
             </div>
 
-            <!-- Paramètres financiers du document -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
               <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">TVA, Remise & Acompte</h2>
               <div class="grid grid-cols-3 gap-3">
@@ -1512,9 +1473,7 @@
             </div>
           </div>
 
-          <!-- Colonne droite : Lignes du document & Aperçu A4 -->
           <div class="lg:col-span-7 space-y-5">
-            <!-- Édition des lignes (no-print) -->
             <div class="no-print bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div>
@@ -1552,7 +1511,7 @@
                         <div data-line-id="${escapeHtml(line.id)}" class="rounded-xl border border-slate-200 p-3 bg-slate-50/60 space-y-2.5">
                           <div class="flex items-start justify-between gap-2">
                             <div class="flex-1 grid grid-cols-1 sm:grid-cols-12 gap-2">
-                              <div class="sm:col-span-8">
+                              <div class="sm:col-span-6">
                                 <input
                                   type="text"
                                   data-line-field="title"
@@ -1561,7 +1520,16 @@
                                   class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400"
                                 />
                               </div>
-                              <div class="sm:col-span-4">
+                              <div class="sm:col-span-3">
+                                <select
+                                  data-line-field="kind"
+                                  class="w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-400"
+                                >
+                                  <option value="material" ${line.kind !== "labor" ? "selected" : ""}>Fourniture</option>
+                                  <option value="labor" ${line.kind === "labor" ? "selected" : ""}>Main d'œuvre</option>
+                                </select>
+                              </div>
+                              <div class="sm:col-span-3">
                                 <select
                                   data-line-field="lot"
                                   class="w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-400"
@@ -1582,7 +1550,7 @@
                             </button>
                           </div>
 
-                          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 items-center">
+                          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-center">
                             <div>
                               <label class="block text-[10px] uppercase font-semibold text-slate-400">Qté</label>
                               <input
@@ -1628,9 +1596,20 @@
                                 class="w-full px-2 py-1 rounded-lg border border-slate-200 bg-white text-sm"
                               />
                             </div>
-                            <div class="col-span-2 sm:col-span-1 text-right">
+                            <div>
+                              <label class="block text-[10px] uppercase font-semibold text-slate-400">P.U. HT</label>
+                              <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                data-line-field="unitPriceHT"
+                                value="${escapeHtml(line.unitHT)}"
+                                class="w-full px-2 py-1 rounded-lg border border-slate-200 bg-white text-sm font-semibold"
+                              />
+                            </div>
+                            <div class="text-right">
                               <span class="block text-[10px] uppercase font-semibold text-slate-400">Total HT</span>
-                              <span class="text-sm font-extrabold text-slate-900">${formatMoney(line.totalHT)}</span>
+                              <span data-line-total class="text-sm font-extrabold text-slate-900">${formatMoney(line.totalHT)}</span>
                             </div>
                           </div>
 
@@ -1649,7 +1628,6 @@
               }
             </div>
 
-            <!-- Feuille A4 imprimable -->
             <section class="print-sheet bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
               <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-200 pb-6">
                 <div class="space-y-1">
@@ -2176,7 +2154,7 @@
           updateActiveQuote((q) => {
             q[field] = numericFields.includes(field) ? Number(input.value) || 0 : input.value;
           });
-          if (field === "vatRate" || field === "discountPct" || field === "depositPct") {
+          if (field === "vatRate" || field === "discountPct" || field === "depositPct" || input.type === "date" || input.tagName === "SELECT") {
             render();
           }
         });
@@ -2211,18 +2189,22 @@
           const ev = ctrl.tagName === "SELECT" ? "change" : "input";
           ctrl.addEventListener(ev, () => {
             const field = ctrl.getAttribute("data-line-field");
-            const numFields = ["qty", "costHT", "marginPct"];
+            const numFields = ["qty", "costHT", "marginPct", "unitPriceHT"];
             updateActiveQuote((doc) => {
               const target = doc.lines.find((l) => l.id === lineId);
               if (!target) return;
               target[field] = numFields.includes(field) ? Number(ctrl.value) || 0 : ctrl.value;
               if (target.kind === "material" && (field === "costHT" || field === "marginPct")) {
                 target.unitPriceHT = round2((Number(target.costHT) || 0) * (1 + (Number(target.marginPct) || 0) / 100));
+                const puInput = card.querySelector('[data-line-field="unitPriceHT"]');
+                if (puInput) puInput.value = target.unitPriceHT;
+              }
+              const lineTotalEl = card.querySelector("[data-line-total]");
+              if (lineTotalEl) {
+                const uPrice = computeLineUnitPriceHT(target, state.settings);
+                lineTotalEl.textContent = formatMoney((Number(target.qty) || 0) * uPrice);
               }
             });
-            if (numFields.includes(field)) {
-              render();
-            }
           });
         });
       });
@@ -2237,7 +2219,6 @@
         });
       });
 
-      // Vue Devis & Factures
       document.querySelectorAll("[data-quote-filter]").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.quoteFilter = btn.getAttribute("data-quote-filter");
@@ -2307,7 +2288,6 @@
         });
       });
 
-      // Vue Catalogue
       const cSearch = document.getElementById("catalog-search-input");
       if (cSearch) {
         cSearch.addEventListener("input", () => {
@@ -2341,7 +2321,6 @@
         });
       });
 
-      // Vue Paramètres
       document.querySelectorAll("[data-s-field]").forEach((ctrl) => {
         const ev = ctrl.tagName === "SELECT" ? "change" : "input";
         ctrl.addEventListener(ev, () => {
@@ -2363,7 +2342,22 @@
       }
     }
 
-    render();
+    try {
+      render();
+    } catch (err) {
+      const root = document.getElementById("app");
+      if (root) {
+        root.innerHTML = `
+          <div class="max-w-xl mx-auto my-12 bg-white border border-rose-200 rounded-2xl p-6 shadow-sm space-y-3">
+            <h1 class="text-base font-extrabold text-rose-700">Erreur d'affichage de l'application</h1>
+            <p class="text-xs text-slate-600">${escapeHtml(err && err.message ? err.message : "Erreur inconnue")}</p>
+            <button onclick="localStorage.clear(); location.reload();" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">
+              Réinitialiser les données locales et recharger
+            </button>
+          </div>
+        `;
+      }
+    }
   </script>
 </body>
 </html>
