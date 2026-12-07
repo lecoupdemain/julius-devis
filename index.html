@@ -388,9 +388,6 @@
             </button>
           </div>
 
-          <!-- Aperçu photo chantier (si prise) -->
-          <div id="workPhotoPreviewBox" class="hidden rounded-2xl border border-brand-200 bg-brand-50/70 p-3 flex flex-col sm:flex-row items-start sm:items-center gap-3">
-            <img id="workPhotoImg" src="" alt="Aperçu chantier" class="w-24 h-24 object-cover rounded-xl border border-slate-300 shrink-0" />
           <!-- Aperçu photo chantier (100 % local sur l'appareil, conforme RGPD Art. 11) -->
           <div id="workPhotoPreviewBox" class="hidden rounded-2xl border border-brand-200 bg-brand-50/70 p-3 flex flex-col sm:flex-row items-start sm:items-center gap-3">
             <img id="workPhotoImg" src="" alt="Aperçu chantier" class="w-24 h-24 object-cover rounded-xl border border-slate-300 shrink-0" />
@@ -425,6 +422,12 @@
               <button type="button" onclick="appendQuickWork('détartrage chauffe-eau, nettoyage et remise en service')" class="text-xs bg-slate-100 hover:bg-brand-100 hover:text-brand-900 text-slate-700 px-3 py-1.5 rounded-full font-medium transition">+ Détartrage</button>
               <button type="button" onclick="appendQuickWork('serrure connectée SwitchBot avec reconnaissance faciale')" class="text-xs bg-slate-100 hover:bg-brand-100 hover:text-brand-900 text-slate-700 px-3 py-1.5 rounded-full font-medium transition">+ Serrure SwitchBot</button>
               <button type="button" onclick="appendQuickWork('remplacement poignée porte-fenêtre K-Line')" class="text-xs bg-slate-100 hover:bg-brand-100 hover:text-brand-900 text-slate-700 px-3 py-1.5 rounded-full font-medium transition">+ Poignée K-Line</button>
+              <button type="button" onclick="appendQuickWork('réglage de porte, gonds et graissage')" class="text-xs bg-slate-100 hover:bg-brand-100 hover:text-brand-900 text-slate-700 px-3 py-1.5 rounded-full font-medium transition">+ Réglage gonds</button>
+              <button type="button" onclick="appendQuickWork('réglage des fins de course sur volet roulant 3 m')" class="text-xs bg-slate-100 hover:bg-brand-100 hover:text-brand-900 text-slate-700 px-3 py-1.5 rounded-full font-medium transition">+ Fins de course volet</button>
+              <button type="button" onclick="appendQuickWork('dépose ancien sol et pose parquet stratifié 20 m² avec plinthes')" class="text-xs bg-slate-100 hover:bg-brand-100 hover:text-brand-900 text-slate-700 px-3 py-1.5 rounded-full font-medium transition">+ Parquet 20 m²</button>
+            </div>
+          </div>
+
           <!-- ALERTE HORS PÉRIMÈTRE / RC PRO (CGV ART. 2) -->
           <div id="scopeAlertBox" class="hidden rounded-2xl border p-3.5 text-xs sm:text-sm space-y-1">
             <div id="scopeAlertTitle" class="font-extrabold"></div>
@@ -437,6 +440,19 @@
               <div class="flex items-center gap-2">
                 <span class="w-8 h-8 rounded-full bg-brand-700 text-gold-300 flex items-center justify-center font-extrabold text-sm shrink-0">J</span>
                 <div>
+                  <div class="text-xs sm:text-sm font-extrabold text-brand-900">Assistant Julius — Détection en direct &amp; Suggestions</div>
+                  <div id="juliusDetectedBadges" class="text-[11px] text-slate-600">
+                    Tape ou dicte ton chantier : je détecte tes lots en direct et te propose les options utiles.
+                  </div>
+                </div>
+              </div>
+              <button type="button" onclick="openCatalogModal()" class="text-xs bg-white hover:bg-brand-50 text-brand-800 border border-brand-300 font-bold px-3 py-1.5 rounded-full shrink-0 transition">
+                📦 Voir catalogue
+              </button>
+            </div>
+            <div id="juliusStep2Suggestions" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
           <!-- Options Chantier : Zone CGV 3.2 / Fournitures / TVA / Samedi CGV 4.3 -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
             <div>
@@ -807,8 +823,6 @@
           <div id="signatureDateStamp" class="text-[10px] text-slate-500 mt-1 text-right"></div>
         </div>
 
-        <!-- PIED DE PAGE LÉGAL EURL -->
-        <footer id="docLegalFooter" class="mt-6 pt-3 border-t border-slate-200 text-center text-[10px] text-slate-500 leading-relaxed">
         <!-- PIED DE PAGE LÉGAL DYNAMIQUE -->
         <footer id="docLegalFooter" class="mt-6 pt-3 border-t border-slate-200 text-center text-[10px] text-slate-500 leading-relaxed"></footer>
       </div>
@@ -838,7 +852,7 @@
             <option value="Main-d'œuvre">Main-d'œuvre</option>
             <option value="Fourniture et pose">Fourniture et pose</option>
             <option value="Déplacement & logistique">Déplacement &amp; logistique</option>
-            <option value="Préparation & protection">Préparation &amp; protection</option>
+            <option value="Préparation & protection">Préparation & protection</option>
           </select>
         </div>
       </div>
@@ -962,14 +976,14 @@
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="p-4 sm:p-5 bg-brand-800 text-white flex items-center justify-between gap-3">
         <div>
-          <h3 class="text-lg font-extrabold">📦 Catalogue Pièces, Consommables &amp; Forfaits</h3>
-          <p class="text-xs text-brand-100">Cuivre 1/2"-Ø14, Multicouche, PER, PVC, Somfy/Bubendorff, Poignées K-Line, Chauffage (marge +20% incluse)</p>
+          <h3 class="text-lg font-extrabold">📦 Catalogue Fournisseurs &amp; Pièces (<span id="catalogCountBadge">0</span> réf.)</h3>
+          <p class="text-xs text-brand-100">CEDEO (Chauffe-eau, Geberit, Grohe, Alterna), Bricozor (Serrures &amp; Cylindres), Leroy Merlin (Sols &amp; PVC), Discount-Plomberie (+20% marge)</p>
         </div>
         <button type="button" onclick="closeModal('catalogModal')" class="w-8 h-8 rounded-full bg-brand-900 hover:bg-brand-700 flex items-center justify-center font-bold">✕</button>
       </div>
 
       <div class="p-3 sm:p-4 border-b border-slate-200 bg-slate-50 space-y-2.5">
-        <input id="catalogSearchInput" type="text" placeholder="🔍 Rechercher une pièce (ex: 1/2 14, K-Line, Somfy, nourrice, PER, PVC, silicone, gonds...)" oninput="renderCatalogList()"
+        <input id="catalogSearchInput" type="text" placeholder="🔍 Rechercher une référence (ex: Grohe, Geberit, Atlantic, Abus, Vachette, Quick-Step, PVC 40, multicouche...)" oninput="renderCatalogList()"
           class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-200" />
         <div id="catalogCatFilters" class="flex flex-wrap gap-1.5"></div>
       </div>
@@ -1727,11 +1741,11 @@
         if (!/siphon/i.test(lower)) suggestions.push({ label: "+ Siphon PVC neuf", phrase: "remplacement du siphon d'évacuation PVC", catalogKey: "siphon_pvc" });
       }
       if (info.isChauffeEau) {
-        if (!/groupe\s+de\s+s[ée]curit/i.test(lower)) suggestions.push({ label: "+ Groupe de sécurité 3/4\"", phrase: "remplacement du groupe de sécurité 3/4\" avec siphon", catalogKey: "groupe_secu" });
+        if (!/groupe\s+de\s+s[ée]curit/i.test(lower)) suggestions.push({ label: "+ Groupe de sécurité 20x27 Watts", phrase: "remplacement du groupe de sécurité 20x27 avec siphon", catalogKey: "cedeo_ecs_1388993" });
         if (!/r[ée]ducteur/i.test(lower)) suggestions.push({ label: "+ Réducteur de pression", phrase: "pose d'un réducteur de pression avec manomètre", catalogKey: "reducteur_pression" });
       }
       if (info.isSmartLock) {
-        if (!/cylindre/i.test(lower)) suggestions.push({ label: "+ Cylindre débrayable (si besoin)", phrase: "remplacement par cylindre européen débrayable compatible serrure connectée", catalogKey: "cylindre_secu" });
+        if (!/cylindre/i.test(lower)) suggestions.push({ label: "+ Cylindre Abus D66 débrayable", phrase: "remplacement par cylindre européen débrayable Abus D66 compatible serrure connectée", catalogKey: "brico_cyl_abus_d66" });
         if (!/gond|g[âa]che|r[ée]glage\s+de\s+porte/i.test(lower)) suggestions.push({ label: "+ Réglage porte & gâche", phrase: "réglage de porte, gonds et graissage pour verrouillage fluide", catalogKey: "reglage_gonds" });
       }
       if (info.isVolet) {
@@ -1791,7 +1805,6 @@
             ? `<strong>Hors périmètre :</strong> retire les travaux exclus ou saisis uniquement la partie autorisée.`
             : `<strong>Analyse libre :</strong> Je créerai une ligne précise à partir de ta description.`);
 
-      // Utilisation d'index numériques : aucun bug possible avec les apostrophes !
       sugEl.innerHTML = state.lastStep2Suggestions.map((s, idx) =>
         `<button type="button" onclick="applyStep2Suggestion(${idx})"
           class="text-xs bg-white hover:bg-brand-700 hover:text-white text-brand-900 border border-amber-300 font-semibold px-3 py-1.5 rounded-full shadow-sm transition">
@@ -1801,29 +1814,72 @@
     }
 
     // =========================================================================
-    // 6. CATALOGUE COMPLET RÉPERTORIÉ (PIÈCES, CONSOMMABLES, MOTEURS, K-LINE)
+    // 6. CATALOGUE COMPLET FOURNISSEURS & PIÈCES (AVEC PRIX D'ACHAT HT RÉELS)
     // =========================================================================
     const CATALOG_ITEMS = [
-      // --- RACCORDS CUIVRE, MULTICOUCHE, PER & PVC ---
+      // --- RACCORDS CUIVRE, MULTICOUCHE, PER & ÉVACUATION ---
       { key: "raccord_cuivre_14", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Raccord laiton 1/2\" – Ø14 cuivre (à souder ou bicône)", desc: "Fourniture et pose raccord laiton 1/2\" (15/21) pour tube cuivre Ø14 + joint/étanchéité.", qty: 1, unit: "u", cost: 4.50, margin: 20 },
       { key: "raccord_cuivre_16", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Raccord laiton 1/2\" ou 3/4\" – Ø16 / Ø12 cuivre", desc: "Fourniture raccord laiton cuivre Ø16 ou Ø12 (bicône ou à souder) + joint fibre.", qty: 1, unit: "u", cost: 5.20, margin: 20 },
-      { key: "raccord_multicouche", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Raccord Multicouche Ø16 ou Ø20 à sertir / visser", desc: "Fourniture raccord laiton Multicouche Ø16/20 (coude, té ou droit) certifié ACS.", qty: 1, unit: "u", cost: 6.50, margin: 20 },
-      { key: "tube_multicouche", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Tube Multicouche isolé ou nu Ø16 / Ø20", desc: "Fourniture tube Multicouche qualité NF/ACS avec colliers isophoniques.", qty: 1, unit: "ml", cost: 4.00, margin: 20 },
+      { key: "mc_ecrou_tournant_th", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Raccord multicouche à sertir profil TH écrou tournant femelle", desc: "Raccord laiton profil TH avec joint (Discount-Plomberie).", qty: 1, unit: "u", cost: 3.40, margin: 20 },
+      { key: "mc_droit_male_th", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Raccord droit mâle multicouche à sertir profil TH", desc: "Raccord droit filetage mâle profil TH (Discount-Plomberie).", qty: 1, unit: "u", cost: 2.95, margin: 20 },
+      { key: "mc_coude_fem_th", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Raccord coude femelle multicouche à sertir profil TH", desc: "Coude femelle profil TH (4,30 € TTC — Discount-Plomberie).", qty: 1, unit: "u", cost: 3.58, margin: 20 },
+      { key: "mc_te_egal_u", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Raccord té égal multicouche Type U", desc: "Té égal profil U (4,08 € TTC — Discount-Plomberie).", qty: 1, unit: "u", cost: 3.40, margin: 20 },
+      { key: "mc_sortie_cloison_mono_20", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Sortie de cloison mono Ø20 multicouche à sertir", desc: "Sortie de cloison mono Ø20 (17,33 € TTC — Discount-Plomberie).", qty: 1, unit: "u", cost: 14.44, margin: 20 },
+      { key: "mc_sortie_cloison_20_demontable", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Sortie de cloison multicouche Ø20 démontable / visitable", desc: "Sortie de cloison Ø20 sécable (29,30 € TTC — Discount-Plomberie).", qty: 1, unit: "u", cost: 24.42, margin: 20 },
+      { key: "mc_vanne_fem_mc", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Vanne d'arrêt Femelle / Multicouche 1/4 de tour", desc: "Vanne d'arrêt F / multicouche (8,38 € TTC — Discount-Plomberie).", qty: 1, unit: "u", cost: 6.98, margin: 20 },
+      { key: "tube_mc_gaine_50m", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Tube Multicouche gainé (couronne 50 m)", desc: "Couronne 50 m tube multicouche gainé (75,50 € TTC — Discount-Plomberie).", qty: 1, unit: "u", cost: 62.92, margin: 20 },
+      { key: "tube_mc_nu", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Tube Multicouche nu (couronne)", desc: "Couronne tube multicouche nu (97,15 € TTC — Discount-Plomberie).", qty: 1, unit: "u", cost: 80.96, margin: 20 },
       { key: "raccord_per", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Raccord PER à glissement / compression Ø12 ou Ø16", desc: "Fourniture raccord laiton PER certifié NF avec bague à glissement.", qty: 1, unit: "u", cost: 5.50, margin: 20 },
-      { key: "tube_pvc", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Tube & raccords PVC évacuation Ø32 / Ø40 / Ø100", desc: "Fourniture tube PVC NF-Me, coudes/manchons, colliers de fixation et colle PVC.", qty: 1, unit: "f", cost: 18.00, margin: 20 },
       { key: "vanne_arret", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Vanne d'arrêt laiton chromé 1/4 de tour NF (1/2\" ou 3/8\")", desc: "Fourniture et pose vanne d'isolement à sphère 1/4 de tour + joints et PTFE.", qty: 1, unit: "u", cost: 12.00, margin: 20 },
       { key: "flexible_inox", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Flexible d'alimentation tressé inox NF (paire EC/EF)", desc: "Fourniture paire de flexibles inox ACS 30 à 50 cm avec joints intégrés.", qty: 1, unit: "f", cost: 14.00, margin: 20 },
       { key: "siphon_pvc", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Siphon réglable PVC Ø32/40 + bonde de vidage", desc: "Fourniture siphon NF démontable avec joint conique et bonde chromée.", qty: 1, unit: "u", cost: 19.00, margin: 20 },
       { key: "nourrice_laiton", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Nourrice sanitaire laiton 3/4\" (4 départs avec mini-vannes)", desc: "Collecteur laiton matricé avec vannes d'arrêt intégrées, bouchon et supports muraux.", qty: 1, unit: "u", cost: 55.00, margin: 20 },
-      { key: "groupe_secu", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Groupe de sécurité 3/4\" NF (siège inox) + siphon entonnoir", desc: "Fourniture groupe de sécurité anti-calcaire + entonnoir siphon + filasse/PTFE.", qty: 1, unit: "f", cost: 35.00, margin: 20 },
+      { key: "groupe_secu", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "WATTS Groupe de sécurité chauffe-eau 20x27 sous boîte [CEDEO Réf. 1388993]", desc: "Groupe de sécurité 20x27 sous boîte Watts (19,24 € TTC — CEDEO).", qty: 1, unit: "u", cost: 16.03, margin: 20 },
       { key: "reducteur_pression", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Réducteur de pression 3/4\" pré-réglé 3 bar + manomètre", desc: "Fourniture réducteur de pression laiton NF avec prise manomètre et joints.", qty: 1, unit: "u", cost: 48.00, margin: 20 },
       { key: "mecanisme_wc", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mécanisme complet chasse d'eau WC double touche + flotteur silencieux", desc: "Fourniture mécanisme NF type Geberit / Siamp avec joint mousse cuvette.", qty: 1, unit: "f", cost: 42.00, margin: 20 },
       { key: "kit_conso_plomb", cat: "Sanitaire & Raccords", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Kit consommables sanitaires (colle PVC, téflon, filasse, joints, silicone)", desc: "Forfait consommables d'étanchéité : cartouche silicone sanitaire, pâte/filasse, PTFE, joints fibre/caoutchouc.", qty: 1, unit: "f", cost: 18.00, margin: 20 },
 
-      // --- CHAUFFAGE & HYDRAULIQUE ---
-      { key: "tete_thermo", cat: "Chauffage", lot: "CHAUFFAGE", sub: "Fourniture et pose", kind: "material", title: "Robinet + tête thermostatique radiateur NF + coude de réglage", desc: "Fourniture ensemble robinetterie thermostatique NF avec purgeur et étanchéité.", qty: 1, unit: "f", cost: 38.00, margin: 20 },
-      { key: "vase_expansion", cat: "Chauffage", lot: "CHAUFFAGE", sub: "Fourniture et pose", kind: "material", title: "Vase d'expansion chauffage (18L / 25L) + raccord rapide", desc: "Fourniture vase d'expansion membrane chauffage avec console murale et raccord isolement.", qty: 1, unit: "u", cost: 75.00, margin: 20 },
-      { key: "purge_chauffage", cat: "Chauffage", lot: "CHAUFFAGE", sub: "Main-d'œuvre", kind: "service", title: "Purge complète des radiateurs, contrôle pression et remise en service", desc: "Purge d'air de chaque émetteur, appoint d'eau à 1,5 bar et contrôle d'étanchéité.", qty: 1, unit: "h", pu: 60.00 },
+      // --- TUBES & RACCORDS ÉVACUATION PVC (Leroy Merlin Mulhouse) ---
+      { key: "lm_pvc_tube_32_2m", cat: "Évacuation PVC (Leroy Merlin)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Tube PVC d'évacuation Ø32 mm, longueur 2 m", desc: "Tube PVC rigide Ø32 mm L.2 m (3,39 € TTC — Leroy Merlin).", qty: 1, unit: "u", cost: 2.83, margin: 20 },
+      { key: "lm_pvc_tube_40_2m", cat: "Évacuation PVC (Leroy Merlin)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Tube PVC d'évacuation Ø40 mm, longueur 2 m", desc: "Tube PVC rigide Ø40 mm L.2 m (4,29 € TTC — Leroy Merlin).", qty: 1, unit: "u", cost: 3.58, margin: 20 },
+      { key: "lm_pvc_tube_40_2m_girpi", cat: "Évacuation PVC (Leroy Merlin)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Tube PVC d'évacuation Ø40 mm, longueur 2 m GIRPI", desc: "Tube PVC NF GIRPI Ø40 mm L.2 m (6,49 € TTC — Leroy Merlin).", qty: 1, unit: "u", cost: 5.41, margin: 20 },
+      { key: "lm_pvc_tube_50_2m", cat: "Évacuation PVC (Leroy Merlin)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Tube PVC d'évacuation Ø50 mm, longueur 2 m", desc: "Tube PVC rigide Ø50 mm L.2 m (5,59 € TTC — Leroy Merlin).", qty: 1, unit: "u", cost: 4.66, margin: 20 },
+      { key: "lm_pvc_tube_100_2m_girpi", cat: "Évacuation PVC (Leroy Merlin)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Tube PVC d'évacuation Ø100 mm, longueur 2 m GIRPI", desc: "Tube chute WC PVC Ø100 mm L.2 m GIRPI (8,87 € TTC — Leroy Merlin).", qty: 1, unit: "u", cost: 7.39, margin: 20 },
+      { key: "lm_pvc_coude_40_87_ff", cat: "Évacuation PVC (Leroy Merlin)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Coude PVC 87°30 à coller FF Ø40 mm", desc: "Coude 87.3° femelle/femelle Ø40 (1,19 € TTC — Leroy Merlin).", qty: 1, unit: "u", cost: 0.99, margin: 20 },
+      { key: "lm_pvc_coude_40_45_mf", cat: "Évacuation PVC (Leroy Merlin)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Coude PVC 45° à coller MF Ø40 mm", desc: "Coude 45° mâle/femelle Ø40 (0,89 € TTC — Leroy Merlin).", qty: 1, unit: "u", cost: 0.74, margin: 20 },
+      { key: "lm_pvc_manchon_40", cat: "Évacuation PVC (Leroy Merlin)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Manchon PVC à coller FF Ø40 mm", desc: "Manchon femelle/femelle Ø40 (0,39 € TTC — Leroy Merlin).", qty: 1, unit: "u", cost: 0.33, margin: 20 },
+      { key: "lm_pvc_culotte_40_45", cat: "Évacuation PVC (Leroy Merlin)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Culotte de branchement PVC 45° FF Ø40 mm", desc: "Culotte simple 45° Ø40 (1,89 € TTC — Leroy Merlin).", qty: 1, unit: "u", cost: 1.58, margin: 20 },
+      { key: "lm_pvc_te_visite_40", cat: "Évacuation PVC (Leroy Merlin)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Té pied-de-biche 87°30 + bouchon de visite PVC Ø40 mm", desc: "Té avec bouchon de dégorgement Ø40 (6,89 € TTC — Leroy Merlin).", qty: 1, unit: "u", cost: 5.74, margin: 20 },
+      { key: "lm_pvc_coude_100_87_mf", cat: "Évacuation PVC (Leroy Merlin)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Coude PVC 87°30 à coller MF Ø100 mm", desc: "Coude Ø100 mâle/femelle (3,99 € TTC — Leroy Merlin).", qty: 1, unit: "u", cost: 3.33, margin: 20 },
+      { key: "lm_pvc_tampon_100_40", cat: "Évacuation PVC (Leroy Merlin)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Tampon de réduction PVC à coller Ø100/40 mm", desc: "Tampon réduction Ø100 vers Ø40 (4,19 € TTC — Leroy Merlin).", qty: 1, unit: "u", cost: 3.49, margin: 20 },
+      { key: "lm_pvc_tampon_visite_100", cat: "Évacuation PVC (Leroy Merlin)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Tampon de visite PVC à coller / à visser Ø100 GIRPI", desc: "Tampon de dégorgement Ø100 GIRPI (3,89 € TTC — Leroy Merlin).", qty: 1, unit: "u", cost: 3.24, margin: 20 },
+
+      // --- ROBINETTERIE & BÂTI-SUPPORTS (CEDEO) ---
+      { key: "cedeo_rob_4117358", cat: "Robinetterie & WC (CEDEO)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "GROHE Mitigeur lavabo Taille M Eurosmart Chromé [CEDEO Réf. 4117358]", desc: "Mitigeur monocommande lavabo Grohe Eurosmart (153,17 € TTC — CEDEO).", qty: 1, unit: "u", cost: 127.64, margin: 20 },
+      { key: "cedeo_rob_3519711", cat: "Robinetterie & WC (CEDEO)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "GROHE Mitigeur thermostatique bain-douche Grohtherm 800 [CEDEO Réf. 3519711]", desc: "Mitigeur thermostatique Grohtherm 800 (309,58 € TTC — CEDEO).", qty: 1, unit: "u", cost: 257.98, margin: 20 },
+      { key: "cedeo_rob_7204128", cat: "Robinetterie & WC (CEDEO)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "ALTERNA Mitigeur évier MEZZO chromé C2 [CEDEO Réf. 7204128]", desc: "Mitigeur cuisine Alterna Mezzo chromé (51,07 € TTC — CEDEO).", qty: 1, unit: "u", cost: 42.56, margin: 20 },
+      { key: "cedeo_rob_3384233", cat: "Robinetterie & WC (CEDEO)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "ALTERNA Mitigeur évier VERSEAU 2 chromé bec haut [CEDEO Réf. 3384233]", desc: "Mitigeur cuisine bec haut Alterna Verseau 2 (92,63 € TTC — CEDEO).", qty: 1, unit: "u", cost: 77.19, margin: 20 },
+      { key: "cedeo_rob_4954287", cat: "Robinetterie & WC (CEDEO)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "ALTERNA Mitigeur évier DESIGN chromé bec L avec douchette extractible [CEDEO Réf. 4954287]", desc: "Mitigeur évier bec L avec douchette (192,28 € TTC — CEDEO).", qty: 1, unit: "u", cost: 160.23, margin: 20 },
+      { key: "cedeo_rob_1761191", cat: "Robinetterie & WC (CEDEO)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "GROHE Mitigeur évier MINTA mousseur extractible Chromé [CEDEO Réf. 1761191]", desc: "Mitigeur cuisine Grohe Minta extractible (339,02 € TTC — CEDEO).", qty: 1, unit: "u", cost: 282.52, margin: 20 },
+      { key: "cedeo_rob_7818504", cat: "Robinetterie & WC (CEDEO)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "GROHE Mitigeur monocommande évier BauLoop chromé [CEDEO Réf. 7818504]", desc: "Mitigeur évier Grohe BauLoop chromé (136,18 € TTC — CEDEO).", qty: 1, unit: "u", cost: 113.48, margin: 20 },
+      { key: "cedeo_geb_4858246", cat: "Robinetterie & WC (CEDEO)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "GEBERIT Bâti-support Duofix WC, 112 cm, Sigma 12 cm autoportant [CEDEO Réf. 4858246]", desc: "Bâti-support autoportant Geberit Duofix Sigma 12 cm (375,22 € TTC — CEDEO).", qty: 1, unit: "u", cost: 312.68, margin: 20 },
+      { key: "cedeo_geb_4896221", cat: "Robinetterie & WC (CEDEO)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "GEBERIT Bâti-support Duofix WC, 112 cm, Delta 12 cm autoportant NF [CEDEO Réf. 4896221]", desc: "Bâti-support autoportant Geberit Duofix Delta 12 cm (273,07 € TTC — CEDEO).", qty: 1, unit: "u", cost: 227.56, margin: 20 },
+      { key: "cedeo_geb_4862455", cat: "Robinetterie & WC (CEDEO)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "GEBERIT Bâti-pack WC DUOFIX 112 cm Sigma 12 cm + Sigma20 + WC Renova [CEDEO Réf. 4862455]", desc: "Pack complet Geberit Duofix + plaque Sigma20 + cuvette Renova (748,92 € TTC — CEDEO).", qty: 1, unit: "u", cost: 624.10, margin: 20 },
+      { key: "cedeo_geb_3518896", cat: "Robinetterie & WC (CEDEO)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "GEBERIT Plaque de commande double touche DUOFIX SIGMA 01 blanc [CEDEO Réf. 3518896]", desc: "Plaque de déclenchement Sigma 01 blanc (93,13 € TTC — CEDEO).", qty: 1, unit: "u", cost: 77.61, margin: 20 },
+
+      // --- CHAUFFE-EAU & CHAUFFAGE (CEDEO) ---
+      { key: "cedeo_ecs_4000320", cat: "Chauffe-eau & Chauffage (CEDEO)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "ATLANTIC Chauffe-eau Chaufféo Plus stéatite vertical mural 200L [CEDEO Réf. 4000320]", desc: "Chauffe-eau électrique Atlantic Chaufféo Plus stéatite 200L (474,96 € TTC — CEDEO).", qty: 1, unit: "u", cost: 395.80, margin: 20 },
+      { key: "cedeo_ecs_4000316", cat: "Chauffe-eau & Chauffage (CEDEO)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "ATLANTIC Chauffe-eau Chaufféo blindé vertical mural 200L [CEDEO Réf. 4000316]", desc: "Chauffe-eau électrique Atlantic Chaufféo blindé 200L (422,42 € TTC — CEDEO).", qty: 1, unit: "u", cost: 352.02, margin: 20 },
+      { key: "cedeo_ecs_4000490", cat: "Chauffe-eau & Chauffage (CEDEO)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "THERMOR Chauffe-eau électrique MALICIO 3 plat multiposition 80L [CEDEO Réf. 4000490]", desc: "Chauffe-eau plat gain de place Thermor Malicio 3 80L (676,80 € TTC — CEDEO).", qty: 1, unit: "u", cost: 564.00, margin: 20 },
+      { key: "cedeo_ecs_4749002", cat: "Chauffe-eau & Chauffage (CEDEO)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "ARISTON Chauffe-eau plat multiposition Velis PRO 80L [CEDEO Réf. 4749002]", desc: "Chauffe-eau plat Ariston Velis PRO 80L (538,80 € TTC — CEDEO).", qty: 1, unit: "u", cost: 449.00, margin: 20 },
+      { key: "cedeo_ecs_4733377", cat: "Chauffe-eau & Chauffage (CEDEO)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "ALTECH Chauffe-eau électrique vertical mural BLINDÉ 100L [CEDEO Réf. 4733377]", desc: "Chauffe-eau Altech blindé 100L Ø513 mm (291,55 € TTC — CEDEO).", qty: 1, unit: "u", cost: 242.96, margin: 20 },
+      { key: "cedeo_ecs_4733381", cat: "Chauffe-eau & Chauffage (CEDEO)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "ALTECH Chauffe-eau électrique vertical mural STÉATITE 150L [CEDEO Réf. 4733381]", desc: "Chauffe-eau Altech stéatite 150L Ø513 mm (360,54 € TTC — CEDEO).", qty: 1, unit: "u", cost: 300.45, margin: 20 },
+      { key: "cedeo_ecs_6151236", cat: "Chauffe-eau & Chauffage (CEDEO)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "ALTECH Chauffe-eau électrique 15L sous évier monophasé [CEDEO Réf. 6151236]", desc: "Chauffe-eau petite capacité 15L sous évier (315,30 € TTC — CEDEO).", qty: 1, unit: "u", cost: 262.75, margin: 20 },
+      { key: "cedeo_ecs_6505302", cat: "Chauffe-eau & Chauffage (CEDEO)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "ALTECH Chauffe-eau électrique blindé 300L stable sur socle [CEDEO Réf. 6505302]", desc: "Chauffe-eau 300L sur socle Ø570 mm (623,39 € TTC — CEDEO).", qty: 1, unit: "u", cost: 519.49, margin: 20 },
+      { key: "cedeo_ecs_1388993", cat: "Chauffe-eau & Chauffage (CEDEO)", lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "WATTS Groupe de sécurité chauffe-eau 20x27 sous boîte [CEDEO Réf. 1388993]", desc: "Groupe de sécurité 20x27 sous boîte Watts (19,24 € TTC — CEDEO).", qty: 1, unit: "u", cost: 16.03, margin: 20 },
+      { key: "tete_thermo", cat: "Chauffe-eau & Chauffage (CEDEO)", lot: "CHAUFFAGE", sub: "Fourniture et pose", kind: "material", title: "Robinet + tête thermostatique radiateur NF + coude de réglage", desc: "Fourniture ensemble robinetterie thermostatique NF avec purgeur et étanchéité.", qty: 1, unit: "f", cost: 38.00, margin: 20 },
+      { key: "vase_expansion", cat: "Chauffe-eau & Chauffage (CEDEO)", lot: "CHAUFFAGE", sub: "Fourniture et pose", kind: "material", title: "Vase d'expansion chauffage (18L / 25L) + raccord rapide", desc: "Fourniture vase d'expansion membrane chauffage avec console murale et raccord isolement.", qty: 1, unit: "u", cost: 75.00, margin: 20 },
+      { key: "purge_chauffage", cat: "Chauffe-eau & Chauffage (CEDEO)", lot: "CHAUFFAGE", sub: "Main-d'œuvre", kind: "service", title: "Purge complète des radiateurs, contrôle pression et remise en service", desc: "Purge d'air de chaque émetteur, appoint d'eau à 1,5 bar et contrôle d'étanchéité.", qty: 1, unit: "h", pu: 60.00 },
 
       // --- VOLETS ROULANTS & MOTEURS ---
       { key: "moteur_filaire", cat: "Volets & Moteurs", lot: "VOLETS", sub: "Fourniture et pose", kind: "material", title: "Moteur tubulaire volet roulant filaire (10 à 20 Nm) + bagues", desc: "Fourniture moteur filaire NF type Somfy / Simu avec roues d'adaptation axe octogonal.", qty: 1, unit: "u", cost: 135.00, margin: 20 },
@@ -1833,28 +1889,47 @@
       { key: "kit_treuil_volet", cat: "Volets & Moteurs", lot: "VOLETS", sub: "Fourniture et pose", kind: "material", title: "Kit treuil, cardan, sortie de caisson et manivelle", desc: "Fourniture ensemble mécanique complet pour volet roulant manuel.", qty: 1, unit: "f", cost: 65.00, margin: 20 },
       { key: "reglage_fdc", cat: "Volets & Moteurs", lot: "VOLETS", sub: "Main-d'œuvre", kind: "service", title: "Réglage et programmation fins de course volet roulant", desc: "Réinitialisation et réglage précis des butées haute et basse + test complet d'enroulement.", qty: 1, unit: "h", pu: 60.00 },
 
-      // --- MENUISERIE, POIGNÉES K-LINE & SERRURERIE ---
-      { key: "poignee_kline", cat: "Menuiserie & Serrurerie", lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Poignée fenêtre / porte-fenêtre aluminium K-Line d'origine", desc: "Fourniture poignée béquille aluminium laqué K-Line (carré 7 mm) avec visserie.", qty: 1, unit: "u", cost: 32.00, margin: 20 },
-      { key: "poignee_kline_cle", cat: "Menuiserie & Serrurerie", lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Poignée fenêtre / porte-fenêtre K-Line ou Hoppe à clé", desc: "Fourniture poignée aluminium verrouillable à clé pour sécurité enfants / effraction.", qty: 1, unit: "u", cost: 48.00, margin: 20 },
-      { key: "double_poignee_baie", cat: "Menuiserie & Serrurerie", lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Double poignée / kit fermeture baie coulissante K-Line", desc: "Fourniture ensemble poignée intérieure/extérieure pour baie coulissante aluminium.", qty: 1, unit: "u", cost: 72.00, margin: 20 },
-      { key: "cremone_fenetre", cat: "Menuiserie & Serrurerie", lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Crémone multipoints / boîtier fenêtre ou porte-fenêtre", desc: "Fourniture mécanisme de crémone multipoints avec tringlerie et galets.", qty: 1, unit: "u", cost: 68.00, margin: 20 },
-      { key: "cylindre_secu", cat: "Menuiserie & Serrurerie", lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Cylindre européen haute sécurité débrayable + 4 clés", desc: "Fourniture cylindre laiton nickelé anti-perçage/anti-crochetage débrayable + carte de propriété.", qty: 1, unit: "u", cost: 80.00, margin: 20 },
-      { key: "switchbot_pack", cat: "Menuiserie & Serrurerie", lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Kit serrure connectée SwitchBot Pro/Ultra + module reconnaissance faciale", desc: "Fourniture pack serrure motorisée connectée + clavier/module facial extérieur + piles.", qty: 1, unit: "u", cost: 230.00, margin: 20 },
-      { key: "reglage_gonds", cat: "Menuiserie & Serrurerie", lot: "MENUISERIE", sub: "Main-d'œuvre", kind: "service", title: "Réglage de porte, gonds/paumelles et graissage complet", desc: "Dégondage, pose de rondelles de réglage, ajustement gâche et lubrification graphite/silicone.", qty: 1, unit: "h", pu: 60.00 },
-      { key: "rabotage_porte", cat: "Menuiserie & Serrurerie", lot: "MENUISERIE", sub: "Main-d'œuvre", kind: "service", title: "Dégondage et rabotage bas de porte intérieure", desc: "Ajustement précis en partie basse de l'ouvrant, ponçage chant et remise en place.", qty: 1, unit: "h", pu: 60.00 },
+      // --- SERRURERIE, CYLINDRES & MENUISERIE (Bricozor) ---
+      { key: "brico_cyl_abus_d66", cat: "Serrurerie & Cylindres (Bricozor)", lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "ABUS Cylindre débrayable varié profil européen - 6 goupilles - D66", desc: "Cylindre débrayable Abus D66 6 goupilles (23,67 € HT — Bricozor).", qty: 1, unit: "u", cost: 23.67, margin: 20 },
+      { key: "brico_cyl_abus_d6ps_b", cat: "Serrurerie & Cylindres (Bricozor)", lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "ABUS Cylindre à bouton varié profil européen - D6PS Anti-Casse", desc: "Cylindre à bouton intérieur anti-casse Abus D6PS (29,67 € HT — Bricozor).", qty: 1, unit: "u", cost: 29.67, margin: 20 },
+      { key: "brico_cyl_abus_ecs", cat: "Serrurerie & Cylindres (Bricozor)", lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "ABUS Cylindre varié débrayable nickelé – EC-S haute sûreté", desc: "Cylindre haute sécurité débrayable Abus EC-S (54,92 € HT — Bricozor).", qty: 1, unit: "u", cost: 54.92, margin: 20 },
+      { key: "brico_cyl_vachette_first", cat: "Serrurerie & Cylindres (Bricozor)", lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "VACHETTE Cylindre FIRST 7001 varié, laiton nickelé", desc: "Barillet européen standard Vachette First 7001 (8,08 € HT — Bricozor).", qty: 1, unit: "u", cost: 8.08, margin: 20 },
+      { key: "brico_cyl_vachette_velix", cat: "Serrurerie & Cylindres (Bricozor)", lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "VACHETTE Cylindre de sûreté Velix - laiton nickelé - 5 clés brevetées", desc: "Cylindre de sûreté Vachette Velix 5 clés brevetées (22,92 € HT — Bricozor).", qty: 1, unit: "u", cost: 22.92, margin: 20 },
+      { key: "brico_cyl_vachette_a2p", cat: "Serrurerie & Cylindres (Bricozor)", lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "VACHETTE Cylindre double HDI+ A2P* - laiton nickelé - 4 clés", desc: "Cylindre haute sûreté certifié A2P* Vachette HDI+ (68,75 € HT — Bricozor).", qty: 1, unit: "u", cost: 68.75, margin: 20 },
+      { key: "brico_cyl_vachette_radialis", cat: "Serrurerie & Cylindres (Bricozor)", lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "VACHETTE Cylindre haute sûreté A2P** - Radialis", desc: "Cylindre très haute sûreté certifié A2P** Vachette Radialis (207,17 € HT — Bricozor).", qty: 1, unit: "u", cost: 207.17, margin: 20 },
+      { key: "brico_serr_ferco_3p", cat: "Serrurerie & Cylindres (Bricozor)", lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "FERCO Serrure 3 points à cylindre - ajustable en hauteur - pêne demi-tour", desc: "Crémone serrure 3 points ajustable Ferco (45,75 € HT — Bricozor).", qty: 1, unit: "u", cost: 45.75, margin: 20 },
+      { key: "brico_serr_ferco_5p_auto", cat: "Serrurerie & Cylindres (Bricozor)", lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "FERCO Serrure 5 points à cylindre - automatique - Fercomatic", desc: "Serrure 5 points automatique Fercomatic (83,25 € HT — Bricozor).", qty: 1, unit: "u", cost: 83.25, margin: 20 },
+      { key: "brico_serr_vachette_d25", cat: "Serrurerie & Cylindres (Bricozor)", lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "VACHETTE Serrure à larder monopoint - pêne dormant et 1/2 tour - axe 40 mm D25", desc: "Serrure encastrable monopoint Vachette D25 (9,92 € HT — Bricozor).", qty: 1, unit: "u", cost: 9.92, margin: 20 },
+      { key: "brico_graphite_pressol", cat: "Serrurerie & Cylindres (Bricozor)", lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "PRESSOL Poudre de graphite - lubrifiant pour cylindre de serrure", desc: "Lubrifiant graphite sec pour cylindre et serrure (2,63 € HT — Bricozor).", qty: 1, unit: "u", cost: 2.63, margin: 20 },
+      { key: "poignee_kline", cat: "Serrurerie & Cylindres (Bricozor)", lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Poignée fenêtre / porte-fenêtre aluminium K-Line d'origine", desc: "Fourniture poignée béquille aluminium laqué K-Line (carré 7 mm) avec visserie.", qty: 1, unit: "u", cost: 32.00, margin: 20 },
+      { key: "poignee_kline_cle", cat: "Serrurerie & Cylindres (Bricozor)", lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Poignée fenêtre / porte-fenêtre K-Line ou Hoppe à clé", desc: "Fourniture poignée aluminium verrouillable à clé pour sécurité enfants / effraction.", qty: 1, unit: "u", cost: 48.00, margin: 20 },
+      { key: "switchbot_pack", cat: "Serrurerie & Cylindres (Bricozor)", lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Kit serrure connectée SwitchBot Pro/Ultra + module reconnaissance faciale", desc: "Fourniture pack serrure motorisée connectée + clavier/module facial extérieur + piles.", qty: 1, unit: "u", cost: 230.00, margin: 20 },
+      { key: "reglage_gonds", cat: "Serrurerie & Cylindres (Bricozor)", lot: "MENUISERIE", sub: "Main-d'œuvre", kind: "service", title: "Réglage de porte, gonds/paumelles et graissage complet", desc: "Dégondage, pose de rondelles de réglage, ajustement gâche et lubrification graphite/silicone.", qty: 1, unit: "h", pu: 60.00 },
+      { key: "rabotage_porte", cat: "Serrurerie & Cylindres (Bricozor)", lot: "MENUISERIE", sub: "Main-d'œuvre", kind: "service", title: "Dégondage et rabotage bas de porte intérieure", desc: "Ajustement précis en partie basse de l'ouvrant, ponçage chant et remise en place.", qty: 1, unit: "h", pu: 60.00 },
 
-      // --- SOLS, ÉLECTRICITÉ & LOGISTIQUE ---
-      { key: "depose_sol", cat: "Sols, Élec & Chantier", lot: "SOLS", sub: "Main-d'œuvre", kind: "service", title: "Dépose de l'ancien revêtement de sol et préparation du support", desc: "Dépose, aspiration fine et contrôle de planéité avant pose du nouveau sol.", qty: 15, unit: "m²", pu: 10.00 },
-      { key: "pose_parquet", cat: "Sols, Élec & Chantier", lot: "SOLS", sub: "Main-d'œuvre", kind: "service", title: "Pose flottante parquet stratifié / lames PVC sur sous-couche", desc: "Pose de la sous-couche acoustique et pose à coupe perdue avec joints de dilatation.", qty: 15, unit: "m²", pu: 30.00 },
-      { key: "plinthes_ml", cat: "Sols, Élec & Chantier", lot: "SOLS", sub: "Main-d'œuvre", kind: "service", title: "Pose de plinthes assorties et barres de seuil", desc: "Coupes d'onglet soignées, collage haute adhérence et finition joint acrylique.", qty: 18, unit: "ml", pu: 11.00 },
-      { key: "prise_inter", cat: "Sols, Élec & Chantier", lot: "ÉLECTRICITÉ", sub: "Fourniture et pose", kind: "material", title: "Prise 2P+T ou interrupteur Legrand / Schneider + boîte", desc: "Fourniture appareillage complet norme NF C 15-100 avec plaque de finition.", qty: 1, unit: "u", cost: 16.00, margin: 20 },
-      { key: "cheville_quincaillerie", cat: "Sols, Élec & Chantier", lot: "MONTAGE & FINITIONS", sub: "Fourniture et pose", kind: "material", title: "Forfait quincaillerie de fixation (chevilles Molly/Fischer, vis inox)", desc: "Fourniture chevilles adaptées au support (placo, brique, béton) et visserie pro.", qty: 1, unit: "f", cost: 15.00, margin: 20 },
-      { key: "protection_sols", cat: "Sols, Élec & Chantier", lot: "CHANTIER", sub: "Préparation & protection", kind: "service", title: "Forfait Protection des sols & Nettoyage fin de chantier", desc: "Bâchage des zones de passage, aspiration fine et remise en propreté complète.", qty: 1, unit: "f", pu: 60.00 },
-      { key: "dechetterie", cat: "Sols, Élec & Chantier", lot: "CHANTIER", sub: "Déplacement & logistique", kind: "service", title: "Évacuation des déchets en déchetterie professionnelle", desc: "Tri, chargement, transport et dépôt en déchetterie pro agréée.", qty: 1, unit: "f", pu: 45.00 }
+      // --- SOLS, PARQUETS STRATIFIÉS & SOUS-COUCHES (Leroy Merlin Mulhouse) ---
+      { key: "lm_strat_artens_jenia", cat: "Sols & Parquets (Leroy Merlin)", lot: "SOLS", sub: "Fourniture et pose", kind: "material", title: "ARTENS Sol stratifié medio Jenia, Ep. 7 mm (7,49 € HT/m²)", desc: "Stratifié passage modéré 7 mm (8,99 € TTC/m² — Leroy Merlin).", qty: 1, unit: "m²", cost: 7.49, margin: 20 },
+      { key: "lm_strat_artens_dunmore", cat: "Sols & Parquets (Leroy Merlin)", lot: "SOLS", sub: "Fourniture et pose", kind: "material", title: "ARTENS Sol stratifié intenso Dunmore, Ep. 8 mm (13,33 € HT/m²)", desc: "Stratifié passage intensif 8 mm (15,99 € TTC/m² — Leroy Merlin).", qty: 1, unit: "m²", cost: 13.33, margin: 20 },
+      { key: "lm_strat_artens_malte", cat: "Sols & Parquets (Leroy Merlin)", lot: "SOLS", sub: "Fourniture et pose", kind: "material", title: "ARTENS Sol stratifié intenso Malte, Ep. 10 mm, eau 24H (18,33 € HT/m²)", desc: "Stratifié épais 10 mm résistant eau 24H (21,99 € TTC/m² — Leroy Merlin).", qty: 1, unit: "m²", cost: 18.33, margin: 20 },
+      { key: "lm_strat_qs_odeon", cat: "Sols & Parquets (Leroy Merlin)", lot: "SOLS", sub: "Fourniture et pose", kind: "material", title: "QUICK-STEP Sol stratifié sublime SENS Odéon, Ep. 8 mm, eau 72H (24,99 € HT/m²)", desc: "Quick-Step Sens Odéon 8 mm résistant eau 72H (29,99 € TTC/m² — Leroy Merlin).", qty: 1, unit: "m²", cost: 24.99, margin: 20 },
+      { key: "lm_sc_axton_silence_2", cat: "Sols & Parquets (Leroy Merlin)", lot: "SOLS", sub: "Fourniture et pose", kind: "material", title: "AXTON Sous-couche sol stratifié Silence Ep. 2 mm (1,99 € HT/m²)", desc: "Sous-couche acoustique Axton Silence 2 mm (2,39 € TTC/m² — Leroy Merlin).", qty: 1, unit: "m²", cost: 1.99, margin: 20 },
+      { key: "lm_sc_axton_radiant", cat: "Sols & Parquets (Leroy Merlin)", lot: "SOLS", sub: "Fourniture et pose", kind: "material", title: "AXTON Sous-couche plancher chauffant Silence radiant Ep. 1.6 mm (3,33 € HT/m²)", desc: "Sous-couche compatible sol chauffant (3,99 € TTC/m² — Leroy Merlin).", qty: 1, unit: "m²", cost: 3.33, margin: 20 },
+      { key: "lm_pare_vapeur", cat: "Sols & Parquets (Leroy Merlin)", lot: "SOLS", sub: "Fourniture et pose", kind: "material", title: "AXTON Film pare-vapeur sol stratifié Aquaprotect Ep. 0.2 mm (1,66 € HT/m²)", desc: "Film pare-vapeur pour chape/dalle béton (1,99 € TTC/m² — Leroy Merlin).", qty: 1, unit: "m²", cost: 1.66, margin: 20 },
+      { key: "depose_sol", cat: "Sols & Parquets (Leroy Merlin)", lot: "SOLS", sub: "Main-d'œuvre", kind: "service", title: "Dépose de l'ancien revêtement de sol et préparation du support", desc: "Dépose, aspiration fine et contrôle de planéité avant pose du nouveau sol.", qty: 15, unit: "m²", pu: 10.00 },
+      { key: "pose_parquet", cat: "Sols & Parquets (Leroy Merlin)", lot: "SOLS", sub: "Main-d'œuvre", kind: "service", title: "Pose flottante parquet stratifié / lames PVC sur sous-couche", desc: "Pose de la sous-couche acoustique et pose à coupe perdue avec joints de dilatation.", qty: 15, unit: "m²", pu: 30.00 },
+      { key: "plinthes_ml", cat: "Sols & Parquets (Leroy Merlin)", lot: "SOLS", sub: "Main-d'œuvre", kind: "service", title: "Pose de plinthes assorties et barres de seuil", desc: "Coupes d'onglet soignées, collage haute adhérence et finition joint acrylique.", qty: 18, unit: "ml", pu: 11.00 },
+
+      // --- ÉLECTRICITÉ & CHANTIER ---
+      { key: "prise_inter", cat: "Élec & Chantier", lot: "ÉLECTRICITÉ", sub: "Fourniture et pose", kind: "material", title: "Prise 2P+T ou interrupteur Legrand / Schneider + boîte", desc: "Fourniture appareillage complet norme NF C 15-100 avec plaque de finition.", qty: 1, unit: "u", cost: 16.00, margin: 20 },
+      { key: "cheville_quincaillerie", cat: "Élec & Chantier", lot: "MONTAGE & FINITIONS", sub: "Fourniture et pose", kind: "material", title: "Forfait quincaillerie de fixation (chevilles Molly/Fischer, vis inox)", desc: "Fourniture chevilles adaptées au support (placo, brique, béton) et visserie pro.", qty: 1, unit: "f", cost: 15.00, margin: 20 },
+      { key: "protection_sols", cat: "Élec & Chantier", lot: "CHANTIER", sub: "Préparation & protection", kind: "service", title: "Forfait Protection des sols & Nettoyage fin de chantier", desc: "Bâchage des zones de passage, aspiration fine et remise en propreté complète.", qty: 1, unit: "f", pu: 60.00 },
+      { key: "dechetterie", cat: "Élec & Chantier", lot: "CHANTIER", sub: "Déplacement & logistique", kind: "service", title: "Évacuation des déchets en déchetterie professionnelle", desc: "Tri, chargement, transport et dépôt en déchetterie pro agréée.", qty: 1, unit: "f", pu: 45.00 }
     ];
 
     function openCatalogModal() {
       document.getElementById('catalogSearchInput').value = '';
+      const countBadge = document.getElementById('catalogCountBadge');
+      if (countBadge) countBadge.textContent = CATALOG_ITEMS.length;
       state.activeCatalogCat = 'TOUS';
       renderCatalogCategories();
       renderCatalogList();
@@ -1893,7 +1968,7 @@
         });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="text-center text-slate-500 text-sm py-8">Aucune pièce trouvée pour « ${q} ». Utilise « + Ligne libre » pour la saisir.</div>`;
+        container.innerHTML = `<div class="text-center text-slate-500 text-sm py-8">Aucune pièce trouvée pour « ${escapeHtml(q)} ». Utilise « + Ligne libre » pour la saisir.</div>`;
         return;
       }
 
@@ -1909,16 +1984,16 @@
           <div class="flex items-center justify-between gap-3 p-3 rounded-2xl border border-slate-200 hover:border-brand-400 hover:bg-brand-50/40 transition">
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
-                <span class="text-[10px] font-extrabold uppercase text-brand-700">${item.cat}</span>
+                <span class="text-[10px] font-extrabold uppercase text-brand-700">${escapeHtml(item.cat)}</span>
                 ${badge}
               </div>
-              <div class="font-bold text-sm text-slate-900">${item.title}</div>
-              <div class="text-xs text-slate-500 truncate">${item.desc}</div>
+              <div class="font-bold text-sm text-slate-900">${escapeHtml(item.title)}</div>
+              <div class="text-xs text-slate-500 truncate">${escapeHtml(item.desc)}</div>
             </div>
             <div class="flex items-center gap-2.5 shrink-0">
               <div class="text-right">
                 <div class="font-extrabold text-sm text-brand-900">${formatEuro(salePu)}</div>
-                <div class="text-[10px] text-slate-500">HT / ${item.unit}</div>
+                <div class="text-[10px] text-slate-500">HT / ${escapeHtml(item.unit)}</div>
               </div>
               <button type="button" onclick="addCatalogItemByIndex(${idx})"
                 class="bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-3.5 py-2 rounded-full shadow transition">
@@ -1947,7 +2022,7 @@
         item.qty, item.unit, puHt, tva,
         item.kind === 'material' ? item.cost : null,
         item.kind === 'material' ? margin : null,
-        item.kind === 'material' // Prix catalogue moyen à confirmer selon ticket fournisseur
+        false // Prix issus du catalogue fournisseur vérifié
       ));
       saveCurrentDocToHistory();
       renderDocEditor();
@@ -2013,6 +2088,15 @@
         lines.push(makeLine(lot, "Fourniture et pose", 'material', title, desc, qty, unit, salePu, defaultTva, costHt, margin, true));
       };
 
+      // Helper fourniture catalogue fournisseur vérifié
+      const addCatalogMaterial = (key, qtyOverride = null) => {
+        const item = CATALOG_ITEMS.find(i => i.key === key);
+        if (!item) return;
+        const margin = item.margin ?? (parseFloat(state.settings.defaultMargin) || 20);
+        const salePu = round2(item.cost * (1 + margin / 100));
+        lines.push(makeLine(item.lot, item.sub, 'material', item.title, item.desc, qtyOverride ?? item.qty, item.unit, salePu, defaultTva, item.cost, margin, false));
+      };
+
       // 2. SOLS, PARQUET, LAMES PVC & PLINTHES
       if (info.isParquet) {
         const area = info.m2Match ? parseFloat(info.m2Match[1].replace(',', '.')) : 20;
@@ -2040,14 +2124,20 @@
           ml, 'ml', 11.00, defaultTva));
 
         if (supplyMode === 'artisan_detail') {
+          const m2WithWaste = Math.ceil(area * 1.1);
+          if (isLamePvc) {
+            addEstMaterial('SOLS',
+              "Lames PVC clipsables passage intensif (chutes +10% incluses)",
+              "Fourniture du revêtement de sol PVC sélectionné (marge de coupe +10% incluse).",
+              m2WithWaste, 'm²', 26.00);
+          } else {
+            addCatalogMaterial(/quick-step|quickstep/i.test(lower) ? 'lm_strat_qs_odeon' : 'lm_strat_artens_dunmore', m2WithWaste);
+            addCatalogMaterial(/chauffant|radiant/i.test(lower) ? 'lm_sc_axton_radiant' : 'lm_sc_axton_silence_2', m2WithWaste);
+          }
           addEstMaterial('SOLS',
-            isLamePvc ? "Lames PVC clipsables passage intensif (chutes incluses)" : "Parquet stratifié passage intensif AC4/AC5 (chutes incluses)",
-            "Fourniture du revêtement de sol sélectionné (marge de coupe +10% incluse).",
-            Math.ceil(area * 1.1), 'm²', isLamePvc ? 26.00 : 22.00);
-          addEstMaterial('SOLS',
-            "Sous-couche acoustique, plinthes, barres de seuil et consommables",
-            "Fourniture de la sous-couche isolante 3 mm, plinthes assorties, barres de seuil aluminium et cartouches de colle/mastic.",
-            1, 'f', 110.00);
+            "Plinthes assorties, barres de seuil et consommables de pose",
+            "Fourniture des plinthes assorties, barres de seuil aluminium et cartouches de colle/mastic.",
+            1, 'f', 65.00);
         }
       }
 
@@ -2125,14 +2215,19 @@
           const douchetteLabel = info.hasDouchette ? ' avec douchette extractible' : '';
           lines.push(makeLine('PLOMBERIE', "Main-d'œuvre", 'service',
             `Remplacement d'un mitigeur de cuisine${douchetteLabel}${brandLabel}`,
-            `Fermeture des vannes d'arrêt sous évier, dépose de l'ancien robinet, nettoyage de la portée, pose et serrage par dessous du nouveau mitigeur de cuisine${douchetteLabel}, raccordement des flexibles inox sur eau chaude/eau froide${info.hasDouchette ? ', pose et réglage du contrepoids de flexible de douchette' : ''} et essais d'étanchéité.`,
+            `Fermeture vannes d'arrêt sous évier, dépose ancien robinet, nettoyage de la portée, pose et serrage par dessous du nouveau mitigeur de cuisine${douchetteLabel}, raccordement des flexibles inox sur eau chaude/eau froide${info.hasDouchette ? ', pose et réglage du contrepoids de flexible de douchette' : ''} et essais d'étanchéité.`,
             1.5, 'h', hr, defaultTva));
 
           if (supplyMode === 'artisan_detail') {
-            addEstMaterial('PLOMBERIE',
-              `Mitigeur évier cuisine${douchetteLabel}${brandLabel} + flexibles inox`,
-              `Fourniture d'un mitigeur de cuisine cartouche céramique NF${douchetteLabel}${brandLabel} avec flexibles tressés inox et kit de fixation renforcé.`,
-              1, 'u', info.hasDouchette ? 140.00 : 95.00);
+            if (/grohe/i.test(lower) && info.hasDouchette) {
+              addCatalogMaterial('cedeo_rob_1761191', 1);
+            } else if (/grohe/i.test(lower)) {
+              addCatalogMaterial('cedeo_rob_7818504', 1);
+            } else if (info.hasDouchette) {
+              addCatalogMaterial('cedeo_rob_4954287', 1);
+            } else {
+              addCatalogMaterial('cedeo_rob_3384233', 1);
+            }
           } else {
             addEstMaterial('PLOMBERIE',
               "Petites fournitures plomberie, joints fibre/caoutchouc et raccords",
@@ -2157,10 +2252,7 @@
                 ? "Fourniture d'un meuble sous-vasque suspendu ou sur pieds avec plan vasque céramique et pattes de fixation renforcées."
                 : "Fourniture d'un lavabo céramique NF avec console/chevilles de fixation adaptées au support.",
               1, 'u', isMeuble ? 290.00 : 120.00);
-            addEstMaterial('PLOMBERIE',
-              "Mitigeur lavabo chromé NF + bonde clic-clac et siphon réglable",
-              "Fourniture d'un mitigeur céramique NF avec flexibles inox, bonde de vidage chromée, siphon PVC Ø32 et cartouche silicone sanitaire.",
-              1, 'f', 95.00);
+            addCatalogMaterial('cedeo_rob_4117358', 1);
           } else {
             addEstMaterial('PLOMBERIE',
               "Petites fournitures plomberie, raccords, fixations et silicone sanitaire",
@@ -2170,8 +2262,17 @@
         }
 
         if (info.isWc) {
+          const isBati = /(bâti-support|bati-support|geberit|suspendu)/i.test(lower);
           const isFullWc = /(cuvette|remplacer\s+(?:le\s+|les\s+)?wc|poser\s+(?:un\s+)?wc|toilette|bâti-support|bati-support|suspendu)/i.test(lower) && !/chasse|mécanisme|flotteur/i.test(lower);
-          if (isFullWc) {
+          if (isBati) {
+            lines.push(makeLine('PLOMBERIE', "Main-d'œuvre", 'service',
+              "Pose et raccordement bâti-support WC suspendu Geberit Duofix",
+              "Implantation et réglage de hauteur du châssis autoportant, fixation au sol et mur porteur, raccordement alimentation eau froide et pipe d'évacuation PVC Ø100, pose plaque et cuvette suspendue, essais d'étanchéité.",
+              4.5, 'h', hr, defaultTva));
+            if (supplyMode === 'artisan_detail') {
+              addCatalogMaterial('cedeo_geb_4862455', 1);
+            }
+          } else if (isFullWc) {
             lines.push(makeLine('PLOMBERIE', "Main-d'œuvre", 'service',
               "Remplacement complet d'un ensemble WC (cuvette, réservoir & raccordement)",
               "Fermeture de l'arrivée d'eau, dépose de l'ancienne cuvette WC, préparation du sol et du manchon d'évacuation Ø100, pose et fixation de la nouvelle cuvette, raccordement alimentation eau froide et essais de chasse et d'étanchéité.",
@@ -2205,10 +2306,13 @@
               "Mise hors tension, vidange et dépose de l'ancien ballon d'eau chaude, fixation murale ou sur trépied du nouveau chauffe-eau, pose d'un groupe de sécurité neuf, raccordements diélectriques et hydrauliques, mise en eau et contrôle électrique.",
               3.5, 'h', hr, defaultTva));
             if (supplyMode === 'artisan_detail') {
-              addEstMaterial('PLOMBERIE',
-                "Chauffe-eau électrique blindé/stéatite + groupe de sécurité et raccords diélectriques",
-                "Fourniture du ballon d'eau chaude NF (type Thermor / Atlantic) avec groupe de sécurité 3/4\", siphon entonnoir et raccords diélectriques.",
-                1, 'u', 390.00);
+              if (/plat|malicio|80/i.test(lower)) addCatalogMaterial('cedeo_ecs_4000490', 1);
+              else if (/300/i.test(lower)) addCatalogMaterial('cedeo_ecs_6505302', 1);
+              else if (/150/i.test(lower)) addCatalogMaterial('cedeo_ecs_4733381', 1);
+              else if (/100/i.test(lower)) addCatalogMaterial('cedeo_ecs_4733377', 1);
+              else if (/15\s*l|sous\s*évier/i.test(lower)) addCatalogMaterial('cedeo_ecs_6151236', 1);
+              else addCatalogMaterial('cedeo_ecs_4000320', 1);
+              addCatalogMaterial('cedeo_ecs_1388993', 1);
             }
           } else if (isDetartrage) {
             lines.push(makeLine('PLOMBERIE', "Main-d'œuvre", 'service',
@@ -2223,14 +2327,11 @@
             }
           } else {
             lines.push(makeLine('PLOMBERIE', "Main-d'œuvre", 'service',
-              "Remplacement groupe de sécurité 3/4\" et contrôle chauffe-eau",
-              "Mise hors tension et fermeture de l'alimentation eau froide, vidange partielle, dépose et remplacement du groupe de sécurité 3/4\" et du siphon entonnoir, étanchéité filasse/PTFE et contrôle sous pression.",
+              "Remplacement groupe de sécurité 20x27 et contrôle chauffe-eau",
+              "Mise hors tension et fermeture de l'alimentation eau froide, vidange partielle, dépose et remplacement du groupe de sécurité 20x27 (3/4\") et du siphon entonnoir, étanchéité filasse/PTFE et contrôle sous pression.",
               1.5, 'h', hr, defaultTva));
             if (supplyMode === 'artisan_detail') {
-              addEstMaterial('PLOMBERIE',
-                "Groupe de sécurité 3/4\" NF + siphon entonnoir et raccords",
-                "Fourniture d'un groupe de sécurité laiton/inox NF (siège inox/téflon), entonnoir siphon PVC Ø32, joints fibre et filasse/PTFE.",
-                1, 'f', 35.00);
+              addCatalogMaterial('cedeo_ecs_1388993', 1);
             }
           }
         }
@@ -2248,16 +2349,10 @@
             hasNourrice ? 2 : 1, 'h', hr, defaultTva));
           if (supplyMode === 'artisan_detail') {
             if (hasNourrice) {
-              addEstMaterial('PLOMBERIE',
-                "Nourrice sanitaire laiton 3/4\" (4 départs avec mini-vannes) + supports muraux",
-                "Fourniture d'un collecteur sanitaire laiton matricé 3/4\" avec vannes d'arrêt individuelles intégrées, bouchon laiton, pattes de fixation et raccords.",
-                1, 'u', 55.00);
+              addCatalogMaterial('nourrice_laiton', 1);
             }
             if (hasVanne || !hasNourrice) {
-              addEstMaterial('PLOMBERIE',
-                "Vanne(s) d'arrêt laiton chromé 1/4 de tour NF + raccords et étanchéité",
-                "Fourniture de vannes à sphère laiton chromé passage intégral NF, mamelons/raccords laiton, joints fibre et filasse/PTFE.",
-                1, 'f', 28.00);
+              addCatalogMaterial('vanne_arret', 1);
             }
           }
         }
@@ -2288,10 +2383,7 @@
               "Fourniture des vannes 1/4 de tour, flexibles inox NF, raccords laiton/cuivre/PVC, joints fibre, téflon et cartouche silicone sanitaire.",
               1, 'f', 45.00);
             if (info.isDoucheBaignoire) {
-              addEstMaterial('PLOMBERIE',
-                "Équipement douche / baignoire (paroi / colonne / robinetterie)",
-                "Fourniture, assemblage et fixation murale renforcée avec étanchéité périphérique silicone sanitaire.",
-                1, 'u', 270.00);
+              addCatalogMaterial('cedeo_rob_3519711', 1);
             }
           } else {
             addEstMaterial('PLOMBERIE',
@@ -2338,10 +2430,7 @@
             "Dépose de la poignée ou crémone existante, contrôle de la tringlerie et des points de verrouillage, pose de la nouvelle poignée aluminium et réglage des gâches.",
             1, 'h', hr, defaultTva));
           if (supplyMode === 'artisan_detail') {
-            addEstMaterial('SERRURERIE',
-              "Poignée fenêtre / porte-fenêtre aluminium K-Line d'origine",
-              "Fourniture poignée béquille aluminium laqué K-Line (carré 7 mm) avec visserie de fixation.",
-              1, 'u', 32.00);
+            addCatalogMaterial(/cl[ée]/i.test(lower) ? 'poignee_kline_cle' : 'poignee_kline', 1);
           }
         } else if (info.isSmartLock) {
           const brandName = info.lockBrand || 'SwitchBot';
@@ -2354,10 +2443,7 @@
             1.5, 'h', hr, defaultTva));
 
           if (supplyMode === 'artisan_detail') {
-            addEstMaterial('SERRURERIE',
-              `Kit serrure connectée ${brandName} ${modelDesc}${facialDesc}`,
-              `Fourniture du pack complet serrure connectée ${brandName}${facialDesc}, platines d'adaptation, visserie et batteries/piles.`,
-              1, 'u', info.hasFacial ? 230.00 : 150.00);
+            addCatalogMaterial('switchbot_pack', 1);
           } else {
             addEstMaterial('SERRURERIE',
               "Petites fournitures de fixation, cales et consommables de pose",
@@ -2365,16 +2451,20 @@
               1, 'f', 15.00);
           }
         } else {
+          const isMultipoint = /(3\s*points|trois\s*points|5\s*points|crémone|multipoint|ferco)/i.test(lower);
           lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service',
-            "Intervention serrurerie, dépose et remplacement de cylindre / serrure",
+            isMultipoint ? "Remplacement serrure multipoints et réglage des gâches" : "Intervention serrurerie, dépose et remplacement de cylindre / serrure",
             "Dépose du mécanisme ou cylindre existant, contrôle de l'alignement gâche/pênes, graissage graphite et essais de verrouillage.",
-            1, 'h', hr, defaultTva));
+            isMultipoint ? 2 : 1, 'h', hr, defaultTva));
 
           if (supplyMode === 'artisan_detail') {
-            addEstMaterial('SERRURERIE',
-              "Cylindre européen haute sécurité débrayable + 4 clés",
-              "Fourniture d'un cylindre européen laiton nickelé anti-crochetage/anti-perçage, vis de fixation inox et remise de 4 clés sous carte.",
-              1, 'u', 80.00);
+            if (isMultipoint) {
+              addCatalogMaterial(/5\s*points|auto/i.test(lower) ? 'brico_serr_ferco_5p_auto' : 'brico_serr_ferco_3p', 1);
+            }
+            if (/a2p\*\*/i.test(lower)) addCatalogMaterial('brico_cyl_vachette_radialis', 1);
+            else if (/a2p/i.test(lower)) addCatalogMaterial('brico_cyl_vachette_a2p', 1);
+            else if (/bouton/i.test(lower)) addCatalogMaterial('brico_cyl_abus_d6ps_b', 1);
+            else addCatalogMaterial('brico_cyl_abus_d66', 1);
           }
         }
       }
@@ -2396,13 +2486,10 @@
             1.5, 'h', hr, defaultTva));
 
           if (supplyMode === 'artisan_detail') {
-            const isMotor = /moteur|condensateur/i.test(lower);
-            addEstMaterial('VOLETS',
-              isMotor ? `Motorisation volet roulant${brandText} + bagues d'adaptation et verrous` : "Kit treuil, cardan, manivelle et verrous d'attache de tablier",
-              isMotor
-                ? "Fourniture d'un moteur tubulaire neuf avec bagues d'adaptation pour tube octogonal et verrous automatiques."
-                : "Fourniture de pièces d'origine (treuil de renvoi, sortie de caisson, verrous d'attache tablier et visserie inox).",
-              1, 'f', isMotor ? 180.00 : 65.00);
+            if (/condensateur/i.test(lower)) addCatalogMaterial('condensateur_volet', 1);
+            else if (/radio|somfy|bubendorff/i.test(lower)) addCatalogMaterial('moteur_somfy_radio', 1);
+            else if (/moteur/i.test(lower)) addCatalogMaterial('moteur_filaire', 1);
+            else addCatalogMaterial('kit_treuil_volet', 1);
           }
         }
       }
@@ -2561,7 +2648,7 @@
       saveCurrentDocToHistory();
       renderDocEditor();
       goToStep(3);
-      showToast("Devis généré ! Vérifie les prix d'achat signalés à confirmer avant envoi.", "success");
+      showToast("Devis généré avec tarifs fournisseurs +20% !", "success");
     }
 
     function detectWork(lower) {
@@ -2571,7 +2658,7 @@
       const isEvierCuisine = /(évier|evier)/i.test(lower) && !/(robinet|mitigeur)/i.test(lower);
       const isMitigeurCuisine = /(cuisine|évier|evier).{0,45}(robinet|mitigeur)|(robinet|mitigeur).{0,45}(cuisine|évier|evier|douchette)/i.test(lower);
       const hasDouchette = /douchette/i.test(lower);
-      const plombBrandMatch = lower.match(/\b(grohe|hansgrohe|franke|blanco|geberit|siamp|thermor|atlantic|watts|giacomini|nicoll)\b/i);
+      const plombBrandMatch = lower.match(/\b(grohe|hansgrohe|franke|blanco|geberit|siamp|thermor|atlantic|watts|giacomini|nicoll|alterna)\b/i);
 
       const isLavaboVasque = /(lavabo|vasque|meuble\s+vasque|lave-mains|lave\s+mains)/i.test(lower);
       const isWc = /(wc|toilette|toilettes|chasse\s+d'eau|chasse\s+deau|cuvette|flotteur|mécanisme\s+wc|bâti-support|bati-support|abattant)/i.test(lower);
@@ -2592,9 +2679,9 @@
       const isSmartLock = /(serrure\s+connectée?|switchbot|nuki|yale|tedee|aqara|reconnaissance\s+faciale|digicode|biométrique|empreinte)/i.test(lower);
       const hasFacial = /(reconnaissance\s+faciale|facial|visage|vision)/i.test(lower);
       const hasBigSmartLock = /(gros\s+modèle|haut\s+de\s+gamme|le\s+haut|pro|ultra)/i.test(lower);
-      const lockBrandMatch = lower.match(/\b(switchbot|nuki|yale|tedee|aqara|somfy|k-line|kline|hoppe|ferco|vachette|bricard)\b/i);
+      const lockBrandMatch = lower.match(/\b(switchbot|nuki|yale|tedee|aqara|somfy|k-line|kline|hoppe|ferco|vachette|bricard|abus)\b/i);
       const isPoigneeMenuiserie = /(poignée|poignee|crémone|cremone|k-line|kline|baie\s+coulissante|porte-fenêtre|porte\s+fenêtre|béquille|bequille)/i.test(lower);
-      const isClassicLock = !isSmartLock && !isPoigneeMenuiserie && /(serrure|cylindre|barillet|verrou|serrurerie|porte\s+claquée|3\s+points|trois\s+points)/i.test(lower);
+      const isClassicLock = !isSmartLock && !isPoigneeMenuiserie && /(serrure|cylindre|barillet|verrou|serrurerie|porte\s+claquée|3\s+points|trois\s+points|5\s+points)/i.test(lower);
       const isSerrurerie = isSmartLock || isPoigneeMenuiserie || isClassicLock;
 
       const isVolet = /(volet|tablier|manivelle|sangle|fin\s+de\s+course|fins\s+de\s+course|coulisse|caisson\s+volet)/i.test(lower);
@@ -2604,7 +2691,6 @@
       const voletBrandMatch = lower.match(/\b(somfy|bubendorff|simu|nice|profalux)\b/i);
 
       const isElec = /(prise\s+électrique|prises|interrupteur|va-et-vient|luminaire|applique|lustre|spot|plafonnier|disjoncteur|différentiel|tableau\s+électrique|électricité|vmc|extracteur|aérateur|détecteur\s+de\s+fumée|sonnette|carillon|visiophone|interphone|hotte|plaque\s+à\s+induction|plaque\s+de\s+cuisson)/i.test(lower);
-      // Carrelage / faïence / toiture / gaz volontairement exclus du montage (hors périmètre CGV art. 2)
       const isMontage = /(monter|montage|meuble|ikea|étagère|etagere|tringle|rideau|télé|tv|miroir|fixer|fixation|tableau|cadre|patère|porte-manteau|rebouchage|enduit|joint\s+acrylique|peinture|retouche|placo|nettoyage|remise\s+en\s+service|remise\s+en\s+état|décrassage|gouttière|gouttiere|boîte\s+aux\s+lettres|boite\s+aux\s+lettres)/i.test(lower) && !isSmartLock && !isLavaboVasque && !isChauffage && !isChauffeEau;
 
       return {
@@ -2671,19 +2757,6 @@
       return rawText.slice(0, 95) + (rawText.length > 95 ? '...' : '');
     }
 
-    function getNextDocNumber(type) {
-      const year = new Date().getFullYear();
-      const prefix = type === 'FACTURE' ? `F${year}` : (type === 'ACOMPTE' ? `FA${year}` : `D${year}`);
-      let maxNum = 0;
-      state.docs.forEach(d => {
-        if (d.number && d.number.startsWith(prefix)) {
-          const tail = parseInt(d.number.slice(prefix.length), 10);
-          if (!isNaN(tail) && tail > maxNum) maxNum = tail;
-        }
-      });
-      return prefix + String(maxNum + 1).padStart(3, '0');
-    }
-
     // =========================================================================
     // 7B. COMPTEURS MONOTONES & WORKFLOW COMPTABLE (COPIE, VERROUILLAGE, AVOIR)
     // =========================================================================
@@ -2695,7 +2768,6 @@
       return `D${year}${String(next).padStart(3, '0')}`;
     }
 
-    // Série chronologique continue UNIQUE F{AAAA}{NNN} pour toutes les factures (acomptes, finales, avoirs)
     function allocateNextInvoiceNumber() {
       const year = String(new Date().getFullYear());
       const next = (state.counters.invoice[year] || 0) + 1;
@@ -2762,7 +2834,6 @@
       if (!quote || quote.type !== 'DEVIS') return;
       saveCurrentDocToHistory();
 
-      // Recherche les factures d'acompte déjà créées/émises liées à ce devis
       const linkedAcomptes = state.docs
         .filter(d => d.type === 'ACOMPTE' && (d.sourceQuoteId === quote.id || d.sourceQuoteNumber === quote.number))
         .map(d => {
@@ -2855,7 +2926,6 @@
       if (!doc || doc.type === 'DEVIS' || doc.locked) return;
       syncDocHeaderFields();
 
-      // Contrôles légaux obligatoires avant émission définitive
       if (!isValidSiret(state.settings.companySiret)) {
         showToast("Bloquant : renseigne ton vrai SIRET (14 chiffres) dans ⚙️ Paramètres avant d'émettre une facture.", "error");
         openSettingsModal();
@@ -2947,7 +3017,6 @@
         }
       });
 
-      // Arrondi exact de la TVA par taux (évite tout écart de 1 centime)
       let totalTva = 0;
       Object.keys(tvaMap).forEach(rKey => {
         const rate = Number(rKey);
@@ -2957,7 +3026,6 @@
 
       const totalTtc = round2(totalHt + totalTva);
 
-      // Acompte indicatif 30% sur Devis calculé par taux de TVA (identique à la future facture d'acompte)
       let acompteHt = 0;
       let acompteTva = 0;
       Object.keys(tvaMap).forEach(rKey => {
@@ -2989,7 +3057,6 @@
       const isLocked = Boolean(doc.locked);
       applyCompanySettingsToDoc();
 
-      // Statut & Actions cycle comptable dans le Cockpit
       const badge = document.getElementById('cockpitStatusBadge');
       const actionsEl = document.getElementById('cockpitLifecycleActions');
       const lockedBanner = document.getElementById('lockedDocBanner');
@@ -3026,15 +3093,13 @@
         editToolbar.classList.add('hidden');
       }
 
-      // En-tête document & Verrouillage des champs
       document.getElementById('docTypeHeading').textContent = getDocTypeDisplayLabel(doc.type);
 
       const numIn = document.getElementById('docNumberInput');
       numIn.value = doc.number || '';
-      numIn.disabled = isLocked || doc.type !== 'DEVIS'; // Numéro facture attribué uniquement au verrouillage
+      numIn.disabled = isLocked || doc.type !== 'DEVIS';
       document.getElementById('docNumberMirror').textContent = doc.number === 'BROUILLON' ? 'BROUILLON' : `N° ${doc.number || ''}`;
 
-      // Référence Devis ou Facture d'origine
       const refRow = document.getElementById('docSourceRefRow');
       if (doc.type === 'AVOIR' && doc.sourceInvoiceNumber) {
         refRow.textContent = `Annulation / Avoir sur Facture N° ${doc.sourceInvoiceNumber}`;
@@ -3057,7 +3122,6 @@
       document.getElementById('docValidUntilMirror').textContent = formatDateFr(doc.validUntil);
       document.getElementById('docValidRow').classList.toggle('hidden', doc.type !== 'DEVIS');
 
-      // Sur DEVIS : Début estimé toujours présent dans le PDF (art. 3.1 CGV)
       const startIn = document.getElementById('docStartDateInput');
       startIn.value = doc.startDate || '';
       startIn.disabled = isLocked;
@@ -3066,7 +3130,6 @@
         : 'À convenir après signature';
       document.getElementById('docStartDateRow').classList.toggle('hidden', doc.type !== 'DEVIS');
 
-      // Sur FACTURE / ACOMPTE / AVOIR : Date de réalisation des travaux
       const workIn = document.getElementById('docWorkDateInput');
       workIn.value = doc.workDate || '';
       workIn.disabled = isLocked;
@@ -3075,7 +3138,6 @@
         : 'À préciser';
       document.getElementById('docWorkDateRow').classList.toggle('hidden', doc.type === 'DEVIS');
 
-      // Client & Chantier
       const cNameIn = document.getElementById('docClientNameInput');
       cNameIn.value = doc.clientName || '';
       cNameIn.disabled = isLocked;
@@ -3188,7 +3250,6 @@
       }
       tbody.innerHTML = html;
 
-      // Totaux comptables exacts
       const totals = computeDocTotals(doc);
       document.getElementById('docTotalHt').textContent = formatEuro(totals.totalHt);
 
@@ -3201,7 +3262,6 @@
         </div>`;
       }).join('');
 
-      // Déduction d'acompte sur Facture Finale
       const hasDeductedAcompte = doc.type === 'FACTURE' && totals.deductedAcompteTtc > 0;
       document.getElementById('docGrossTtcRow').classList.toggle('hidden', !hasDeductedAcompte);
       document.getElementById('docGrossTtc').textContent = formatEuro(totals.totalTtc);
@@ -3231,7 +3291,6 @@
       document.getElementById('docAcompteSummaryRow').classList.toggle('hidden', doc.type !== 'DEVIS');
       document.getElementById('docSignatureBlock').classList.toggle('hidden', doc.type !== 'DEVIS');
 
-      // Clauses légales adaptées au type de document
       const clauseEl = document.getElementById('docAcompteClause');
       const lateEl = document.getElementById('docLatePenaltyClause');
       if (doc.type === 'DEVIS') {
@@ -3252,7 +3311,6 @@
         lateEl.classList.remove('hidden');
       }
 
-      // Attestation simplifiée TVA taux réduit intégrée dans le document si 10% ou 5,5%
       const hasReducedTva = tvaRates.some(r => r === 10 || r === 5.5);
       const attBlock = document.getElementById('docTvaAttestationBlock');
       const attCheck = document.getElementById('docTvaAttestationCheck');
@@ -3260,7 +3318,6 @@
       attCheck.checked = Boolean(doc.tvaAttestationChecked);
       attCheck.disabled = isLocked;
 
-      // Pied de page légal dynamique
       document.getElementById('docLegalFooter').textContent = buildDynamicLegalFooter(doc);
 
       restoreSignatureIfPresent();
@@ -3317,7 +3374,6 @@
       }
       document.getElementById('juliusStep3Checks').innerHTML = checks.map(c => `<div>${c}</div>`).join('');
 
-      // Suggestions rapides uniquement si document modifiable et devis
       const quickEl = document.getElementById('juliusStep3QuickAdds');
       if (doc.locked || doc.type !== 'DEVIS') {
         quickEl.innerHTML = '';
@@ -3654,7 +3710,7 @@
         return `${clientGreeting}\n\nVeuillez trouver en pièce jointe votre facture d'acompte n° ${doc.number} d'un montant de ${formatEuro(totals.totalTtc)} TTC concernant : ${doc.subject}.\n\nMerci pour votre confiance et à très bientôt !\n\nBien cordialement,\nJulien — ${fullCompany}\nTél : ${s.companyPhone}\nEmail : ${s.companyEmail}`;
       }
       if (doc.type === 'AVOIR') {
-        return `${clientGreeting}\n\nVeuillez trouver en pièce jointe votre facture d'avoir n° ${doc.number} d'un montant de ${formatEuro(totals.totalTtc)} TTC concernant : ${doc.subject}.\n\nBien cordialement,\nJulien — ${fullCompany}\nTél : ${s.companyPhone}\nEmail : ${s.companyEmail}`;
+        return `${clientGreeting}\n\nVeuillez trouver en pièce jointe votre facture d'avoir n° ${doc.number} d'un montant de ${formatEuro(totals.totalsTtc || totals.totalTtc)} TTC concernant : ${doc.subject}.\n\nBien cordialement,\nJulien — ${fullCompany}\nTél : ${s.companyPhone}\nEmail : ${s.companyEmail}`;
       }
       if (doc.type === 'FACTURE') {
         return `${clientGreeting}\n\nVeuillez trouver en pièce jointe votre facture n° ${doc.number} (net à payer : ${formatEuro(totals.netToPayTtc)} TTC) concernant : ${doc.subject}.\n\nMerci beaucoup pour votre confiance et à très bientôt !\n\nBien cordialement,\nJulien — ${fullCompany}\nTél : ${s.companyPhone}\nEmail : ${s.companyEmail}`;
@@ -3719,13 +3775,11 @@
       const source = document.getElementById('pdfDocumentRoot');
       const filename = buildPdfFilename(doc);
 
-      // Clonage hors-écran : zéro flash visuel et largeur A4 stable
       const clone = source.cloneNode(true);
       clone.classList.add('pdf-export-mode');
       clone.style.width = '794px';
       clone.style.maxWidth = '794px';
 
-      // Remplace le canvas de signature dans le clone par l'image signée (car cloneNode ne copie pas les pixels du canvas)
       const clonedCanvas = clone.querySelector('#signatureCanvas');
       if (clonedCanvas) {
         if (doc.signatureDataUrl) {
@@ -3737,7 +3791,6 @@
           clonedCanvas.remove();
         }
       }
-      // Conserve l'état coché de la case attestation TVA dans le clone
       const clonedAtt = clone.querySelector('#docTvaAttestationCheck');
       if (clonedAtt) {
         if (doc.tvaAttestationChecked) clonedAtt.setAttribute('checked', 'checked');
@@ -3812,7 +3865,6 @@
       const key = getCurrentPdfCacheKey();
       const cached = (state.cachedPdf && state.cachedPdf.key === key) ? state.cachedPdf : null;
 
-      // Appel IMMÉDIAT de navigator.share depuis le tap si le PDF est en cache (zéro timeout Chrome Android !)
       if (cached && navigator.canShare && navigator.canShare({ files: [cached.file] })) {
         try {
           await navigator.share({
@@ -3879,7 +3931,6 @@
       const key = getCurrentPdfCacheKey();
       const cached = (state.cachedPdf && state.cachedPdf.key === key) ? state.cachedPdf : null;
 
-      // Appel IMMÉDIAT de navigator.share depuis le tap si PDF en cache
       if (cached && navigator.canShare && navigator.canShare({ files: [cached.file] })) {
         try {
           await navigator.share({ title: subject, text: body, files: [cached.file] });
