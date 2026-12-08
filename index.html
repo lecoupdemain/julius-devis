@@ -403,7 +403,7 @@
         </div>
 
         <div id="lockedDocBanner" class="hidden rounded-2xl bg-emerald-50 border border-emerald-300 px-3.5 py-2.5 text-xs text-emerald-900 flex flex-wrap items-center justify-between gap-2">
-          <div>🔒 Pièce comptable verrouillée et inaltérable — Émise sous le n° <span id="lockedDocNumberSpan" class="font-extrabold"></span>. Pour corriger ou annuler, crée un avoir.</div>
+          <div>Pièce comptable verrouillée et inaltérable — Émise sous le n° <span id="lockedDocNumberSpan" class="font-extrabold"></span>. Pour corriger ou annuler, crée un avoir.</div>
           <button id="btnCreateCreditNote" type="button" onclick="createCreditNoteFromCurrent()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow transition">↩️ Créer un Avoir</button>
         </div>
 
@@ -429,7 +429,7 @@
         </div>
 
         <div id="step3InsuranceAlert" class="hidden rounded-2xl bg-amber-50 border border-amber-300 px-3.5 py-2.5 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
-          <div>🛡️ Dossier Assurance : <span id="step3InsuranceAlertMsg">pense à prendre la photo AVANT et la photo APRÈS intervention pour les joindre automatiquement au PDF client !</span></div>
+          <div>Dossier Assurance : <span id="step3InsuranceAlertMsg">pense à prendre la photo AVANT et la photo APRÈS intervention pour les joindre automatiquement au PDF client !</span></div>
           <button type="button" onclick="toggleDocInsuranceFlag()" class="bg-white hover:bg-amber-100 border border-amber-400 text-amber-950 font-bold px-2.5 py-1 rounded-full text-[11px]">Basculer mention assurance</button>
         </div>
 
@@ -1434,7 +1434,7 @@
       const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${toGCalDate(startDateObj)}/${toGCalDate(endDateObj)}&location=${encodeURIComponent(location)}&details=${encodeURIComponent(description)}`;
       window.open(gcalUrl, '_blank');
       showToast(`📅 Rendez-vous préparé dans Google Agenda pour le ${formatDateFr(dateStr)} à ${timeStr} !`, "success");
-    }   
+    }
     // =========================================================================
     // 3. NAVIGATION & GESTION ÉTAPE 1 (CLIENT, SIREN B2B, ZONE 2 MULHOUSE, GPS)
     // =========================================================================
@@ -3347,3 +3347,4 @@
   </script>
 </body>
 </html>
+    
