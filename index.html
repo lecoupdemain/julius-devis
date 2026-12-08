@@ -104,6 +104,27 @@
       cursor: crosshair;
     }
 
+    /* Curseur discret artisan */
+    input[type="range"].artisan-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].artisan-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #0f5c5c;
+      border: 2px solid #e2c04c;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    }
+
     @media print {
       body {
         background: #ffffff !important;
@@ -143,7 +164,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- BANNIÈRE ALERTE HTTPS (si ouvert en fichier local file://) -->
+  <!-- BANNIÈRE ALERTE HTTPS -->
   <div id="httpsWarningBanner" class="no-print hidden bg-amber-500 text-slate-950 text-xs font-bold text-center px-3 py-2">
     ⚠️ Mode fichier local détecté (file://) : le GPS, le micro et le partage PDF natif Android nécessitent l'hébergement HTTPS (GitHub Pages).
   </div>
@@ -213,7 +234,7 @@
             </span>
             <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Pour qui fais-tu ce devis ?</h1>
             <p class="text-brand-100 text-xs sm:text-sm mt-1">
-              Saisis le client, utilise ta position GPS sur place ou pré-remplis au micro.
+              Saisis le client, utilise ta position GPS sur place ou lance directement un Devis Express.
             </p>
           </div>
           <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-gold-400 bg-brand-900 overflow-hidden flex items-center justify-center shrink-0 shadow-md">
@@ -282,7 +303,6 @@
             </div>
           </div>
 
-          <!-- Champ SIREN obligatoire pour les clients professionnels (B2B) -->
           <div id="clientSirenRow" class="hidden">
             <label for="clientSiren" class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">
               N° SIREN du client professionnel (9 chiffres) *
@@ -325,10 +345,17 @@
               Effacer les champs
             </button>
 
-            <button type="button" onclick="validateClientAndNext()" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm sm:text-base px-6 py-3.5 rounded-full shadow-md transition flex items-center gap-2">
-              <span>Valider le client &amp; passer au chantier</span>
-              <span>→</span>
-            </button>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button type="button" onclick="openExpressTreeFromStep1()" class="bg-gold-400 hover:bg-gold-500 text-brand-950 font-extrabold text-sm sm:text-base px-5 py-3.5 rounded-full shadow-md transition flex items-center gap-2">
+                <span>⚡</span>
+                <span>Devis Express (Forfaits)</span>
+              </button>
+
+              <button type="button" onclick="validateClientAndNext()" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm sm:text-base px-6 py-3.5 rounded-full shadow-md transition flex items-center gap-2">
+                <span>Chantier sur mesure</span>
+                <span>→</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -346,7 +373,7 @@
             </span>
             <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Quels travaux dois-tu réaliser ?</h2>
             <p class="text-brand-100 text-xs sm:text-sm mt-1">
-              Dicte naturellement (plomberie, chauffage, serrurerie, K-Line, volets, parquet flottant, élec, réglages...) ou prends une photo.
+              Dicte naturellement, choisis un Forfait Express sans matériel ou prends une photo.
             </p>
           </div>
           <div class="hidden sm:flex flex-col items-end text-right text-xs text-brand-100">
@@ -357,6 +384,11 @@
 
         <div class="p-4 sm:p-7 space-y-5">
           <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="openExpressTreeModal()" class="flex items-center gap-2 bg-gold-400 hover:bg-gold-500 text-brand-950 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-full shadow transition">
+              <span>⚡</span>
+              <span>Arbre Forfaits Express (Main-d'œuvre)</span>
+            </button>
+
             <button id="btnDictateWork" type="button" onclick="toggleSpeech('work')" class="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-full shadow transition">
               <span>🎙️</span>
               <span id="lblDictateWork">Dicter les travaux</span>
@@ -398,7 +430,7 @@
               class="w-full rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-200 p-4 text-sm sm:text-base outline-none transition"></textarea>
           </div>
 
-          <!-- Raccourcis rapides de métiers fréquents -->
+          <!-- Raccourcis rapides -->
           <div class="space-y-1.5">
             <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Ajouts rapides (1 tap) :</div>
             <div class="flex flex-wrap gap-1.5">
@@ -420,7 +452,7 @@
             <div id="scopeAlertText"></div>
           </div>
 
-          <!-- PANNEAU COPILOTE JULIUS (Moteur de prix en arrière-plan + Estimation moyenne en direct) -->
+          <!-- PANNEAU COPILOTE JULIUS -->
           <div id="juliusStep2Box" class="rounded-2xl bg-amber-50/90 border border-amber-200 p-4 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
@@ -439,7 +471,7 @@
             <div id="juliusStep2Suggestions" class="flex flex-wrap gap-1.5"></div>
           </div>
 
-          <!-- Options Chantier : Zone CGV 3.2 / Fournitures / TVA / Samedi CGV 4.3 -->
+          <!-- Options Chantier -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
             <div>
               <label for="travelZone" class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">
@@ -475,7 +507,6 @@
             </div>
           </div>
 
-          <!-- Majoration Samedi (CGV Art. 4.3) + Adresse du chantier -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
               <label class="flex items-center gap-2.5 cursor-pointer text-sm font-semibold text-slate-700">
@@ -512,10 +543,8 @@
     <!-- ===================================================================== -->
     <section id="step3Section" class="hidden space-y-4">
 
-      <!-- COCKPIT ACTIONS (masqué à l'impression et dans le PDF) -->
       <div class="no-print bg-white rounded-3xl shadow-md border border-slate-200 p-4 space-y-3">
 
-        <!-- Bandeau statut document + cycle comptable sécurisé -->
         <div class="flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex flex-wrap items-center gap-2">
             <span id="cockpitStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wide bg-brand-100 text-brand-900">
@@ -529,7 +558,6 @@
           <div id="cockpitLifecycleActions" class="flex flex-wrap items-center gap-2"></div>
         </div>
 
-        <!-- Bannière document verrouillé -->
         <div id="lockedDocBanner" class="hidden rounded-2xl bg-emerald-50 border border-emerald-300 px-3.5 py-2.5 text-xs text-emerald-900 flex flex-wrap items-center justify-between gap-2">
           <div>
             <strong>🔒 Pièce comptable verrouillée et inaltérable</strong> — Émise sous le n° <span id="lockedDocNumberSpan" class="font-extrabold"></span>. Pour corriger ou annuler, crée un avoir.
@@ -539,7 +567,6 @@
           </button>
         </div>
 
-        <!-- Ligne édition -->
         <div id="cockpitEditToolbar" class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
           <button type="button" onclick="openLineModal(null)" class="bg-brand-700 hover:bg-brand-800 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-full shadow transition">
             + Ajouter une ligne
@@ -739,7 +766,7 @@
               <strong>Modes de règlement acceptés :</strong> Carte Bancaire (terminal mobile), Virement bancaire ou Espèces (chèques non acceptés).
             </p>
             <p class="text-slate-700">
-              <strong>Facturation au temps réel passé (Art. 4.2 des CGV) :</strong> première heure entière indivisible puis facturation par quart d'heure entamé.
+              <strong>Facturation au temps réel passé (Art. 4.2 des CGV) :</strong> première heure entière indivisible puis facturation par quart d'heure entamé (sauf forfait arrêté convenu).
             </p>
             <p id="docAcompteClause" class="text-slate-700"></p>
             <p id="docLatePenaltyClause" class="hidden text-[11px] text-slate-600">
@@ -820,6 +847,46 @@
       </div>
     </section>
   </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODALE ARBRE DE CHOIX : DEVIS EXPRESS (FORFAITS + CURSEUR ARTISAN)      -->
+  <!-- ======================================================================= -->
+  <div id="expressTreeModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- En-tête -->
+      <div class="p-4 sm:p-5 bg-brand-800 text-white flex items-center justify-between gap-3">
+        <div>
+          <span class="inline-block bg-gold-400 text-brand-950 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1">
+            DEVIS EXPRESS EN 2 CLICS
+          </span>
+          <h3 id="expressModalTitle" class="text-lg font-extrabold">⚡ Choisis la famille d'intervention</h3>
+        </div>
+        <button type="button" onclick="closeModal('expressTreeModal')" class="w-8 h-8 rounded-full bg-brand-900 hover:bg-brand-700 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <!-- PETIT CURSEUR DISCRET RÉSERVÉ À L'ARTISAN (0% / +10% / +20% / +30%) -->
+      <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2 text-xs text-slate-700">
+          <span class="font-bold text-brand-900">🎚️ Ajustement tarifaire (usage interne) :</span>
+          <span id="expressBoostBadge" class="px-2 py-0.5 rounded-full font-extrabold bg-brand-700 text-gold-300 text-xs">
+            Tarif base (0%)
+          </span>
+        </div>
+        <div class="flex items-center gap-3">
+          <input id="expressBoostSlider" type="range" min="0" max="30" step="10" value="0" oninput="onExpressBoostSliderChange(this.value)" class="artisan-slider w-40 sm:w-44" />
+          <div class="flex gap-1 text-[10px] font-bold text-slate-500">
+            <button type="button" onclick="setExpressBoost(0)" class="px-1.5 py-0.5 rounded hover:bg-slate-200">0%</button>
+            <button type="button" onclick="setExpressBoost(10)" class="px-1.5 py-0.5 rounded hover:bg-slate-200">+10</button>
+            <button type="button" onclick="setExpressBoost(20)" class="px-1.5 py-0.5 rounded hover:bg-slate-200">+20</button>
+            <button type="button" onclick="setExpressBoost(30)" class="px-1.5 py-0.5 rounded hover:bg-slate-200">+30</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contenu de l'arbre (Niveau 1 = Branches, Niveau 2 = Forfaits) -->
+      <div id="expressTreeBody" class="flex-1 overflow-y-auto p-4 sm:p-5"></div>
+    </div>
+  </div>
 
   <!-- ======================================================================= -->
   <!-- MODALE 1 : AJOUT / ÉDITION D'UNE LIGNE                                  -->
@@ -986,7 +1053,6 @@
         <h3 class="text-lg font-extrabold">📂 Mes Dossiers (Devis &amp; Factures)</h3>
         <button type="button" onclick="closeModal('docsModal')" class="w-8 h-8 rounded-full bg-brand-900 hover:bg-brand-700 flex items-center justify-center font-bold">✕</button>
       </div>
-      <!-- Mini tableau de bord comptable -->
       <div id="docsStatsBanner" class="grid grid-cols-3 gap-2 p-3 bg-brand-50 border-b border-brand-200 text-center text-xs"></div>
       <div class="p-3 border-b border-slate-200 bg-slate-50">
         <input id="docsSearchInput" type="text" placeholder="🔍 Rechercher un dossier (numéro, client, objet)..." oninput="renderDocsList()"
@@ -1146,6 +1212,8 @@
       pendingResetTest: false,
       lastStep2Suggestions: [],
       customMessageEdited: false,
+      expressBranchKey: null,
+      expressBoostPct: 0,
       cachedPdf: null,
       pdfCacheTimer: null,
       speechRec: null,
@@ -1203,7 +1271,6 @@
         credit: rawCounters.credit || {}
       };
 
-      // Synchronise les compteurs monotones sans jamais redescendre
       state.docs.forEach(d => {
         if (!d.number || d.number === 'BROUILLON') return;
         const mQ = String(d.number).match(/^D(\d{4})(\d+)$/);
@@ -1311,7 +1378,6 @@
       return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
 
-    // Article 4.2 des CGV : 1ère heure entière indivisible puis par quart d'heure entamé
     function roundHoursCGV(hours) {
       const n = parseFloat(hours);
       if (isNaN(n) || n <= 0) return 1;
@@ -1373,7 +1439,7 @@
         const sel = document.getElementById('travelZone');
         if (sel && sel.value === 'zone1') {
           sel.value = 'zone2';
-          if (showNotif) showToast("Secteur Mulhouse / 21–35 km détecté : Zone 2 (60 € HT) sélectionnée.", "info");
+          if (showNotif) showToast("Secteur Mulhouse / 21–35 km détecté : Zone 2 (+10 € HT) appliquée.", "info");
         }
       }
     }
@@ -1448,7 +1514,7 @@
       if (!street || !city) tips.push("Complète l'adresse (ou clique sur 📍 Position GPS si tu es sur place).");
       if (cType === 'B2B' && !isValidSiren(siren)) tips.push("Client Pro (B2B) : pense au n° SIREN (9 chiffres) obligatoire sur facture.");
       if (!phone && !email) tips.push("Ajoute un téléphone ou un email pour l'envoi direct du PDF.");
-      if (ZONE2_CITIES_REGEX.test(city)) tips.push("Secteur Mulhouse / 21–35 km détecté (Zone 2 : 60 € HT).");
+      if (ZONE2_CITIES_REGEX.test(city)) tips.push("Secteur Mulhouse / 21–35 km détecté (Zone 2 : +10 € HT).");
       else if (tips.length === 0) tips.push(cType === 'B2B' ? "Fiche client pro prête (TVA 20%)." : "Fiche particulier prête (TVA 10% si logement > 2 ans).");
 
       document.getElementById('juliusStep1Text').textContent = tips.join(' ');
@@ -1634,6 +1700,385 @@
     }
 
     // =========================================================================
+    // 3B. ARBRE DE CHOIX « DEVIS EXPRESS » + CURSEUR ARTISAN (+10 / +20 / +30%)
+    // =========================================================================
+    const EXPRESS_TREE = [
+      {
+        key: 'serrurerie',
+        icon: '🔐',
+        name: 'Serrurerie',
+        subtitle: 'Ouverture porte claquée, clé cassée, révision multipoints...',
+        lot: 'SERRURERIE',
+        items: [
+          {
+            id: 'serr_claquee',
+            title: 'Forfait Ouverture de porte simple claquée (sans dégât)',
+            desc: 'Déplacement inclus (Zone 1), ouverture fine non destructive à la radio / feuille mica, contrôle du pêne demi-tour et lubrification graphite.',
+            baseHt: 100
+          },
+          {
+            id: 'serr_blindee_claquee',
+            title: 'Forfait Ouverture de porte blindée / multipoints claquée (sans dégât)',
+            desc: 'Déplacement inclus (Zone 1), ouverture technique non destructive sur porte blindée ou équipée d\'une cornière anti-pinces, contrôle de fermeture.',
+            baseHt: 130
+          },
+          {
+            id: 'serr_cle_cassee',
+            title: 'Forfait Extraction de clé cassée dans le cylindre',
+            desc: 'Déplacement inclus (Zone 1), extraction du fragment de clé à l\'extracteur de précision sans endommager les goupilles, nettoyage et graissage graphite.',
+            baseHt: 110
+          },
+          {
+            id: 'serr_fermee_cle',
+            title: 'Forfait Ouverture de porte simple fermée à clé (hors cylindre)',
+            desc: 'Déplacement inclus (Zone 1), ouverture technique par crochetage ou perçage maîtrisé du cylindre défectueux (hors fourniture du nouveau barillet).',
+            baseHt: 125
+          },
+          {
+            id: 'serr_revision_mp',
+            title: 'Forfait Révision & réglage complet serrure multipoints',
+            desc: 'Déplacement inclus (Zone 1), démontage de la tringlerie, nettoyage, lubrification graphite haute performance et réglage de précision des gâches.',
+            baseHt: 110
+          },
+          {
+            id: 'serr_pose_fournie',
+            title: 'Forfait Pose cylindre ou serrure fourni(e) par le client',
+            desc: 'Déplacement inclus (Zone 1), dépose de l\'ancien organe, pose et ajustement du matériel fourni par le client, alignement gâche et essais complets.',
+            baseHt: 95
+          }
+        ]
+      },
+      {
+        key: 'sanitaire',
+        icon: '🚰',
+        name: 'Sanitaire & Chauffage',
+        subtitle: 'Débouchage, petite fuite, joints silicone, purge radiateurs...',
+        lot: 'PLOMBERIE',
+        items: [
+          {
+            id: 'san_debouch_evier',
+            title: 'Forfait Débouchage évier, lavabo ou douche',
+            desc: 'Déplacement inclus (Zone 1), démontage et nettoyage complet du siphon/bonde, dégorgement mécanique de la canalisation d\'évacuation et test d\'écoulement.',
+            baseHt: 95
+          },
+          {
+            id: 'san_debouch_wc',
+            title: 'Forfait Débouchage WC (hors sanibroyeur)',
+            desc: 'Déplacement inclus (Zone 1), dégorgement mécanique haute efficacité à la pompe professionnelle ou au furet, désinfection et contrôle de chasse.',
+            baseHt: 110
+          },
+          {
+            id: 'san_petite_fuite',
+            title: 'Forfait Recherche et colmatage de petite fuite apparente',
+            desc: 'Déplacement inclus (Zone 1), mise hors eau, resserrage des raccords, remplacement des joints fibre/caoutchouc ou étanchéité PTFE et contrôle sous pression.',
+            baseHt: 95
+          },
+          {
+            id: 'san_silicone',
+            title: 'Forfait Réfection complète des joints silicone sanitaires',
+            desc: 'Déplacement inclus (Zone 1), dépose intégrale de l\'ancien joint moisi, dégraissage acétone, application d\'un cordon silicone sanitaire anti-moisissure et lissage soigné.',
+            baseHt: 110
+          },
+          {
+            id: 'san_reglage_wc',
+            title: 'Forfait Détartrage et réglage mécanisme de chasse d\'eau WC',
+            desc: 'Déplacement inclus (Zone 1), démontage du flotteur et de la cloche, détartrage complet, nettoyage du joint de fond de cuve, réglage du niveau d\'eau et essais.',
+            baseHt: 95
+          },
+          {
+            id: 'san_purge_chauffage',
+            title: 'Forfait Purge complète du réseau de chauffage & remise en pression',
+            desc: 'Déplacement inclus (Zone 1), purge d\'air de l\'ensemble des radiateurs, appoint d\'eau chaudière à 1,5 bar et contrôle d\'équilibrage.',
+            baseHt: 100,
+            lotOverride: 'CHAUFFAGE'
+          },
+          {
+            id: 'san_pose_fournie',
+            title: 'Forfait Pose mitigeur ou mécanisme WC fourni par le client',
+            desc: 'Déplacement inclus (Zone 1), dépose de l\'ancien équipement, pose et raccordement du matériel fourni par le client avec joints neufs et essais d\'étanchéité.',
+            baseHt: 110
+          }
+        ]
+      },
+      {
+        key: 'menuiserie_volets',
+        icon: '🪟',
+        name: 'Baies, Garage & Volets',
+        subtitle: 'Réglage baie vitrée, porte de garage, porte entrée, volets...',
+        lot: 'MENUISERIE',
+        items: [
+          {
+            id: 'men_baie_vitree',
+            title: 'Forfait Réglage et entretien d\'une baie vitrée coulissante',
+            desc: 'Déplacement inclus (Zone 1), nettoyage approfondi du rail bas, réglage de hauteur et d\'aplomb des chariots/galets, alignement des gâches et lubrification silicone.',
+            baseHt: 110
+          },
+          {
+            id: 'men_porte_garage',
+            title: 'Forfait Réglage & entretien porte de garage (sectionnelle / basculante)',
+            desc: 'Déplacement inclus (Zone 1), contrôle de tension des câbles/ressorts, réglage des fins de course moteur, alignement des rails et graissage des galets et charnières.',
+            baseHt: 125
+          },
+          {
+            id: 'men_porte_entree',
+            title: 'Forfait Réglage porte d\'entrée ou porte-fenêtre + graissage',
+            desc: 'Déplacement inclus (Zone 1), dégondage, pose de rondelles de réglage sur paumelles, ajustement de la compression des gâches et lubrification complète.',
+            baseHt: 100
+          },
+          {
+            id: 'men_rabotage',
+            title: 'Forfait Rabotage de porte intérieure qui frotte (1 à 2 portes)',
+            desc: 'Déplacement inclus (Zone 1), dégondage de l\'ouvrant, rabotage de précision en partie basse, ponçage du chant, graissage des paumelles et remise en place.',
+            baseHt: 110
+          },
+          {
+            id: 'men_volet_fdc',
+            title: 'Forfait Réglage fins de course & entretien d\'un volet roulant',
+            desc: 'Déplacement inclus (Zone 1), reprogrammation des butées haute et basse, nettoyage et lubrification silicone des coulisses et cycles complets de test.',
+            baseHt: 100,
+            lotOverride: 'VOLETS'
+          },
+          {
+            id: 'men_volet_deblocage',
+            title: 'Forfait Déblocage de volet roulant coincé dans le caisson',
+            desc: 'Déplacement inclus (Zone 1), ouverture du coffre, remise en ligne du tablier dans les coulisses et sur l\'axe d\'enroulement (sans pièce cassée à remplacer).',
+            baseHt: 125,
+            lotOverride: 'VOLETS'
+          }
+        ]
+      },
+      {
+        key: 'autres',
+        icon: '⚡',
+        name: 'Élec, VMC & Coup de main',
+        subtitle: 'Entretien VMC, panne élec simple, forfait 1h30 petits travaux...',
+        lot: 'MULTISERVICES',
+        items: [
+          {
+            id: 'aut_vmc',
+            title: 'Forfait Nettoyage et entretien complet VMC',
+            desc: 'Déplacement inclus (Zone 1), démontage et nettoyage des bouches d\'extraction, dépoussiérage du caisson (si accessible) et contrôle de l\'aspiration.',
+            baseHt: 110,
+            lotOverride: 'ÉLECTRICITÉ'
+          },
+          {
+            id: 'aut_elec_diag',
+            title: 'Forfait Diagnostic panne électrique simple & remise en service',
+            desc: 'Déplacement inclus (Zone 1), recherche de défaut d\'isolement / disjonction, resserrage des borniers au tableau et remise en service sécurisée.',
+            baseHt: 100,
+            lotOverride: 'ÉLECTRICITÉ'
+          },
+          {
+            id: 'aut_coup_de_main',
+            title: 'Forfait « Coup de main 1h30 » — Petits travaux & fixations',
+            desc: 'Déplacement inclus (Zone 1) + 1h30 de main-d\'œuvre multi-services (pose tringles, étagères, miroirs, réglage meubles, remplacement poignées/ampoules).',
+            baseHt: 125,
+            lotOverride: 'MONTAGE & FINITIONS'
+          }
+        ]
+      }
+    ];
+
+    function openExpressTreeFromStep1() {
+      const name = document.getElementById('clientName').value.trim();
+      if (!name) {
+        showToast("Saisis au moins le nom du client avant d'ouvrir le Devis Express.", "warning");
+        document.getElementById('clientName').focus();
+        return;
+      }
+      saveClientIfNeeded();
+      autoSelectTravelZoneFromAddress(document.getElementById('clientCity').value, false);
+      openExpressTreeModal();
+    }
+
+    function openExpressTreeModal() {
+      state.expressBranchKey = null;
+      document.getElementById('expressBoostSlider').value = String(state.expressBoostPct);
+      updateExpressBoostLabel();
+      renderExpressTree();
+      document.getElementById('expressTreeModal').classList.remove('hidden');
+    }
+
+    function setExpressBoost(pct) {
+      state.expressBoostPct = Number(pct) || 0;
+      document.getElementById('expressBoostSlider').value = String(state.expressBoostPct);
+      updateExpressBoostLabel();
+      renderExpressTree();
+    }
+
+    function onExpressBoostSliderChange(val) {
+      state.expressBoostPct = Number(val) || 0;
+      updateExpressBoostLabel();
+      renderExpressTree();
+    }
+
+    function updateExpressBoostLabel() {
+      const badge = document.getElementById('expressBoostBadge');
+      if (!badge) return;
+      if (state.expressBoostPct > 0) {
+        badge.className = 'px-2.5 py-0.5 rounded-full font-extrabold bg-amber-500 text-slate-950 text-xs';
+        badge.textContent = `Tarif ajusté (+${state.expressBoostPct}%)`;
+      } else {
+        badge.className = 'px-2.5 py-0.5 rounded-full font-extrabold bg-brand-700 text-gold-300 text-xs';
+        badge.textContent = `Tarif base (0%)`;
+      }
+    }
+
+    function computeExpressAdjustedHt(baseHt) {
+      const zone = document.getElementById('travelZone').value;
+      const zoneSupplement = zone === 'zone2' ? 10 : (zone === 'zone3' ? 30 : 0);
+      const raw = (baseHt + zoneSupplement) * (1 + (state.expressBoostPct || 0) / 100);
+      return Math.round(raw);
+    }
+
+    function renderExpressTree() {
+      const body = document.getElementById('expressTreeBody');
+      const titleEl = document.getElementById('expressModalTitle');
+      const tva = getDefaultTvaRate();
+      const zone = document.getElementById('travelZone').value;
+      const zoneNote = zone === 'zone2' ? ' (inclut +10 € Zone 2 Mulhouse)' : (zone === 'zone3' ? ' (inclut +30 € Zone 3)' : '');
+
+      if (!state.expressBranchKey) {
+        titleEl.textContent = "⚡ Choisis la famille d'intervention";
+        body.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${EXPRESS_TREE.map(branch => `
+              <button type="button" onclick="selectExpressBranch('${branch.key}')"
+                class="text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-brand-600 hover:bg-brand-50/60 transition flex items-start gap-3.5 shadow-sm">
+                <div class="w-12 h-12 rounded-2xl bg-brand-800 text-2xl flex items-center justify-center shrink-0">
+                  ${branch.icon}
+                </div>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-base text-brand-900">${escapeHtml(branch.name)}</div>
+                  <div class="text-xs text-slate-600 mt-0.5 leading-snug">${escapeHtml(branch.subtitle)}</div>
+                  <div class="text-[11px] font-bold text-brand-700 mt-1.5">${branch.items.length} forfaits prêts →</div>
+                </div>
+              </button>
+            `).join('')}
+          </div>`;
+        return;
+      }
+
+      const branch = EXPRESS_TREE.find(b => b.key === state.expressBranchKey);
+      if (!branch) return;
+      titleEl.textContent = `${branch.icon} ${branch.name}`;
+
+      body.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="state.expressBranchKey=null; renderExpressTree();"
+              class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-full transition">
+              ← Toutes les familles
+            </button>
+            <span class="text-[11px] text-slate-500">Déplacement inclus${zoneNote} • TVA ${formatQty(tva)}%</span>
+          </div>
+
+          <div class="space-y-2">
+            ${branch.items.map((item, idx) => {
+              const adjHt = computeExpressAdjustedHt(item.baseHt);
+              const adjTtc = round2(adjHt * (1 + tva / 100));
+              return `
+                <button type="button" onclick="generateExpressQuote('${branch.key}', ${idx})"
+                  class="w-full text-left p-3.5 rounded-2xl border border-slate-200 hover:border-brand-600 hover:bg-brand-50/50 transition flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="font-extrabold text-sm text-slate-900">${escapeHtml(item.title)}</div>
+                    <div class="text-xs text-slate-600 mt-0.5 leading-snug">${escapeHtml(item.desc)}</div>
+                  </div>
+                  <div class="text-right shrink-0 bg-brand-50 border border-brand-200 rounded-xl px-3 py-2">
+                    <div class="font-extrabold text-sm text-brand-900">${formatEuro(adjHt)} HT</div>
+                    <div class="text-[11px] font-semibold text-slate-600">${formatEuro(adjTtc)} TTC</div>
+                  </div>
+                </button>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
+
+    function selectExpressBranch(key) {
+      state.expressBranchKey = key;
+      renderExpressTree();
+    }
+
+    function generateExpressQuote(branchKey, itemIdx) {
+      const branch = EXPRESS_TREE.find(b => b.key === branchKey);
+      if (!branch || !branch.items[itemIdx]) return;
+      const item = branch.items[itemIdx];
+
+      const defaultTva = getDefaultTvaRate();
+      const zone = document.getElementById('travelZone').value;
+      const finalHt = computeExpressAdjustedHt(item.baseHt);
+      const lotName = item.lotOverride || branch.lot;
+
+      const descWithZone = zone === 'zone2'
+        ? item.desc.replace('Zone 1', 'Zone 2 — Mulhouse / 21–35 km')
+        : (zone === 'zone3' ? item.desc.replace('Zone 1', 'Zone 3 > 35 km') : item.desc);
+
+      const lines = [
+        makeLine(lotName, "Forfait intervention", 'service', item.title, descWithZone, 1, 'f', finalHt, defaultTva)
+      ];
+
+      const clientName = document.getElementById('clientName').value.trim() || 'Client';
+      const clientType = document.getElementById('clientType').value;
+      const clientSiren = document.getElementById('clientSiren').value.trim();
+      const clientStreet = document.getElementById('clientStreet').value.trim();
+      const clientCity = document.getElementById('clientCity').value.trim();
+      const fullAddress = [clientStreet, clientCity].filter(Boolean).join(', ') || 'Adresse à compléter';
+      const siteSame = document.getElementById('siteSameAsClient').checked;
+      const siteAddress = siteSame ? fullAddress : (document.getElementById('siteAddress').value.trim() || fullAddress);
+
+      const zoneLabels = {
+        zone1: 'Zone 1 (≤ 20 km Kembs — inclus au forfait)',
+        zone2: 'Zone 2 (21 à 35 km Mulhouse — inclus au forfait)',
+        zone3: 'Zone 3 (> 35 km — inclus au forfait)',
+        none: 'Sans déplacement'
+      };
+
+      const todayStr = todayLocal();
+      const validStr = addDaysLocal(todayStr, 30);
+
+      state.customMessageEdited = false;
+      state.currentDoc = {
+        id: 'doc_' + Date.now(),
+        type: 'DEVIS',
+        locked: false,
+        number: allocateNextQuoteNumber(),
+        date: todayStr,
+        validUntil: validStr,
+        startDate: todayStr,
+        workDate: '',
+        sourceQuoteId: null,
+        sourceQuoteNumber: null,
+        sourceInvoiceId: null,
+        sourceInvoiceNumber: null,
+        deductedAcomptes: [],
+        rawWorkText: item.title,
+        clientId: state.selectedClientId || null,
+        clientName,
+        clientType,
+        clientSiren,
+        clientAddress: fullAddress,
+        clientPhone: document.getElementById('clientPhone').value.trim(),
+        clientEmail: document.getElementById('clientEmail').value.trim(),
+        siteAddress,
+        zoneLabel: zoneLabels[zone] || zoneLabels.zone1,
+        subject: item.title.replace(/^Forfait\s+/i, ''),
+        lines,
+        tvaRate: defaultTva,
+        tvaAttestationChecked: false,
+        isSigned: false,
+        signatureDataUrl: null,
+        signedAt: null
+      };
+
+      closeModal('expressTreeModal');
+      saveClientIfNeeded();
+      saveCurrentDocToHistory();
+      renderDocEditor();
+      goToStep(3);
+      showToast(`Devis Express prêt : ${formatEuro(finalHt)} HT !`, "success");
+    }
+
+    // =========================================================================
     // 4. PHOTO CHANTIER 100 % LOCALE (CONFORME RGPD ART. 11)
     // =========================================================================
     function toggleSiteAddressField() {
@@ -1676,10 +2121,7 @@
     // =========================================================================
     // 5. BASE DE PRIX INVISIBLE EN ARRIÈRE-PLAN (MOYENNES RÉELLES MARCHÉ)
     // =========================================================================
-    // Cette base reste masquée à l'écran et alimente automatiquement les moyennes
-    // d'achat HT réelles (CEDEO, Bricozor, Leroy Merlin, Discount-Plomberie, Rexel).
     const BACKGROUND_PRICE_DB = {
-      // Plomberie / Sanitaire / Raccords
       raccord_cuivre_14: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Raccord laiton 1/2\" – Ø14 cuivre", desc: "Fourniture raccord laiton 1/2\" (15/21) pour tube cuivre Ø14 + joint/étanchéité.", qty: 1, unit: "u", cost: 4.50, confirmed: true },
       raccord_cuivre_16: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Raccord laiton 1/2\" ou 3/4\" – Ø16 cuivre", desc: "Fourniture raccord laiton cuivre Ø16 + joint fibre.", qty: 1, unit: "u", cost: 5.20, confirmed: true },
       mc_ecrou_tournant_th: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Raccord multicouche à sertir profil TH écrou tournant", desc: "Raccord laiton profil TH avec joint.", qty: 1, unit: "u", cost: 3.40, confirmed: true },
@@ -1692,7 +2134,6 @@
       mecanisme_wc: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mécanisme complet chasse d'eau WC double touche + flotteur silencieux", desc: "Mécanisme NF (type Geberit / Siamp) avec joint mousse cuvette.", qty: 1, unit: "f", cost: 42.00, confirmed: true },
       kit_conso_plomb: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Kit consommables sanitaires (silicone, téflon, filasse, joints)", desc: "Cartouche silicone sanitaire anti-moisissure, pâte/filasse, PTFE, joints fibre/caoutchouc.", qty: 1, unit: "f", cost: 18.00, confirmed: true },
 
-      // Robinetterie & Bâti-supports (CEDEO)
       cedeo_rob_4117358: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mitigeur lavabo Taille M Grohe Eurosmart Chromé", desc: "Mitigeur monocommande lavabo avec flexibles de raccordement.", qty: 1, unit: "u", cost: 127.64, confirmed: true },
       cedeo_rob_3519711: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mitigeur thermostatique bain-douche Grohe Grohtherm 800", desc: "Mitigeur thermostatique mural chromé avec raccords excentrés.", qty: 1, unit: "u", cost: 257.98, confirmed: true },
       cedeo_rob_3384233: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mitigeur évier bec haut chromé (gamme pro)", desc: "Mitigeur cuisine bec haut orientable avec cartouche céramique et flexibles.", qty: 1, unit: "u", cost: 77.19, confirmed: true },
@@ -1701,7 +2142,6 @@
       cedeo_rob_7818504: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mitigeur monocommande évier Grohe BauLoop chromé", desc: "Mitigeur cuisine Grohe BauLoop bec haut orientable.", qty: 1, unit: "u", cost: 113.48, confirmed: true },
       cedeo_geb_4862455: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Pack WC suspendu Geberit Duofix 112 cm + plaque Sigma20 + cuvette", desc: "Châssis autoportant Duofix, plaque double touche Sigma20 et cuvette suspendue.", qty: 1, unit: "u", cost: 624.10, confirmed: true },
 
-      // Chauffe-eau & Chauffage (CEDEO)
       cedeo_ecs_4000320: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Chauffe-eau électrique Atlantic Chaufféo Plus stéatite 200L", desc: "Ballon vertical mural stéatite 200L avec raccords diélectriques.", qty: 1, unit: "u", cost: 395.80, confirmed: true },
       cedeo_ecs_4000490: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Chauffe-eau électrique plat Thermor Malicio 3 multiposition 80L", desc: "Chauffe-eau gain de place multiposition 80L.", qty: 1, unit: "u", cost: 564.00, confirmed: true },
       cedeo_ecs_4733377: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Chauffe-eau électrique vertical mural 100L", desc: "Ballon vertical mural 100L avec raccords diélectriques.", qty: 1, unit: "u", cost: 242.96, confirmed: true },
@@ -1711,14 +2151,12 @@
       cedeo_ecs_1388993: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Groupe de sécurité chauffe-eau 20x27 NF (Watts) + siphon", desc: "Groupe de sécurité 3/4\" laiton NF avec siphon entonnoir.", qty: 1, unit: "u", cost: 16.03, confirmed: true },
       purge_chauffage: { lot: "CHAUFFAGE", sub: "Main-d'œuvre", kind: "service", title: "Purge complète des radiateurs, contrôle pression et remise en service", desc: "Purge d'air de chaque émetteur, appoint d'eau à 1,5 bar et contrôle d'étanchéité.", qty: 1, unit: "h", pu: 60.00 },
 
-      // Volets roulants
       moteur_filaire: { lot: "VOLETS", sub: "Fourniture et pose", kind: "material", title: "Moteur tubulaire volet roulant filaire (10 à 20 Nm) + bagues", desc: "Moteur filaire NF (type Somfy / Simu) avec roues d'adaptation axe octogonal.", qty: 1, unit: "u", cost: 135.00, confirmed: true },
       moteur_somfy_radio: { lot: "VOLETS", sub: "Fourniture et pose", kind: "material", title: "Moteur volet roulant radio Somfy RTS / io + commande murale", desc: "Motorisation radio avec support, bagues d'adaptation et émetteur mural.", qty: 1, unit: "u", cost: 215.00, confirmed: true },
       condensateur_volet: { lot: "VOLETS", sub: "Fourniture et pose", kind: "material", title: "Condensateur permanent moteur volet roulant (3,5 à 6 µF)", desc: "Condensateur permanent de remplacement pour moteur tubulaire.", qty: 1, unit: "u", cost: 15.00, confirmed: true },
       verrous_volet: { lot: "VOLETS", sub: "Fourniture et pose", kind: "material", title: "Jeu de verrous automatiques / attaches rigides de tablier", desc: "Jeu de 3 verrous de sécurité anti-relevage pour axe octogonal.", qty: 1, unit: "f", cost: 28.00, confirmed: true },
       kit_treuil_volet: { lot: "VOLETS", sub: "Fourniture et pose", kind: "material", title: "Kit treuil, cardan, sortie de caisson et manivelle", desc: "Ensemble mécanique complet pour volet roulant manuel.", qty: 1, unit: "f", cost: 65.00, confirmed: true },
 
-      // Serrurerie & Menuiserie (Bricozor / K-Line)
       brico_cyl_abus_d66: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Cylindre européen débrayable Abus D66 (6 goupilles + clés)", desc: "Cylindre de sûreté débrayable (fonction urgence) adapté serrure connectée.", qty: 1, unit: "u", cost: 23.67, confirmed: true },
       brico_cyl_abus_d6ps_b: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Cylindre à bouton intérieur Abus D6PS Anti-Casse", desc: "Cylindre européen à bouton intérieur anti-casse.", qty: 1, unit: "u", cost: 29.67, confirmed: true },
       brico_cyl_vachette_a2p: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Cylindre haute sûreté Vachette HDI+ certifié A2P* (4 clés)", desc: "Cylindre certifié A2P* avec carte de propriété.", qty: 1, unit: "u", cost: 68.75, confirmed: true },
@@ -1731,14 +2169,12 @@
       reglage_gonds: { lot: "MENUISERIE", sub: "Main-d'œuvre", kind: "service", title: "Réglage de porte, gonds/paumelles et graissage complet", desc: "Dégondage, pose de rondelles de réglage, ajustement gâche et lubrification graphite/silicone.", qty: 1, unit: "h", pu: 60.00 },
       rabotage_porte: { lot: "MENUISERIE", sub: "Main-d'œuvre", kind: "service", title: "Dégondage et rabotage bas de porte intérieure", desc: "Ajustement précis en partie basse de l'ouvrant, ponçage chant et remise en place.", qty: 1, unit: "h", pu: 60.00 },
 
-      // Sols & Parquet flottant (Leroy Merlin)
       lm_strat_artens_dunmore: { lot: "SOLS", sub: "Fourniture et pose", kind: "material", title: "Parquet stratifié passage intensif Ep. 8 mm (chutes +10% incluses)", desc: "Lames stratifiées classe 32/AC4 (moyenne fournisseur + coupe).", qty: 1, unit: "m²", cost: 13.33, confirmed: true },
       lm_strat_qs_odeon: { lot: "SOLS", sub: "Fourniture et pose", kind: "material", title: "Parquet stratifié Quick-Step Sens Ep. 8 mm résistant eau 72H", desc: "Lames Quick-Step hydrofuges (chutes +10% incluses).", qty: 1, unit: "m²", cost: 24.99, confirmed: true },
       lm_sc_axton_silence_2: { lot: "SOLS", sub: "Fourniture et pose", kind: "material", title: "Sous-couche acoustique sol stratifié Silence Ep. 2 mm", desc: "Sous-couche phonique et égalisatrice 2 mm.", qty: 1, unit: "m²", cost: 1.99, confirmed: true },
       lm_sc_axton_radiant: { lot: "SOLS", sub: "Fourniture et pose", kind: "material", title: "Sous-couche spéciale plancher chauffant Ep. 1,6 mm", desc: "Sous-couche faible résistance thermique compatible sol chauffant.", qty: 1, unit: "m²", cost: 3.33, confirmed: true },
       depose_sol: { lot: "SOLS", sub: "Main-d'œuvre", kind: "service", title: "Dépose de l'ancien revêtement de sol et préparation du support", desc: "Dépose, aspiration fine et contrôle de planéité avant pose du nouveau sol.", qty: 15, unit: "m²", pu: 10.00 },
 
-      // Chantier & Logistique
       protection_sols: { lot: "CHANTIER", sub: "Préparation & protection", kind: "service", title: "Forfait Protection des sols & Nettoyage fin de chantier", desc: "Bâchage des zones de passage, aspiration fine et remise en propreté complète.", qty: 1, unit: "f", pu: 60.00 },
       dechetterie: { lot: "CHANTIER", sub: "Déplacement & logistique", kind: "service", title: "Évacuation des déchets en déchetterie professionnelle", desc: "Tri, chargement, transport et dépôt en déchetterie pro agréée.", qty: 1, unit: "f", pu: 45.00 }
     };
@@ -1872,7 +2308,6 @@
         return;
       }
 
-      // Calcul silencieux en arrière-plan pour donner immédiatement une fourchette moyenne réelle
       const previewLines = buildQuoteLinesFromText(text);
       const previewHt = previewLines.reduce((acc, l) => acc + round2(l.qty * l.puHt), 0);
       if (previewHt > 0) {
@@ -1912,7 +2347,6 @@
       const saturday = document.getElementById('saturdaySurchargeCheck').checked;
       const lines = [];
 
-      // 1. Déplacement CGV Art. 3.2
       if (zone === 'zone1') {
         lines.push(makeLine('DÉPLACEMENT', "Déplacement & logistique", 'travel',
           "Forfait Arrivée - Zone 1 (≤ 20 km de Kembs)",
@@ -1930,7 +2364,6 @@
           1, 'f', 80.00, defaultTva, null, null, true));
       }
 
-      // Fourniture tirée de la base moyenne en arrière-plan
       const addBgMaterial = (key, qtyOverride = null, customMargin = null) => {
         const item = BACKGROUND_PRICE_DB[key];
         if (!item) return;
@@ -1939,13 +2372,11 @@
         lines.push(makeLine(item.lot, item.sub, 'material', item.title, item.desc, qtyOverride ?? item.qty, item.unit, salePu, defaultTva, item.cost, m, !item.confirmed));
       };
 
-      // Fourniture moyenne estimée (à confirmer avant facture si besoin)
       const addEstMaterial = (lot, title, desc, qty, unit, avgCostHt) => {
         const salePu = round2(avgCostHt * (1 + margin / 100));
         lines.push(makeLine(lot, "Fourniture et pose", 'material', title, desc, qty, unit, salePu, defaultTva, avgCostHt, margin, true));
       };
 
-      // 2. Sols & Parquet flottant (uniquement parquet flottant)
       if (info.isParquet) {
         const area = info.m2Match ? parseFloat(info.m2Match[1].replace(',', '.')) : 20;
         const ml = info.mlMatch ? parseFloat(info.mlMatch[1].replace(',', '.')) : Math.round(area * 1.1);
@@ -1979,7 +2410,6 @@
         }
       }
 
-      // 3. Chauffage
       if (info.isChauffage) {
         const isRadiateur = /(radiateur|sèche-serviettes|seche-serviettes|seche\s+serviette)/i.test(lower);
         const isThermo = /(thermostatique|tête\s+thermostatique|tete\s+thermostatique|robinet\s+radiateur|coude\s+de\s+réglage|purgeur|thermostat)/i.test(lower);
@@ -2026,7 +2456,6 @@
         }
       }
 
-      // 4. Plomberie & Sanitaire
       if (info.isPlomberie) {
         if (info.isEvierCuisine) {
           const brandLabel = info.plombBrand ? ` (${info.plombBrand})` : '';
@@ -2212,7 +2641,6 @@
         }
       }
 
-      // 5. Menuiserie & Serrurerie
       if (info.isMenuiserie) {
         const isRabotagePorte = /(raboter|rabotage|porte\s+qui\s+frotte|dégonder|bloc-porte|porte\s+intérieure|porte\s+interieure|chambranle|huisserie)/i.test(lower);
         const isGondsGraissage = /(gond|gonds|paumelle|paumelles|charnière|charniere|graissage|graisser|lubrifier|grince|réglage\s+de\s+porte|reglage\s+de\s+porte|réglage\s+porte|reglage\s+porte)/i.test(lower);
@@ -2287,7 +2715,6 @@
         }
       }
 
-      // 6. Volets roulants
       if (info.isVolet) {
         const widthText = info.voletWidth > 0 ? ` grande largeur (${info.voletWidth} m)` : '';
         const brandText = info.voletBrand ? ` ${info.voletBrand}` : '';
@@ -2312,7 +2739,6 @@
         }
       }
 
-      // 7. Électricité & Ventilation
       if (info.isElec) {
         const isVmc = /(vmc|extracteur|aérateur|aeration)/i.test(lower);
         lines.push(makeLine('ÉLECTRICITÉ', "Main-d'œuvre", 'service',
@@ -2330,7 +2756,6 @@
         }
       }
 
-      // 8. Montage, fixations, entretien & finitions
       if (info.isMontage) {
         const isEntretienNettoyage = /(détartrage|detartrage|nettoyage|remise\s+en\s+service|remise\s+en\s+état|remise\s+en\s+etat|décrassage|entretien|gouttière|gouttiere)/i.test(lower);
         const isPeintureJoints = /(peinture|retouche|enduit|rebouchage|placo|joint\s+acrylique)/i.test(lower);
@@ -2358,7 +2783,6 @@
         }
       }
 
-      // 9. Filet de sécurité si texte libre
       const hasWorkLine = lines.some(l => l.kind !== 'travel');
       if (!hasWorkLine) {
         const clauses = rawText
@@ -2382,7 +2806,6 @@
         }
       }
 
-      // 10. Majoration samedi +25% (CGV Art. 4.3)
       if (saturday) {
         const moTotal = lines
           .filter(l => l.kind === 'service')
@@ -2395,7 +2818,6 @@
         }
       }
 
-      // 11. Chantier & Déchets (si gros lot)
       if (info.isParquet || info.isEvierCuisine || info.isLavaboVasque || info.isWc || info.isChauffeEau || info.isDoucheBaignoire) {
         lines.push(makeLine('CHANTIER', "Préparation & protection", 'service',
           "Forfait Protection des sols & Nettoyage fin de chantier",
@@ -2601,7 +3023,7 @@
     }
 
     // =========================================================================
-    // 7B. COMPTEURS MONOTONES & WORKFLOW COMPTABLE (DEVIS / ACOMPTE / FACTURE / AVOIR)
+    // 7B. COMPTEURS MONOTONES & WORKFLOW COMPTABLE
     // =========================================================================
     function allocateNextQuoteNumber() {
       const year = String(new Date().getFullYear());
@@ -2743,7 +3165,6 @@
       }
 
       const todayStr = todayLocal();
-      // Inversion exacte du signe de chaque ligne (y compris une éventuelle remise qui repasse en positif)
       const negatedLines = (inv.lines || []).map(l => ({
         ...JSON.parse(JSON.stringify(l)),
         puHt: round2(-(Number(l.puHt) || 0)),
@@ -3036,7 +3457,6 @@
       document.getElementById('docSubjectMirror').textContent = doc.subject || '';
       autoGrow(subjEl);
 
-      // Regroupement hiérarchique par Lot > Sous-section
       const lotOrder = [];
       const lotsMap = {};
       doc.lines.forEach((line, originalIdx) => {
@@ -3473,7 +3893,6 @@
       };
 
       const startDraw = (e) => {
-        // Si c'est un stylet S Pen ou souris/doigt principal, on démarre
         if (e.button && e.button !== 0) return;
         e.preventDefault();
         canvas.setPointerCapture(e.pointerId);
@@ -3488,7 +3907,6 @@
         if (!sigDrawing) return;
         e.preventDefault();
         const p = getPos(e);
-        // Légère variation d'épaisseur selon la pression du S Pen
         const pressure = e.pointerType === 'pen' && e.pressure > 0 ? Math.max(1.4, Math.min(3.4, e.pressure * 4)) : 2.2;
         sigCtx.lineWidth = pressure;
         sigCtx.lineCap = 'round';
@@ -3504,7 +3922,6 @@
         try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
         if (state.currentDoc) {
           state.currentDoc.isSigned = true;
-          // Export PNG léger (échelle 1.5x) pour préserver le localStorage
           state.currentDoc.signatureDataUrl = canvas.toDataURL('image/png');
           state.currentDoc.signedAt = new Date().toLocaleString('fr-FR');
           document.getElementById('signatureDateStamp').textContent = `Signé électroniquement le ${state.currentDoc.signedAt}`;
@@ -3597,7 +4014,6 @@
         return `${greeting}\n\nSuite à notre intervention, vous trouverez en pièce jointe votre facture n° ${doc.number}${refDevis}${acMention}, concernant : ${doc.subject}.\n\nRèglement possible par virement bancaire, carte bancaire ou espèces à réception.\n\nMerci encore pour votre confiance et au plaisir de vous rendre service !\n\n${sig}`;
       }
 
-      // DEVIS
       const validStr = doc.validUntil ? ` (valable jusqu'au ${formatDateFr(doc.validUntil)})` : '';
       return `${greeting}\n\nComme convenu lors de notre échange, vous trouverez en pièce jointe votre devis n° ${doc.number}${validStr} d'un montant total de ${formatEuro(totals.totalTtc)} TTC, concernant : ${doc.subject}.\n\nPour valider ce devis, il vous suffit de me le retourner signé avec la mention « Bon pour accord ».\n\nJe reste à votre écoute pour toute question ou pour planifier l'intervention.\n\n${sig}`;
     }
@@ -3773,7 +4189,6 @@
       if (!doc) return;
       warnBeforeSendingIfUnconfirmed(doc);
       const message = document.getElementById('clientMessagePreview').value.trim() || buildClientMessage(doc);
-      // Copie le message (ou le numéro) pour collage immédiat sur WhatsApp Android si besoin
       copyTextSafe(message);
 
       const key = getCurrentPdfCacheKey();
@@ -4000,7 +4415,6 @@
       const container = document.getElementById('docsListContainer');
       const statsBanner = document.getElementById('docsStatsBanner');
 
-      // Mini tableau de bord comptable (Devis en cours vs Factures émises HT)
       const currentYear = String(new Date().getFullYear());
       let quotesHt = 0;
       let invoicedHt = 0;
