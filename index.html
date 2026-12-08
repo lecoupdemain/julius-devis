@@ -198,15 +198,21 @@
       </div>
 
       <div class="flex items-center gap-2">
+        <!-- BOUTON DÉDIÉ TÂCHES EXPRESS (3 BRANCHES) -->
+        <button type="button" onclick="openExpressTreeDirect()" class="flex items-center gap-1.5 bg-gold-400 hover:bg-gold-500 text-brand-950 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold shadow transition">
+          <span>⚡</span>
+          <span>Express</span>
+        </button>
+
         <button type="button" onclick="openClientsModal()" class="flex items-center gap-1.5 bg-brand-900/80 hover:bg-brand-700 border border-brand-700 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition">
           <span>👥</span>
-          <span class="hidden xs:inline sm:inline">Clients</span>
+          <span class="hidden sm:inline">Clients</span>
           <span id="badgeClientsCount" class="bg-gold-400 text-brand-900 text-xs font-extrabold px-1.5 py-0.5 rounded-full min-w-[22px] text-center">0</span>
         </button>
 
         <button type="button" onclick="openDocsModal()" class="flex items-center gap-1.5 bg-brand-900/80 hover:bg-brand-700 border border-brand-700 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition">
           <span>📂</span>
-          <span class="hidden xs:inline sm:inline">Dossiers</span>
+          <span class="hidden sm:inline">Dossiers</span>
           <span id="badgeDocsCount" class="bg-gold-400 text-brand-900 text-xs font-extrabold px-1.5 py-0.5 rounded-full min-w-[22px] text-center">0</span>
         </button>
 
@@ -234,7 +240,7 @@
             </span>
             <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Pour qui fais-tu ce devis ?</h1>
             <p class="text-brand-100 text-xs sm:text-sm mt-1">
-              Saisis le client, utilise ta position GPS sur place ou lance directement un Devis Express.
+              Saisis le client, utilise ta position GPS sur place ou clique sur « ⚡ Tâches Express » pour un devis immédiat.
             </p>
           </div>
           <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-gold-400 bg-brand-900 overflow-hidden flex items-center justify-center shrink-0 shadow-md">
@@ -346,9 +352,9 @@
             </button>
 
             <div class="flex flex-wrap items-center gap-2.5">
-              <button type="button" onclick="openExpressTreeFromStep1()" class="bg-gold-400 hover:bg-gold-500 text-brand-950 font-extrabold text-sm sm:text-base px-5 py-3.5 rounded-full shadow-md transition flex items-center gap-2">
+              <button type="button" onclick="openExpressTreeDirect()" class="bg-gold-400 hover:bg-gold-500 text-brand-950 font-extrabold text-sm sm:text-base px-5 py-3.5 rounded-full shadow-md transition flex items-center gap-2">
                 <span>⚡</span>
-                <span>Devis Express (Forfaits)</span>
+                <span>Tâches Express (3 branches)</span>
               </button>
 
               <button type="button" onclick="validateClientAndNext()" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm sm:text-base px-6 py-3.5 rounded-full shadow-md transition flex items-center gap-2">
@@ -373,7 +379,7 @@
             </span>
             <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Quels travaux dois-tu réaliser ?</h2>
             <p class="text-brand-100 text-xs sm:text-sm mt-1">
-              Dicte naturellement, choisis un Forfait Express sans matériel ou prends une photo.
+              Dicte naturellement, choisis une tâche pré-remplie (Sanitaire / Serrurerie / Autres) ou prends une photo.
             </p>
           </div>
           <div class="hidden sm:flex flex-col items-end text-right text-xs text-brand-100">
@@ -384,9 +390,9 @@
 
         <div class="p-4 sm:p-7 space-y-5">
           <div class="flex flex-wrap items-center gap-2.5">
-            <button type="button" onclick="openExpressTreeModal()" class="flex items-center gap-2 bg-gold-400 hover:bg-gold-500 text-brand-950 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-full shadow transition">
+            <button type="button" onclick="openExpressTreeDirect()" class="flex items-center gap-2 bg-gold-400 hover:bg-gold-500 text-brand-950 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-full shadow transition">
               <span>⚡</span>
-              <span>Arbre Forfaits Express (Main-d'œuvre)</span>
+              <span>Tâches Express (Sanitaire • Serrurerie • Autres)</span>
             </button>
 
             <button id="btnDictateWork" type="button" onclick="toggleSpeech('work')" class="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-full shadow transition">
@@ -406,7 +412,6 @@
             </button>
           </div>
 
-          <!-- Aperçu photo chantier (100 % local sur l'appareil, conforme RGPD Art. 11) -->
           <div id="workPhotoPreviewBox" class="hidden rounded-2xl border border-brand-200 bg-brand-50/70 p-3 flex flex-col sm:flex-row items-start sm:items-center gap-3">
             <img id="workPhotoImg" src="" alt="Aperçu chantier" class="w-24 h-24 object-cover rounded-xl border border-slate-300 shrink-0" />
             <div class="flex-1 space-y-1.5 text-xs sm:text-sm">
@@ -420,7 +425,6 @@
             </div>
           </div>
 
-          <!-- Zone texte travaux -->
           <div>
             <label for="workInput" class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">
               Détail de l'intervention (tous corps d'état cumulables) *
@@ -430,7 +434,6 @@
               class="w-full rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-200 p-4 text-sm sm:text-base outline-none transition"></textarea>
           </div>
 
-          <!-- Raccourcis rapides -->
           <div class="space-y-1.5">
             <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Ajouts rapides (1 tap) :</div>
             <div class="flex flex-wrap gap-1.5">
@@ -438,15 +441,15 @@
               <button type="button" onclick="appendQuickWork('remplacement évier de cuisine')" class="text-xs bg-slate-100 hover:bg-brand-100 hover:text-brand-900 text-slate-700 px-3 py-1.5 rounded-full font-medium transition">+ Évier</button>
               <button type="button" onclick="appendQuickWork('nourrice sanitaire, vannes d\'arrêt et groupe de sécurité')" class="text-xs bg-slate-100 hover:bg-brand-100 hover:text-brand-900 text-slate-700 px-3 py-1.5 rounded-full font-medium transition">+ Nourrice / Groupe sécu</button>
               <button type="button" onclick="appendQuickWork('détartrage chauffe-eau, nettoyage et remise en service')" class="text-xs bg-slate-100 hover:bg-brand-100 hover:text-brand-900 text-slate-700 px-3 py-1.5 rounded-full font-medium transition">+ Détartrage</button>
+              <button type="button" onclick="appendQuickWork('remplacement cylindre débrayable Abus D66')" class="text-xs bg-slate-100 hover:bg-brand-100 hover:text-brand-900 text-slate-700 px-3 py-1.5 rounded-full font-medium transition">+ Cylindre débrayable</button>
               <button type="button" onclick="appendQuickWork('serrure connectée SwitchBot avec reconnaissance faciale')" class="text-xs bg-slate-100 hover:bg-brand-100 hover:text-brand-900 text-slate-700 px-3 py-1.5 rounded-full font-medium transition">+ Serrure SwitchBot</button>
               <button type="button" onclick="appendQuickWork('remplacement poignée porte-fenêtre K-Line')" class="text-xs bg-slate-100 hover:bg-brand-100 hover:text-brand-900 text-slate-700 px-3 py-1.5 rounded-full font-medium transition">+ Poignée K-Line</button>
-              <button type="button" onclick="appendQuickWork('réglage de porte, gonds et graissage')" class="text-xs bg-slate-100 hover:bg-brand-100 hover:text-brand-900 text-slate-700 px-3 py-1.5 rounded-full font-medium transition">+ Réglage gonds</button>
               <button type="button" onclick="appendQuickWork('réglage des fins de course sur volet roulant 3 m')" class="text-xs bg-slate-100 hover:bg-brand-100 hover:text-brand-900 text-slate-700 px-3 py-1.5 rounded-full font-medium transition">+ Fins de course volet</button>
               <button type="button" onclick="appendQuickWork('dépose ancien sol et pose parquet flottant 20 m² avec plinthes')" class="text-xs bg-slate-100 hover:bg-brand-100 hover:text-brand-900 text-slate-700 px-3 py-1.5 rounded-full font-medium transition">+ Parquet flottant 20 m²</button>
             </div>
           </div>
 
-          <!-- ALERTE HORS PÉRIMÈTRE / RC PRO (CGV ART. 2) -->
+          <!-- ALERTE HORS PÉRIMÈTRE / RC PRO -->
           <div id="scopeAlertBox" class="hidden rounded-2xl border p-3.5 text-xs sm:text-sm space-y-1">
             <div id="scopeAlertTitle" class="font-extrabold"></div>
             <div id="scopeAlertText"></div>
@@ -579,7 +582,7 @@
           </button>
         </div>
 
-        <!-- BLOC ENVOI CLIENT PRÉ-REMPLI (DEVIS / ACOMPTE / FACTURE / AVOIR) -->
+        <!-- BLOC ENVOI CLIENT PRÉ-REMPLI -->
         <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-extrabold text-brand-900 flex items-center gap-1.5">
@@ -849,17 +852,16 @@
   </main>
 
   <!-- ======================================================================= -->
-  <!-- MODALE ARBRE DE CHOIX : DEVIS EXPRESS (FORFAITS + CURSEUR ARTISAN)      -->
+  <!-- MODALE ARBRE DE CHOIX : TÂCHES EXPRESS (3 BRANCHES + CURSEUR ARTISAN)   -->
   <!-- ======================================================================= -->
   <div id="expressTreeModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-      <!-- En-tête -->
       <div class="p-4 sm:p-5 bg-brand-800 text-white flex items-center justify-between gap-3">
         <div>
           <span class="inline-block bg-gold-400 text-brand-950 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1">
-            DEVIS EXPRESS EN 2 CLICS
+            TÂCHES EXPRESS PRÉ-REMPLIES
           </span>
-          <h3 id="expressModalTitle" class="text-lg font-extrabold">⚡ Choisis la famille d'intervention</h3>
+          <h3 id="expressModalTitle" class="text-lg font-extrabold">⚡ Choisis la branche d'intervention</h3>
         </div>
         <button type="button" onclick="closeModal('expressTreeModal')" class="w-8 h-8 rounded-full bg-brand-900 hover:bg-brand-700 flex items-center justify-center font-bold">✕</button>
       </div>
@@ -867,7 +869,7 @@
       <!-- PETIT CURSEUR DISCRET RÉSERVÉ À L'ARTISAN (0% / +10% / +20% / +30%) -->
       <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div class="flex items-center gap-2 text-xs text-slate-700">
-          <span class="font-bold text-brand-900">🎚️ Ajustement tarifaire (usage interne) :</span>
+          <span class="font-bold text-brand-900">🎚️ Ajustement interne (invisible client) :</span>
           <span id="expressBoostBadge" class="px-2 py-0.5 rounded-full font-extrabold bg-brand-700 text-gold-300 text-xs">
             Tarif base (0%)
           </span>
@@ -883,7 +885,7 @@
         </div>
       </div>
 
-      <!-- Contenu de l'arbre (Niveau 1 = Branches, Niveau 2 = Forfaits) -->
+      <!-- Contenu de l'arbre (Niveau 1 = 3 Branches, Niveau 2 = Tâches pré-remplies) -->
       <div id="expressTreeBody" class="flex-1 overflow-y-auto p-4 sm:p-5"></div>
     </div>
   </div>
@@ -939,7 +941,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-amber-900 mb-1">Prix d'achat HT réel (€)</label>
-            <input id="lineCostHt" type="number" step="any" min="0" placeholder="Ex. 4.50" oninput="recalcUnitPriceFromMargin()" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm" />
+            <input id="lineCostHt" type="number" step="any" min="0" placeholder="Ex. 45.00" oninput="recalcUnitPriceFromMargin()" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-bold text-amber-900 mb-1">Marge appliquée (%)</label>
@@ -1455,7 +1457,7 @@
 
     function goToStep(stepNum) {
       if (stepNum === 3 && !state.currentDoc) {
-        showToast("Génère d'abord un devis à l'étape 2 ou ouvre un dossier existant.", "warning");
+        showToast("Génère d'abord un devis ou choisis une tâche Express.", "warning");
         stepNum = 2;
       }
       state.step = stepNum;
@@ -1700,198 +1702,182 @@
     }
 
     // =========================================================================
-    // 3B. ARBRE DE CHOIX « DEVIS EXPRESS » + CURSEUR ARTISAN (+10 / +20 / +30%)
+    // 3B. ARBRE DE CHOIX « TÂCHES EXPRESS » SUR 3 BRANCHES + CURSEUR INTERNE
     // =========================================================================
     const EXPRESS_TREE = [
       {
-        key: 'serrurerie',
-        icon: '🔐',
-        name: 'Serrurerie',
-        subtitle: 'Ouverture porte claquée, clé cassée, révision multipoints...',
-        lot: 'SERRURERIE',
-        items: [
-          {
-            id: 'serr_claquee',
-            title: 'Forfait Ouverture de porte simple claquée (sans dégât)',
-            desc: 'Déplacement inclus (Zone 1), ouverture fine non destructive à la radio / feuille mica, contrôle du pêne demi-tour et lubrification graphite.',
-            baseHt: 100
-          },
-          {
-            id: 'serr_blindee_claquee',
-            title: 'Forfait Ouverture de porte blindée / multipoints claquée (sans dégât)',
-            desc: 'Déplacement inclus (Zone 1), ouverture technique non destructive sur porte blindée ou équipée d\'une cornière anti-pinces, contrôle de fermeture.',
-            baseHt: 130
-          },
-          {
-            id: 'serr_cle_cassee',
-            title: 'Forfait Extraction de clé cassée dans le cylindre',
-            desc: 'Déplacement inclus (Zone 1), extraction du fragment de clé à l\'extracteur de précision sans endommager les goupilles, nettoyage et graissage graphite.',
-            baseHt: 110
-          },
-          {
-            id: 'serr_fermee_cle',
-            title: 'Forfait Ouverture de porte simple fermée à clé (hors cylindre)',
-            desc: 'Déplacement inclus (Zone 1), ouverture technique par crochetage ou perçage maîtrisé du cylindre défectueux (hors fourniture du nouveau barillet).',
-            baseHt: 125
-          },
-          {
-            id: 'serr_revision_mp',
-            title: 'Forfait Révision & réglage complet serrure multipoints',
-            desc: 'Déplacement inclus (Zone 1), démontage de la tringlerie, nettoyage, lubrification graphite haute performance et réglage de précision des gâches.',
-            baseHt: 110
-          },
-          {
-            id: 'serr_pose_fournie',
-            title: 'Forfait Pose cylindre ou serrure fourni(e) par le client',
-            desc: 'Déplacement inclus (Zone 1), dépose de l\'ancien organe, pose et ajustement du matériel fourni par le client, alignement gâche et essais complets.',
-            baseHt: 95
-          }
-        ]
-      },
-      {
         key: 'sanitaire',
         icon: '🚰',
-        name: 'Sanitaire & Chauffage',
-        subtitle: 'Débouchage, petite fuite, joints silicone, purge radiateurs...',
+        name: 'Sanitaire',
+        subtitle: 'Débouchage, petite fuite, joints silicone, chasse WC, purge chauffage...',
         lot: 'PLOMBERIE',
         items: [
           {
             id: 'san_debouch_evier',
             title: 'Forfait Débouchage évier, lavabo ou douche',
             desc: 'Déplacement inclus (Zone 1), démontage et nettoyage complet du siphon/bonde, dégorgement mécanique de la canalisation d\'évacuation et test d\'écoulement.',
-            baseHt: 95
+            baseHt: 105
           },
           {
             id: 'san_debouch_wc',
             title: 'Forfait Débouchage WC (hors sanibroyeur)',
             desc: 'Déplacement inclus (Zone 1), dégorgement mécanique haute efficacité à la pompe professionnelle ou au furet, désinfection et contrôle de chasse.',
-            baseHt: 110
+            baseHt: 120
           },
           {
             id: 'san_petite_fuite',
             title: 'Forfait Recherche et colmatage de petite fuite apparente',
             desc: 'Déplacement inclus (Zone 1), mise hors eau, resserrage des raccords, remplacement des joints fibre/caoutchouc ou étanchéité PTFE et contrôle sous pression.',
-            baseHt: 95
+            baseHt: 105
           },
           {
             id: 'san_silicone',
             title: 'Forfait Réfection complète des joints silicone sanitaires',
             desc: 'Déplacement inclus (Zone 1), dépose intégrale de l\'ancien joint moisi, dégraissage acétone, application d\'un cordon silicone sanitaire anti-moisissure et lissage soigné.',
-            baseHt: 110
+            baseHt: 115
           },
           {
             id: 'san_reglage_wc',
             title: 'Forfait Détartrage et réglage mécanisme de chasse d\'eau WC',
             desc: 'Déplacement inclus (Zone 1), démontage du flotteur et de la cloche, détartrage complet, nettoyage du joint de fond de cuve, réglage du niveau d\'eau et essais.',
-            baseHt: 95
+            baseHt: 105
           },
           {
             id: 'san_purge_chauffage',
             title: 'Forfait Purge complète du réseau de chauffage & remise en pression',
             desc: 'Déplacement inclus (Zone 1), purge d\'air de l\'ensemble des radiateurs, appoint d\'eau chaudière à 1,5 bar et contrôle d\'équilibrage.',
-            baseHt: 100,
+            baseHt: 110,
             lotOverride: 'CHAUFFAGE'
           },
           {
             id: 'san_pose_fournie',
             title: 'Forfait Pose mitigeur ou mécanisme WC fourni par le client',
             desc: 'Déplacement inclus (Zone 1), dépose de l\'ancien équipement, pose et raccordement du matériel fourni par le client avec joints neufs et essais d\'étanchéité.',
-            baseHt: 110
+            baseHt: 115
           }
         ]
       },
       {
-        key: 'menuiserie_volets',
-        icon: '🪟',
-        name: 'Baies, Garage & Volets',
-        subtitle: 'Réglage baie vitrée, porte de garage, porte entrée, volets...',
-        lot: 'MENUISERIE',
+        key: 'serrurerie',
+        icon: '🔐',
+        name: 'Serrurerie',
+        subtitle: 'Ouverture porte claquée, clé cassée, révision multipoints, pose cylindre...',
+        lot: 'SERRURERIE',
+        items: [
+          {
+            id: 'serr_claquee',
+            title: 'Forfait Ouverture de porte simple claquée (sans dégât)',
+            desc: 'Déplacement inclus (Zone 1), ouverture fine non destructive à la radio / feuille mica, contrôle du pêne demi-tour et lubrification graphite.',
+            baseHt: 115
+          },
+          {
+            id: 'serr_blindee_claquee',
+            title: 'Forfait Ouverture de porte blindée / multipoints claquée (sans dégât)',
+            desc: 'Déplacement inclus (Zone 1), ouverture technique non destructive sur porte blindée ou équipée d\'une cornière anti-pinces, contrôle de fermeture.',
+            baseHt: 145
+          },
+          {
+            id: 'serr_cle_cassee',
+            title: 'Forfait Extraction de clé cassée dans le cylindre',
+            desc: 'Déplacement inclus (Zone 1), extraction du fragment de clé à l\'extracteur de précision sans endommager les goupilles, nettoyage et graissage graphite.',
+            baseHt: 120
+          },
+          {
+            id: 'serr_fermee_cle',
+            title: 'Forfait Ouverture de porte simple fermée à clé (hors cylindre)',
+            desc: 'Déplacement inclus (Zone 1), ouverture technique par crochetage ou perçage maîtrisé du cylindre défectueux (hors fourniture du nouveau barillet).',
+            baseHt: 140
+          },
+          {
+            id: 'serr_revision_mp',
+            title: 'Forfait Révision & réglage complet serrure multipoints',
+            desc: 'Déplacement inclus (Zone 1), démontage de la tringlerie, nettoyage, lubrification graphite haute performance et réglage de précision des gâches.',
+            baseHt: 115
+          },
+          {
+            id: 'serr_pose_fournie',
+            title: 'Forfait Pose cylindre ou serrure fourni(e) par le client',
+            desc: 'Déplacement inclus (Zone 1), dépose de l\'ancien organe, pose et ajustement du matériel fourni par le client, alignement gâche et essais complets.',
+            baseHt: 105
+          }
+        ]
+      },
+      {
+        key: 'autres',
+        icon: '🛠️',
+        name: 'Autres',
+        subtitle: 'Baies vitrées, porte de garage, volets roulants, VMC, élec, coup de main...',
+        lot: 'MULTISERVICES',
         items: [
           {
             id: 'men_baie_vitree',
             title: 'Forfait Réglage et entretien d\'une baie vitrée coulissante',
             desc: 'Déplacement inclus (Zone 1), nettoyage approfondi du rail bas, réglage de hauteur et d\'aplomb des chariots/galets, alignement des gâches et lubrification silicone.',
-            baseHt: 110
+            baseHt: 115,
+            lotOverride: 'MENUISERIE'
           },
           {
             id: 'men_porte_garage',
             title: 'Forfait Réglage & entretien porte de garage (sectionnelle / basculante)',
             desc: 'Déplacement inclus (Zone 1), contrôle de tension des câbles/ressorts, réglage des fins de course moteur, alignement des rails et graissage des galets et charnières.',
-            baseHt: 125
+            baseHt: 135,
+            lotOverride: 'MENUISERIE'
           },
           {
             id: 'men_porte_entree',
             title: 'Forfait Réglage porte d\'entrée ou porte-fenêtre + graissage',
             desc: 'Déplacement inclus (Zone 1), dégondage, pose de rondelles de réglage sur paumelles, ajustement de la compression des gâches et lubrification complète.',
-            baseHt: 100
+            baseHt: 110,
+            lotOverride: 'MENUISERIE'
           },
           {
             id: 'men_rabotage',
             title: 'Forfait Rabotage de porte intérieure qui frotte (1 à 2 portes)',
             desc: 'Déplacement inclus (Zone 1), dégondage de l\'ouvrant, rabotage de précision en partie basse, ponçage du chant, graissage des paumelles et remise en place.',
-            baseHt: 110
+            baseHt: 115,
+            lotOverride: 'MENUISERIE'
           },
           {
             id: 'men_volet_fdc',
             title: 'Forfait Réglage fins de course & entretien d\'un volet roulant',
             desc: 'Déplacement inclus (Zone 1), reprogrammation des butées haute et basse, nettoyage et lubrification silicone des coulisses et cycles complets de test.',
-            baseHt: 100,
+            baseHt: 110,
             lotOverride: 'VOLETS'
           },
           {
             id: 'men_volet_deblocage',
             title: 'Forfait Déblocage de volet roulant coincé dans le caisson',
             desc: 'Déplacement inclus (Zone 1), ouverture du coffre, remise en ligne du tablier dans les coulisses et sur l\'axe d\'enroulement (sans pièce cassée à remplacer).',
-            baseHt: 125,
+            baseHt: 135,
             lotOverride: 'VOLETS'
-          }
-        ]
-      },
-      {
-        key: 'autres',
-        icon: '⚡',
-        name: 'Élec, VMC & Coup de main',
-        subtitle: 'Entretien VMC, panne élec simple, forfait 1h30 petits travaux...',
-        lot: 'MULTISERVICES',
-        items: [
+          },
           {
             id: 'aut_vmc',
             title: 'Forfait Nettoyage et entretien complet VMC',
             desc: 'Déplacement inclus (Zone 1), démontage et nettoyage des bouches d\'extraction, dépoussiérage du caisson (si accessible) et contrôle de l\'aspiration.',
-            baseHt: 110,
+            baseHt: 115,
             lotOverride: 'ÉLECTRICITÉ'
           },
           {
             id: 'aut_elec_diag',
             title: 'Forfait Diagnostic panne électrique simple & remise en service',
             desc: 'Déplacement inclus (Zone 1), recherche de défaut d\'isolement / disjonction, resserrage des borniers au tableau et remise en service sécurisée.',
-            baseHt: 100,
+            baseHt: 110,
             lotOverride: 'ÉLECTRICITÉ'
           },
           {
             id: 'aut_coup_de_main',
             title: 'Forfait « Coup de main 1h30 » — Petits travaux & fixations',
             desc: 'Déplacement inclus (Zone 1) + 1h30 de main-d\'œuvre multi-services (pose tringles, étagères, miroirs, réglage meubles, remplacement poignées/ampoules).',
-            baseHt: 125,
+            baseHt: 130,
             lotOverride: 'MONTAGE & FINITIONS'
           }
         ]
       }
     ];
 
-    function openExpressTreeFromStep1() {
-      const name = document.getElementById('clientName').value.trim();
-      if (!name) {
-        showToast("Saisis au moins le nom du client avant d'ouvrir le Devis Express.", "warning");
-        document.getElementById('clientName').focus();
-        return;
-      }
-      saveClientIfNeeded();
+    function openExpressTreeDirect() {
       autoSelectTravelZoneFromAddress(document.getElementById('clientCity').value, false);
-      openExpressTreeModal();
-    }
-
-    function openExpressTreeModal() {
       state.expressBranchKey = null;
       document.getElementById('expressBoostSlider').value = String(state.expressBoostPct);
       updateExpressBoostLabel();
@@ -1939,20 +1925,22 @@
       const zoneNote = zone === 'zone2' ? ' (inclut +10 € Zone 2 Mulhouse)' : (zone === 'zone3' ? ' (inclut +30 € Zone 3)' : '');
 
       if (!state.expressBranchKey) {
-        titleEl.textContent = "⚡ Choisis la famille d'intervention";
+        titleEl.textContent = "⚡ Choisis la branche d'intervention";
         body.innerHTML = `
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             ${EXPRESS_TREE.map(branch => `
               <button type="button" onclick="selectExpressBranch('${branch.key}')"
-                class="text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-brand-600 hover:bg-brand-50/60 transition flex items-start gap-3.5 shadow-sm">
-                <div class="w-12 h-12 rounded-2xl bg-brand-800 text-2xl flex items-center justify-center shrink-0">
-                  ${branch.icon}
+                class="text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-brand-600 hover:bg-brand-50/60 transition flex flex-col justify-between gap-3 shadow-sm">
+                <div class="flex items-center gap-3 sm:flex-col sm:items-start">
+                  <div class="w-12 h-12 rounded-2xl bg-brand-800 text-2xl flex items-center justify-center shrink-0">
+                    ${branch.icon}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-extrabold text-base text-brand-900">${escapeHtml(branch.name)}</div>
+                    <div class="text-xs text-slate-600 mt-0.5 leading-snug">${escapeHtml(branch.subtitle)}</div>
+                  </div>
                 </div>
-                <div class="min-w-0">
-                  <div class="font-extrabold text-base text-brand-900">${escapeHtml(branch.name)}</div>
-                  <div class="text-xs text-slate-600 mt-0.5 leading-snug">${escapeHtml(branch.subtitle)}</div>
-                  <div class="text-[11px] font-bold text-brand-700 mt-1.5">${branch.items.length} forfaits prêts →</div>
-                </div>
+                <div class="text-[11px] font-bold text-brand-700">${branch.items.length} tâches pré-remplies →</div>
               </button>
             `).join('')}
           </div>`;
@@ -1968,7 +1956,7 @@
           <div class="flex items-center justify-between">
             <button type="button" onclick="state.expressBranchKey=null; renderExpressTree();"
               class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-full transition">
-              ← Toutes les familles
+              ← Retour aux 3 branches
             </button>
             <span class="text-[11px] text-slate-500">Déplacement inclus${zoneNote} • TVA ${formatQty(tva)}%</span>
           </div>
@@ -2017,7 +2005,8 @@
         makeLine(lotName, "Forfait intervention", 'service', item.title, descWithZone, 1, 'f', finalHt, defaultTva)
       ];
 
-      const clientName = document.getElementById('clientName').value.trim() || 'Client';
+      const rawClientName = document.getElementById('clientName').value.trim();
+      const clientName = rawClientName || 'Client (à compléter)';
       const clientType = document.getElementById('clientType').value;
       const clientSiren = document.getElementById('clientSiren').value.trim();
       const clientStreet = document.getElementById('clientStreet').value.trim();
@@ -2071,11 +2060,15 @@
       };
 
       closeModal('expressTreeModal');
-      saveClientIfNeeded();
+      if (rawClientName) saveClientIfNeeded();
       saveCurrentDocToHistory();
       renderDocEditor();
       goToStep(3);
-      showToast(`Devis Express prêt : ${formatEuro(finalHt)} HT !`, "success");
+      if (!rawClientName) {
+        showToast(`Devis Express prêt (${formatEuro(finalHt)} HT) : pense à compléter le nom/adresse du client directement en haut !`, "info");
+      } else {
+        showToast(`Devis Express prêt : ${formatEuro(finalHt)} HT !`, "success");
+      }
     }
 
     // =========================================================================
@@ -2119,62 +2112,67 @@
     }
 
     // =========================================================================
-    // 5. BASE DE PRIX INVISIBLE EN ARRIÈRE-PLAN (MOYENNES RÉELLES MARCHÉ)
+    // 5. BASE DE PRIX INVISIBLE EN ARRIÈRE-PLAN (TARIFS ARTISANS RÉALISTES)
     // =========================================================================
     const BACKGROUND_PRICE_DB = {
-      raccord_cuivre_14: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Raccord laiton 1/2\" – Ø14 cuivre", desc: "Fourniture raccord laiton 1/2\" (15/21) pour tube cuivre Ø14 + joint/étanchéité.", qty: 1, unit: "u", cost: 4.50, confirmed: true },
-      raccord_cuivre_16: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Raccord laiton 1/2\" ou 3/4\" – Ø16 cuivre", desc: "Fourniture raccord laiton cuivre Ø16 + joint fibre.", qty: 1, unit: "u", cost: 5.20, confirmed: true },
-      mc_ecrou_tournant_th: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Raccord multicouche à sertir profil TH écrou tournant", desc: "Raccord laiton profil TH avec joint.", qty: 1, unit: "u", cost: 3.40, confirmed: true },
-      mc_sortie_cloison_mono_20: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Sortie de cloison mono Ø20 multicouche à sertir", desc: "Sortie de cloison mono Ø20.", qty: 1, unit: "u", cost: 14.44, confirmed: true },
-      vanne_arret: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Vanne d'arrêt laiton chromé 1/4 de tour NF (1/2\" ou 3/8\")", desc: "Fourniture vanne d'isolement à sphère 1/4 de tour + joints et PTFE.", qty: 1, unit: "u", cost: 12.00, confirmed: true },
-      flexible_inox: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Flexible d'alimentation tressé inox NF (paire EC/EF)", desc: "Paire de flexibles inox ACS 30 à 50 cm avec joints intégrés.", qty: 1, unit: "f", cost: 14.00, confirmed: true },
-      siphon_pvc: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Siphon réglable PVC Ø32/40 + bonde de vidage", desc: "Siphon NF démontable avec joint conique et bonde chromée.", qty: 1, unit: "u", cost: 19.00, confirmed: true },
-      nourrice_laiton: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Nourrice sanitaire laiton 3/4\" (4 départs avec mini-vannes)", desc: "Collecteur laiton matricé avec vannes d'arrêt intégrées, bouchon et supports muraux.", qty: 1, unit: "u", cost: 55.00, confirmed: true },
-      reducteur_pression: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Réducteur de pression 3/4\" pré-réglé 3 bar + manomètre", desc: "Réducteur de pression laiton NF avec prise manomètre et joints.", qty: 1, unit: "u", cost: 48.00, confirmed: true },
-      mecanisme_wc: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mécanisme complet chasse d'eau WC double touche + flotteur silencieux", desc: "Mécanisme NF (type Geberit / Siamp) avec joint mousse cuvette.", qty: 1, unit: "f", cost: 42.00, confirmed: true },
-      kit_conso_plomb: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Kit consommables sanitaires (silicone, téflon, filasse, joints)", desc: "Cartouche silicone sanitaire anti-moisissure, pâte/filasse, PTFE, joints fibre/caoutchouc.", qty: 1, unit: "f", cost: 18.00, confirmed: true },
+      // Plomberie & Sanitaire
+      raccord_cuivre_14: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Raccord laiton 1/2\" – Ø14 cuivre", desc: "Fourniture raccord laiton 1/2\" (15/21) pour tube cuivre Ø14 + joint/étanchéité.", qty: 1, unit: "u", cost: 8.50, confirmed: true },
+      raccord_cuivre_16: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Raccord laiton 1/2\" ou 3/4\" – Ø16 cuivre", desc: "Fourniture raccord laiton cuivre Ø16 + joint fibre.", qty: 1, unit: "u", cost: 9.50, confirmed: true },
+      mc_ecrou_tournant_th: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Raccord multicouche à sertir profil TH écrou tournant", desc: "Raccord laiton profil TH avec joint.", qty: 1, unit: "u", cost: 7.50, confirmed: true },
+      mc_sortie_cloison_mono_20: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Sortie de cloison mono Ø20 multicouche à sertir", desc: "Sortie de cloison mono Ø20.", qty: 1, unit: "u", cost: 19.50, confirmed: true },
+      vanne_arret: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Vanne d'arrêt laiton chromé 1/4 de tour NF (1/2\" ou 3/8\")", desc: "Fourniture vanne d'isolement à sphère 1/4 de tour + joints et PTFE.", qty: 1, unit: "u", cost: 18.00, confirmed: true },
+      flexible_inox: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Flexible d'alimentation tressé inox NF (paire EC/EF)", desc: "Paire de flexibles inox ACS 30 à 50 cm avec joints intégrés.", qty: 1, unit: "f", cost: 18.50, confirmed: true },
+      siphon_pvc: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Siphon réglable PVC Ø32/40 + bonde de vidage", desc: "Siphon NF démontable avec joint conique et bonde chromée.", qty: 1, unit: "u", cost: 24.00, confirmed: true },
+      nourrice_laiton: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Nourrice sanitaire laiton 3/4\" (4 départs avec mini-vannes)", desc: "Collecteur laiton matricé avec vannes d'arrêt intégrées, bouchon et supports muraux.", qty: 1, unit: "u", cost: 68.00, confirmed: true },
+      reducteur_pression: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Réducteur de pression 3/4\" pré-réglé 3 bar + manomètre", desc: "Réducteur de pression laiton NF avec prise manomètre et joints.", qty: 1, unit: "u", cost: 58.00, confirmed: true },
+      mecanisme_wc: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mécanisme complet chasse d'eau WC double touche + flotteur silencieux", desc: "Mécanisme NF (type Geberit / Siamp) avec joint mousse cuvette.", qty: 1, unit: "f", cost: 52.00, confirmed: true },
+      kit_conso_plomb: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Kit consommables sanitaires (silicone, téflon, filasse, joints)", desc: "Cartouche silicone sanitaire anti-moisissure, pâte/filasse, PTFE, joints fibre/caoutchouc.", qty: 1, unit: "f", cost: 22.00, confirmed: true },
 
-      cedeo_rob_4117358: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mitigeur lavabo Taille M Grohe Eurosmart Chromé", desc: "Mitigeur monocommande lavabo avec flexibles de raccordement.", qty: 1, unit: "u", cost: 127.64, confirmed: true },
-      cedeo_rob_3519711: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mitigeur thermostatique bain-douche Grohe Grohtherm 800", desc: "Mitigeur thermostatique mural chromé avec raccords excentrés.", qty: 1, unit: "u", cost: 257.98, confirmed: true },
-      cedeo_rob_3384233: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mitigeur évier bec haut chromé (gamme pro)", desc: "Mitigeur cuisine bec haut orientable avec cartouche céramique et flexibles.", qty: 1, unit: "u", cost: 77.19, confirmed: true },
-      cedeo_rob_4954287: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mitigeur évier bec L avec douchette extractible chromé", desc: "Mitigeur cuisine à douchette extractible 2 jets + flexible et contrepoids.", qty: 1, unit: "u", cost: 160.23, confirmed: true },
-      cedeo_rob_1761191: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mitigeur évier Grohe Minta mousseur extractible Chromé", desc: "Mitigeur cuisine Grohe Minta bec haut extractible.", qty: 1, unit: "u", cost: 282.52, confirmed: true },
-      cedeo_rob_7818504: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mitigeur monocommande évier Grohe BauLoop chromé", desc: "Mitigeur cuisine Grohe BauLoop bec haut orientable.", qty: 1, unit: "u", cost: 113.48, confirmed: true },
-      cedeo_geb_4862455: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Pack WC suspendu Geberit Duofix 112 cm + plaque Sigma20 + cuvette", desc: "Châssis autoportant Duofix, plaque double touche Sigma20 et cuvette suspendue.", qty: 1, unit: "u", cost: 624.10, confirmed: true },
+      cedeo_rob_4117358: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mitigeur lavabo Taille M Grohe Eurosmart Chromé", desc: "Mitigeur monocommande lavabo avec flexibles de raccordement.", qty: 1, unit: "u", cost: 135.00, confirmed: true },
+      cedeo_rob_3519711: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mitigeur thermostatique bain-douche Grohe Grohtherm 800", desc: "Mitigeur thermostatique mural chromé avec raccords excentrés.", qty: 1, unit: "u", cost: 265.00, confirmed: true },
+      cedeo_rob_3384233: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mitigeur évier bec haut chromé (gamme pro)", desc: "Mitigeur cuisine bec haut orientable avec cartouche céramique et flexibles.", qty: 1, unit: "u", cost: 92.00, confirmed: true },
+      cedeo_rob_4954287: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mitigeur évier bec L avec douchette extractible chromé", desc: "Mitigeur cuisine à douchette extractible 2 jets + flexible et contrepoids.", qty: 1, unit: "u", cost: 170.00, confirmed: true },
+      cedeo_rob_1761191: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mitigeur évier Grohe Minta mousseur extractible Chromé", desc: "Mitigeur cuisine Grohe Minta bec haut extractible.", qty: 1, unit: "u", cost: 285.00, confirmed: true },
+      cedeo_rob_7818504: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mitigeur monocommande évier Grohe BauLoop chromé", desc: "Mitigeur cuisine Grohe BauLoop bec haut orientable.", qty: 1, unit: "u", cost: 120.00, confirmed: true },
+      cedeo_geb_4862455: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Pack WC suspendu Geberit Duofix 112 cm + plaque Sigma20 + cuvette", desc: "Châssis autoportant Duofix, plaque double touche Sigma20 et cuvette suspendue.", qty: 1, unit: "u", cost: 635.00, confirmed: true },
 
-      cedeo_ecs_4000320: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Chauffe-eau électrique Atlantic Chaufféo Plus stéatite 200L", desc: "Ballon vertical mural stéatite 200L avec raccords diélectriques.", qty: 1, unit: "u", cost: 395.80, confirmed: true },
-      cedeo_ecs_4000490: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Chauffe-eau électrique plat Thermor Malicio 3 multiposition 80L", desc: "Chauffe-eau gain de place multiposition 80L.", qty: 1, unit: "u", cost: 564.00, confirmed: true },
-      cedeo_ecs_4733377: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Chauffe-eau électrique vertical mural 100L", desc: "Ballon vertical mural 100L avec raccords diélectriques.", qty: 1, unit: "u", cost: 242.96, confirmed: true },
-      cedeo_ecs_4733381: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Chauffe-eau électrique vertical mural stéatite 150L", desc: "Ballon vertical mural stéatite 150L.", qty: 1, unit: "u", cost: 300.45, confirmed: true },
-      cedeo_ecs_6151236: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Chauffe-eau électrique 15L sous évier monophasé", desc: "Chauffe-eau petite capacité 15L sous évier.", qty: 1, unit: "u", cost: 262.75, confirmed: true },
-      cedeo_ecs_6505302: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Chauffe-eau électrique 300L stable sur socle", desc: "Ballon 300L sur socle.", qty: 1, unit: "u", cost: 519.49, confirmed: true },
-      cedeo_ecs_1388993: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Groupe de sécurité chauffe-eau 20x27 NF (Watts) + siphon", desc: "Groupe de sécurité 3/4\" laiton NF avec siphon entonnoir.", qty: 1, unit: "u", cost: 16.03, confirmed: true },
+      cedeo_ecs_4000320: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Chauffe-eau électrique Atlantic Chaufféo Plus stéatite 200L", desc: "Ballon vertical mural stéatite 200L avec raccords diélectriques.", qty: 1, unit: "u", cost: 410.00, confirmed: true },
+      cedeo_ecs_4000490: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Chauffe-eau électrique plat Thermor Malicio 3 multiposition 80L", desc: "Chauffe-eau gain de place multiposition 80L.", qty: 1, unit: "u", cost: 575.00, confirmed: true },
+      cedeo_ecs_4733377: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Chauffe-eau électrique vertical mural 100L", desc: "Ballon vertical mural 100L avec raccords diélectriques.", qty: 1, unit: "u", cost: 260.00, confirmed: true },
+      cedeo_ecs_4733381: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Chauffe-eau électrique vertical mural stéatite 150L", desc: "Ballon vertical mural stéatite 150L.", qty: 1, unit: "u", cost: 315.00, confirmed: true },
+      cedeo_ecs_6151236: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Chauffe-eau électrique 15L sous évier monophasé", desc: "Chauffe-eau petite capacité 15L sous évier.", qty: 1, unit: "u", cost: 275.00, confirmed: true },
+      cedeo_ecs_6505302: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Chauffe-eau électrique 300L stable sur socle", desc: "Ballon 300L sur socle.", qty: 1, unit: "u", cost: 535.00, confirmed: true },
+      cedeo_ecs_1388993: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Groupe de sécurité chauffe-eau 20x27 NF (Watts) + siphon", desc: "Groupe de sécurité 3/4\" laiton NF avec siphon entonnoir et raccord diélectrique.", qty: 1, unit: "u", cost: 28.00, confirmed: true },
       purge_chauffage: { lot: "CHAUFFAGE", sub: "Main-d'œuvre", kind: "service", title: "Purge complète des radiateurs, contrôle pression et remise en service", desc: "Purge d'air de chaque émetteur, appoint d'eau à 1,5 bar et contrôle d'étanchéité.", qty: 1, unit: "h", pu: 60.00 },
 
-      moteur_filaire: { lot: "VOLETS", sub: "Fourniture et pose", kind: "material", title: "Moteur tubulaire volet roulant filaire (10 à 20 Nm) + bagues", desc: "Moteur filaire NF (type Somfy / Simu) avec roues d'adaptation axe octogonal.", qty: 1, unit: "u", cost: 135.00, confirmed: true },
-      moteur_somfy_radio: { lot: "VOLETS", sub: "Fourniture et pose", kind: "material", title: "Moteur volet roulant radio Somfy RTS / io + commande murale", desc: "Motorisation radio avec support, bagues d'adaptation et émetteur mural.", qty: 1, unit: "u", cost: 215.00, confirmed: true },
-      condensateur_volet: { lot: "VOLETS", sub: "Fourniture et pose", kind: "material", title: "Condensateur permanent moteur volet roulant (3,5 à 6 µF)", desc: "Condensateur permanent de remplacement pour moteur tubulaire.", qty: 1, unit: "u", cost: 15.00, confirmed: true },
-      verrous_volet: { lot: "VOLETS", sub: "Fourniture et pose", kind: "material", title: "Jeu de verrous automatiques / attaches rigides de tablier", desc: "Jeu de 3 verrous de sécurité anti-relevage pour axe octogonal.", qty: 1, unit: "f", cost: 28.00, confirmed: true },
-      kit_treuil_volet: { lot: "VOLETS", sub: "Fourniture et pose", kind: "material", title: "Kit treuil, cardan, sortie de caisson et manivelle", desc: "Ensemble mécanique complet pour volet roulant manuel.", qty: 1, unit: "f", cost: 65.00, confirmed: true },
+      // Volets roulants
+      moteur_filaire: { lot: "VOLETS", sub: "Fourniture et pose", kind: "material", title: "Moteur tubulaire volet roulant filaire (10 à 20 Nm) + bagues", desc: "Moteur filaire NF (type Somfy / Simu) avec roues d'adaptation axe octogonal.", qty: 1, unit: "u", cost: 145.00, confirmed: true },
+      moteur_somfy_radio: { lot: "VOLETS", sub: "Fourniture et pose", kind: "material", title: "Moteur volet roulant radio Somfy RTS / io + commande murale", desc: "Motorisation radio avec support, bagues d'adaptation et émetteur mural.", qty: 1, unit: "u", cost: 225.00, confirmed: true },
+      condensateur_volet: { lot: "VOLETS", sub: "Fourniture et pose", kind: "material", title: "Condensateur permanent moteur volet roulant (3,5 à 6 µF)", desc: "Condensateur permanent de remplacement pour moteur tubulaire.", qty: 1, unit: "u", cost: 22.00, confirmed: true },
+      verrous_volet: { lot: "VOLETS", sub: "Fourniture et pose", kind: "material", title: "Jeu de verrous automatiques / attaches rigides de tablier", desc: "Jeu de 3 verrous de sécurité anti-relevage pour axe octogonal.", qty: 1, unit: "f", cost: 35.00, confirmed: true },
+      kit_treuil_volet: { lot: "VOLETS", sub: "Fourniture et pose", kind: "material", title: "Kit treuil, cardan, sortie de caisson et manivelle", desc: "Ensemble mécanique complet pour volet roulant manuel.", qty: 1, unit: "f", cost: 75.00, confirmed: true },
 
-      brico_cyl_abus_d66: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Cylindre européen débrayable Abus D66 (6 goupilles + clés)", desc: "Cylindre de sûreté débrayable (fonction urgence) adapté serrure connectée.", qty: 1, unit: "u", cost: 23.67, confirmed: true },
-      brico_cyl_abus_d6ps_b: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Cylindre à bouton intérieur Abus D6PS Anti-Casse", desc: "Cylindre européen à bouton intérieur anti-casse.", qty: 1, unit: "u", cost: 29.67, confirmed: true },
-      brico_cyl_vachette_a2p: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Cylindre haute sûreté Vachette HDI+ certifié A2P* (4 clés)", desc: "Cylindre certifié A2P* avec carte de propriété.", qty: 1, unit: "u", cost: 68.75, confirmed: true },
-      brico_cyl_vachette_radialis: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Cylindre très haute sûreté Vachette Radialis A2P**", desc: "Cylindre certifié A2P** haute protection.", qty: 1, unit: "u", cost: 207.17, confirmed: true },
-      brico_serr_ferco_3p: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Crémone serrure 3 points ajustable Ferco", desc: "Serrure 3 points à cylindre ajustable en hauteur.", qty: 1, unit: "u", cost: 45.75, confirmed: true },
-      brico_serr_ferco_5p_auto: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Serrure 5 points automatique Ferco Fercomatic", desc: "Serrure 5 points à verrouillage automatique.", qty: 1, unit: "u", cost: 83.25, confirmed: true },
-      poignee_kline: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Poignée fenêtre / porte-fenêtre aluminium K-Line d'origine", desc: "Poignée béquille aluminium laqué K-Line (carré 7 mm) avec visserie.", qty: 1, unit: "u", cost: 32.00, confirmed: true },
-      poignee_kline_cle: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Poignée fenêtre / porte-fenêtre K-Line verrouillable à clé", desc: "Poignée aluminium verrouillable à clé pour sécurité enfants / effraction.", qty: 1, unit: "u", cost: 48.00, confirmed: true },
-      switchbot_pack: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Pack serrure connectée SwitchBot Pro/Ultra + module reconnaissance faciale", desc: "Serrure motorisée connectée + clavier/module facial extérieur + piles.", qty: 1, unit: "u", cost: 230.00, confirmed: true },
+      // Serrurerie & Menuiserie (tarifs réalistes artisan serrurier)
+      brico_cyl_abus_d66: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Cylindre européen débrayable Abus D66 (6 goupilles + 5 clés)", desc: "Cylindre de sûreté débrayable (fonction urgence) haute qualité.", qty: 1, unit: "u", cost: 55.00, confirmed: true },
+      brico_cyl_abus_d6ps_b: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Cylindre à bouton intérieur Abus D6PS Anti-Casse", desc: "Cylindre européen à bouton intérieur anti-casse haute sûreté.", qty: 1, unit: "u", cost: 65.00, confirmed: true },
+      brico_cyl_vachette_a2p: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Cylindre haute sûreté Vachette HDI+ certifié A2P* (4 clés)", desc: "Cylindre certifié A2P* avec carte de propriété.", qty: 1, unit: "u", cost: 115.00, confirmed: true },
+      brico_cyl_vachette_radialis: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Cylindre très haute sûreté Vachette Radialis A2P**", desc: "Cylindre certifié A2P** haute protection.", qty: 1, unit: "u", cost: 245.00, confirmed: true },
+      brico_serr_ferco_3p: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Crémone serrure 3 points ajustable Ferco", desc: "Serrure 3 points à cylindre ajustable en hauteur.", qty: 1, unit: "u", cost: 85.00, confirmed: true },
+      brico_serr_ferco_5p_auto: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Serrure 5 points automatique Ferco Fercomatic", desc: "Serrure 5 points à verrouillage automatique.", qty: 1, unit: "u", cost: 135.00, confirmed: true },
+      poignee_kline: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Poignée fenêtre / porte-fenêtre aluminium K-Line d'origine", desc: "Poignée béquille aluminium laqué K-Line (carré 7 mm) avec visserie.", qty: 1, unit: "u", cost: 48.00, confirmed: true },
+      poignee_kline_cle: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Poignée fenêtre / porte-fenêtre K-Line verrouillable à clé", desc: "Poignée aluminium verrouillable à clé pour sécurité enfants / effraction.", qty: 1, unit: "u", cost: 68.00, confirmed: true },
+      switchbot_pack: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Pack serrure connectée SwitchBot Pro/Ultra + module reconnaissance faciale", desc: "Serrure motorisée connectée + clavier/module facial extérieur + piles.", qty: 1, unit: "u", cost: 245.00, confirmed: true },
       reglage_gonds: { lot: "MENUISERIE", sub: "Main-d'œuvre", kind: "service", title: "Réglage de porte, gonds/paumelles et graissage complet", desc: "Dégondage, pose de rondelles de réglage, ajustement gâche et lubrification graphite/silicone.", qty: 1, unit: "h", pu: 60.00 },
       rabotage_porte: { lot: "MENUISERIE", sub: "Main-d'œuvre", kind: "service", title: "Dégondage et rabotage bas de porte intérieure", desc: "Ajustement précis en partie basse de l'ouvrant, ponçage chant et remise en place.", qty: 1, unit: "h", pu: 60.00 },
 
-      lm_strat_artens_dunmore: { lot: "SOLS", sub: "Fourniture et pose", kind: "material", title: "Parquet stratifié passage intensif Ep. 8 mm (chutes +10% incluses)", desc: "Lames stratifiées classe 32/AC4 (moyenne fournisseur + coupe).", qty: 1, unit: "m²", cost: 13.33, confirmed: true },
-      lm_strat_qs_odeon: { lot: "SOLS", sub: "Fourniture et pose", kind: "material", title: "Parquet stratifié Quick-Step Sens Ep. 8 mm résistant eau 72H", desc: "Lames Quick-Step hydrofuges (chutes +10% incluses).", qty: 1, unit: "m²", cost: 24.99, confirmed: true },
-      lm_sc_axton_silence_2: { lot: "SOLS", sub: "Fourniture et pose", kind: "material", title: "Sous-couche acoustique sol stratifié Silence Ep. 2 mm", desc: "Sous-couche phonique et égalisatrice 2 mm.", qty: 1, unit: "m²", cost: 1.99, confirmed: true },
-      lm_sc_axton_radiant: { lot: "SOLS", sub: "Fourniture et pose", kind: "material", title: "Sous-couche spéciale plancher chauffant Ep. 1,6 mm", desc: "Sous-couche faible résistance thermique compatible sol chauffant.", qty: 1, unit: "m²", cost: 3.33, confirmed: true },
+      // Sols & Parquet flottant
+      lm_strat_artens_dunmore: { lot: "SOLS", sub: "Fourniture et pose", kind: "material", title: "Parquet stratifié passage intensif Ep. 8 mm (chutes +10% incluses)", desc: "Lames stratifiées classe 32/AC4 (moyenne fournisseur + coupe).", qty: 1, unit: "m²", cost: 15.00, confirmed: true },
+      lm_strat_qs_odeon: { lot: "SOLS", sub: "Fourniture et pose", kind: "material", title: "Parquet stratifié Quick-Step Sens Ep. 8 mm résistant eau 72H", desc: "Lames Quick-Step hydrofuges (chutes +10% incluses).", qty: 1, unit: "m²", cost: 26.50, confirmed: true },
+      lm_sc_axton_silence_2: { lot: "SOLS", sub: "Fourniture et pose", kind: "material", title: "Sous-couche acoustique sol stratifié Silence Ep. 2 mm", desc: "Sous-couche phonique et égalisatrice 2 mm.", qty: 1, unit: "m²", cost: 2.50, confirmed: true },
+      lm_sc_axton_radiant: { lot: "SOLS", sub: "Fourniture et pose", kind: "material", title: "Sous-couche spéciale plancher chauffant Ep. 1,6 mm", desc: "Sous-couche faible résistance thermique compatible sol chauffant.", qty: 1, unit: "m²", cost: 3.80, confirmed: true },
       depose_sol: { lot: "SOLS", sub: "Main-d'œuvre", kind: "service", title: "Dépose de l'ancien revêtement de sol et préparation du support", desc: "Dépose, aspiration fine et contrôle de planéité avant pose du nouveau sol.", qty: 15, unit: "m²", pu: 10.00 },
 
+      // Chantier & Logistique
       protection_sols: { lot: "CHANTIER", sub: "Préparation & protection", kind: "service", title: "Forfait Protection des sols & Nettoyage fin de chantier", desc: "Bâchage des zones de passage, aspiration fine et remise en propreté complète.", qty: 1, unit: "f", pu: 60.00 },
       dechetterie: { lot: "CHANTIER", sub: "Déplacement & logistique", kind: "service", title: "Évacuation des déchets en déchetterie professionnelle", desc: "Tri, chargement, transport et dépôt en déchetterie pro agréée.", qty: 1, unit: "f", pu: 45.00 }
     };
@@ -2424,7 +2422,7 @@
             addEstMaterial('CHAUFFAGE',
               "Kit robinetterie radiateur thermostatique + raccords cuivre/multicouche",
               "Fourniture d'un robinet thermostatique NF, coude de réglage, purgeur d'air chromé, raccords d'adaptation et filasse/PTFE.",
-              1, 'f', 45.00);
+              1, 'f', 52.00);
           }
         } else if (isVaseCircu) {
           lines.push(makeLine('CHAUFFAGE', "Main-d'œuvre", 'service',
@@ -2435,7 +2433,7 @@
             addEstMaterial('CHAUFFAGE',
               "Pièce hydraulique chauffage (vase d'expansion / circulateur) + joints & raccords",
               "Fourniture de l'équipement hydraulique adapté à l'installation avec raccords laiton, joints haute température et étanchéité.",
-              1, 'f', 95.00);
+              1, 'f', 110.00);
           }
         } else if (isThermo) {
           lines.push(makeLine('CHAUFFAGE', "Main-d'œuvre", 'service',
@@ -2446,7 +2444,7 @@
             addEstMaterial('CHAUFFAGE',
               "Tête / robinet thermostatique NF + consommables d'étanchéité",
               "Fourniture tête/corps thermostatique NF et joints d'étanchéité.",
-              1, 'u', 32.00);
+              1, 'u', 38.00);
           }
         } else {
           lines.push(makeLine('CHAUFFAGE', "Main-d'œuvre", 'service',
@@ -2468,12 +2466,12 @@
             addEstMaterial('PLOMBERIE',
               `Évier de cuisine complet${brandLabel} + kit vidage, bonde et siphon`,
               "Fourniture d'un évier de cuisine (inox / résine composite) avec bonde panier, trop-plein, siphon PVC Ø40 avec prise machine et cartouche silicone sanitaire.",
-              1, 'u', 190.00);
+              1, 'u', 195.00);
           } else {
             addEstMaterial('PLOMBERIE',
               "Kit vidage/siphon évier Ø40, raccords et silicone sanitaire",
               "Fourniture du kit vidage/siphon PVC Ø40, joints d'étanchéité, colle PVC et silicone sanitaire (évier fourni par le client).",
-              1, 'f', 30.00);
+              1, 'f', 35.00);
           }
         }
 
@@ -2494,7 +2492,7 @@
             addEstMaterial('PLOMBERIE',
               "Petites fournitures plomberie, joints fibre/caoutchouc et raccords",
               "Fourniture des joints NF, mamelons d'adaptation laiton si nécessaire et ruban PTFE (mitigeur fourni par le client).",
-              1, 'f', 15.00);
+              1, 'f', 18.00);
           }
         }
 
@@ -2513,13 +2511,13 @@
               isMeuble
                 ? "Fourniture d'un meuble sous-vasque suspendu ou sur pieds avec plan vasque céramique et pattes de fixation renforcées."
                 : "Fourniture d'un lavabo céramique NF avec console/chevilles de fixation adaptées au support.",
-              1, 'u', isMeuble ? 290.00 : 120.00);
+              1, 'u', isMeuble ? 295.00 : 125.00);
             addBgMaterial('cedeo_rob_4117358', 1);
           } else {
             addEstMaterial('PLOMBERIE',
               "Petites fournitures plomberie, raccords, fixations et silicone sanitaire",
               "Fourniture des raccords d'adaptation, joints fibre/caoutchouc NF, ruban PTFE, chevilles de fixation et cartouche silicone sanitaire (lavabo/vasque fourni par le client).",
-              1, 'f', 30.00);
+              1, 'f', 32.00);
           }
         }
 
@@ -2541,7 +2539,7 @@
               addEstMaterial('PLOMBERIE',
                 "Pack WC complet céramique sans bride + abattant frein de chute",
                 "Fourniture pack WC complet avec mécanisme double touche NF, robinet d'arrêt chromé, pipe d'évacuation Ø100 et kit de fixation.",
-                1, 'u', 220.00);
+                1, 'u', 225.00);
             }
           } else {
             lines.push(makeLine('PLOMBERIE', "Main-d'œuvre", 'service',
@@ -2578,7 +2576,7 @@
               addEstMaterial('PLOMBERIE',
                 "Joint de bride chauffe-eau, anode magnésium et consommables d'étanchéité",
                 "Fourniture d'un joint de bride d'origine, anode magnésium de protection, joints fibre et ruban PTFE.",
-                1, 'f', 40.00);
+                1, 'f', 48.00);
             }
           } else {
             lines.push(makeLine('PLOMBERIE', "Main-d'œuvre", 'service',
@@ -2615,7 +2613,7 @@
             addEstMaterial('PLOMBERIE',
               "Kit raccordement électroménager (robinet MAL 3/4\" + siphon PVC Ø40)",
               "Fourniture robinet d'arrêt machine à laver, siphon PVC Ø40 double culotte, colliers de fixation et colle PVC.",
-              1, 'f', 28.00);
+              1, 'f', 34.00);
           }
         }
 
@@ -2630,13 +2628,13 @@
             addEstMaterial('PLOMBERIE',
               "Raccords laiton / cuivre / multicouche, vannes d'arrêt et consommables",
               "Fourniture des vannes 1/4 de tour, flexibles inox NF, raccords laiton/cuivre/PVC, joints fibre, téflon et cartouche silicone sanitaire.",
-              1, 'f', 45.00);
+              1, 'f', 52.00);
             if (info.isDoucheBaignoire) addBgMaterial('cedeo_rob_3519711', 1);
           } else {
             addEstMaterial('PLOMBERIE',
               "Petites fournitures de plomberie, raccords, joints et silicone sanitaire",
               "Fourniture des raccords d'adaptation, joints NF, colle PVC, ruban téflon et silicone sanitaire (équipements fournis par le client).",
-              1, 'f', 20.00);
+              1, 'f', 24.00);
           }
         }
       }
@@ -2665,7 +2663,7 @@
           addEstMaterial('MENUISERIE',
             "Joints d'étanchéité EPDM / quincaillerie de réglage menuiserie",
             "Fourniture de joint d'étanchéité périphérique EPDM et visserie inox.",
-            1, 'f', 25.00);
+            1, 'f', 32.00);
         }
       }
 
@@ -2694,7 +2692,7 @@
             addEstMaterial('SERRURERIE',
               "Petites fournitures de fixation, cales et consommables de pose",
               "Fourniture des vis de fixation adaptées, cales d'épaisseur et lingettes de dégraissage (serrure connectée fournie par le client).",
-              1, 'f', 15.00);
+              1, 'f', 18.00);
           }
         } else {
           const isMultipoint = /(3\s*points|trois\s*points|5\s*points|crémone|multipoint|ferco)/i.test(lower);
@@ -2752,7 +2750,7 @@
           addEstMaterial('ÉLECTRICITÉ',
             isVmc ? "Extracteur d'air silencieux / bouche VMC + gaine et colliers" : "Appareillage électrique (Legrand / Schneider) et consommables Wago",
             "Fourniture du matériel électrique certifié NF et connecteurs rapides.",
-            1, 'f', isVmc ? 55.00 : 30.00);
+            1, 'f', isVmc ? 62.00 : 35.00);
         }
       }
 
@@ -2779,7 +2777,7 @@
               ? "Produits de détartrage professionnel, joints et consommables d'entretien"
               : "Quincaillerie de fixation / consommables de finition (chevilles, mastic, enduit)",
             "Fourniture des produits et consommables professionnels adaptés à l'intervention.",
-            1, 'f', 20.00);
+            1, 'f', 24.00);
         }
       }
 
@@ -3993,7 +3991,7 @@
       const totals = computeDocTotals(doc);
       const s = state.settings;
       const fullCompany = getFullCompanyName();
-      const greeting = doc.clientName ? `Bonjour ${doc.clientName},` : 'Bonjour,';
+      const greeting = doc.clientName && !doc.clientName.includes('à compléter') ? `Bonjour ${doc.clientName},` : 'Bonjour,';
       const sig = `Bien cordialement,\nJulien — ${fullCompany}\nTél : ${s.companyPhone}\nEmail : ${s.companyEmail}`;
 
       if (doc.type === 'ACOMPTE') {
