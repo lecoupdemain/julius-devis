@@ -603,7 +603,7 @@
             </div>
             <div id="docAcompteSummaryRow" class="space-y-1 pt-2 border-t border-brand-200 text-[11px]">
               <div class="flex justify-between font-semibold text-brand-800">
-                <span>Acompte 30% (après 7 jours) :</span><span id="docAcompteAmount">0,00 € TTC</span>
+                <span id="docAcompteLabel">Acompte 30% (après 7 jours) :</span><span id="docAcompteAmount">0,00 € TTC</span>
               </div>
               <div class="flex justify-between font-bold text-slate-700">
                 <span>Solde restant (70% fin de chantier) :</span><span id="docBalanceAmount">0,00 € TTC</span>
@@ -2737,6 +2737,12 @@
       document.getElementById('docNetLabel').textContent = doc.type === 'AVOIR' ? 'NET À CRÉDITER (AVOIR) TTC :' : (doc.type === 'ACOMPTE' ? 'ACOMPTE À PAYER TTC :' : (hasDeductedAcompte ? 'SOLDE NET À PAYER TTC :' : 'NET À PAYER TTC :'));
       document.getElementById('docTotalTtc').textContent = formatEuro(totals.netToPayTtc);
       document.getElementById('docAcompteAmount').textContent = `${formatEuro(totals.acompteTtc)} TTC`;
+      const acLabel = document.getElementById('docAcompteLabel');
+      if (acLabel) {
+        acLabel.textContent = (doc.clientType === 'B2C' && doc.urgentStartChecked)
+          ? 'Acompte 30% (paiement obligatoire pour commencer) :'
+          : 'Acompte 30% (après 7 jours) :';
+      }
       const balanceTtc = round2(totals.totalTtc - totals.acompteTtc);
 const balanceEl = document.getElementById('docBalanceAmount');
 if (balanceEl) balanceEl.textContent = `${formatEuro(balanceTtc)} TTC`;
@@ -2745,10 +2751,16 @@ const estNoteEl = document.getElementById('docEstimateNote');
       if (estNoteEl) estNoteEl.classList.toggle('hidden', doc.type !== 'DEVIS');
       document.getElementById('docSignatureBlock').classList.toggle('hidden', doc.type !== 'DEVIS');
      
-      const clauseEl = document.getElementById('docAcompteClause');
+   const clauseEl = document.getElementById('docAcompteClause');
       const lateEl = document.getElementById('docLatePenaltyClause');
       if (doc.type === 'DEVIS') {
-        clauseEl.innerHTML = doc.clientType === 'B2C' ? `Acompte : Acompte de 30% (soit ${formatEuro(totals.acompteTtc)} TTC), exigible à l'issue du délai légal de 7 jours suivant la signature, solde de 70% à réception de facture.` : `Règlement : Acompte de 30% à la commande (${formatEuro(totals.acompteTtc)} TTC), solde à réception de facture.`;
+        if (doc.clientType === 'B2C') {
+          clauseEl.innerHTML = doc.urgentStartChecked
+            ? `Acompte : Paiement obligatoire pour commencer — acompte de 30 % (soit ${formatEuro(totals.acompteTtc)} TTC) exigible au démarrage immédiat, solde de 70 % à réception de facture.`
+            : `Acompte : Acompte de 30 % (soit ${formatEuro(totals.acompteTtc)} TTC), exigible à l'issue du délai légal de 7 jours suivant la signature (pour tout contrat conclu au domicile du client ou à distance, assorti d'un droit de rétractation de 14 jours), solde de 70 % à réception de facture.`;
+        } else {
+          clauseEl.innerHTML = `Règlement : Acompte de 30 % à la commande (${formatEuro(totals.acompteTtc)} TTC), solde à réception de facture.`;
+        }
         lateEl.classList.add('hidden');
       } else if (doc.type === 'ACOMPTE') {
         clauseEl.innerHTML = `Facture d'acompte (30%) relative au Devis N° ${escapeHtml(doc.sourceQuoteNumber || '—')} — Montant exigible à réception : ${formatEuro(totals.totalTtc)} TTC.`;
@@ -2797,6 +2809,7 @@ const hasReducedTva = tvaRates.some(r => r === 10 || r === 5.5);
       const mirror = document.getElementById('docUrgentStartMirror');
       if (mirror) mirror.textContent = checked ? '☑' : '☐';
       saveCurrentDocToHistory();
+      renderDocEditor();
       schedulePdfCacheRefresh();
     }
 
