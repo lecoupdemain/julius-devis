@@ -2305,10 +2305,14 @@ async function generateStructuredQuote() {
       const bridgeUrl = (state.settings.googleBridgeUrl || '').trim();
 
       if (bridgeUrl) {
-        showToast("🧠 Analyse intelligente Julius en cours...", "info");
+        showToast("Analyse intelligente Julius en cours...", "info");
         try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 12000);
           const resp = await fetch(bridgeUrl, {
             method: 'POST',
+            redirect: 'follow',
+            signal: controller.signal,
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
               action: 'analyze_quote',
@@ -2320,14 +2324,17 @@ async function generateStructuredQuote() {
               tvaRate: defaultTva
             })
           });
-          const data = await resp.json();
-          if (data && data.ok && data.result && Array.isArray(data.result.lines) && data.result.lines.length > 0) {
-            lines = data.result.lines.map(l => makeLine(l.lot, l.subSection, l.kind, l.title, l.desc, l.qty, l.unit, l.puHt, l.tvaRate || defaultTva));
-            aiSubject = data.result.subject || null;
-            aiInsurance = Boolean(data.result.isInsuranceClaim);
+          clearTimeout(timer);
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data && data.ok && data.result && Array.isArray(data.result.lines) && data.result.lines.length > 0) {
+              lines = data.result.lines.map(l => makeLine(l.lot, l.subSection, l.kind, l.title, l.desc, l.qty, l.unit, l.puHt, l.tvaRate || defaultTva));
+              aiSubject = data.result.subject || null;
+              aiInsurance = Boolean(data.result.isInsuranceClaim);
+            }
           }
         } catch (err) {
-          console.log("Bascule sur le mode local hors-ligne");
+          console.log("Bascule sur le mode local:", err);
         }
       }
 
@@ -2371,6 +2378,8 @@ async function generateStructuredQuote() {
     }
 
     function detectWork(lower) {
+      const isDeposeCarrelage = /(dépose|depose|casser|enlever).{0,35}(carrelage|faïence|faience)/i.test(lower);
+      const isDoucheSdb = /(douche|receveur|bac\s+à\s+douche|bac\s+wedi|wedi|paroi\s+de\s+douche|paroi|salle\s+de\s+bain|sdb|syphon|siphon)/i.test(lower);
       const isParquet = /(parquet\s+flottant|parquet|stratifié|stratifie|contrecollé|flottant|sous-couche|plinthe|barre\s+de\s+seuil)/i.test(lower);
       const isChauffage = /(radiateur|sèche-serviettes|seche-serviettes|thermostatique|purgeur|vase\s+d'expansion|circulateur|chauffage)/i.test(lower);
       const isEvierCuisine = /(évier|evier)/i.test(lower) && !/(robinet|mitigeur)/i.test(lower);
@@ -2380,7 +2389,7 @@ async function generateStructuredQuote() {
       const isWc = /(wc|toilette|chasse\s+d'eau|cuvette|flotteur|mécanisme\s+wc|bâti-support)/i.test(lower);
       const isChauffeEau = /(chauffe-eau|chauffe\s+eau|ballon\s+d'eau|cumulus|groupe\s+de\s+sécurité|détartrage|detartrage)/i.test(lower);
       const isNourriceVanne = /(nourrice|collecteur|vanne\s+d'arrêt|vanne\s+d'arret|robinet\s+d'arrêt|réducteur\s+de\s+pression)/i.test(lower);
-      const isPlomberie = isEvierCuisine || isMitigeurCuisine || isLavaboVasque || isWc || isChauffeEau || isNourriceVanne || /(robinet|mitigeur|plomberie|sanitaire|fuite|siphon)/i.test(lower);
+      const isPlomberie = isDoucheSdb || isEvierCuisine || isMitigeurCuisine || isLavaboVasque || isWc || isChauffeEau || isNourriceVanne || /(robinet|mitigeur|plomberie|sanitaire|fuite|siphon)/i.test(lower);
       const isMenuiserie = /(raboter|rabotage|porte\s+qui\s+frotte|dégonder|réglage\s+fenêtre|réglage\s+porte|reglage\s+de\s+porte|gond|gonds|paumelle|graissage|graisser|baie\s+vitrée)/i.test(lower);
       const isSmartLock = /(serrure\s+connectée?|switchbot|nuki|yale|reconnaissance\s+faciale)/i.test(lower);
       const isPoigneeMenuiserie = /(poignée|poignee|crémone|k-line|kline)/i.test(lower);
@@ -2390,7 +2399,7 @@ async function generateStructuredQuote() {
       const isMontage = /(monter|montage|meuble|étagère|tringle|rideau|tv|miroir|fixer|fixation|rebouchage|enduit|peinture|nettoyage)/i.test(lower) && !isSmartLock && !isLavaboVasque && !isChauffage && !isChauffeEau;
 
       return {
-        isParquet, isChauffage, isPlomberie, isEvierCuisine, isMitigeurCuisine, hasDouchette,
+        isDeposeCarrelage, isDoucheSdb, isParquet, isChauffage, isPlomberie, isEvierCuisine, isMitigeurCuisine, hasDouchette,
         isLavaboVasque, isWc, isChauffeEau, isNourriceVanne, isMenuiserie, isSerrurerie, isSmartLock, isPoigneeMenuiserie, isVolet, isElec, isMontage,
         m2Match: lower.match(/(\d+(?:[.,]\d+)?)\s*(?:m(?:2|²)|m\s?carrés?)/i),
         mlMatch: lower.match(/(\d+(?:[.,]\d+)?)\s*(?:ml|mètres?\s+linéaires?)/i)
