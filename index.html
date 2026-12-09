@@ -29,7 +29,7 @@
     .pdf-export-mode .no-print, .pdf-export-mode .no-print-pdf, .pdf-export-mode .pdf-hide-input { display: none !important; }
     .pdf-export-mode .pdf-mirror { display: block !important; }
     .pdf-export-mode.a4-sheet, .pdf-export-mode .a4-sheet { box-shadow: none !important; border: none !important; border-radius: 0 !important; margin: 0 !important; width: 100% !important; max-width: 100% !important; padding: 12px 16px !important; }
-    .pdf-export-mode .doc-row, .pdf-export-mode .avoid-break, .doc-row, .avoid-break { page-break-inside: avoid !important; break-inside: avoid !important; }
+   .pdf-export-mode .doc-row, .pdf-export-mode .avoid-break, .pdf-export-mode .lot-group, .doc-row, .avoid-break, .lot-group { page-break-inside: avoid !important; break-inside: avoid !important; }
     .a4-sheet { background: #ffffff; width: 100%; max-width: 860px; margin: 0 auto; }
     #signatureCanvas { touch-action: none; cursor: crosshair; }
     input[type="range"].artisan-slider { -webkit-appearance: none; appearance: none; height: 6px; background: #cbd5e1; border-radius: 999px; outline: none; }
@@ -481,7 +481,7 @@
       <div id="pdfDocumentRoot" class="a4-sheet rounded-3xl shadow-xl border border-slate-200 p-4 sm:p-8 text-slate-800">
         <div class="flex flex-col sm:flex-row justify-between items-start gap-5 pb-5 border-b-2 border-brand-700">
           <div class="flex items-start gap-3.5">
-            <div class="w-16 h-16 rounded-full border-2 border-gold-400 bg-brand-800 overflow-hidden flex items-center justify-center shrink-0">
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-2 border-gold-400 bg-brand-800 overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
               <img id="docLogoImg" src="./logo.png" alt="Logo" class="w-full h-full object-cover hidden" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
               <div class="text-center leading-tight px-1">
                 <div class="text-[8px] font-extrabold text-gold-300 uppercase">Le Coup de Main</div>
@@ -559,7 +559,7 @@
           <div id="docSubjectMirror" class="pdf-mirror font-bold text-slate-900 text-xs sm:text-sm"></div>
         </div>
 
-        <div class="overflow-x-auto">
+       <div class="overflow-x-auto">
           <table class="w-full border-collapse text-xs">
             <thead>
               <tr class="bg-brand-800 text-white text-[11px] uppercase tracking-wide">
@@ -601,10 +601,19 @@
                 <span id="docNetLabel">NET À PAYER TTC :</span><span id="docTotalTtc">0,00 €</span>
               </div>
             </div>
-            <div id="docAcompteSummaryRow" class="flex justify-between text-[11px] font-semibold text-brand-800 pt-2 border-t border-brand-200">
-              <span>Acompte 30% (après 7 jours) :</span><span id="docAcompteAmount">0,00 € TTC</span>
+            <div id="docAcompteSummaryRow" class="space-y-1 pt-2 border-t border-brand-200 text-[11px]">
+              <div class="flex justify-between font-semibold text-brand-800">
+                <span>Acompte 30% (après 7 jours) :</span><span id="docAcompteAmount">0,00 € TTC</span>
+              </div>
+              <div class="flex justify-between font-bold text-slate-700">
+                <span>Solde restant (70% fin de chantier) :</span><span id="docBalanceAmount">0,00 € TTC</span>
+              </div>
             </div>
           </div>
+        </div>
+
+        <div id="docEstimateNote" class="avoid-break mt-2 text-right text-[10px] italic text-slate-500">
+          Les temps indiqués sont estimatifs. La facturation se fera au temps réel passé (1ʳᵉ heure indivisible puis par quart d'heure) conformément aux CGV.
         </div>
 
         <div id="docTvaAttestationBlock" class="avoid-break hidden mt-5 border border-brand-300 bg-brand-50/40 rounded-2xl p-3.5 text-[11px] space-y-1.5">
@@ -2688,7 +2697,6 @@
         lotsMap[lotKey].subs[subKey].items.push({ line, originalIdx, lineHt });
       });
 
-      let html = '';
       lotOrder.forEach((lotKey, lIdx) => {
         const lotNum = lIdx + 1, lotData = lotsMap[lotKey];
         html += `<tr class="doc-row bg-brand-100/80 text-brand-900 font-extrabold"><td class="py-2 px-2">${lotNum}</td><td class="py-2 px-2 uppercase tracking-wide" colspan="4">${escapeHtml(lotKey)}</td><td class="py-2 px-2 text-right">${formatEuro(lotData.totalHt)}</td><td class="no-print"></td></tr>`;
@@ -2703,7 +2711,7 @@
         });
       });
       document.getElementById('docLinesTbody').innerHTML = html || `<tr><td colspan="7" class="py-8 text-center text-slate-400">Aucune ligne.</td></tr>`;
-
+      
       const totals = computeDocTotals(doc);
       document.getElementById('docTotalHt').textContent = formatEuro(totals.totalHt);
       const tvaRates = Object.keys(totals.tvaMap).map(Number).sort((a, b) => a - b);
@@ -2721,9 +2729,14 @@
       document.getElementById('docNetLabel').textContent = doc.type === 'AVOIR' ? 'NET À CRÉDITER (AVOIR) TTC :' : (doc.type === 'ACOMPTE' ? 'ACOMPTE À PAYER TTC :' : (hasDeductedAcompte ? 'SOLDE NET À PAYER TTC :' : 'NET À PAYER TTC :'));
       document.getElementById('docTotalTtc').textContent = formatEuro(totals.netToPayTtc);
       document.getElementById('docAcompteAmount').textContent = `${formatEuro(totals.acompteTtc)} TTC`;
-      document.getElementById('docAcompteSummaryRow').classList.toggle('hidden', doc.type !== 'DEVIS');
+      const balanceTtc = round2(totals.totalTtc - totals.acompteTtc);
+const balanceEl = document.getElementById('docBalanceAmount');
+if (balanceEl) balanceEl.textContent = `${formatEuro(balanceTtc)} TTC`;
+document.getElementById('docAcompteSummaryRow').classList.toggle('hidden', doc.type !== 'DEVIS');
+const estNoteEl = document.getElementById('docEstimateNote');
+      if (estNoteEl) estNoteEl.classList.toggle('hidden', doc.type !== 'DEVIS');
       document.getElementById('docSignatureBlock').classList.toggle('hidden', doc.type !== 'DEVIS');
-
+     
       const clauseEl = document.getElementById('docAcompteClause');
       const lateEl = document.getElementById('docLatePenaltyClause');
       if (doc.type === 'DEVIS') {
