@@ -2283,8 +2283,7 @@
         if (supplyMode === 'artisan_detail') lines.push(makeLine('CHANTIER', "Déplacement & logistique", 'service', "Évacuation des déchets en déchetterie professionnelle", "Tri, chargement, transport et dépôt en déchetterie pro agréée.", 1, 'f', 45.00, defaultTva));
       }
       return lines;
-    }
-async function generateStructuredQuote() {
+    }async function generateStructuredQuote() {
       const rawText = document.getElementById('workInput').value.trim();
       if (!rawText) { showToast("Décris ou dicte d'abord les travaux à réaliser.", "warning"); document.getElementById('workInput').focus(); return; }
 
@@ -2332,7 +2331,19 @@ async function generateStructuredQuote() {
           if (resp.ok) {
             const data = await resp.json();
             if (data && data.ok && data.result && Array.isArray(data.result.lines) && data.result.lines.length > 0) {
-              lines = data.result.lines.map(l => makeLine(l.lot, l.subSection, l.kind, l.title, l.desc, l.qty, l.unit, l.puHt, l.tvaRate || defaultTva));
+              lines = data.result.lines
+                .filter(l => l && l.title && Number(l.qty) > 0)
+                .map(l => makeLine(
+                  l.lot,
+                  l.subSection,
+                  l.kind,
+                  l.title,
+                  l.desc,
+                  Number(l.qty) || 1,
+                  l.unit || 'u',
+                  Number(l.puHt) || 0,
+                  l.tvaRate || defaultTva
+                ));
               aiSubject = data.result.subject || null;
               aiInsurance = Boolean(data.result.isInsuranceClaim);
             }
