@@ -1434,8 +1434,7 @@
       const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${toGCalDate(startDateObj)}/${toGCalDate(endDateObj)}&location=${encodeURIComponent(location)}&details=${encodeURIComponent(description)}`;
       window.open(gcalUrl, '_blank');
       showToast(`📅 Rendez-vous préparé dans Google Agenda pour le ${formatDateFr(dateStr)} à ${timeStr} !`, "success");
-    }
-    // =========================================================================
+    }// =========================================================================
     // 3. NAVIGATION & GESTION ÉTAPE 1 (CLIENT, SIREN B2B, ZONE 2 MULHOUSE, GPS)
     // =========================================================================
     const ZONE2_CITIES_REGEX = /\b(mulhouse|illzach|kingersheim|wittenheim|pfastatt|lutterbach|morschwiller|didenheim|brunstatt|wittelsheim|staffelfelden|ensuès|ensheim|altkirch|cernay|thann|soultz|guebwiller|fessenheim|68100|68200|68110|68260|68270|68120|68460|68350)\b/i;
