@@ -2281,23 +2281,60 @@
       }
       return lines;
     }
-
-    function generateStructuredQuote() {
+async function generateStructuredQuote() {
       const rawText = document.getElementById('workInput').value.trim();
       if (!rawText) { showToast("Décris ou dicte d'abord les travaux à réaliser.", "warning"); document.getElementById('workInput').focus(); return; }
 
       const lower = rawText.toLowerCase();
       const scope = checkScopeAndRcPro(lower);
       const info = detectWork(lower);
-      const anyAllowed = info.isParquet || info.isChauffage || info.isPlomberie || info.isMenuiserie || info.isSerrurerie || info.isVolet || info.isElec || info.isMontage;
+      const anyAllowed = info.isDoucheSdb || info.isDeposeCarrelage || info.isParquet || info.isChauffage || info.isPlomberie || info.isMenuiserie || info.isSerrurerie || info.isVolet || info.isElec || info.isMontage;
       if (scope.outOfScopeHits.length > 0 && !anyAllowed) {
         showToast(`Hors périmètre CGV/RC Pro (${scope.outOfScopeHits.join(', ')}) : devis bloqué.`, "error");
         return;
       }
 
-      const lines = buildQuoteLinesFromText(rawText);
       const defaultTva = getDefaultTvaRate();
       const zone = document.getElementById('travelZone').value;
+      const supplyMode = document.getElementById('supplyMode').value;
+      const zoneLabels = { zone1: 'Zone 1 (≤ 20 km Kembs — 50 € HT)', zone2: 'Zone 2 (21 à 35 km Mulhouse — 60 € HT)', zone3: 'Zone 3 (> 35 km — Sur devis)', none: 'Sans déplacement (0 €)' };
+
+      let lines = null;
+      let aiSubject = null;
+      let aiInsurance = false;
+      const bridgeUrl = (state.settings.googleBridgeUrl || '').trim();
+
+      if (bridgeUrl) {
+        showToast("🧠 Analyse intelligente Julius en cours...", "info");
+        try {
+          const resp = await fetch(bridgeUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'analyze_quote',
+              text: rawText,
+              hourlyRate: parseFloat(state.settings.hourlyRate) || 60,
+              margin: parseFloat(state.settings.defaultMargin) || 20,
+              travelLabel: zoneLabels[zone] || zoneLabels.zone1,
+              supplyMode: supplyMode,
+              tvaRate: defaultTva
+            })
+          });
+          const data = await resp.json();
+          if (data && data.ok && data.result && Array.isArray(data.result.lines) && data.result.lines.length > 0) {
+            lines = data.result.lines.map(l => makeLine(l.lot, l.subSection, l.kind, l.title, l.desc, l.qty, l.unit, l.puHt, l.tvaRate || defaultTva));
+            aiSubject = data.result.subject || null;
+            aiInsurance = Boolean(data.result.isInsuranceClaim);
+          }
+        } catch (err) {
+          console.log("Bascule sur le mode local hors-ligne");
+        }
+      }
+
+      if (!lines) {
+        lines = buildQuoteLinesFromText(rawText);
+      }
+
       const clientName = document.getElementById('clientName').value.trim() || 'Client';
       const clientStreet = document.getElementById('clientStreet').value.trim();
       const clientCity = document.getElementById('clientCity').value.trim();
@@ -2305,9 +2342,8 @@
       const siteSame = document.getElementById('siteSameAsClient').checked;
       const siteAddress = siteSame ? fullAddress : (document.getElementById('siteAddress').value.trim() || fullAddress);
 
-      const zoneLabels = { zone1: 'Zone 1 (≤ 20 km Kembs)', zone2: 'Zone 2 (21 à 35 km — Mulhouse)', zone3: 'Zone 3 (> 35 km — Sur devis)', none: 'Sans déplacement' };
       const todayStr = todayLocal();
-      const isIns = document.getElementById('isInsuranceClaimCheck').checked || INSURANCE_KEYWORDS_REGEX.test(rawText) || Boolean(state.draftBeforePhoto) || Boolean(state.draftAfterPhoto);
+      const isIns = aiInsurance || document.getElementById('isInsuranceClaimCheck').checked || INSURANCE_KEYWORDS_REGEX.test(rawText) || Boolean(state.draftBeforePhoto) || Boolean(state.draftAfterPhoto);
 
       state.customMessageEdited = false;
       state.currentDoc = {
@@ -2320,7 +2356,7 @@
         rawWorkText: rawText, clientId: state.selectedClientId || null,
         clientName, clientType: document.getElementById('clientType').value, clientSiren: document.getElementById('clientSiren').value.trim(),
         clientAddress: fullAddress, clientPhone: document.getElementById('clientPhone').value.trim(), clientEmail: document.getElementById('clientEmail').value.trim(),
-        siteAddress, zoneLabel: zoneLabels[zone] || zoneLabels.zone1, subject: buildCleanSubject(info, rawText),
+        siteAddress, zoneLabel: zoneLabels[zone] || zoneLabels.zone1, subject: aiSubject || buildCleanSubject(info, rawText),
         lines, tvaRate: defaultTva, tvaAttestationChecked: false, isInsuranceClaim: isIns,
         beforePhotoDataUrl: state.draftBeforePhoto || null, beforePhotoStamp: state.draftBeforeStamp || null,
         afterPhotoDataUrl: state.draftAfterPhoto || null, afterPhotoStamp: state.draftAfterStamp || null,
@@ -2331,7 +2367,7 @@
       saveCurrentDocToHistory();
       renderDocEditor();
       goToStep(3);
-      showToast("Devis généré avec les moyennes marché (+20% marge) !", "success");
+      showToast("Devis généré !", "success");
     }
 
     function detectWork(lower) {
