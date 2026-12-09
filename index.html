@@ -652,6 +652,14 @@
         </div>
 
         <!-- SIGNATURE CLIENT -->
+        <div id="docUrgentStartBlock" class="avoid-break hidden mt-4 border border-amber-300 bg-amber-50/60 rounded-2xl p-3.5 text-[11px] space-y-1.5">
+          <div class="font-extrabold uppercase tracking-wide text-amber-950">Demande d'exécution immédiate / renonciation au délai de rétractation (art. L221-25 et L221-28 C. conso.)</div>
+          <label class="flex items-start gap-2 cursor-pointer text-slate-800 leading-snug">
+            <input id="docUrgentStartCheck" type="checkbox" onchange="onUrgentStartChange()" class="pdf-hide-input mt-0.5 w-4 h-4 accent-brand-700 shrink-0" />
+            <span id="docUrgentStartMirror" class="pdf-mirror font-bold text-brand-900 text-sm leading-none mr-1">☐</span>
+            <span>Je demande expressément que l'exécution de la prestation commence dès maintenant avant l'expiration du délai de rétractation de 14 jours, et je reconnais avoir été informé qu'en cas de renonciation après exécution complète (ou d'urgence / travaux d'entretien ou de réparation urgents), je devrai régler le montant correspondant au service fourni jusqu'à la communication de ma rétractation.</span>
+          </label>
+        </div>
         <div id="docSignatureBlock" class="avoid-break mt-5 border border-slate-300 rounded-2xl p-4 bg-white">
           <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-2">
             <div>
@@ -2752,25 +2760,44 @@ const estNoteEl = document.getElementById('docEstimateNote');
         clauseEl.innerHTML = hasDeductedAcompte ? `Facture finale : Total chantier ${formatEuro(totals.totalTtc)} TTC, déduction faite de l'acompte (${formatEuro(totals.deductedAcompteTtc)} TTC). Solde payable à réception.` : `Facture finale : Règlement comptant à réception de facture.`;
         lateEl.classList.remove('hidden');
       }
-
-      const hasReducedTva = tvaRates.some(r => r === 10 || r === 5.5);
+const hasReducedTva = tvaRates.some(r => r === 10 || r === 5.5);
       document.getElementById('docTvaAttestationBlock').classList.toggle('hidden', !hasReducedTva);
       document.getElementById('docTvaAttestationCheck').checked = Boolean(doc.tvaAttestationChecked);
       document.getElementById('docTvaAttestationCheck').disabled = isLocked;
       document.getElementById('docTvaAttestationMirror').textContent = doc.tvaAttestationChecked ? '☑' : '☐';
 
+      const urgentBlock = document.getElementById('docUrgentStartBlock');
+      if (urgentBlock) {
+        const showUrgent = doc.type === 'DEVIS' && doc.clientType === 'B2C';
+        urgentBlock.classList.toggle('hidden', !showUrgent);
+        const urgCheck = document.getElementById('docUrgentStartCheck');
+        const urgMirror = document.getElementById('docUrgentStartMirror');
+        if (urgCheck) { urgCheck.checked = Boolean(doc.urgentStartChecked); urgCheck.disabled = isLocked; }
+        if (urgMirror) urgMirror.textContent = doc.urgentStartChecked ? '☑' : '☐';
+      }
       document.getElementById('docLegalFooter').textContent = buildDynamicLegalFooter(doc);
       updateClientMessagePreview(false);
       restoreSignatureIfPresent();
       renderJuliusStep3Verification(doc, totals);
     }
 
-    function onTvaAttestationChange() {
+ function onTvaAttestationChange() {
       if (!state.currentDoc || state.currentDoc.locked) return;
       const checked = document.getElementById('docTvaAttestationCheck').checked;
       state.currentDoc.tvaAttestationChecked = checked;
       document.getElementById('docTvaAttestationMirror').textContent = checked ? '☑' : '☐';
-      saveCurrentDocToHistory(); schedulePdfCacheRefresh();
+      saveCurrentDocToHistory();
+      schedulePdfCacheRefresh();
+    }
+
+    function onUrgentStartChange() {
+      if (!state.currentDoc || state.currentDoc.locked) return;
+      const checked = document.getElementById('docUrgentStartCheck').checked;
+      state.currentDoc.urgentStartChecked = checked;
+      const mirror = document.getElementById('docUrgentStartMirror');
+      if (mirror) mirror.textContent = checked ? '☑' : '☐';
+      saveCurrentDocToHistory();
+      schedulePdfCacheRefresh();
     }
 
     function renderJuliusStep3Verification(doc, totals) {
