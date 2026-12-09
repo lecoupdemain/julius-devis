@@ -1890,7 +1890,7 @@
         clientName, clientType: document.getElementById('clientType').value, clientSiren: document.getElementById('clientSiren').value.trim(),
         clientAddress: fullAddress, clientPhone: document.getElementById('clientPhone').value.trim(), clientEmail: document.getElementById('clientEmail').value.trim(),
         siteAddress, zoneLabel: zoneLabels[zone] || zoneLabels.zone1, subject: finalTitle.replace(/^Forfait\s+/i, ''),
-        lines, tvaRate: defaultTva, tvaAttestationChecked: false, isInsuranceClaim: isIns,
+       lines, tvaRate: defaultTva, tvaAttestationChecked: false, urgentStartChecked: false, isInsuranceClaim: isIns,
         beforePhotoDataUrl: state.draftBeforePhoto || null, beforePhotoStamp: state.draftBeforeStamp || null,
         afterPhotoDataUrl: state.draftAfterPhoto || null, afterPhotoStamp: state.draftAfterStamp || null,
         isSigned: false, signatureDataUrl: null, signedAt: null
