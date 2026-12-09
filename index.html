@@ -2696,7 +2696,7 @@
         lotsMap[lotKey].subs[subKey].totalHt = round2(lotsMap[lotKey].subs[subKey].totalHt + lineHt);
         lotsMap[lotKey].subs[subKey].items.push({ line, originalIdx, lineHt });
       });
-
+      let html = '';
       lotOrder.forEach((lotKey, lIdx) => {
         const lotNum = lIdx + 1, lotData = lotsMap[lotKey];
         html += `<tr class="doc-row bg-brand-100/80 text-brand-900 font-extrabold"><td class="py-2 px-2">${lotNum}</td><td class="py-2 px-2 uppercase tracking-wide" colspan="4">${escapeHtml(lotKey)}</td><td class="py-2 px-2 text-right">${formatEuro(lotData.totalHt)}</td><td class="no-print"></td></tr>`;
