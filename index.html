@@ -1086,11 +1086,11 @@
       companyRcPro: '',
       companyMediator: '',
       googleBridgeUrl: '',
+      appCode: '117980',
       hourlyRate: 60.00,
       defaultMargin: 20,
       customLogoDataUrl: ''
     };
-
     const state = {
       step: 1,
       settings: { ...DEFAULT_SETTINGS },
@@ -1299,11 +1299,14 @@
       const url = (state.settings.googleBridgeUrl || '').trim();
       if (!url) return false;
       try {
-        await fetch(url, {
+      await fetch(url, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            code: state.settings.appCode || '117980',
+            ...payload
+          })
         });
         return true;
       } catch (e) { return false; }
@@ -2315,6 +2318,7 @@ async function generateStructuredQuote() {
             signal: controller.signal,
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
+              code: state.settings.appCode || '117980',
               action: 'analyze_quote',
               text: rawText,
               hourlyRate: parseFloat(state.settings.hourlyRate) || 60,
