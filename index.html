@@ -1879,23 +1879,22 @@
       const isIns = Boolean(item.insuranceHint) || Boolean(state.draftBeforePhoto) || Boolean(state.draftAfterPhoto);
 
       state.customMessageEdited = false;
-      state.currentDoc = {
+     state.currentDoc = {
         id: 'doc_' + Date.now(), type: 'DEVIS', locked: false, number: allocateNextQuoteNumber(),
         date: todayStr, validUntil: addDaysLocal(todayStr, 30),
         startDate: document.getElementById('step2InterventionDate').value || todayStr,
         startTime: document.getElementById('step2InterventionTime').value || '09:00',
-        durationHours: dur, workDate: '',
-        sourceQuoteId: null, sourceQuoteNumber: null, sourceInvoiceId: null, sourceInvoiceNumber: null, deductedAcomptes: [],
-        rawWorkText: finalTitle, clientId: state.selectedClientId || null,
+        durationHours: parseFloat(document.getElementById('step2InterventionDuration').value) || 2,
+        workDate: '', sourceQuoteId: null, sourceQuoteNumber: null, sourceInvoiceId: null, sourceInvoiceNumber: null, deductedAcomptes: [],
+        rawWorkText: rawText, clientId: state.selectedClientId || null,
         clientName, clientType: document.getElementById('clientType').value, clientSiren: document.getElementById('clientSiren').value.trim(),
         clientAddress: fullAddress, clientPhone: document.getElementById('clientPhone').value.trim(), clientEmail: document.getElementById('clientEmail').value.trim(),
-        siteAddress, zoneLabel: zoneLabels[zone] || zoneLabels.zone1, subject: finalTitle.replace(/^Forfait\s+/i, ''),
-       lines, tvaRate: defaultTva, tvaAttestationChecked: false, urgentStartChecked: false, isInsuranceClaim: isIns,
+        siteAddress, zoneLabel: zoneLabels[zone] || zoneLabels.zone1, subject: aiSubject || buildCleanSubject(info, rawText),
+        lines, tvaRate: defaultTva, tvaAttestationChecked: false, urgentStartChecked: false, isInsuranceClaim: isIns,
         beforePhotoDataUrl: state.draftBeforePhoto || null, beforePhotoStamp: state.draftBeforeStamp || null,
         afterPhotoDataUrl: state.draftAfterPhoto || null, afterPhotoStamp: state.draftAfterStamp || null,
         isSigned: false, signatureDataUrl: null, signedAt: null
       };
-
       closeModal('expressTreeModal');
       if (rawClientName) saveClientIfNeeded();
       saveCurrentDocToHistory();
