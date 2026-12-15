@@ -2219,10 +2219,9 @@
           ? `Réglage et contrôle de fonctionnement chaudière ${brandMatch[1]}`
           : "Réglage et contrôle de fonctionnement chaudière";
         lines.push(makeLine('CHAUFFAGE', "Main-d'œuvre", 'service', boilerLabel, "Vérification des paramètres de fonctionnement, contrôles de sécurité/étanchéité, réglages et essais de remise en service.", 1.5, 'h', hr, defaultTva));
-        if (supplyMode === 'artisan_detail') {
+       if (supplyMode === 'artisan_detail') {
           addEstMaterial('CHAUFFAGE', "Petites fournitures / joints / consommables de contrôle", "Joints, raccords ou consommables courants liés au contrôle/réglage.", 1, 'f', 18.00);
         }
-      }
       } else if (info.isChauffage) {
         lines.push(makeLine('CHAUFFAGE', "Main-d'œuvre", 'service', "Intervention chauffage / radiateur / hydraulique", "Isolement circuit, pose/réglage organe hydraulique, remise en pression à 1,5 bar, purge d'air et essais.", 2, 'h', hr, defaultTva));
         if (supplyMode === 'artisan_detail') addEstMaterial('CHAUFFAGE', "Fournitures chauffage, robinetterie NF et raccords", "Fourniture robinetterie thermostatique / pièces hydrauliques et étanchéité.", 1, 'f', 52.00);
