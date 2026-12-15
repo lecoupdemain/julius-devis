@@ -3621,6 +3621,15 @@ function buildReminderEmailData(doc) {
       const { subject, body } = buildReminderEmailData(doc);
       copyTextSafe(body);
 
+      showToast(to ? `✉️ Ouverture de Zoho Mail pour ${to}...` : "✉️ Ouverture de Zoho Mail (texte copié)...", "success");
+      window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    } sendZohoReminder(docId) {
+      const doc = state.docs.find(d => d.id === docId);
+      if (!doc) return;
+      const to = (doc.clientEmail || '').trim();
+      const { subject, body } = buildReminderEmailData(doc);
+      copyTextSafe(body);
+
       const zohoUrl = `https://mail.zoho.eu/zm/#compose?to=${encodeURIComponent(to)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       window.open(zohoUrl, '_blank');
       showToast(to ? `✉️ Zoho Mail ouvert pour ${to} (message aussi copié) !` : "✉️ Zoho Mail ouvert (saisis l'email du client, message copié) !", "success");
