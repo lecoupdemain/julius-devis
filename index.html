@@ -2188,7 +2188,7 @@
     // =========================================================================
     // 7. MOTEUR D'ANALYSE MÉTIER & GÉNÉRATION DEVIS
     // =========================================================================
-    function buildQuoteLinesFromText(rawText) {
+   function buildQuoteLinesFromText(rawText) {
       const lower = (rawText || '').toLowerCase();
       const info = detectWork(lower);
       const defaultTva = getDefaultTvaRate();
@@ -2213,6 +2213,36 @@
         lines.push(makeLine(lot, "Fourniture et pose", 'material', title, desc, qty, unit, round2(avgCostHt * (1 + margin / 100)), defaultTva, avgCostHt, margin, true));
       };
 
+      if (info.isChaudiere) {
+        const boilerLabel = /viessmann|vitola/i.test(lower)
+          ? "Réglage et contrôle de fonctionnement chaudière Viessmann Vitola"
+          : "Réglage et contrôle de fonctionnement chaudière";
+        lines.push(makeLine('CHAUFFAGE', "Main-d'œuvre", 'service', boilerLabel, "Vérification des paramètres de fonctionnement, contrôles de sécurité/étanchéité, réglages et essais de remise en service.", 1.5, 'h', hr, defaultTva));
+        if (supplyMode === 'artisan_detail') {
+          addEstMaterial('CHAUFFAGE', "Petites fournitures / joints / consommables de contrôle", "Joints, raccords ou consommables courants liés au contrôle/réglage.", 1, 'f', 18.00);
+        }
+      } else if (info.isChauffage) {
+        lines.push(makeLine('CHAUFFAGE', "Main-d'œuvre", 'service', "Intervention chauffage / radiateur / hydraulique", "Isolement circuit, pose/réglage organe hydraulique, remise en pression à 1,5 bar, purge d'air et essais.", 2, 'h', hr, defaultTva));
+        if (supplyMode === 'artisan_detail') addEstMaterial('CHAUFFAGE', "Fournitures chauffage, robinetterie NF et raccords", "Fourniture robinetterie thermostatique / pièces hydrauliques et étanchéité.", 1, 'f', 52.00);
+      }
+
+      if (info.isRobinetSdb) {
+        const qRob = info.robinetCount || 1;
+        const robHours = roundHoursCGV(qRob * 1.0);
+        lines.push(makeLine('PLOMBERIE', "Main-d'œuvre", 'service', `Remplacement de ${qRob} robinet(s) / mitigeur(s) en salle de bain`, "Coupure d'eau, dépose des anciens robinets, pose et raccordement des nouveaux équipements avec joints neufs et essais d'étanchéité.", robHours, 'h', hr, defaultTva));
+        if (supplyMode === 'artisan_detail') {
+          addEstMaterial('PLOMBERIE', `Fourniture robinetterie sanitaire salle de bain (x${qRob})`, "Robinetterie / mitigeurs sanitaires avec flexibles et joints (moyenne marché à ajuster selon modèle).", qRob, 'u', 95.00);
+        }
+      }
+
+      if (info.isJointSilicone) {
+        const targetLabel = info.isBaignoireAngle ? "baignoire d'angle" : (info.isDoucheSdb ? "douche / salle de bain" : "sanitaire");
+        lines.push(makeLine('PLOMBERIE', "Main-d'œuvre", 'service', `Réfection joint silicone d'étanchéité — ${targetLabel}`, `Dépose de l'ancien joint, nettoyage et dégraissage du support, application d'un joint silicone sanitaire anti-moisissure et lissage soigné sur ${targetLabel}.`, 1, 'h', hr, defaultTva));
+        if (supplyMode === 'artisan_detail') {
+          addEstMaterial('PLOMBERIE', "Cartouche silicone sanitaire anti-moisissure & nettoyant", "Mastic silicone sanitaire de qualité et consommables de préparation/lissage.", 1, 'f', 16.00);
+        }
+      }
+
       if (info.isParquet) {
         const area = info.m2Match ? parseFloat(info.m2Match[1].replace(',', '.')) : 20;
         const ml = info.mlMatch ? parseFloat(info.mlMatch[1].replace(',', '.')) : Math.round(area * 1.1);
@@ -2229,12 +2259,7 @@
         }
       }
 
-      if (info.isChauffage) {
-        lines.push(makeLine('CHAUFFAGE', "Main-d'œuvre", 'service', "Intervention chauffage / radiateur / hydraulique", "Isolement circuit, pose/réglage organe hydraulique, remise en pression à 1,5 bar, purge d'air et essais.", 2, 'h', hr, defaultTva));
-        if (supplyMode === 'artisan_detail') addEstMaterial('CHAUFFAGE', "Fournitures chauffage, robinetterie NF et raccords", "Fourniture robinetterie thermostatique / pièces hydrauliques et étanchéité.", 1, 'f', 52.00);
-      }
-
-      if (info.isPlomberie) {
+      if (info.isPlomberie && !info.isRobinetSdb && !info.isJointSilicone) {
         if (info.isEvierCuisine) {
           lines.push(makeLine('PLOMBERIE', "Main-d'œuvre", 'service', "Dépose et remplacement complet d'un évier de cuisine", "Fermeture vannes, dépose ancien évier, pose nouvel évier avec joint périphérique, raccordement siphon/vidage et essais.", 2.5, 'h', hr, defaultTva));
           if (supplyMode === 'artisan_detail') addEstMaterial('PLOMBERIE', "Évier de cuisine complet + kit vidage, bonde et siphon", "Fourniture évier cuisine avec bonde panier, siphon PVC Ø40 et silicone sanitaire.", 1, 'u', 195.00);
@@ -2312,7 +2337,7 @@
         lines.push(makeLine('PRESTATION', "Main-d'œuvre", 'service', `Intervention technique : ${rawText.charAt(0).toUpperCase() + rawText.slice(1)}`, `Réalisation soignée sur site : ${rawText}. Réglages et nettoyage en fin d'intervention.`, 2, 'h', hr, defaultTva));
       }
 
-      if (saturday) {
+    if (saturday) {
         const moTotal = lines.filter(l => l.kind === 'service').reduce((acc, l) => acc + round2(l.qty * l.puHt), 0);
         if (moTotal > 0) lines.push(makeLine('MAJORATION', "Conditions d'intervention", 'service', "Majoration intervention samedi (+25% sur main-d'œuvre — art. 4.3 des CGV)", `Application majoration contractuelle de 25% sur ${formatEuro(moTotal)} HT.`, 1, 'f', round2(moTotal * 0.25), defaultTva));
       }
@@ -2322,7 +2347,9 @@
         if (supplyMode === 'artisan_detail') lines.push(makeLine('CHANTIER', "Déplacement & logistique", 'service', "Évacuation des déchets en déchetterie professionnelle", "Tri, chargement, transport et dépôt en déchetterie pro agréée.", 1, 'f', 45.00, defaultTva));
       }
       return lines;
-    }async function generateStructuredQuote() {
+    }
+
+ async function generateStructuredQuote() {
       const rawText = document.getElementById('workInput').value.trim();
       if (!rawText) { showToast("Décris ou dicte d'abord les travaux à réaliser.", "warning"); document.getElementById('workInput').focus(); return; }
 
@@ -2431,19 +2458,38 @@
       showToast("Devis généré !", "success");
     }
 
+   function parseFrenchNumberWord(text) {
+      if (!text) return null;
+      const lower = text.toLowerCase();
+      const digitMatch = lower.match(/\b(\d+(?:[.,]\d+)?)\b/);
+      if (digitMatch) return parseFloat(digitMatch[1].replace(',', '.'));
+      const words = {
+        un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5,
+        six: 6, sept: 7, huit: 8, neuf: 9, dix: 10
+      };
+      for (const [w, val] of Object.entries(words)) {
+        if (new RegExp(`\\b${w}\\b`, 'i').test(lower)) return val;
+      }
+      return null;
+    }
+
     function detectWork(lower) {
       const isDeposeCarrelage = /(dépose|depose|casser|enlever).{0,35}(carrelage|faïence|faience)/i.test(lower);
       const isDoucheSdb = /(douche|receveur|bac\s+à\s+douche|bac\s+wedi|wedi|paroi\s+de\s+douche|paroi|salle\s+de\s+bain|sdb|syphon|siphon)/i.test(lower);
+      const isBaignoireAngle = /(baignoire\s+d'angle|baignoire\s+angle|baignoire)/i.test(lower);
+      const isJointSilicone = /(joint\s+silicone|silicone|joint\s+d'étanchéité|joint\s+etancheite)/i.test(lower);
+      const isChaudiere = /(chaudière|chaudiere|viessmann|vitola|fuel|fioul|brûleur|bruleur)/i.test(lower);
       const isParquet = /(parquet\s+flottant|parquet|stratifié|stratifie|contrecollé|flottant|sous-couche|plinthe|barre\s+de\s+seuil)/i.test(lower);
-      const isChauffage = /(radiateur|sèche-serviettes|seche-serviettes|thermostatique|purgeur|vase\s+d'expansion|circulateur|chauffage)/i.test(lower);
+      const isChauffage = isChaudiere || /(radiateur|sèche-serviettes|seche-serviettes|thermostatique|purgeur|vase\s+d'expansion|circulateur|chauffage)/i.test(lower);
       const isEvierCuisine = /(évier|evier)/i.test(lower) && !/(robinet|mitigeur)/i.test(lower);
       const isMitigeurCuisine = /(cuisine|évier|evier).{0,45}(robinet|mitigeur)|(robinet|mitigeur).{0,45}(cuisine|évier|evier|douchette)/i.test(lower);
       const hasDouchette = /douchette/i.test(lower);
       const isLavaboVasque = /(lavabo|vasque|meuble\s+vasque|lave-mains)/i.test(lower);
+      const isRobinetSdb = /(robinet|mitigeur|mélangeur|melangeur)/i.test(lower) && !isMitigeurCuisine;
       const isWc = /(wc|toilette|chasse\s+d'eau|cuvette|flotteur|mécanisme\s+wc|bâti-support)/i.test(lower);
       const isChauffeEau = /(chauffe-eau|chauffe\s+eau|ballon\s+d'eau|cumulus|groupe\s+de\s+sécurité|détartrage|detartrage)/i.test(lower);
       const isNourriceVanne = /(nourrice|collecteur|vanne\s+d'arrêt|vanne\s+d'arret|robinet\s+d'arrêt|réducteur\s+de\s+pression)/i.test(lower);
-      const isPlomberie = isDoucheSdb || isEvierCuisine || isMitigeurCuisine || isLavaboVasque || isWc || isChauffeEau || isNourriceVanne || /(robinet|mitigeur|plomberie|sanitaire|fuite|siphon)/i.test(lower);
+      const isPlomberie = isDoucheSdb || isBaignoireAngle || isJointSilicone || isEvierCuisine || isMitigeurCuisine || isLavaboVasque || isRobinetSdb || isWc || isChauffeEau || isNourriceVanne || /(robinet|mitigeur|plomberie|sanitaire|fuite|siphon)/i.test(lower);
       const isMenuiserie = /(raboter|rabotage|porte\s+qui\s+frotte|dégonder|réglage\s+fenêtre|réglage\s+porte|reglage\s+de\s+porte|gond|gonds|paumelle|graissage|graisser|baie\s+vitrée)/i.test(lower);
       const isSmartLock = /(serrure\s+connectée?|switchbot|nuki|yale|reconnaissance\s+faciale)/i.test(lower);
       const isPoigneeMenuiserie = /(poignée|poignee|crémone|k-line|kline)/i.test(lower);
@@ -2452,14 +2498,18 @@
       const isElec = /(prise|interrupteur|luminaire|spot|disjoncteur|électricité|vmc|extracteur|visiophone|hotte)/i.test(lower);
       const isMontage = /(monter|montage|meuble|étagère|tringle|rideau|tv|miroir|fixer|fixation|rebouchage|enduit|peinture|nettoyage)/i.test(lower) && !isSmartLock && !isLavaboVasque && !isChauffage && !isChauffeEau;
 
+      const robinetQtyMatch = lower.match(/((?:un|une|deux|trois|quatre|cinq|six|\d+)\s+(?:robinets?|mitigeurs?|mélangeurs?))/i);
+      const robinetCount = parseFrenchNumberWord(robinetQtyMatch ? robinetQtyMatch[1] : '') || 1;
+
       return {
-        isDeposeCarrelage, isDoucheSdb, isParquet, isChauffage, isPlomberie, isEvierCuisine, isMitigeurCuisine, hasDouchette,
-        isLavaboVasque, isWc, isChauffeEau, isNourriceVanne, isMenuiserie, isSerrurerie, isSmartLock, isPoigneeMenuiserie, isVolet, isElec, isMontage,
+        isDeposeCarrelage, isDoucheSdb, isBaignoireAngle, isJointSilicone, isChaudiere, isParquet, isChauffage,
+        isPlomberie, isEvierCuisine, isMitigeurCuisine, hasDouchette, isLavaboVasque, isRobinetSdb, robinetCount,
+        isWc, isChauffeEau, isNourriceVanne, isMenuiserie, isSerrurerie, isSmartLock, isPoigneeMenuiserie,
+        isVolet, isElec, isMontage,
         m2Match: lower.match(/(\d+(?:[.,]\d+)?)\s*(?:m(?:2|²)|m\s?carrés?)/i),
         mlMatch: lower.match(/(\d+(?:[.,]\d+)?)\s*(?:ml|mètres?\s+linéaires?)/i)
       };
     }
-
     function buildCleanSubject(info, rawText) {
       const parts = [];
       if (info.isParquet) parts.push("Pose de parquet flottant et plinthes");
