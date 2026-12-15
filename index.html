@@ -3619,21 +3619,41 @@ function buildReminderEmailData(doc) {
       if (!doc) return;
       const to = (doc.clientEmail || '').trim();
       const { subject, body } = buildReminderEmailData(doc);
+      
       copyTextSafe(body);
 
-      showToast(to ? `✉️ Ouverture de Zoho Mail pour ${to}...` : "✉️ Ouverture de Zoho Mail (texte copié)...", "success");
-      window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    } sendZohoReminder(docId) {
-      const doc = state.docs.find(d => d.id === docId);
-      if (!doc) return;
-      const to = (doc.clientEmail || '').trim();
-      const { subject, body } = buildReminderEmailData(doc);
-      copyTextSafe(body);
-
-      const zohoUrl = `https://mail.zoho.eu/zm/#compose?to=${encodeURIComponent(to)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      window.open(zohoUrl, '_blank');
-      showToast(to ? `✉️ Zoho Mail ouvert pour ${to} (message aussi copié) !` : "✉️ Zoho Mail ouvert (saisis l'email du client, message copié) !", "success");
+      const modal = document.createElement('div');
+      modal.id = 'zohoPreviewModal';
+      modal.className = 'no-print fixed inset-0 z-[70] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3';
+      modal.innerHTML = `
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="text-base font-extrabold text-brand-900">✉️ Relance client prête pour Zoho Mail</h3>
+            <button type="button" onclick="document.getElementById('zohoPreviewModal').remove()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <span class="truncate"><strong>À :</strong> ${escapeHtml(to || 'Aucune adresse email enregistrée')}</span>
+              ${to ? `<button type="button" onclick="copyTextSafe('${escapeHtml(to).replace(/'/g, "\\'")}'); showToast('Email copié !', 'info');" class="bg-white border border-slate-300 px-2.5 py-1 rounded-full font-bold shrink-0">Copier email</button>` : ''}
+            </div>
+            <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <span class="truncate"><strong>Objet :</strong> ${escapeHtml(subject)}</span>
+              <button type="button" onclick="copyTextSafe('${escapeHtml(subject).replace(/'/g, "\\'")}'); showToast('Objet copié !', 'info');" class="bg-white border border-slate-300 px-2.5 py-1 rounded-full font-bold shrink-0">Copier objet</button>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Message (déjà copié dans ton presse-papiers) :</label>
+              <textarea id="zohoCustomBody" rows="7" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs leading-relaxed outline-none focus:border-brand-600">${escapeHtml(body)}</textarea>
+            </div>
+          </div>
+          <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-100">
+            <button type="button" onclick="copyTextSafe(document.getElementById('zohoCustomBody').value); showToast('Texte copié !', 'success');" class="px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-bold">📋 Copier le texte</button>
+            <button type="button" onclick="copyTextSafe(document.getElementById('zohoCustomBody').value); window.open('https://mail.zoho.eu/zm/', '_blank'); document.getElementById('zohoPreviewModal').remove();" class="px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow">✉️ Copier &amp; Ouvrir Zoho Mail</button>
+          </div>
+        </div>
+      `;
+     document.body.appendChild(modal);
     }
+
     function renderPilotageDashboard() {
       const container = document.getElementById('docsStatsBanner');
       if (!container) return;
