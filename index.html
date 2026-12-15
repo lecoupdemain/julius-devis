@@ -881,29 +881,53 @@
     </div>
   </div>
 
-  <!-- MODALE DOSSIERS & EXPORT COMPTABLE BILAN -->
-  <div id="docsModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
-      <div class="p-4 sm:p-5 bg-brand-800 text-white flex items-center justify-between">
+ <!-- MODALE DOSSIERS, PILOTAGE VISUEL & EXPORT COMPTABLE -->
+  <div id="docsModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-3">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="p-4 sm:p-5 bg-brand-800 text-white flex items-center justify-between gap-3">
         <div>
-          <h3 class="text-lg font-extrabold">📂 Mes Dossiers &amp; Export Comptable</h3>
-          <p class="text-[11px] text-brand-100">Devis, acomptes, factures finales, avoirs et journal annuel pour ton bilan</p>
+          <h3 class="text-lg font-extrabold">📂 Pilotage, Suivi Clients &amp; Dossiers</h3>
+          <p class="text-[11px] text-brand-100">Vue claire de tes devis, acomptes, relances à faire, rentrées prévues et bénéfice estimé</p>
         </div>
-        <button type="button" onclick="closeModal('docsModal')" class="w-8 h-8 rounded-full bg-brand-900 hover:bg-brand-700 flex items-center justify-center font-bold">✕</button>
+        <button type="button" onclick="closeModal('docsModal')" class="w-8 h-8 rounded-full bg-brand-900 hover:bg-brand-700 flex items-center justify-center font-bold shrink-0">✕</button>
       </div>
-      <div id="docsStatsBanner" class="grid grid-cols-3 gap-2 p-3 bg-brand-50 border-b border-brand-200 text-center text-xs"></div>
-      <div class="p-3 border-b border-slate-200 bg-slate-50 space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="exportAccountingCsv()" class="text-xs bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold px-3.5 py-1.5 rounded-full shadow-sm transition">📊 Export Comptable Bilan (Excel / CSV)</button>
-            <button type="button" onclick="syncAccountingJournalToDrive(false)" class="text-xs bg-teal-700 hover:bg-teal-800 text-white font-bold px-3.5 py-1.5 rounded-full shadow-sm transition">☁️ Envoyer Journal sur Drive</button>
+
+      <!-- ONGLETS PILOTAGE VS LISTE DOSSIERS -->
+      <div class="px-3 sm:px-4 pt-2.5 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button id="tabDocsPilotage" type="button" onclick="switchDocsModalTab('pilotage')"
+            class="px-3.5 py-2 rounded-t-2xl text-xs sm:text-sm font-extrabold bg-white text-brand-900 border-t border-x border-slate-200">
+            📊 Pilotage &amp; Rappels
+          </button>
+          <button id="tabDocsList" type="button" onclick="switchDocsModalTab('list')"
+            class="px-3.5 py-2 rounded-t-2xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-brand-900">
+            📄 Tous les dossiers
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 pb-1.5">
+          <button type="button" onclick="exportAccountingCsv()" class="text-xs bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold px-3 py-1.5 rounded-full shadow-sm transition">📊 Export Bilan (CSV)</button>
+          <button type="button" onclick="exportPipelineCsv()" class="text-xs bg-brand-700 hover:bg-brand-800 text-white font-bold px-3 py-1.5 rounded-full shadow-sm transition">📈 Export Suivi (CSV)</button>
+          <button type="button" onclick="syncAccountingJournalToDrive(false)" class="text-xs bg-teal-700 hover:bg-teal-800 text-white font-bold px-3 py-1.5 rounded-full shadow-sm transition">☁️ Drive</button>
+        </div>
+      </div>
+
+      <!-- VUE 1 : PILOTAGE VISUEL, CAMEMBERTS & RAPPELS CLIENTS -->
+      <div id="docsPilotageView" class="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 bg-slate-50/60">
+        <div id="docsStatsBanner" class="space-y-4"></div>
+      </div>
+
+      <!-- VUE 2 : LISTE CLASSIQUE DES DOSSIERS -->
+      <div id="docsListView" class="hidden flex-1 overflow-y-auto flex-col">
+        <div class="p-3 border-b border-slate-200 bg-slate-50 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <input id="docsSearchInput" type="text" placeholder="🔍 Rechercher un dossier (numéro, client, objet)..." oninput="renderDocsList()"
+              class="flex-1 min-w-[200px] rounded-2xl border border-slate-300 bg-white px-4 py-2 text-sm outline-none focus:border-brand-600" />
+            <button id="btnCleanTestDocsOnly" type="button" onclick="cleanUnissuedTestDocs()" class="text-xs bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold px-3 py-2 rounded-full transition">🧹 Nettoyer brouillons/devis test</button>
           </div>
-          <button id="btnCleanTestDocsOnly" type="button" onclick="cleanUnissuedTestDocs()" class="text-xs bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold px-3 py-1.5 rounded-full transition">🧹 Nettoyer les devis de test</button>
         </div>
-        <input id="docsSearchInput" type="text" placeholder="🔍 Rechercher un dossier (numéro, client, objet)..." oninput="renderDocsList()"
-          class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-2 text-sm outline-none focus:border-brand-600" />
+        <div id="docsListContainer" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2.5"></div>
       </div>
-      <div id="docsListContainer" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2.5"></div>
     </div>
   </div>
 
@@ -1850,7 +1874,7 @@
         }).join('')}</div></div>`;
     }
 
-    function selectExpressBranch(key) { state.expressBranchKey = key; renderExpressTree(); }
+  function selectExpressBranch(key) { state.expressBranchKey = key; renderExpressTree(); }
 
     function generateExpressQuote(branchKey, itemIdx) {
       const branch = EXPRESS_TREE.find(b => b.key === branchKey);
@@ -1879,17 +1903,17 @@
       const isIns = Boolean(item.insuranceHint) || Boolean(state.draftBeforePhoto) || Boolean(state.draftAfterPhoto);
 
       state.customMessageEdited = false;
-     state.currentDoc = {
+      state.currentDoc = {
         id: 'doc_' + Date.now(), type: 'DEVIS', locked: false, number: allocateNextQuoteNumber(),
         date: todayStr, validUntil: addDaysLocal(todayStr, 30),
         startDate: document.getElementById('step2InterventionDate').value || todayStr,
         startTime: document.getElementById('step2InterventionTime').value || '09:00',
-        durationHours: parseFloat(document.getElementById('step2InterventionDuration').value) || 2,
-        workDate: '', sourceQuoteId: null, sourceQuoteNumber: null, sourceInvoiceId: null, sourceInvoiceNumber: null, deductedAcomptes: [],
-        rawWorkText: rawText, clientId: state.selectedClientId || null,
+        durationHours: dur, workDate: '',
+        sourceQuoteId: null, sourceQuoteNumber: null, sourceInvoiceId: null, sourceInvoiceNumber: null, deductedAcomptes: [],
+        rawWorkText: finalTitle, clientId: state.selectedClientId || null,
         clientName, clientType: document.getElementById('clientType').value, clientSiren: document.getElementById('clientSiren').value.trim(),
         clientAddress: fullAddress, clientPhone: document.getElementById('clientPhone').value.trim(), clientEmail: document.getElementById('clientEmail').value.trim(),
-        siteAddress, zoneLabel: zoneLabels[zone] || zoneLabels.zone1, subject: aiSubject || buildCleanSubject(info, rawText),
+        siteAddress, zoneLabel: zoneLabels[zone] || zoneLabels.zone1, subject: finalTitle.replace(/^Forfait\s+/i, ''),
         lines, tvaRate: defaultTva, tvaAttestationChecked: false, urgentStartChecked: false, isInsuranceClaim: isIns,
         beforePhotoDataUrl: state.draftBeforePhoto || null, beforePhotoStamp: state.draftBeforeStamp || null,
         afterPhotoDataUrl: state.draftAfterPhoto || null, afterPhotoStamp: state.draftAfterStamp || null,
@@ -1902,7 +1926,6 @@
       goToStep(3);
       showToast(`Devis Express prêt : ${formatEuro(finalHt)} HT !`, "success");
     }
-
     // =========================================================================
     // 4. PHOTOS AVANT / APRÈS (DOSSIER ASSURANCE)
     // =========================================================================
@@ -3264,19 +3287,434 @@ const hasReducedTva = tvaRates.some(r => r === 10 || r === 5.5);
       safeSaveJson(STORAGE_KEYS.clients, state.clients); updateHeaderBadges(); renderClientsList();
     }
 
-    function openDocsModal() { document.getElementById('docsSearchInput').value = ''; state.pendingDeleteDocId = null; state.pendingCleanTestDocs = false; renderDocsList(); document.getElementById('docsModal').classList.remove('hidden'); }
+   let docsActiveTab = 'pilotage';
+    let docsReminderFilter = 'all';
+    let pilotageChargesPct = 25;
+
+    function switchDocsModalTab(tab) {
+      docsActiveTab = tab;
+      const pView = document.getElementById('docsPilotageView');
+      const lView = document.getElementById('docsListView');
+      const tPilot = document.getElementById('tabDocsPilotage');
+      const tList = document.getElementById('tabDocsList');
+
+      if (tab === 'pilotage') {
+        pView.classList.remove('hidden');
+        lView.classList.add('hidden');
+        tPilot.className = 'px-3.5 py-2 rounded-t-2xl text-xs sm:text-sm font-extrabold bg-white text-brand-900 border-t border-x border-slate-200';
+        tList.className = 'px-3.5 py-2 rounded-t-2xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-brand-900';
+        renderPilotageDashboard();
+      } else {
+        pView.classList.add('hidden');
+        lView.classList.remove('hidden');
+        tList.className = 'px-3.5 py-2 rounded-t-2xl text-xs sm:text-sm font-extrabold bg-white text-brand-900 border-t border-x border-slate-200';
+        tPilot.className = 'px-3.5 py-2 rounded-t-2xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-brand-900';
+        renderDocsList();
+      }
+    }
+
+    function setDocsReminderFilter(filterKey) {
+      docsReminderFilter = filterKey;
+      renderPilotageDashboard();
+    }
+
+    function onPilotageChargesChange(val) {
+      const n = parseFloat(val);
+      pilotageChargesPct = isNaN(n) ? 25 : Math.max(0, Math.min(80, n));
+      renderPilotageDashboard();
+    }
+
+    function daysSinceIso(isoDate) {
+      if (!isoDate) return 0;
+      const p = String(isoDate).split('-').map(Number);
+      if (p.length !== 3) return 0;
+      const d0 = new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
+      const now = new Date();
+      const d1 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return Math.max(0, Math.floor((d1 - d0) / 86400000));
+    }
+
+    function computeDocMarginBreakdown(doc) {
+      const totals = computeDocTotals(doc);
+      const grossMarginHt = round2(totals.totalHt - totals.totalCost);
+      const estimatedNetAfterChargesHt = round2(grossMarginHt * (1 - pilotageChargesPct / 100));
+      return { ...totals, grossMarginHt, estimatedNetAfterChargesHt };
+    }
+
+    function buildPieChartSvg(segments, centerTitle, centerSub) {
+      const total = segments.reduce((s, x) => s + Math.max(0, Number(x.value) || 0), 0);
+      if (total <= 0) {
+        return `
+          <div class="flex flex-col items-center justify-center py-4 text-center">
+            <svg width="150" height="150" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="44" fill="none" stroke="#e2e8f0" stroke-width="18"></circle>
+              <text x="60" y="57" text-anchor="middle" font-size="11" font-weight="800" fill="#64748b">0,00 €</text>
+              <text x="60" y="71" text-anchor="middle" font-size="8" font-weight="600" fill="#94a3b8">Aucune donnée</text>
+            </svg>
+          </div>`;
+      }
+
+      const r = 44;
+      const circ = 2 * Math.PI * r;
+      let offset = 0;
+
+      const circles = segments
+        .filter(seg => (Number(seg.value) || 0) > 0)
+        .map(seg => {
+          const val = Number(seg.value) || 0;
+          const frac = val / total;
+          const dash = frac * circ;
+          const el = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${seg.color}" stroke-width="18" stroke-dasharray="${dash.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 60 60)"></circle>`;
+          offset += dash;
+          return el;
+        }).join('');
+
+      const legend = segments.map(seg => {
+        const val = Number(seg.value) || 0;
+        const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+        return `
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-3 h-3 rounded-full shrink-0" style="background:${seg.color}"></span>
+              <span class="font-semibold text-slate-700 truncate">${escapeHtml(seg.label)}</span>
+            </div>
+            <div class="text-right whitespace-nowrap font-bold text-slate-900">${formatEuro(val)} <span class="text-[10px] font-semibold text-slate-500">(${pct}%)</span></div>
+          </div>`;
+      }).join('');
+
+      return `
+        <div class="flex flex-col sm:flex-row items-center gap-4">
+          <svg width="150" height="150" viewBox="0 0 120 120" class="shrink-0">
+            <circle cx="60" cy="60" r="${r}" fill="none" stroke="#f1f5f9" stroke-width="18"></circle>
+            ${circles}
+            <text x="60" y="57" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">${escapeHtml(centerTitle)}</text>
+            <text x="60" y="70" text-anchor="middle" font-size="8" font-weight="600" fill="#64748b">${escapeHtml(centerSub)}</text>
+          </svg>
+          <div class="flex-1 w-full space-y-2">${legend}</div>
+        </div>`;
+    }
+
+    function analyzePipelineItems() {
+      const quotes = state.docs.filter(d => d.type === 'DEVIS');
+      const acomptes = state.docs.filter(d => d.type === 'ACOMPTE');
+      const factures = state.docs.filter(d => d.type === 'FACTURE');
+      const avoirs = state.docs.filter(d => d.type === 'AVOIR');
+
+      let pendingQuotesHt = 0, pendingQuotesTtc = 0;
+      let acceptedQuotesHt = 0, acceptedQuotesTtc = 0;
+      let expectedAcomptesTtc = 0, expectedRemainingTtc = 0;
+      let potentialGrossMarginHt = 0;
+
+      const lotTotals = {};
+      const rows = [];
+
+      quotes.forEach(q => {
+        const m = computeDocMarginBreakdown(q);
+        const ageDays = daysSinceIso(q.date);
+        const linkedAcomptes = acomptes.filter(a => a.sourceQuoteId === q.id || (q.number && a.sourceQuoteNumber === q.number));
+        const linkedFactures = factures.filter(f => f.sourceQuoteId === q.id || (q.number && f.sourceQuoteNumber === q.number));
+        const hasAcompte = linkedAcomptes.length > 0;
+        const hasFinalInvoice = linkedFactures.some(f => f.locked);
+        const isAccepted = Boolean(q.isSigned || q.acceptedManual || hasAcompte || hasFinalInvoice);
+
+        (q.lines || []).forEach(l => {
+          const lotName = (l.lot || 'PRESTATION').toUpperCase();
+          const lHt = round2((Number(l.qty) || 0) * (Number(l.puHt) || 0));
+          lotTotals[lotName] = round2((lotTotals[lotName] || 0) + lHt);
+        });
+
+        let bucket = 'recall';
+        let statusLabel = '📞 À rappeler / En attente';
+        let statusClass = 'bg-amber-100 text-amber-950 border-amber-300';
+        let cardBorder = 'border-amber-200 bg-amber-50/40';
+        let amountToWatchTtc = m.totalTtc;
+        let actionHint = ageDays >= 3 ? `Devis envoyé il y a ${ageDays}j — pense à relancer le client` : `Devis récent (${ageDays}j) — en attente de retour`;
+
+        if (hasFinalInvoice) {
+          bucket = 'invoiced';
+          statusLabel = '✅ Facturé / Clôturé';
+          statusClass = 'bg-emerald-100 text-emerald-900 border-emerald-300';
+          cardBorder = 'border-emerald-200 bg-white';
+          amountToWatchTtc = 0;
+          actionHint = 'Facture finale émise';
+        } else if (hasAcompte) {
+          bucket = 'accepted';
+          const acPaid = linkedAcomptes.reduce((s, a) => s + computeDocTotals(a).totalTtc, 0);
+          const rest = Math.max(0, round2(m.totalTtc - acPaid));
+          statusLabel = '🧾 Acompte pris — Reste à facturer';
+          statusClass = 'bg-blue-100 text-blue-900 border-blue-300';
+          cardBorder = 'border-blue-200 bg-blue-50/30';
+          amountToWatchTtc = rest;
+          actionHint = `Acompte ~${formatEuro(acPaid)} pris • Reste ~${formatEuro(rest)} TTC en fin de chantier`;
+          acceptedQuotesHt = round2(acceptedQuotesHt + m.totalHt);
+          acceptedQuotesTtc = round2(acceptedQuotesTtc + m.totalTtc);
+          expectedRemainingTtc = round2(expectedRemainingTtc + rest);
+          potentialGrossMarginHt = round2(potentialGrossMarginHt + m.grossMarginHt);
+        } else if (isAccepted) {
+          bucket = 'accepted';
+          const ac30 = round2(m.totalTtc * 0.30);
+          const rem70 = round2(m.totalTtc - ac30);
+          statusLabel = '✍️ Accepté — Acompte 30% à encaisser';
+          statusClass = 'bg-indigo-100 text-indigo-900 border-indigo-300';
+          cardBorder = 'border-indigo-200 bg-indigo-50/30';
+          amountToWatchTtc = ac30;
+          actionHint = `Acompte 30% prévu : ${formatEuro(ac30)} TTC • Solde 70% : ${formatEuro(rem70)} TTC`;
+          acceptedQuotesHt = round2(acceptedQuotesHt + m.totalHt);
+          acceptedQuotesTtc = round2(acceptedQuotesTtc + m.totalTtc);
+          expectedAcomptesTtc = round2(expectedAcomptesTtc + ac30);
+          expectedRemainingTtc = round2(expectedRemainingTtc + rem70);
+          potentialGrossMarginHt = round2(potentialGrossMarginHt + m.grossMarginHt);
+        } else {
+          pendingQuotesHt = round2(pendingQuotesHt + m.totalHt);
+          pendingQuotesTtc = round2(pendingQuotesTtc + m.totalTtc);
+          if (ageDays >= 5) {
+            statusLabel = `📞 À rappeler d'urgence (${ageDays}j)`;
+            statusClass = 'bg-red-100 text-red-900 border-red-300';
+            cardBorder = 'border-red-300 bg-red-50/40';
+          }
+        }
+
+        rows.push({
+          doc: q,
+          bucket,
+          ageDays,
+          isAccepted,
+          hasAcompte,
+          hasFinalInvoice,
+          statusLabel,
+          statusClass,
+          cardBorder,
+          amountToWatchTtc,
+          actionHint,
+          margin: m
+        });
+      });
+
+      let invoicedHt = 0, invoicedTtc = 0, invoicedTva = 0, invoicedGrossMarginHt = 0;
+      [...factures, ...acomptes, ...avoirs].forEach(d => {
+        if (!d.locked) return;
+        const m = computeDocMarginBreakdown(d);
+        invoicedHt = round2(invoicedHt + m.totalHt);
+        invoicedTtc = round2(invoicedTtc + m.totalTtc);
+        invoicedTva = round2(invoicedTva + m.totalTva);
+        invoicedGrossMarginHt = round2(invoicedGrossMarginHt + m.grossMarginHt);
+      });
+
+      const totalFutureGrossMarginHt = round2(potentialGrossMarginHt + invoicedGrossMarginHt);
+      const totalFutureNetEstHt = round2(totalFutureGrossMarginHt * (1 - pilotageChargesPct / 100));
+
+      return {
+        quotesCount: quotes.length,
+        pendingQuotesHt,
+        pendingQuotesTtc,
+        acceptedQuotesHt,
+        acceptedQuotesTtc,
+        expectedAcomptesTtc,
+        expectedRemainingTtc,
+        potentialGrossMarginHt,
+        invoicedHt,
+        invoicedTtc,
+        invoicedTva,
+        invoicedGrossMarginHt,
+        totalFutureGrossMarginHt,
+        totalFutureNetEstHt,
+        lotTotals,
+        rows
+      };
+    }
+
+    function markQuoteAcceptedManual(quoteId) {
+      const idx = state.docs.findIndex(d => d.id === quoteId);
+      if (idx < 0) return;
+      state.docs[idx].acceptedManual = !state.docs[idx].acceptedManual;
+      safeSaveJson(STORAGE_KEYS.docs, state.docs);
+      if (state.currentDoc && state.currentDoc.id === quoteId) {
+        state.currentDoc.acceptedManual = state.docs[idx].acceptedManual;
+      }
+      renderPilotageDashboard();
+      showToast(state.docs[idx].acceptedManual ? "Devis marqué comme accepté !" : "Statut remis en attente.", "info");
+    }
+
+    function renderPilotageDashboard() {
+      const container = document.getElementById('docsStatsBanner');
+      if (!container) return;
+      const p = analyzePipelineItems();
+
+      const recallCount = p.rows.filter(r => r.bucket === 'recall').length;
+      const acceptedCount = p.rows.filter(r => r.bucket === 'accepted').length;
+      const invoicedCount = p.rows.filter(r => r.bucket === 'invoiced').length;
+
+      const activityPie = buildPieChartSvg([
+        { label: 'Devis à rappeler / en attente', value: p.pendingQuotesHt, color: '#f59e0b' },
+        { label: 'Acceptés (acomptes & soldes)', value: p.acceptedQuotesHt, color: '#4f46e5' },
+        { label: 'Déjà facturé (émis)', value: p.invoicedHt, color: '#059669' }
+      ], formatEuro(p.pendingQuotesHt + p.acceptedQuotesHt + p.invoicedHt), 'Volume HT');
+
+      const lotColors = ['#0f5c5c', '#c9a227', '#2563eb', '#dc2626', '#7c3aed', '#0d9488', '#ea580c'];
+      const sortedLots = Object.entries(p.lotTotals).sort((a, b) => b[1] - a[1]);
+      const lotPie = buildPieChartSvg(
+        sortedLots.map(([name, val], i) => ({
+          label: name,
+          value: val,
+          color: lotColors[i % lotColors.length]
+        })),
+        sortedLots.length > 0 ? `${sortedLots.length} lots` : '0 lot',
+        'Par métier HT'
+      );
+
+      const filteredRows = p.rows.filter(r => {
+        if (docsReminderFilter === 'all') return true;
+        return r.bucket === docsReminderFilter;
+      });
+
+      const rowsHtml = filteredRows.length === 0
+        ? `<div class="text-center text-slate-500 text-xs py-6 bg-white rounded-2xl border border-slate-200">Aucun devis dans cette catégorie pour le moment.</div>`
+        : filteredRows.map(r => {
+          const phoneClean = (r.doc.clientPhone || '').replace(/\D/g, '');
+          const callBtn = phoneClean
+            ? `<a href="tel:${phoneClean}" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold px-2.5 py-1.5 rounded-full transition">📞 Appeler</a>`
+            : '';
+          const acceptBtn = !r.hasFinalInvoice
+            ? `<button type="button" onclick="markQuoteAcceptedManual('${r.doc.id}')" class="text-xs ${r.isAccepted ? 'bg-indigo-100 text-indigo-900' : 'bg-white hover:bg-indigo-50 text-indigo-800 border border-indigo-300'} font-bold px-2.5 py-1.5 rounded-full transition">${r.isAccepted ? '✓ Accepté' : '👍 Marquer accepté'}</button>`
+            : '';
+
+          return `
+            <div class="rounded-2xl border ${r.cardBorder} p-3.5 space-y-2 shadow-xs">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="min-w-0 space-y-0.5">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${r.statusClass}">${r.statusLabel}</span>
+                    <span class="text-xs font-extrabold text-brand-900">${escapeHtml(r.doc.number)}</span>
+                    <span class="text-[11px] text-slate-500">• ${formatDateFr(r.doc.date)} (${r.ageDays}j)</span>
+                  </div>
+                  <div class="font-extrabold text-sm text-slate-900">${escapeHtml(r.doc.clientName)} ${r.doc.clientPhone ? `<span class="text-xs font-semibold text-slate-600">(${escapeHtml(r.doc.clientPhone)})</span>` : ''}</div>
+                  <div class="text-xs text-slate-700">${escapeHtml(r.doc.subject)}</div>
+                  <div class="text-[11px] font-semibold text-brand-900 pt-0.5">👉 ${escapeHtml(r.actionHint)}</div>
+                </div>
+
+                <div class="text-right shrink-0">
+                  <div class="text-sm font-extrabold text-slate-900">${formatEuro(r.margin.totalTtc)} TTC</div>
+                  <div class="text-[11px] font-semibold text-slate-500">${formatEuro(r.margin.totalHt)} HT</div>
+                  <div class="text-[11px] font-bold text-emerald-700">Marge brute : +${formatEuro(r.margin.grossMarginHt)}</div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-end gap-1.5 pt-1 border-t border-slate-200/70">
+                ${callBtn}
+                ${acceptBtn}
+                <button type="button" onclick="openSavedDoc('${r.doc.id}')" class="text-xs bg-brand-700 hover:bg-brand-800 text-white font-bold px-3 py-1.5 rounded-full transition">Ouvrir le dossier →</button>
+              </div>
+            </div>`;
+        }).join('');
+
+      container.innerHTML = `
+        <!-- 4 CARTES DE SYNTHÈSE CLAIRES -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div class="bg-white rounded-2xl p-3.5 border border-amber-300 shadow-xs">
+            <div class="text-[10px] font-extrabold uppercase text-amber-800">Devis en attente / à rappeler</div>
+            <div class="text-lg font-extrabold text-slate-900 mt-0.5">${formatEuro(p.pendingQuotesTtc)} <span class="text-xs font-semibold text-slate-500">TTC</span></div>
+            <div class="text-[11px] text-slate-600 mt-0.5">${formatEuro(p.pendingQuotesHt)} HT • ${recallCount} à suivre</div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3.5 border border-indigo-300 shadow-xs">
+            <div class="text-[10px] font-extrabold uppercase text-indigo-800">Acceptés (Rentrées prévues)</div>
+            <div class="text-lg font-extrabold text-indigo-950 mt-0.5">${formatEuro(p.acceptedQuotesTtc)} <span class="text-xs font-semibold text-slate-500">TTC</span></div>
+            <div class="text-[11px] text-indigo-900 font-semibold mt-0.5">Acomptes 30% : ${formatEuro(p.expectedAcomptesTtc)} • Reste : ${formatEuro(p.expectedRemainingTtc)}</div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3.5 border border-emerald-300 shadow-xs">
+            <div class="text-[10px] font-extrabold uppercase text-emerald-800">Déjà facturé (Émis)</div>
+            <div class="text-lg font-extrabold text-emerald-900 mt-0.5">${formatEuro(p.invoicedTtc)} <span class="text-xs font-semibold text-slate-500">TTC</span></div>
+            <div class="text-[11px] text-slate-600 mt-0.5">${formatEuro(p.invoicedHt)} HT (TVA ${formatEuro(p.invoicedTva)})</div>
+          </div>
+
+          <div class="bg-brand-900 text-white rounded-2xl p-3.5 border border-brand-800 shadow-xs">
+            <div class="text-[10px] font-extrabold uppercase text-gold-300">Bénéfice futur estimé</div>
+            <div class="text-lg font-extrabold text-white mt-0.5">+${formatEuro(p.totalFutureGrossMarginHt)} <span class="text-[11px] font-semibold text-gold-300">marge brute HT</span></div>
+            <div class="text-[11px] text-brand-100 mt-0.5">Est. après ~${pilotageChargesPct}% charges : <span class="font-bold text-emerald-300">+${formatEuro(p.totalFutureNetEstHt)}</span></div>
+          </div>
+        </div>
+
+        <!-- RÉGLAGE RAPIDE DES CHARGES ESTIMÉES -->
+        <div class="bg-white rounded-2xl p-3 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="font-bold text-slate-700">🧮 Estimation charges / cotisations sur marge brute : <span class="text-brand-800 font-extrabold">${pilotageChargesPct}%</span></div>
+          <div class="flex items-center gap-2">
+            <input type="range" min="0" max="60" step="5" value="${pilotageChargesPct}" oninput="onPilotageChargesChange(this.value)" class="artisan-slider w-28" />
+            <button type="button" onclick="onPilotageChargesChange(0)" class="px-2 py-0.5 rounded bg-slate-100 font-bold text-slate-700">0%</button>
+            <button type="button" onclick="onPilotageChargesChange(25)" class="px-2 py-0.5 rounded bg-slate-100 font-bold text-slate-700">25%</button>
+            <button type="button" onclick="onPilotageChargesChange(45)" class="px-2 py-0.5 rounded bg-slate-100 font-bold text-slate-700">45%</button>
+          </div>
+        </div>
+
+        <!-- 2 CAMEMBERTS VISUELS -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2">
+            <div class="text-xs font-extrabold uppercase tracking-wide text-brand-900">🥧 Répartition de ton activité</div>
+            ${activityPie}
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2">
+            <div class="text-xs font-extrabold uppercase tracking-wide text-brand-900">🥧 Répartition par métier / lot</div>
+            ${lotPie}
+          </div>
+        </div>
+
+        <!-- LISTE ACTIONNABLE : RAPPELS CLIENTS & SUIVI CHANTIERS -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs sm:text-sm font-extrabold text-brand-900">📋 Qui rappeler &amp; où en sont les chantiers ?</div>
+            <div class="flex flex-wrap gap-1">
+              <button type="button" onclick="setDocsReminderFilter('all')" class="text-[11px] font-bold px-2.5 py-1 rounded-full ${docsReminderFilter === 'all' ? 'bg-brand-800 text-white' : 'bg-slate-100 text-slate-700'}">Tous (${p.rows.length})</button>
+              <button type="button" onclick="setDocsReminderFilter('recall')" class="text-[11px] font-bold px-2.5 py-1 rounded-full ${docsReminderFilter === 'recall' ? 'bg-amber-500 text-slate-950' : 'bg-amber-50 text-amber-900 border border-amber-200'}">📞 À rappeler (${recallCount})</button>
+              <button type="button" onclick="setDocsReminderFilter('accepted')" class="text-[11px] font-bold px-2.5 py-1 rounded-full ${docsReminderFilter === 'accepted' ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-900 border border-indigo-200'}">✍️ Acceptés / Acomptes (${acceptedCount})</button>
+              <button type="button" onclick="setDocsReminderFilter('invoiced')" class="text-[11px] font-bold px-2.5 py-1 rounded-full ${docsReminderFilter === 'invoiced' ? 'bg-emerald-700 text-white' : 'bg-emerald-50 text-emerald-900 border border-emerald-200'}">✅ Facturés (${invoicedCount})</button>
+            </div>
+          </div>
+          <div class="space-y-2.5">${rowsHtml}</div>
+        </div>
+      `;
+    }
+
+    function buildPipelineCsvString() {
+      const p = analyzePipelineItems();
+      const header = ["Numéro Devis", "Date Devis", "Ancienneté (j)", "Client", "Téléphone", "Objet", "Statut Suivi", "Montant HT (€)", "Montant TTC (€)", "À Surveiller / Encaisser TTC (€)", "Marge Brute Estimée HT (€)"];
+      const rows = p.rows.map(r => [
+        r.doc.number,
+        formatDateFr(r.doc.date),
+        r.ageDays,
+        r.doc.clientName,
+        r.doc.clientPhone || '',
+        r.doc.subject,
+        r.statusLabel,
+        r.margin.totalHt.toFixed(2).replace('.', ','),
+        r.margin.totalTtc.toFixed(2).replace('.', ','),
+        r.amountToWatchTtc.toFixed(2).replace('.', ','),
+        r.margin.grossMarginHt.toFixed(2).replace('.', ',')
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';'));
+      return [header.join(';'), ...rows].join('\n');
+    }
+
+    function exportPipelineCsv() {
+      const blob = new Blob(['\uFEFF' + buildPipelineCsvString()], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Suivi_Devis_Acomptes_${todayLocal()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast("Fichier de suivi devis & acomptes téléchargé !", "success");
+    }
+
+    function openDocsModal() {
+      document.getElementById('docsSearchInput').value = '';
+      state.pendingDeleteDocId = null;
+      state.pendingCleanTestDocs = false;
+      document.getElementById('docsModal').classList.remove('hidden');
+      switchDocsModalTab(docsActiveTab || 'pilotage');
+    }
+
     function renderDocsList() {
       const q = (document.getElementById('docsSearchInput').value || '').toLowerCase().trim();
-      const currentYear = String(new Date().getFullYear());
-      let quotesHt = 0, invoicedHt = 0, invoicedTva = 0;
-      state.docs.forEach(d => {
-        if (!String(d.date || '').startsWith(currentYear)) return;
-        const t = computeDocTotals(d);
-        if (d.type === 'DEVIS') quotesHt = round2(quotesHt + t.totalHt);
-        if (d.locked && (d.type === 'FACTURE' || d.type === 'AVOIR')) { invoicedHt = round2(invoicedHt + t.totalHt); invoicedTva = round2(invoicedTva + t.totalTva); }
-      });
-      document.getElementById('docsStatsBanner').innerHTML = `<div class="bg-white rounded-xl p-2 border border-brand-200"><div class="text-[10px] font-bold uppercase text-slate-500">Devis ${currentYear} (HT)</div><div class="font-extrabold text-brand-900 text-sm">${formatEuro(quotesHt)}</div></div><div class="bg-white rounded-xl p-2 border border-emerald-200"><div class="text-[10px] font-bold uppercase text-emerald-700">CA Facturé ${currentYear} (HT)</div><div class="font-extrabold text-emerald-800 text-sm">${formatEuro(invoicedHt)}</div></div><div class="bg-white rounded-xl p-2 border border-slate-200"><div class="text-[10px] font-bold uppercase text-slate-500">TVA Facturée ${currentYear}</div><div class="font-extrabold text-slate-800 text-sm">${formatEuro(invoicedTva)}</div></div>`;
-
       const filtered = state.docs.filter(d => !q || `${d.number} ${d.clientName} ${d.subject} ${d.type}`.toLowerCase().includes(q));
       document.getElementById('docsListContainer').innerHTML = filtered.length === 0
         ? `<div class="text-center text-slate-500 text-sm py-8">Aucun dossier sauvegardé.</div>`
@@ -3299,14 +3737,24 @@ const hasReducedTva = tvaRates.some(r => r === 10 || r === 5.5);
 
     function cleanUnissuedTestDocs() {
       const btn = document.getElementById('btnCleanTestDocsOnly');
-      if (!state.pendingCleanTestDocs) { state.pendingCleanTestDocs = true; btn.textContent = "⚠️ Cliquer à nouveau pour supprimer les brouillons/devis"; return; }
+      if (!state.pendingCleanTestDocs) {
+        state.pendingCleanTestDocs = true;
+        btn.textContent = "⚠️ Cliquer à nouveau pour supprimer les brouillons/devis";
+        return;
+      }
       state.docs = state.docs.filter(d => d.locked);
-      state.pendingCleanTestDocs = false; btn.textContent = "🧹 Nettoyer les devis de test";
-      safeSaveJson(STORAGE_KEYS.docs, state.docs); updateHeaderBadges(); renderDocsList();
+      state.pendingCleanTestDocs = false;
+      btn.textContent = "🧹 Nettoyer brouillons/devis test";
+      safeSaveJson(STORAGE_KEYS.docs, state.docs);
+      updateHeaderBadges();
+      renderDocsList();
       showToast("Tous les devis et brouillons non facturés ont été nettoyés.", "success");
     }
 
-    function toggleAppsScriptGuide() { document.getElementById('appsScriptGuideBox').classList.toggle('hidden'); }
+    function toggleAppsScriptGuide() {
+      document.getElementById('appsScriptGuideBox').classList.toggle('hidden');
+    }
+
     function copyGoogleAppsScriptCode() {
       const code = document.getElementById('googleAppsScriptCodeBlock').textContent;
       if (copyTextSafe(code)) showToast("Code Google Apps Script copié ! Colle-le dans script.google.com.", "success");
@@ -3314,7 +3762,10 @@ const hasReducedTva = tvaRates.some(r => r === 10 || r === 5.5);
 
     async function testGoogleBridgeConnection() {
       const url = document.getElementById('setGoogleBridgeUrl').value.trim();
-      if (!url) { showToast("Colle d'abord l'URL de ton Google Apps Script.", "warning"); return; }
+      if (!url) {
+        showToast("Colle d'abord l'URL de ton Google Apps Script.", "warning");
+        return;
+      }
       state.settings.googleBridgeUrl = url;
       safeSaveJson(STORAGE_KEYS.settings, state.settings);
       updateDriveConnectionUi();
@@ -3326,7 +3777,10 @@ const hasReducedTva = tvaRates.some(r => r === 10 || r === 5.5);
     function refreshStorageGauge() {
       try {
         let totalChars = 0;
-        Object.values(STORAGE_KEYS).forEach(k => { const v = localStorage.getItem(k); if (v) totalChars += v.length; });
+        Object.values(STORAGE_KEYS).forEach(k => {
+          const v = localStorage.getItem(k);
+          if (v) totalChars += v.length;
+        });
         const usedKb = Math.round((totalChars * 2) / 1024);
         const pct = Math.min(100, Math.max(2, Math.round((usedKb / 5000) * 100)));
         document.getElementById('storageUsageLabel').textContent = `${usedKb.toLocaleString('fr-FR')} Ko / 5 000 Ko (${pct}%)`;
@@ -3336,16 +3790,28 @@ const hasReducedTva = tvaRates.some(r => r === 10 || r === 5.5);
 
     function purgeOldPhotosFromTablet() {
       const btn = document.getElementById('btnPurgeOldPhotos');
-      if (!state.pendingPurgePhotos) { state.pendingPurgePhotos = true; btn.textContent = "⚠️ Cliquer à nouveau pour alléger"; return; }
-      state.docs.forEach((d, idx) => { if (idx > 2) { d.beforePhotoDataUrl = null; d.afterPhotoDataUrl = null; } });
-      state.pendingPurgePhotos = false; btn.textContent = "🗜️ Alléger anciennes photos";
-      safeSaveJson(STORAGE_KEYS.docs, state.docs); refreshStorageGauge();
+      if (!state.pendingPurgePhotos) {
+        state.pendingPurgePhotos = true;
+        btn.textContent = "⚠️ Cliquer à nouveau pour alléger";
+        return;
+      }
+      state.docs.forEach((d, idx) => {
+        if (idx > 2) {
+          d.beforePhotoDataUrl = null;
+          d.afterPhotoDataUrl = null;
+        }
+      });
+      state.pendingPurgePhotos = false;
+      btn.textContent = "🗜️ Alléger anciennes photos";
+      safeSaveJson(STORAGE_KEYS.docs, state.docs);
+      refreshStorageGauge();
       showToast("Anciennes photos retirées de la tablette.", "success");
     }
 
     function openSettingsModal() {
       const s = state.settings;
-      state.pendingResetTest = false; state.pendingPurgePhotos = false;
+      state.pendingResetTest = false;
+      state.pendingPurgePhotos = false;
       document.getElementById('setGoogleBridgeUrl').value = s.googleBridgeUrl || '';
       document.getElementById('setCompanyBaseName').value = s.companyBaseName || DEFAULT_SETTINGS.companyBaseName;
       document.getElementById('setLegalForm').value = s.legalForm || 'EURL';
@@ -3360,7 +3826,8 @@ const hasReducedTva = tvaRates.some(r => r === 10 || r === 5.5);
       document.getElementById('setCompanyMediator').value = s.companyMediator || '';
       document.getElementById('setHourlyRate').value = s.hourlyRate;
       document.getElementById('setDefaultMargin').value = s.defaultMargin;
-      updateDriveConnectionUi(); refreshStorageGauge();
+      updateDriveConnectionUi();
+      refreshStorageGauge();
       document.getElementById('settingsModal').classList.remove('hidden');
     }
 
@@ -3383,8 +3850,13 @@ const hasReducedTva = tvaRates.some(r => r === 10 || r === 5.5);
         defaultMargin: parseFloat(document.getElementById('setDefaultMargin').value) || 20
       };
       safeSaveJson(STORAGE_KEYS.settings, state.settings);
-      applyCompanySettingsToDoc(); applyLogoEverywhere(); updateDriveConnectionUi();
-      if (state.currentDoc) { renderDocEditor(); schedulePdfCacheRefresh(); }
+      applyCompanySettingsToDoc();
+      applyLogoEverywhere();
+      updateDriveConnectionUi();
+      if (state.currentDoc) {
+        renderDocEditor();
+        schedulePdfCacheRefresh();
+      }
       closeModal('settingsModal');
       showToast("Paramètres enregistrés !", "success");
     }
@@ -3393,14 +3865,21 @@ const hasReducedTva = tvaRates.some(r => r === 10 || r === 5.5);
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       compressImageFile(file, 320, 0.85).then(dataUrl => {
-        state.settings.customLogoDataUrl = dataUrl; safeSaveJson(STORAGE_KEYS.settings, state.settings);
-        applyLogoEverywhere(); refreshStorageGauge();
+        state.settings.customLogoDataUrl = dataUrl;
+        safeSaveJson(STORAGE_KEYS.settings, state.settings);
+        applyLogoEverywhere();
+        refreshStorageGauge();
         if (state.currentDoc) schedulePdfCacheRefresh();
         showToast("Logo personnalisé importé !", "success");
       });
     }
 
-    function resetCustomLogo() { state.settings.customLogoDataUrl = ''; safeSaveJson(STORAGE_KEYS.settings, state.settings); applyLogoEverywhere(); refreshStorageGauge(); }
+    function resetCustomLogo() {
+      state.settings.customLogoDataUrl = '';
+      safeSaveJson(STORAGE_KEYS.settings, state.settings);
+      applyLogoEverywhere();
+      refreshStorageGauge();
+    }
 
     function resetTestDataAndCounters() {
       const btn = document.getElementById('btnResetTestData');
@@ -3410,18 +3889,38 @@ const hasReducedTva = tvaRates.some(r => r === 10 || r === 5.5);
         showToast("Attention : cela vide les clients, dossiers de test et remet les numéros à 001 (tes paramètres Drive et entreprise sont conservés).", "warning");
         return;
       }
-      state.clients = []; state.docs = []; state.counters = { quote: {}, invoice: {}, acompte: {}, credit: {} };
-      state.currentDoc = null; state.selectedClientId = null; state.pendingResetTest = false;
-      safeSaveJson(STORAGE_KEYS.clients, []); safeSaveJson(STORAGE_KEYS.docs, []); safeSaveJson(STORAGE_KEYS.counters, state.counters);
-      updateHeaderBadges(); refreshStorageGauge(); closeModal('settingsModal'); goToStep(1);
+      state.clients = [];
+      state.docs = [];
+      state.counters = { quote: {}, invoice: {}, acompte: {}, credit: {} };
+      state.currentDoc = null;
+      state.selectedClientId = null;
+      state.pendingResetTest = false;
+      safeSaveJson(STORAGE_KEYS.clients, []);
+      safeSaveJson(STORAGE_KEYS.docs, []);
+      safeSaveJson(STORAGE_KEYS.counters, state.counters);
+      updateHeaderBadges();
+      refreshStorageGauge();
+      closeModal('settingsModal');
+      goToStep(1);
       showToast("Ménage effectué ! Tes compteurs repartiront proprement à 001.", "success");
     }
 
     function exportBackupJson() {
-      const backup = { exportedAt: new Date().toISOString(), settings: state.settings, clients: state.clients, docs: state.docs, counters: state.counters };
+      const backup = {
+        exportedAt: new Date().toISOString(),
+        settings: state.settings,
+        clients: state.clients,
+        docs: state.docs,
+        counters: state.counters
+      };
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `Sauvegarde_Julius_${todayLocal()}.json`; document.body.appendChild(a); a.click(); a.remove();
+   const a = document.createElement('a');
+      a.href = url;
+      a.download = `Sauvegarde_Julius_${todayLocal()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
       showToast("Sauvegarde JSON téléchargée !", "success");
     }
 
@@ -3436,10 +3935,20 @@ const hasReducedTva = tvaRates.some(r => r === 10 || r === 5.5);
           if (Array.isArray(data.clients)) state.clients = data.clients;
           if (Array.isArray(data.docs)) state.docs = data.docs;
           if (data.counters) state.counters = data.counters;
-          safeSaveJson(STORAGE_KEYS.settings, state.settings); safeSaveJson(STORAGE_KEYS.clients, state.clients); safeSaveJson(STORAGE_KEYS.docs, state.docs); safeSaveJson(STORAGE_KEYS.counters, state.counters);
-          updateHeaderBadges(); applyCompanySettingsToDoc(); applyLogoEverywhere(); updateDriveConnectionUi(); refreshStorageGauge(); closeModal('settingsModal');
+          safeSaveJson(STORAGE_KEYS.settings, state.settings);
+          safeSaveJson(STORAGE_KEYS.clients, state.clients);
+          safeSaveJson(STORAGE_KEYS.docs, state.docs);
+          safeSaveJson(STORAGE_KEYS.counters, state.counters);
+          updateHeaderBadges();
+          applyCompanySettingsToDoc();
+          applyLogoEverywhere();
+          updateDriveConnectionUi();
+          refreshStorageGauge();
+          closeModal('settingsModal');
           showToast("Sauvegarde importée !", "success");
-        } catch (err) { showToast("Fichier JSON invalide.", "error"); }
+        } catch (err) {
+          showToast("Fichier JSON invalide.", "error");
+        }
       };
       reader.readAsText(file);
     }
