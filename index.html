@@ -2213,14 +2213,16 @@
         lines.push(makeLine(lot, "Fourniture et pose", 'material', title, desc, qty, unit, round2(avgCostHt * (1 + margin / 100)), defaultTva, avgCostHt, margin, true));
       };
 
-      if (info.isChaudiere) {
-        const boilerLabel = /viessmann|vitola/i.test(lower)
-          ? "Réglage et contrôle de fonctionnement chaudière Viessmann Vitola"
+   if (info.isChaudiere) {
+        const brandMatch = rawText.match(/(viessmann\s*vitola|viessmann|vaillant|de\s+dietrich|frisquet|saunier\s+duval|chaffoteaux)/i);
+        const boilerLabel = brandMatch
+          ? `Réglage et contrôle de fonctionnement chaudière ${brandMatch[1]}`
           : "Réglage et contrôle de fonctionnement chaudière";
         lines.push(makeLine('CHAUFFAGE', "Main-d'œuvre", 'service', boilerLabel, "Vérification des paramètres de fonctionnement, contrôles de sécurité/étanchéité, réglages et essais de remise en service.", 1.5, 'h', hr, defaultTva));
         if (supplyMode === 'artisan_detail') {
           addEstMaterial('CHAUFFAGE', "Petites fournitures / joints / consommables de contrôle", "Joints, raccords ou consommables courants liés au contrôle/réglage.", 1, 'f', 18.00);
         }
+      }
       } else if (info.isChauffage) {
         lines.push(makeLine('CHAUFFAGE', "Main-d'œuvre", 'service', "Intervention chauffage / radiateur / hydraulique", "Isolement circuit, pose/réglage organe hydraulique, remise en pression à 1,5 bar, purge d'air et essais.", 2, 'h', hr, defaultTva));
         if (supplyMode === 'artisan_detail') addEstMaterial('CHAUFFAGE', "Fournitures chauffage, robinetterie NF et raccords", "Fourniture robinetterie thermostatique / pièces hydrauliques et étanchéité.", 1, 'f', 52.00);
@@ -2478,7 +2480,7 @@
       const isDoucheSdb = /(douche|receveur|bac\s+à\s+douche|bac\s+wedi|wedi|paroi\s+de\s+douche|paroi|salle\s+de\s+bain|sdb|syphon|siphon)/i.test(lower);
       const isBaignoireAngle = /(baignoire\s+d'angle|baignoire\s+angle|baignoire)/i.test(lower);
       const isJointSilicone = /(joint\s+silicone|silicone|joint\s+d'étanchéité|joint\s+etancheite)/i.test(lower);
-      const isChaudiere = /(chaudière|chaudiere|viessmann|vitola|fuel|fioul|brûleur|bruleur)/i.test(lower);
+    const isChaudiere = /(chaudière|chaudiere|viessmann|vitola|vaillant|de\s+dietrich|frisquet|saunier\s+duval|chaffoteaux|fuel|fioul|brûleur|bruleur)/i.test(lower);
       const isParquet = /(parquet\s+flottant|parquet|stratifié|stratifie|contrecollé|flottant|sous-couche|plinthe|barre\s+de\s+seuil)/i.test(lower);
       const isChauffage = isChaudiere || /(radiateur|sèche-serviettes|seche-serviettes|thermostatique|purgeur|vase\s+d'expansion|circulateur|chauffage)/i.test(lower);
       const isEvierCuisine = /(évier|evier)/i.test(lower) && !/(robinet|mitigeur)/i.test(lower);
