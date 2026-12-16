@@ -2413,19 +2413,14 @@ if (/(cylindre|barillet|serrure|verrou|porte\s+d[' ]?entr[ée]e)/i.test(cLower))
       const isPorteEntree = /porte\s+d[' ]?entr[ée]e/i.test(cLower);
       const hasCylindre = /cylindre|barillet/i.test(cLower);
 
-      if (isPorteEntree) {
-        lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Réglage et contrôle fermeture porte d'entrée", "Contrôle d'aplomb, réglage paumelles/gâches, lubrification serrure et essais de fermeture.", 1.0, 'h', hr, defaultTva));
-      }
-      if (hasCylindre || !isPorteEntree) {
-        const specLabel = [
-          isHauteSecu ? "haute sécurité" : "",
-          isBouton ? "à bouton" : ""
-        ].filter(Boolean).join(' ');
-        const titleSerr = `Remplacement de ${cylCount} cylindre(s)${specLabel ? ' ' + specLabel : ''}${pieceLabel}`;
-        lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', titleSerr, "Dépose des cylindres existants, pose des nouveaux cylindres, alignement pêne/gâche et essais clés/bouton.", roundHoursCGV(cylCount * 0.5), 'h', hr, defaultTva));
-        if (supplyMode === 'artisan_detail') {
-          addEstMaterial('SERRURERIE', `Cylindres européens${specLabel ? ' ' + specLabel : ''} (x${cylCount})`, "Fourniture cylindres avec clés et vis de fixation.", cylCount, 'u', isHauteSecu ? 75.00 : 48.00);
-        }
+      const specLabel = [
+        isHauteSecu ? "haute sécurité" : "",
+        isBouton ? "à bouton" : ""
+      ].filter(Boolean).join(' ');
+      const titleSerr = `Remplacement de ${cylCount} cylindre(s)${specLabel ? ' ' + specLabel : ''}${pieceLabel}`;
+      lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', titleSerr, "Dépose des cylindres existants, pose des nouveaux cylindres, alignement pêne/gâche et essais clés/bouton.", roundHoursCGV(cylCount * 0.5), 'h', hr, defaultTva));
+      if (supplyMode === 'artisan_detail') {
+        addEstMaterial('SERRURERIE', `Cylindres européens${specLabel ? ' ' + specLabel : ''} (x${cylCount})`, "Fourniture cylindres avec clés et vis de fixation.", cylCount, 'u', isHauteSecu ? 75.00 : 48.00);
       }
       return;
     }
