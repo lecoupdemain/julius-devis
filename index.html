@@ -4048,7 +4048,7 @@ return `
       if (copyTextSafe(code)) showToast("Code Google Apps Script copié ! Colle-le dans script.google.com.", "success");
     }
 
-    async function testGoogleBridgeConnection() {
+  async function testGoogleBridgeConnection() {
       const url = document.getElementById('setGoogleBridgeUrl').value.trim();
       if (!url) {
         showToast("Colle d'abord l'URL de ton Google Apps Script.", "warning");
@@ -4059,7 +4059,7 @@ return `
       updateDriveConnectionUi();
       await syncAllClientsToDrive(true);
       await syncAccountingJournalToDrive(true);
-      showToast("☁️ Connexion établie ! Le dossier « Le Coup de Main Services - Gestion » est créé sur ton Google Drive.", "success");
+      await pushStateToGoogleCloud(false);
     }
 
     function refreshStorageGauge() {
@@ -4141,9 +4141,8 @@ return `
       applyCompanySettingsToDoc();
       applyLogoEverywhere();
       updateDriveConnectionUi();
-      if (state.currentDoc) {
-        renderDocEditor();
-        schedulePdfCacheRefresh();
+      if (state.settings.googleBridgeUrl) {
+        pullStateFromGoogleCloud(false);
       }
       closeModal('settingsModal');
       showToast("Paramètres enregistrés !", "success");
