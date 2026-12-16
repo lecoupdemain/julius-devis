@@ -2393,16 +2393,18 @@ const chunks = text
           return;
         }
 
-        if (/(cylindre|barillet|serrure|verrou|porte\s+d[' ]?entr[ée]e)/i.test(cLower)) {
+      if (/(cylindre|barillet|serrure|verrou|porte\s+d[' ]?entr[ée]e)/i.test(cLower)) {
           const qtyMatch = cLower.match(/\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\s+(?:cylindres?|barillets?|serrures?|verrous?)\b/i);
           const cylCount = parseFrenchNumberWord(qtyMatch ? qtyMatch[1] : '') || 1;
           const isBouton = /bouton/i.test(cLower);
           const isHauteSecu = /haute\s+s[ée]curit[ée]|a2p/i.test(cLower);
           const isPorteEntree = /porte\s+d[' ]?entr[ée]e/i.test(cLower);
+          const hasCylindre = /cylindre|barillet/i.test(cLower);
 
-          if (isPorteEntree && !/cylindre|barillet/i.test(cLower)) {
-            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', `Réglage et contrôle fermeture porte d'entrée${pieceLabel}`, "Contrôle d'aplomb, réglage paumelles/gâches, lubrification serrure et essais de fermeture.", 1.0, 'h', hr, defaultTva));
-          } else {
+          if (isPorteEntree) {
+            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Réglage et contrôle fermeture porte d'entrée", "Contrôle d'aplomb, réglage paumelles/gâches, lubrification serrure et essais de fermeture.", 1.0, 'h', hr, defaultTva));
+          }
+          if (hasCylindre || !isPorteEntree) {
             const specLabel = [
               isHauteSecu ? "haute sécurité" : "",
               isBouton ? "à bouton" : ""
