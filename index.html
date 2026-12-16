@@ -2597,7 +2597,7 @@ const chunks = text
 
     function detectWork(lower) {
       const isDeposeCarrelage = /(dépose|depose|casser|enlever).{0,35}(carrelage|faïence|faience)/i.test(lower);
-      const isDoucheSdb = /(douche|receveur|bac\s+à\s+douche|bac\s+wedi|wedi|paroi\s+de\s+douche|paroi|salle\s+de\s+bain|sdb|syphon|siphon)/i.test(lower);
+      const isDoucheSdb = /(receveur|bac\s+[àa]\s+douche|bac\s+wedi|wedi|paroi\s+de\s+douche|colonne\s+de\s+douche|pommeau|flexibles?\s+de\s+douche|syphon|siphon)/i.test(lower);
       const isBaignoireAngle = /(baignoire\s+d'angle|baignoire\s+angle|baignoire)/i.test(lower);
       const isJointSilicone = /(joint\s+silicone|silicone|joint\s+d'étanchéité|joint\s+etancheite)/i.test(lower);
     const isChaudiere = /(chaudière|chaudiere|viessmann|vitola|vaillant|de\s+dietrich|frisquet|saunier\s+duval|chaffoteaux|fuel|fioul|brûleur|bruleur)/i.test(lower);
