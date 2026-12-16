@@ -2330,7 +2330,19 @@ const chunks = text
         .filter(Boolean);
 
       let bubendorfLineAdded = false;
-
+if (/porte\s+d['’]?\s*entr[ée]e/i.test(lower) && !lines.some(l => /porte\s+d['’]?\s*entr[ée]e/i.test(l.title))) {
+        lines.push(makeLine(
+          'SERRURERIE',
+          "Main-d'œuvre",
+          'service',
+          "Réglage et contrôle fermeture porte d'entrée",
+          "Contrôle d'aplomb, réglage paumelles/gâches, lubrification serrure et essais de fermeture.",
+          1.0,
+          'h',
+          hr,
+          defaultTva
+        ));
+      }
       chunks.forEach(chunk => {
         const cLower = chunk.toLowerCase();
         const pieceMatch = cLower.match(/\b(cuisine|chambre\s+d[' ]?amie|chambre\s+parentale|suite\s+parentale|chambre|salon|salle\s+[àa]\s+manger|salle\s+de\s+bain|salle\s+d[' ]?eau|sdb|sde|wc|toilettes?|bureau|s[ée]jour|entr[ée]e|palier|couloir|d[ée]gagement|dressing|buanderie|cellier|garage|box|parking|grenier|combles|cave|balcon|loggia|terrasse|v[ée]randa|local\s+poubelles?|local\s+v[ée]los?|local\s+[àa]\s+v[ée]los?|local\s+commun|parties\s+communes|copropri[ée]t[ée]|hall)\b/i);
