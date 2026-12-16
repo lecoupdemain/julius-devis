@@ -2452,7 +2452,9 @@ if (/(cylindre|barillet|serrure|verrou|porte\s+d[' ]?entr[ée]e)/i.test(cLower))
           ));
           return;
         }
-
+if (/porte\s+d['’]?\s*entr[ée]e/i.test(cLower) && !/cylindre|barillet/i.test(cLower)) {
+          return;
+        }
         const hit = typeof HOUSE_CATALOG !== 'undefined' ? HOUSE_CATALOG.find(entry => entry.rx.test(cLower)) : null;
         if (hit) {
           const qtyMatch = cLower.match(/\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\b/i);
