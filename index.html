@@ -2671,7 +2671,7 @@
         mlMatch: lower.match(/(\d+(?:[.,]\d+)?)\s*(?:ml|mètres?\s+linéaires?)/i)
       };
     }
- function buildCleanSubject(info, rawText) {
+function buildCleanSubject(info, rawText) {
       const parts = [];
       if (info.isParquet) parts.push("Pose de parquet flottant et plinthes");
       if (info.isChauffage) parts.push("Intervention chauffage / hydraulique");
@@ -2687,30 +2687,6 @@
       if (info.isMontage) parts.push("Montage, fixation et finitions");
       return parts.length > 0 ? parts.join(' • ') : rawText.slice(0, 95);
     }
-
-        lines.push(makeLine('MENUISERIE', "Main-d'œuvre", 'service', menuTitle, menuDesc, 1.5, 'h', hr, defaultTva));
-
-        if (info.isControleThermique) {
-          lines.push(makeLine(
-            'MENUISERIE',
-            "Contrôle & diagnostic",
-            'service',
-            "Contrôle thermique d'étanchéité avant / après réglage (pistolet thermique infrarouge)",
-            "Relevé des températures de surface sur le dormant, l'ouvrant et les joints périphériques au thermomètre infrarouge avant et après réglage pour valider la suppression des entrées d'air froid.",
-            0.5,
-            'f',
-            35.00,
-            defaultTva
-          ));
-        }
-      }
-      if (info.isSerrurerie) parts.push(/(fractur|effraction|défonc)/i.test(rawText) ? "Mise en sécurité et serrurerie suite effraction" : "Intervention de serrurerie");
-      if (info.isVolet) parts.push("Réglage / réparation volet roulant");
-      if (info.isElec) parts.push("Appareillage électrique / VMC");
-      if (info.isMontage) parts.push("Montage, fixation et finitions");
-      return parts.length > 0 ? parts.join(' • ') : rawText.slice(0, 95);
-    }
-
     // =========================================================================
     // 7B. COMPTEURS MONOTONES & WORKFLOW COMPTABLE
     // =========================================================================
