@@ -2405,7 +2405,7 @@ if (/porte\s+d['’]?\s*entr[ée]e/i.test(lower) && !lines.some(l => /porte\s+d[
           }
           return;
         }
-if (/(cylindre|barillet|serrure|verrou|porte\s+d[' ]?entr[ée]e)/i.test(cLower)) {
+if (/(cylindre|barillet|serrure|verrou)/i.test(cLower)) {
       const qtyMatch = cLower.match(/\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\s+(?:cylindres?|barillets?|serrures?|verrous?)\b/i);
       const cylCount = parseFrenchNumberWord(qtyMatch ? qtyMatch[1] : '') || 1;
       const isBouton = /bouton/i.test(cLower);
