@@ -2295,8 +2295,9 @@
     // =========================================================================
     // 7. MOTEUR D'ANALYSE MÉTIER & GÉNÉRATION DEVIS
     // =========================================================================
-   function buildQuoteLinesFromText(rawText) {
-      const lower = (rawText || '').toLowerCase();
+  function buildQuoteLinesFromText(rawText) {
+      const text = String(rawText || '').trim();
+      const lower = text.toLowerCase();
       const info = detectWork(lower);
       const defaultTva = getDefaultTvaRate();
       const hr = parseFloat(state.settings.hourlyRate) || 60.00;
@@ -2316,118 +2317,127 @@
         const salePu = round2(item.cost * (1 + margin / 100));
         lines.push(makeLine(item.lot, item.sub, 'material', item.title, item.desc, qtyOverride ?? item.qty, item.unit, salePu, defaultTva, item.cost, margin, !item.confirmed));
       };
+
       const addEstMaterial = (lot, title, desc, qty, unit, avgCostHt) => {
         lines.push(makeLine(lot, "Fourniture et pose", 'material', title, desc, qty, unit, round2(avgCostHt * (1 + margin / 100)), defaultTva, avgCostHt, margin, true));
       };
 
-   if (info.isChaudiere) {
-        const brandMatch = rawText.match(/(viessmann\s*vitola|viessmann|vaillant|de\s+dietrich|frisquet|saunier\s+duval|chaffoteaux)/i);
-        const boilerLabel = brandMatch
-          ? `Réglage et contrôle de fonctionnement chaudière ${brandMatch[1]}`
-          : "Réglage et contrôle de fonctionnement chaudière";
-        lines.push(makeLine('CHAUFFAGE', "Main-d'œuvre", 'service', boilerLabel, "Vérification des paramètres de fonctionnement, contrôles de sécurité/étanchéité, réglages et essais de remise en service.", 1.5, 'h', hr, defaultTva));
-       if (supplyMode === 'artisan_detail') {
-          addEstMaterial('CHAUFFAGE', "Petites fournitures / joints / consommables de contrôle", "Joints, raccords ou consommables courants liés au contrôle/réglage.", 1, 'f', 18.00);
-        }
-      } else if (info.isChauffage) {
-        lines.push(makeLine('CHAUFFAGE', "Main-d'œuvre", 'service', "Intervention chauffage / radiateur / hydraulique", "Isolement circuit, pose/réglage organe hydraulique, remise en pression à 1,5 bar, purge d'air et essais.", 2, 'h', hr, defaultTva));
-        if (supplyMode === 'artisan_detail') addEstMaterial('CHAUFFAGE', "Fournitures chauffage, robinetterie NF et raccords", "Fourniture robinetterie thermostatique / pièces hydrauliques et étanchéité.", 1, 'f', 52.00);
-      }
-
-      if (info.isRobinetSdb) {
-        const qRob = info.robinetCount || 1;
-        const robHours = roundHoursCGV(qRob * 1.0);
-        lines.push(makeLine('PLOMBERIE', "Main-d'œuvre", 'service', `Remplacement de ${qRob} robinet(s) / mitigeur(s) en salle de bain`, "Coupure d'eau, dépose des anciens robinets, pose et raccordement des nouveaux équipements avec joints neufs et essais d'étanchéité.", robHours, 'h', hr, defaultTva));
-        if (supplyMode === 'artisan_detail') {
-          addEstMaterial('PLOMBERIE', `Fourniture robinetterie sanitaire salle de bain (x${qRob})`, "Robinetterie / mitigeurs sanitaires avec flexibles et joints (moyenne marché à ajuster selon modèle).", qRob, 'u', 95.00);
-        }
-      }
-
-      if (info.isJointSilicone) {
-        const targetLabel = info.isBaignoireAngle ? "baignoire d'angle" : (info.isDoucheSdb ? "douche / salle de bain" : "sanitaire");
-        lines.push(makeLine('PLOMBERIE', "Main-d'œuvre", 'service', `Réfection joint silicone d'étanchéité — ${targetLabel}`, `Dépose de l'ancien joint, nettoyage et dégraissage du support, application d'un joint silicone sanitaire anti-moisissure et lissage soigné sur ${targetLabel}.`, 1, 'h', hr, defaultTva));
-        if (supplyMode === 'artisan_detail') {
-          addEstMaterial('PLOMBERIE', "Cartouche silicone sanitaire anti-moisissure & nettoyant", "Mastic silicone sanitaire de qualité et consommables de préparation/lissage.", 1, 'f', 16.00);
-        }
-      }
-
-      if (info.isParquet) {
-        const area = info.m2Match ? parseFloat(info.m2Match[1].replace(',', '.')) : 20;
-        const ml = info.mlMatch ? parseFloat(info.mlMatch[1].replace(',', '.')) : Math.round(area * 1.1);
-        if (/(dépose|depose|enlever\s+l'ancien|retirer|moquette)/i.test(lower)) {
-          lines.push(makeLine('SOLS', "Main-d'œuvre", 'service', "Dépose de l'ancien revêtement de sol et préparation du support", "Dépose et évacuation de l'ancien revêtement, aspiration fine et contrôle de planéité.", area, 'm²', 10.00, defaultTva));
-        }
-        lines.push(makeLine('SOLS', "Main-d'œuvre", 'service', "Pose de parquet flottant stratifié / contrecollé sur sous-couche", "Pose de la sous-couche acoustique et pose flottante avec joints de dilatation périphériques.", area, 'm²', 30.00, defaultTva));
-        lines.push(makeLine('SOLS', "Main-d'œuvre", 'service', "Pose de plinthes assorties et barres de seuil", "Coupes d'onglet, collage haute adhérence, pose des barres de seuil et joints acryliques.", ml, 'ml', 11.00, defaultTva));
-        if (supplyMode === 'artisan_detail') {
-          const m2WithWaste = Math.ceil(area * 1.1);
-          addBgMaterial('lm_strat_artens_dunmore', m2WithWaste);
-          addBgMaterial('lm_sc_axton_silence_2', m2WithWaste);
-          addEstMaterial('SOLS', "Plinthes assorties, barres de seuil et consommables de pose", "Fourniture plinthes, barres de seuil aluminium et cartouches colle/mastic.", 1, 'f', 65.00);
-        }
-      }
-
-      if (info.isPlomberie && !info.isRobinetSdb && !info.isJointSilicone) {
-        if (info.isEvierCuisine) {
-          lines.push(makeLine('PLOMBERIE', "Main-d'œuvre", 'service', "Dépose et remplacement complet d'un évier de cuisine", "Fermeture vannes, dépose ancien évier, pose nouvel évier avec joint périphérique, raccordement siphon/vidage et essais.", 2.5, 'h', hr, defaultTva));
-          if (supplyMode === 'artisan_detail') addEstMaterial('PLOMBERIE', "Évier de cuisine complet + kit vidage, bonde et siphon", "Fourniture évier cuisine avec bonde panier, siphon PVC Ø40 et silicone sanitaire.", 1, 'u', 195.00);
-        }
-        if (info.isMitigeurCuisine) {
-          lines.push(makeLine('PLOMBERIE', "Main-d'œuvre", 'service', `Remplacement d'un mitigeur de cuisine${info.hasDouchette ? ' avec douchette extractible' : ''}`, "Fermeture vannes, dépose ancien robinet, pose nouveau mitigeur, raccordement flexibles inox et contrôle d'étanchéité.", 1.5, 'h', hr, defaultTva));
-          if (supplyMode === 'artisan_detail') {
-            if (/grohe/i.test(lower) && info.hasDouchette) addBgMaterial('cedeo_rob_1761191', 1);
-            else if (/grohe/i.test(lower)) addBgMaterial('cedeo_rob_7818504', 1);
-            else if (info.hasDouchette) addBgMaterial('cedeo_rob_4954287', 1);
-            else addBgMaterial('cedeo_rob_3384233', 1);
-          }
-        }
-        if (info.isChauffeEau) {
-          const isDetartrage = /(détartrage|detartrage|tartre)/i.test(lower);
-          lines.push(makeLine('PLOMBERIE', "Main-d'œuvre", 'service', isDetartrage ? "Détartrage complet, nettoyage et remise en service chauffe-eau" : "Remplacement groupe de sécurité 20x27 et contrôle chauffe-eau", "Coupure eau/élec, vidange, intervention sur cuve/organes de sécurité, remise en eau, purge et essais.", isDetartrage ? 2.5 : 1.5, 'h', hr, defaultTva));
-          if (supplyMode === 'artisan_detail') {
-            if (isDetartrage) addEstMaterial('PLOMBERIE', "Joint de bride chauffe-eau, anode magnésium et consommables", "Fourniture joint de bride, anode magnésium et étanchéité PTFE.", 1, 'f', 48.00);
-            else addBgMaterial('cedeo_ecs_1388993', 1);
-          }
-        }
-        if (info.isNourriceVanne) {
-          lines.push(makeLine('PLOMBERIE', "Main-d'œuvre", 'service', "Remplacement / pose de nourrice sanitaire et vannes d'arrêt", "Coupure générale, dépose ancien collecteur/vannes, pose nourrice laiton et vannes 1/4 de tour NF, mise sous pression.", 2, 'h', hr, defaultTva));
-          if (supplyMode === 'artisan_detail') { addBgMaterial('nourrice_laiton', 1); addBgMaterial('vanne_arret', 1); }
-        }
-        if (!info.isEvierCuisine && !info.isMitigeurCuisine && !info.isChauffeEau && !info.isNourriceVanne) {
-          lines.push(makeLine('PLOMBERIE', "Main-d'œuvre", 'service', "Intervention plomberie sanitaire, raccordement et contrôle d'étanchéité", "Mise en sécurité réseau, remplacement éléments défectueux, raccordements et essais sous pression.", 2, 'h', hr, defaultTva));
-          if (supplyMode === 'artisan_detail') addEstMaterial('PLOMBERIE', "Raccords laiton / multicouche / PVC et consommables sanitaires", "Fourniture raccords NF, joints fibre, PTFE et silicone sanitaire.", 1, 'f', 52.00);
-        }
-      }
-
-      if (info.isMenuiserie || info.isControleThermique) {if (!addedMenuiserieLine && info.isMenuiserie) {
-          lines.push(makeLine('MENUISERIE', "Main-d'œuvre", 'service', "Réglage d'ouvrants et graissage complet", "Contrôle aplomb, réglage paumelles/gonds, compression et lubrification.", 1.25, 'h', hr, defaultTva));
-        }
-        if (!addedThermiqueLine && info.isControleThermique) {
-          lines.push(makeLine('MENUISERIE', "Contrôle & diagnostic", 'service', "Contrôle thermique d'étanchéité (pistolet thermique infrarouge)", "Relevé des températures avant et après réglage pour vérifier les déperditions d'air.", 0.5, 'f', 35.00, defaultTva));
-        }
-      }
-
-      const houseSegments = String(rawText || '')
-        .split(/(?:\s+\b(?:plus|et|puis|avec|ainsi\s+que)\b\s+|[,;\n.]+)+/i)
+      const chunks = text
+        .replace(/\b(r[ée]glage|changement|remplacement|pose|installation|test\s+thermique|contr[ôo]le\s+thermique)\b/gi, ' | $1')
+        .split(/(?:\s+\b(?:plus|et|puis|avec|ainsi\s+que)\b\s+|[,;\n.]+|\s*\|\s*)+/i)
         .map(s => s.trim())
         .filter(Boolean);
 
-      const alreadyCoveredMenuiserieOrThermique = info.isMenuiserie || info.isControleThermique;
-
-      houseSegments.forEach(seg => {
-        const segLower = seg.toLowerCase();
-        const segInfo = detectWork(segLower);
-        if (alreadyCoveredMenuiserieOrThermique && (segInfo.isMenuiserie || segInfo.isControleThermique)) return;
-        if (segInfo.isSerrurerie || segInfo.isPlomberie || segInfo.isChauffage || segInfo.isVolet || segInfo.isParquet || segInfo.isElec) return;
-
-        const pieceMatch = segLower.match(/\b(?:de\s+(?:la\s+|l')?|du\s+|dans\s+(?:la\s+|l')?|au\s+)(cuisine|chambre|salon|salle\s+de\s+bain|sdb|wc|bureau|s[ée]jour|entr[ée]e|couloir|cellier|garage|grenier|cave)\b/i);
+      chunks.forEach(chunk => {
+        const cLower = chunk.toLowerCase();
+        const pieceMatch = cLower.match(/\b(?:de\s+(?:la\s+|l')?|du\s+|dans\s+(?:la\s+|l')?|au\s+)(cuisine|chambre\s+d[' ]?amie|chambre|salon|salle\s+de\s+bain|sdb|wc|bureau|s[ée]jour|entr[ée]e|couloir|cellier|garage)\b/i);
         const pieceLabel = pieceMatch ? ` (${pieceMatch[1]})` : '';
-        const qtyMatch = segLower.match(/\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\b/i);
-        const itemCount = parseFrenchNumberWord(qtyMatch ? qtyMatch[1] : '') || 1;
-        const countSuffix = itemCount > 1 ? ` — x${itemCount}` : '';
 
-        const hit = HOUSE_CATALOG.find(entry => entry.rx.test(segLower));
+        if (/(thermique|thermisue|pistolet\s+therm|infrarouge|test\s+therm)/i.test(cLower)) {
+          lines.push(makeLine(
+            'MENUISERIE',
+            "Contrôle & diagnostic",
+            'service',
+            `Contrôle thermique d'étanchéité${pieceLabel} (pistolet thermique infrarouge)`,
+            "Relevé des températures de surface sur dormant, ouvrant et joints avant/après réglage pour valider l'étanchéité.",
+            0.5,
+            'f',
+            35.00,
+            defaultTva
+          ));
+          return;
+        }
+
+        if (/porte\s+de\s+garage|\bgarage\b/i.test(cLower) && /(r[ée]glage|fin\s+de\s+course|but[ée]e|rail|c[âa]ble|ressort)/i.test(cLower)) {
+          lines.push(makeLine(
+            'MENUISERIE',
+            "Main-d'œuvre",
+            'service',
+            "Réglage fins de course et entretien porte de garage",
+            "Contrôle de tension/équilibrage, réglage des fins de course, alignement des rails et graissage des galets/articulations.",
+            1.5,
+            'h',
+            hr,
+            defaultTva
+          ));
+          return;
+        }
+
+        if (/(bubendorf|somfy|t[ée]l[ée]commande|moteur)/i.test(cLower) && /(volet|moteur|t[ée]l[ée]commande|r[ée]glage|changement|remplacement)/i.test(cLower)) {
+          const isBubendorf = /bubendorf/i.test(cLower);
+          const hasSomfyRemote = /somfy|t[ée]l[ée]commande/i.test(cLower);
+          const motorLabel = isBubendorf ? "Remplacement moteur de volet roulant Bubendorf" : "Remplacement / réglage moteur de volet roulant";
+          const remoteNote = hasSomfyRemote ? " + programmation / réglage avec télécommande Somfy" : "";
+          lines.push(makeLine(
+            'VOLETS',
+            "Main-d'œuvre",
+            'service',
+            `${motorLabel}${remoteNote}${pieceLabel}`,
+            `Dépose du moteur existant, pose et réglage des fins de course${remoteNote} et contrôle complet des cycles.`,
+            2.0,
+            'h',
+            hr,
+            defaultTva
+          ));
+          if (supplyMode === 'artisan_detail' && /(changement|remplacement|pose)/i.test(cLower)) {
+            addEstMaterial('VOLETS', `${isBubendorf ? "Moteur volet roulant Bubendorf" : "Moteur volet roulant"}${hasSomfyRemote ? " & commande/réception Somfy" : ""}`, "Fourniture motorisation et accessoires de réglage/commande.", 1, 'u', 185.00);
+          }
+          return;
+        }
+
+        if (/(cylindre|barillet|serrure|verrou|porte\s+d[' ]?entr[ée]e)/i.test(cLower)) {
+          const qtyMatch = cLower.match(/\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\s+(?:cylindres?|barillets?|serrures?|verrous?)\b/i);
+          const cylCount = parseFrenchNumberWord(qtyMatch ? qtyMatch[1] : '') || 1;
+          const isBouton = /bouton/i.test(cLower);
+          const isHauteSecu = /haute\s+s[ée]curit[ée]|a2p/i.test(cLower);
+          const isPorteEntree = /porte\s+d[' ]?entr[ée]e/i.test(cLower);
+
+          if (isPorteEntree && !/cylindre|barillet/i.test(cLower)) {
+            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Réglage et contrôle fermeture porte d'entrée", "Contrôle d'aplomb, réglage paumelles/gâches, lubrification serrure et essais de fermeture.", 1.0, 'h', hr, defaultTva));
+          } else {
+            const specLabel = [
+              isHauteSecu ? "haute sécurité" : "",
+              isBouton ? "à bouton" : ""
+            ].filter(Boolean).join(' ');
+            const titleSerr = `Remplacement de ${cylCount} cylindre(s)${specLabel ? ' ' + specLabel : ''}${pieceLabel}`;
+            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', titleSerr, "Dépose des cylindres existants, pose des nouveaux cylindres, alignement pêne/gâche et essais clés/bouton.", roundHoursCGV(cylCount * 0.5), 'h', hr, defaultTva));
+            if (supplyMode === 'artisan_detail') {
+              addEstMaterial('SERRURERIE', `Cylindres européens${specLabel ? ' ' + specLabel : ''} (x${cylCount})`, "Fourniture cylindres avec clés et vis de fixation.", cylCount, 'u', isHauteSecu ? 75.00 : 48.00);
+            }
+          }
+          return;
+        }
+
+        if (/(porte[- ]?fen[êe]tre|fen[êe]tre|baie\s+vitr[ée]e|coulissant|oscillo|ossilobattant|entreb[âa]ill|r[ée]glage)/i.test(cLower)) {
+          const isPorteFenetre = /porte[- ]?fen[êe]tre/i.test(cLower);
+          const isCoulissant = /(coulissant|baie\s+vitr[ée]e|rail)/i.test(cLower);
+          const isOscillo = /(oscillo|ossilobattant|entreb[âa]ill)/i.test(cLower);
+
+          let ouvrantType = "fenêtre";
+          let hours = 1.0;
+          if (isCoulissant) { ouvrantType = "baie vitrée / ouvrant coulissant"; hours = 1.5; }
+          else if (isPorteFenetre) { ouvrantType = "porte-fenêtre"; hours = 1.25; }
+          else if (isOscillo) { ouvrantType = "fenêtre oscillo-battante"; hours = 1.0; }
+
+          lines.push(makeLine(
+            'MENUISERIE',
+            "Main-d'œuvre",
+            'service',
+            `Réglage et étanchéité ${ouvrantType}${pieceLabel}`,
+            "Contrôle aplomb/équerrage, réglage paumelles/chariots, compression des galets, contrôle joints et graissage.",
+            hours,
+            'h',
+            hr,
+            defaultTva
+          ));
+          return;
+        }
+
+        const hit = typeof HOUSE_CATALOG !== 'undefined' ? HOUSE_CATALOG.find(entry => entry.rx.test(cLower)) : null;
         if (hit) {
+          const qtyMatch = cLower.match(/\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\b/i);
+          const itemCount = parseFrenchNumberWord(qtyMatch ? qtyMatch[1] : '') || 1;
+          const countSuffix = itemCount > 1 ? ` — x${itemCount}` : '';
           const finalQty = hit.unit === 'h' ? roundHoursCGV(hit.qty * itemCount) : (hit.qty * itemCount);
           const finalPu = hit.puType === 'hourly' ? hr : (hit.fixedPu || hr);
           lines.push(makeLine(hit.lot, "Main-d'œuvre", hit.kind, `${hit.title}${pieceLabel}${countSuffix}`, hit.desc, finalQty, hit.unit, finalPu, defaultTva));
@@ -2437,143 +2447,17 @@
         }
       });
 
-      if (info.isSerrurerie) {
-        if (info.isPoigneeMenuiserie) {
-          lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Remplacement poignée / crémone de fenêtre ou porte-fenêtre (type K-Line)", "Dépose poignée existante, contrôle tringlerie, pose nouvelle poignée aluminium et réglage gâches.", 1, 'h', hr, defaultTva));
-          if (supplyMode === 'artisan_detail') addBgMaterial(/cl[ée]/i.test(lower) ? 'poignee_kline_cle' : 'poignee_kline', 1);
-        } else if (info.isSmartLock) {
-          const wantsFace = /(face|facial|visage|vision)/i.test(lower);
-          const wantsDigital = /(digital|empreinte|doigt|biométri|biometri)/i.test(lower);
-          const wantsCode = /(code|pin|clavier|keypad)/i.test(lower);
-          const isNuki = /nuki/i.test(lower);
-          const isUltra = /ultra/i.test(lower);
-
-          const optLabels = [];
-          if (wantsFace) optLabels.push('Face');
-          if (wantsDigital) optLabels.push('Digital');
-          if (wantsCode) optLabels.push('Code');
-
-          const suffix = optLabels.length > 0 ? ` (${optLabels.join(' + ')})` : '';
-          const extraPoseHours = (wantsFace || wantsDigital || wantsCode) ? 2.0 : 1.5;
-
-          lines.push(makeLine(
-            'SERRURERIE',
-            "Main-d'œuvre",
-            'service',
-            `Installation et paramétrage serrure connectée${suffix}`,
-            `Pose du bloc moteur, montage/appairage des accès${suffix ? ' : ' + optLabels.join(', ') : ''}, calibration fins de course et essais.`,
-            extraPoseHours,
-            'h',
-            hr,
-            defaultTva
-          ));
-
-          if (supplyMode === 'artisan_detail') {
-            if (isNuki) addBgMaterial('smartlock_nuki_pro', 1);
-            else if (isUltra) addBgMaterial('smartlock_ultra_base', 1);
-            else addBgMaterial('smartlock_pro_base', 1);
-
-            if (wantsFace) addBgMaterial('smartlock_opt_face', 1);
-            if (wantsDigital || wantsCode) addBgMaterial('smartlock_opt_code_digital', 1);
-          }
-        } else {
-          const isEffraction = /(fractur|effraction|défonc|defonc|forcée|forcee)/i.test(lower);
-          const isClaquee = /(claqu[ée]e|sans\s+d[ée]g[âa]t|radio|mica)/i.test(lower);
-          const isCleCassee = /(cl[ée]\s+cass[ée]e|fragment|extract)/i.test(lower);
-          const isFermeeCle = /(ferm[ée]e\s+[àa]\s+cl[ée]|cl[ée]\s+perdue|perte\s+de\s+cl[ée]|porte\s+bloqu[ée]e)/i.test(lower);
-          const isMultipoint = /(3\s*points|trois\s*points|5\s*points|crémone|multipoint|ferco|bricard|picard)/i.test(lower);
-          const isApplique = /(applique|tringle)/i.test(lower);
-          const isVerrou = /(verrou|entreb[âa]illeur|judas)/i.test(lower);
-          const isCorniere = /(corni[èe]re|anti[- ]?pince|blindage|prot[èe]ge[- ]?gond)/i.test(lower);
-          const isGroom = /(ferme[- ]?porte|groom|geze)/i.test(lower);
-          const isGacheElec = /(g[âa]che\s+[ée]lectrique|interphone|visiophone)/i.test(lower);
-          const isAntiPanique = /(anti[- ]?panique|issue\s+de\s+secours)/i.test(lower);
-          const isAnnexe = /(garage|portail|portillon|bo[îi]te\s+aux\s+lettres|batteuse|cave|coffre)/i.test(lower);
-
-          if (isClaquee && !isEffraction) {
-            const isBlindee = /blind[ée]e|multipoint/i.test(lower);
-            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', isBlindee ? "Ouverture de porte blindée / multipoints claquée (technique non destructive)" : "Ouverture de porte simple claquée (technique fine sans dégât)", "Ouverture fine à la feuille mica / radio sans dégradation du cylindre ni de la porte, contrôle du pêne et lubrification graphite.", isBlindee ? 1.5 : 1, 'h', hr, defaultTva));
-          } else if (isCleCassee) {
-            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Extraction de clé cassée dans le cylindre et contrôle de fonctionnement", "Extraction du fragment à l'extracteur de précision sans endommager le rotor, nettoyage et graissage graphite.", 1, 'h', hr, defaultTva));
-          } else if (isCorniere) {
-            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Pose de cornières anti-pinces et renforts de sécurité sur porte d'entrée", "Prise de cotes, perçage, fixation par visserie inviolable des cornières anti-pinces et contrôle de fermeture.", 1.5, 'h', hr, defaultTva));
-            if (supplyMode === 'artisan_detail') addBgMaterial('serr_corniere_anti_pince', 1);
-          } else if (isGroom) {
-            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Pose et réglage hydraulique d'un ferme-porte (groom)", "Fixation du corps et du bras, réglage des vitesses de fermeture et d'à-coup final.", 1.5, 'h', hr, defaultTva));
-            if (supplyMode === 'artisan_detail') addBgMaterial('serr_ferme_porte', 1);
-          } else if (isGacheElec) {
-            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Remplacement / pose de gâche électrique 12V et réglage gâche", "Dépose gâche existante, pose et raccordement électrique 12V, ajustement du pêne et essais d'ouverture.", 1.5, 'h', hr, defaultTva));
-            if (supplyMode === 'artisan_detail') addBgMaterial('serr_gache_electrique', 1);
-          } else if (isAntiPanique) {
-            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Pose et réglage d'une fermeture anti-panique", "Traçage, pose du coffre et de la barre anti-panique, réglage des tringles/gâches et essais.", 2, 'h', hr, defaultTva));
-            if (supplyMode === 'artisan_detail') addBgMaterial('serr_barre_antipanique', 1);
-          } else if (isVerrou) {
-            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Pose d'un verrou de sûreté / entrebâilleur / judas optique", "Perçage au gabarit, pose du cylindre et du boîtier de verrou, fixation de la gâche et essais.", 1.5, 'h', hr, defaultTva));
-            if (supplyMode === 'artisan_detail') {
-              if (/judas|entreb[âa]illeur/i.test(lower) && !/verrou/i.test(lower)) addBgMaterial('serr_judas_entrebailleur', 1);
-              else addBgMaterial('serr_verrou_bouton', 1);
-            }
-          } else if (isAnnexe) {
-            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Intervention serrurerie sur porte de garage, portail, cave ou boîte aux lettres", "Déblocage / dépose de l'organe défectueux, pose de la nouvelle fermeture et graissage.", 1, 'h', hr, defaultTva));
-            if (supplyMode === 'artisan_detail') addBgMaterial('serr_garage_portail', 1);
-          } else {
-            const titleSerr = isEffraction
-              ? "Mise en sécurité et remplacement serrure / cylindre suite effraction"
-              : (isFermeeCle
-                  ? "Ouverture de porte fermée à clé (perçage maîtrisé) et remplacement cylindre"
-                  : (isMultipoint ? "Remplacement serrure multipoints et réglage des gâches" : "Intervention serrurerie, dépose et remplacement de cylindre / serrure"));
-            const hoursSerr = (isMultipoint || isEffraction || isFermeeCle || isApplique) ? 2 : 1;
-            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', titleSerr, "Constatation, dépose organes endommagés, pose fermeture sécurisée, ajustement gâches, graissage graphite et essais.", hoursSerr, 'h', hr, defaultTva));
-
-            if (supplyMode === 'artisan_detail') {
-              if (isApplique) addBgMaterial('serr_applique_multipoint', 1);
-              else if (isMultipoint) addBgMaterial(/5\s*points|auto/i.test(lower) ? 'brico_serr_ferco_5p_auto' : 'brico_serr_ferco_3p', 1);
-              else if (/larder|encastr[ée]e|monopoint/i.test(lower) && !/cylindre|barillet/i.test(lower)) addBgMaterial('serr_monopoint_encastre', 1);
-
-              if (!/sans\s+cylindre|hors\s+cylindre/i.test(lower) && (!isMultipoint && !isApplique || /cylindre|barillet|effraction|ferm[ée]e/i.test(lower))) {
-                if (/a2p\*\*/i.test(lower)) addBgMaterial('brico_cyl_vachette_radialis', 1);
-                else if (/a2p/i.test(lower)) addBgMaterial('brico_cyl_vachette_a2p', 1);
-                else if (/bouton/i.test(lower)) addBgMaterial('brico_cyl_abus_d6ps_b', 1);
-                else addBgMaterial('brico_cyl_abus_d66', 1);
-              }
-            }
-          }
-        }
-      }
-
-      if (info.isVolet) {
-        lines.push(makeLine('VOLETS', "Main-d'œuvre", 'service', "Intervention et réglage fins de course sur volet roulant", "Accès coffre/commande, réglage butées haute et basse, contrôle coulisses et essais complets.", 1.5, 'h', hr, defaultTva));
-        if (supplyMode === 'artisan_detail' && /moteur|condensateur|treuil/i.test(lower)) {
-          addBgMaterial(/condensateur/i.test(lower) ? 'condensateur_volet' : (/radio|somfy/i.test(lower) ? 'moteur_somfy_radio' : 'moteur_filaire'), 1);
-        }
-      }
-
-      if (info.isElec) {
-        lines.push(makeLine('ÉLECTRICITÉ', "Main-d'œuvre", 'service', "Pose / remplacement d'appareillage électrique ou ventilation VMC", "Mise hors tension, pose et raccordement conforme NF C 15-100, remise sous tension et contrôle.", 1.5, 'h', hr, defaultTva));
-        if (supplyMode === 'artisan_detail') addEstMaterial('ÉLECTRICITÉ', "Appareillage électrique / VMC et connecteurs", "Fourniture matériel certifié NF et connecteurs Wago.", 1, 'f', 42.00);
-      }
-
-      if (info.isMontage) {
-        lines.push(makeLine('MONTAGE & FINITIONS', "Main-d'œuvre", 'service', "Montage, fixation murale et finitions soignées", "Repérage supports, perçage/chevillage haute résistance, assemblage, mise à niveau et nettoyage.", 2, 'h', hr, defaultTva));
-        if (supplyMode === 'artisan_detail') addEstMaterial('MONTAGE & FINITIONS', "Quincaillerie de fixation et consommables", "Fourniture chevilles adaptées au support, visserie inox et mastics.", 1, 'f', 24.00);
-      }
-
       if (!lines.some(l => l.kind !== 'travel')) {
-        lines.push(makeLine('PRESTATION', "Main-d'œuvre", 'service', `Intervention technique : ${rawText.charAt(0).toUpperCase() + rawText.slice(1)}`, `Réalisation soignée sur site : ${rawText}. Réglages et nettoyage en fin d'intervention.`, 2, 'h', hr, defaultTva));
+        lines.push(makeLine('PRESTATION', "Main-d'œuvre", 'service', `Intervention technique : ${text}`, `Réalisation soignée sur site : ${text}. Réglages et nettoyage en fin d'intervention.`, 2, 'h', hr, defaultTva));
       }
 
-    if (saturday) {
+      if (saturday) {
         const moTotal = lines.filter(l => l.kind === 'service').reduce((acc, l) => acc + round2(l.qty * l.puHt), 0);
         if (moTotal > 0) lines.push(makeLine('MAJORATION', "Conditions d'intervention", 'service', "Majoration intervention samedi (+25% sur main-d'œuvre — art. 4.3 des CGV)", `Application majoration contractuelle de 25% sur ${formatEuro(moTotal)} HT.`, 1, 'f', round2(moTotal * 0.25), defaultTva));
       }
 
-      if (info.isParquet || info.isEvierCuisine || info.isLavaboVasque || info.isWc || info.isChauffeEau) {
-        lines.push(makeLine('CHANTIER', "Préparation & protection", 'service', "Forfait Protection des sols & Nettoyage fin de chantier", "Bâchage de protection des zones de passage, aspiration fine et remise en propreté.", 1, 'f', 60.00, defaultTva));
-        if (supplyMode === 'artisan_detail') lines.push(makeLine('CHANTIER', "Déplacement & logistique", 'service', "Évacuation des déchets en déchetterie professionnelle", "Tri, chargement, transport et dépôt en déchetterie pro agréée.", 1, 'f', 45.00, defaultTva));
-      }
       return lines;
     }
-
  async function generateStructuredQuote() {
       const rawText = document.getElementById('workInput').value.trim();
       if (!rawText) { showToast("Décris ou dicte d'abord les travaux à réaliser.", "warning"); document.getElementById('workInput').focus(); return; }
