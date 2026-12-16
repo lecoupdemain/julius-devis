@@ -2321,17 +2321,19 @@ function buildQuoteLinesFromText(rawText) {
       const addEstMaterial = (lot, title, desc, qty, unit, avgCostHt) => {
         lines.push(makeLine(lot, "Fourniture et pose", 'material', title, desc, qty, unit, round2(avgCostHt * (1 + margin / 100)), defaultTva, avgCostHt, margin, true));
       };
-
-      const chunks = text
+const chunks = text
+        .replace(/\b(r[ée]glage\s+avec\s+t[ée]l[ée]commande\s+somfy)\b/gi, ' $1')
         .replace(/\b(r[ée]glage|changement|remplacement|pose|installation|test\s+thermique|contr[ôo]le\s+thermique)\b/gi, ' | $1')
         .split(/(?:\s+\b(?:plus|et|puis|avec|ainsi\s+que)\b\s+|[,;\n.]+|\s*\|\s*)+/i)
         .map(s => s.trim())
         .filter(Boolean);
 
+      let bubendorfLineAdded = false;
+
       chunks.forEach(chunk => {
         const cLower = chunk.toLowerCase();
-        const pieceMatch = cLower.match(/\b(?:de\s+(?:la\s+|l')?|du\s+|dans\s+(?:la\s+|l')?|au\s+)(cuisine|chambre\s+d[' ]?amie|chambre|salon|salle\s+de\s+bain|sdb|wc|bureau|s[ée]jour|entr[ée]e|couloir|cellier|garage)\b/i);
-        const pieceLabel = pieceMatch ? ` (${pieceMatch[1]})` : '';
+        const pieceMatch = cLower.match(/\b(cuisine|chambre\s+d[' ]?amie|chambre\s+parentale|suite\s+parentale|chambre|salon|salle\s+[àa]\s+manger|salle\s+de\s+bain|salle\s+d[' ]?eau|sdb|sde|wc|toilettes?|bureau|s[ée]jour|entr[ée]e|palier|couloir|d[ée]gagement|dressing|buanderie|cellier|garage|box|parking|grenier|combles|cave|balcon|loggia|terrasse|v[ée]randa|local\s+poubelles?|local\s+v[ée]los?|local\s+[àa]\s+v[ée]los?|local\s+commun|parties\s+communes|copropri[ée]t[ée]|hall)\b/i);
+        const pieceLabel = pieceMatch ? ` (${pieceMatch[1].replace(/\s+/g, ' ')})` : '';
 
         if (/(thermique|thermisue|pistolet\s+therm|infrarouge|test\s+therm)/i.test(cLower)) {
           lines.push(makeLine(
@@ -2353,7 +2355,7 @@ function buildQuoteLinesFromText(rawText) {
             'MENUISERIE',
             "Main-d'œuvre",
             'service',
-            "Réglage fins de course et entretien porte de garage",
+            `Réglage fins de course et entretien porte de garage${pieceLabel}`,
             "Contrôle de tension/équilibrage, réglage des fins de course, alignement des rails et graissage des galets/articulations.",
             1.5,
             'h',
@@ -2364,10 +2366,16 @@ function buildQuoteLinesFromText(rawText) {
         }
 
         if (/(bubendorf|somfy|t[ée]l[ée]commande|moteur)/i.test(cLower) && /(volet|moteur|t[ée]l[ée]commande|r[ée]glage|changement|remplacement)/i.test(cLower)) {
-          const isBubendorf = /bubendorf/i.test(cLower);
-          const hasSomfyRemote = /somfy|t[ée]l[ée]commande/i.test(cLower);
+          const isBubendorf = /bubendorf/i.test(cLower) || /bubendorf/i.test(lower);
+          const hasSomfyRemote = /somfy|t[ée]l[ée]commande/i.test(cLower) || /somfy|t[ée]l[ée]commande/i.test(lower);
           const motorLabel = isBubendorf ? "Remplacement moteur de volet roulant Bubendorf" : "Remplacement / réglage moteur de volet roulant";
           const remoteNote = hasSomfyRemote ? " + programmation / réglage avec télécommande Somfy" : "";
+
+          if (bubendorfLineAdded && hasSomfyRemote && !/bubendorf|changement|remplacement|moteur/i.test(cLower)) {
+            return;
+          }
+          bubendorfLineAdded = true;
+
           lines.push(makeLine(
             'VOLETS',
             "Main-d'œuvre",
@@ -2393,7 +2401,7 @@ function buildQuoteLinesFromText(rawText) {
           const isPorteEntree = /porte\s+d[' ]?entr[ée]e/i.test(cLower);
 
           if (isPorteEntree && !/cylindre|barillet/i.test(cLower)) {
-            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Réglage et contrôle fermeture porte d'entrée", "Contrôle d'aplomb, réglage paumelles/gâches, lubrification serrure et essais de fermeture.", 1.0, 'h', hr, defaultTva));
+            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', `Réglage et contrôle fermeture porte d'entrée${pieceLabel}`, "Contrôle d'aplomb, réglage paumelles/gâches, lubrification serrure et essais de fermeture.", 1.0, 'h', hr, defaultTva));
           } else {
             const specLabel = [
               isHauteSecu ? "haute sécurité" : "",
