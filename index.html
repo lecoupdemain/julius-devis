@@ -1668,18 +1668,23 @@
       );
     }
 
-    function toggleSpeech(target) {
+   function toggleSpeech(target) {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRecognition) {
         showToast("La dictée vocale n'est pas prise en charge sur ce navigateur (utilise Chrome).", "warning");
         return;
       }
-      if (state.speechRec) { state.speechRec.stop(); return; }
+      if (state.speechRec) {
+        state.speechManualStop = true;
+        state.speechRec.stop();
+        return;
+      }
 
       const rec = new SpeechRecognition();
       rec.lang = 'fr-FR';
-      rec.continuous = false;
+      rec.continuous = true;
       rec.interimResults = false;
+      state.speechManualStop = false;
 
       const btnId = target === 'client' ? 'btnDictateClient' : 'btnDictateWork';
       const lblId = target === 'client' ? 'lblDictateClient' : 'lblDictateWork';
@@ -1689,19 +1694,47 @@
         state.speechRec = rec;
         state.speechTarget = target;
         document.getElementById(btnId).classList.add('mic-recording');
-        document.getElementById(lblId).textContent = 'Écoute en cours... (Parle)';
+        document.getElementById(lblId).textContent = 'Écoute active... (Reclique pour couper)';
       };
       rec.onresult = (event) => {
-        const transcript = event.results[0][0].transcript.trim();
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            transcript += ' ' + event.results[i][0].transcript;
+          }
+        }
+        transcript = transcript.trim();
+        if (!transcript) return;
+
         if (target === 'client') {
           parseSpokenClient(transcript);
         } else {
           const area = document.getElementById('workInput');
           area.value = area.value.trim() ? (area.value.trim() + ' ' + transcript) : transcript;
           refreshJuliusWorkSuggestions();
-          showToast("Travaux dictés ajoutés !", "success");
         }
       };
+      rec.onerror = (e) => {
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+          state.speechManualStop = true;
+          showToast("Micro bloqué : vérifie l'autorisation micro dans le navigateur.", "warning");
+        }
+      };
+      rec.onend = () => {
+        if (!state.speechManualStop && state.speechTarget === target) {
+          try {
+            rec.start();
+            return;
+          } catch (_) {}
+        }
+        state.speechRec = null;
+        state.speechTarget = null;
+        state.speechManualStop = false;
+        document.getElementById(btnId).classList.remove('mic-recording');
+        document.getElementById(lblId).textContent = defaultLbl;
+      };
+      rec.start();
+    }
       rec.onerror = (e) => { if (e.error !== 'aborted') showToast("Micro interrompu ou permission refusée.", "warning"); };
       rec.onend = () => {
         state.speechRec = null;
