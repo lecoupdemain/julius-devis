@@ -1596,7 +1596,7 @@
       goToStep(2);
     }
 
-    function saveClientIfNeeded() {
+ function saveClientIfNeeded() {
       const name = document.getElementById('clientName').value.trim();
       if (!name || name.includes('à compléter')) return;
       const clientObj = {
@@ -1626,6 +1626,7 @@
       safeSaveJson(STORAGE_KEYS.clients, state.clients);
       updateHeaderBadges();
       syncAllClientsToDrive(true);
+      scheduleCloudSyncPush();
     }
 
     async function fillAddressFromGPS() {
@@ -3303,16 +3304,6 @@ const hasReducedTva = tvaRates.some(r => r === 10 || r === 5.5);
     }
 
     function saveCurrentDocToHistory() {
-      if (!state.currentDoc) return;
-      state.currentDoc.updatedAt = new Date().toISOString();
-      const idx = state.docs.findIndex(d => d.id === state.currentDoc.id);
-      if (idx >= 0) state.docs[idx] = JSON.parse(JSON.stringify(state.currentDoc));
-      else state.docs.unshift(JSON.parse(JSON.stringify(state.currentDoc)));
-      safeSaveJson(STORAGE_KEYS.docs, state.docs);
-      updateHeaderBadges();
-   scheduleCloudSyncPush();
-    }
-function saveCurrentDocToHistory() {
       if (!state.currentDoc) return;
       state.currentDoc.updatedAt = new Date().toISOString();
       const idx = state.docs.findIndex(d => d.id === state.currentDoc.id);
