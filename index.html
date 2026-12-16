@@ -3310,9 +3310,129 @@ const hasReducedTva = tvaRates.some(r => r === 10 || r === 5.5);
       else state.docs.unshift(JSON.parse(JSON.stringify(state.currentDoc)));
       safeSaveJson(STORAGE_KEYS.docs, state.docs);
       updateHeaderBadges();
+   scheduleCloudSyncPush();
+    }
+function saveCurrentDocToHistory() {
+      if (!state.currentDoc) return;
+      state.currentDoc.updatedAt = new Date().toISOString();
+      const idx = state.docs.findIndex(d => d.id === state.currentDoc.id);
+      if (idx >= 0) state.docs[idx] = JSON.parse(JSON.stringify(state.currentDoc));
+      else state.docs.unshift(JSON.parse(JSON.stringify(state.currentDoc)));
+      safeSaveJson(STORAGE_KEYS.docs, state.docs);
+      updateHeaderBadges();
+      scheduleCloudSyncPush();
     }
 
-    function saveCurrentDocManual() { syncDocHeaderFields(); showToast(`Dossier ${state.currentDoc.number} sauvegardé !`, "success"); }
+    let cloudSyncPushTimer = null;
+
+    function scheduleCloudSyncPush() {
+      if (!(state.settings.googleBridgeUrl || '').trim()) return;
+      if (cloudSyncPushTimer) clearTimeout(cloudSyncPushTimer);
+      cloudSyncPushTimer = setTimeout(() => pushStateToGoogleCloud(true), 2500);
+    }
+
+    async function pushStateToGoogleCloud(silent = false) {
+      const url = (state.settings.googleBridgeUrl || '').trim();
+      if (!url) return false;
+      const payloadData = {
+        updatedAt: new Date().toISOString(),
+        clients: state.clients,
+        docs: state.docs,
+        counters: state.counters
+      };
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            code: state.settings.appCode || '117980',
+            action: 'save_state',
+            stateJson: JSON.stringify(payloadData)
+          })
+        });
+        if (!silent) showToast("☁️ Devis et clients synchronisés sur Google Drive (Mac / iPhone / Tablette) !", "success");
+        return true;
+      } catch (e) {
+        if (!silent) showToast("Erreur de synchronisation cloud.", "error");
+        return false;
+      }
+    }
+
+    async function pullStateFromGoogleCloud(silent = true) {
+      const url = (state.settings.googleBridgeUrl || '').trim();
+      if (!url) return false;
+      try {
+        const resp = await fetch(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            code: state.settings.appCode || '117980',
+            action: 'load_state'
+          })
+        });
+        if (!resp.ok) return false;
+        const data = await resp.json();
+        if (!data || !data.ok || !data.found || !data.stateJson) return false;
+
+        const remote = JSON.parse(data.stateJson);
+        if (!remote) return false;
+
+        let changed = false;
+
+        if (Array.isArray(remote.clients)) {
+          remote.clients.forEach(rc => {
+            const idx = state.clients.findIndex(lc => lc.id === rc.id);
+            if (idx < 0) {
+              state.clients.push(rc);
+              changed = true;
+            } else if ((rc.updatedAt || '') > (state.clients[idx].updatedAt || '')) {
+              state.clients[idx] = rc;
+              changed = true;
+            }
+          });
+        }
+
+        if (Array.isArray(remote.docs)) {
+          remote.docs.forEach(rd => {
+            const idx = state.docs.findIndex(ld => ld.id === rd.id);
+            if (idx < 0) {
+              state.docs.push(rd);
+              changed = true;
+            } else if ((rd.updatedAt || '') > (state.docs[idx].updatedAt || '')) {
+              state.docs[idx] = rd;
+              changed = true;
+            }
+          });
+          state.docs.sort((a, b) => (b.updatedAt || b.date || '').localeCompare(a.updatedAt || a.date || ''));
+        }
+
+        if (remote.counters) {
+          ['quote', 'invoice', 'acompte', 'credit'].forEach(k => {
+            const rMap = remote.counters[k] || {};
+            Object.keys(rMap).forEach(yr => {
+              const cur = state.counters[k][yr] || 0;
+              if (rMap[yr] > cur) {
+                state.counters[k][yr] = rMap[yr];
+                changed = true;
+              }
+            });
+          });
+        }
+
+        if (changed) {
+          safeSaveJson(STORAGE_KEYS.clients, state.clients);
+          safeSaveJson(STORAGE_KEYS.docs, state.docs);
+          safeSaveJson(STORAGE_KEYS.counters, state.counters);
+          updateHeaderBadges();
+          if (!silent) showToast(`☁️ Synchronisé (${state.docs.length} dossiers à jour) !`, "success");
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
 
     function buildClientsCsvString() {
       const header = ["Nom / Société", "Statut", "SIREN", "Rue", "Code Postal & Ville", "Téléphone", "Email"];
@@ -4136,6 +4256,7 @@ return `
     window.addEventListener('DOMContentLoaded', () => {
       if (window.location.protocol === 'file:') document.getElementById('httpsWarningBanner').classList.remove('hidden');
       loadAllState();
+      pullStateFromGoogleCloud(false);
       initSignaturePad();
       refreshJuliusClientTips();
       goToStep(1);
