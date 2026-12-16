@@ -2322,6 +2322,7 @@ function buildQuoteLinesFromText(rawText) {
         lines.push(makeLine(lot, "Fourniture et pose", 'material', title, desc, qty, unit, round2(avgCostHt * (1 + margin / 100)), defaultTva, avgCostHt, margin, true));
       };
 const chunks = text
+        .replace(/’/g, "'")
         .replace(/\b(r[ée]glage\s+avec\s+t[ée]l[ée]commande\s+somfy)\b/gi, ' $1')
         .replace(/\b(r[ée]glage|changement|remplacement|pose|installation|test\s+thermique|contr[ôo]le\s+thermique)\b/gi, ' | $1')
         .split(/(?:\s+\b(?:plus|et|puis|avec|ainsi\s+que)\b\s+|[,;\n.]+|\s*\|\s*)+/i)
