@@ -1668,7 +1668,7 @@
       );
     }
 
-   function toggleSpeech(target) {
+ function toggleSpeech(target) {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRecognition) {
         showToast("La dictée vocale n'est pas prise en charge sur ce navigateur (utilise Chrome).", "warning");
@@ -1720,7 +1720,7 @@
           showToast("Micro bloqué : vérifie l'autorisation micro dans le navigateur.", "warning");
         }
       };
-      rec.onend = () => {
+     rec.onend = () => {
         if (!state.speechManualStop && state.speechTarget === target) {
           try {
             rec.start();
@@ -1730,15 +1730,6 @@
         state.speechRec = null;
         state.speechTarget = null;
         state.speechManualStop = false;
-        document.getElementById(btnId).classList.remove('mic-recording');
-        document.getElementById(lblId).textContent = defaultLbl;
-      };
-      rec.start();
-    }
-      rec.onerror = (e) => { if (e.error !== 'aborted') showToast("Micro interrompu ou permission refusée.", "warning"); };
-      rec.onend = () => {
-        state.speechRec = null;
-        state.speechTarget = null;
         document.getElementById(btnId).classList.remove('mic-recording');
         document.getElementById(lblId).textContent = defaultLbl;
       };
@@ -1799,7 +1790,12 @@
           { id: 'serr_cle_cassee', title: 'Forfait Extraction de clé cassée dans le cylindre', desc: 'Déplacement inclus (Zone 1), extraction du fragment de clé à l\'extracteur de précision sans endommager les goupilles, nettoyage et graissage graphite.', baseHt: 120 },
           { id: 'serr_fermee_cle', title: 'Forfait Ouverture de porte simple fermée à clé (hors cylindre)', desc: 'Déplacement inclus (Zone 1), ouverture technique par crochetage ou perçage maîtrisé du cylindre défectueux (hors fourniture du nouveau barillet).', baseHt: 140 },
           { id: 'serr_revision_mp', title: 'Forfait Révision & réglage complet serrure multipoints', desc: 'Déplacement inclus (Zone 1), démontage de la tringlerie, nettoyage, lubrification graphite haute performance et réglage de précision des gâches.', baseHt: 115 },
-          { id: 'serr_pose_fournie', title: 'Forfait Pose cylindre ou serrure fourni(e) par le client', desc: 'Déplacement inclus (Zone 1), dépose de l\'ancien organe, pose et ajustement du matériel fourni par le client, alignement gâche et essais complets.', baseHt: 105 }
+          { id: 'serr_pose_fournie', title: 'Forfait Pose cylindre ou serrure fourni(e) par le client', desc: 'Déplacement inclus (Zone 1), dépose de l\'ancien organe, pose et ajustement du matériel fourni par le client, alignement gâche et essais complets.', baseHt: 105 },
+          { id: 'serr_verrou_secu', title: 'Forfait Fourniture & pose verrou de sûreté (ou entrebâilleur / judas)', desc: 'Déplacement inclus (Zone 1), perçage au gabarit, pose d\'un verrou de sûreté à cylindre (type Thirard/Abus), gâche renforcée et 4 clés.', baseHt: 145 },
+          { id: 'serr_corniere', title: 'Forfait Pose cornières anti-pinces de sécurité sur porte d\'entrée', desc: 'Déplacement inclus (Zone 1), fourniture et pose d\'un jeu de cornières anti-pinces acier avec visserie inviolable pour renforcer la porte.', baseHt: 165 },
+          { id: 'serr_groom', title: 'Forfait Fourniture & pose ferme-porte hydraulique (groom)', desc: 'Déplacement inclus (Zone 1), fourniture et pose d\'un ferme-porte réglable (type Groom/Geze) et réglage de la vitesse de fermeture.', baseHt: 160 },
+          { id: 'serr_gache_elec', title: 'Forfait Remplacement gâche électrique 12V (porte / portillon)', desc: 'Déplacement inclus (Zone 1), fourniture et pose d\'une gâche électrique 12V, raccordement et réglage de l\'ouverture.', baseHt: 155 },
+          { id: 'serr_garage_bal', title: 'Forfait Remplacement serrure porte de garage, portail ou boîte aux lettres', desc: 'Déplacement inclus (Zone 1), dépose de l\'ancienne serrure/batteuse, fourniture et pose du nouvel organe de fermeture et essais.', baseHt: 125 }
         ]
       },
       {
@@ -1810,6 +1806,7 @@
         lot: 'MULTISERVICES',
         items: [
           { id: 'men_baie_vitree', title: 'Forfait Réglage et entretien d\'une baie vitrée coulissante', desc: 'Déplacement inclus (Zone 1), nettoyage approfondi du rail bas, réglage de hauteur et d\'aplomb des chariots/galets, alignement des gâches et lubrification silicone.', baseHt: 115, lotOverride: 'MENUISERIE' },
+          { id: 'men_fenetre_thermique', title: 'Forfait Réglage étanchéité fenêtre / oscillo-battant + contrôle thermique', desc: 'Déplacement inclus (Zone 1), réglage paumelles, compression des galets, entrebâillement, lubrification et contrôle d\'étanchéité avant/après au pistolet thermique.', baseHt: 125, lotOverride: 'MENUISERIE' },
           { id: 'men_porte_garage', title: 'Forfait Réglage & entretien porte de garage (sectionnelle / basculante)', desc: 'Déplacement inclus (Zone 1), contrôle de tension des câbles/ressorts, réglage des fins de course moteur, alignement des rails et graissage des galets et charnières.', baseHt: 135, lotOverride: 'MENUISERIE' },
           { id: 'men_porte_entree', title: 'Forfait Réglage porte d\'entrée ou porte-fenêtre + graissage', desc: 'Déplacement inclus (Zone 1), dégondage, pose de rondelles de réglage sur paumelles, ajustement de la compression des gâches et lubrification complète.', baseHt: 110, lotOverride: 'MENUISERIE' },
           { id: 'men_rabotage', title: 'Forfait Rabotage de porte intérieure qui frotte (1 à 2 portes)', desc: 'Déplacement inclus (Zone 1), dégondage de l\'ouvrant, rabotage de précision en partie basse, ponçage du chant, graissage des paumelles et remise en place.', baseHt: 115, lotOverride: 'MENUISERIE' },
@@ -2340,15 +2337,46 @@
         }
       }
 
-      if (info.isMenuiserie) {
-        lines.push(makeLine('MENUISERIE', "Main-d'œuvre", 'service', "Réglage de porte / ouvrants, gonds / paumelles et graissage complet", "Contrôle aplomb, pose rondelles de réglage sur paumelles, ajustement gâche, lubrification graphite/silicone et essais.", 1.25, 'h', hr, defaultTva));
-      }
+      if (info.isMenuiserie || info.isControleThermique) {
+        const isCoulissant = /(coulissant|baie\s+vitr[ée]e|galet|rail)/i.test(lower);
+        const isOscillo = /(oscillo|entreb[âa]ill|entrebay|compas)/i.test(lower);
+        const hasEtancheite = /([ée]tanch[ée]it[ée]|courant\s+d'air|joint|compression)/i.test(lower);
 
+        let menuTitle = "Réglage d'ouvrants vitrés (fenêtre / porte-fenêtre), paumelles et étanchéité";
+        let menuDesc = "Contrôle d'aplomb et d'équerrage, réglage des paumelles/gonds et de la compression des galets de fermeture, nettoyage et lubrification des mécanismes, contrôle d'étanchéité à l'air.";
+
+        if (isCoulissant) {
+          menuTitle = "Réglage et entretien de baie vitrée / porte-fenêtre coulissante";
+          menuDesc = "Nettoyage approfondi du rail bas, réglage de hauteur et d'aplomb des chariots/galets, alignement des gâches de fermeture, contrôle des joints brosse/étanchéité et lubrification silicone.";
+        } else if (isOscillo) {
+          menuTitle = "Réglage fenêtre / porte-fenêtre oscillo-battante et mécanisme d'entrebâillement";
+          menuDesc = "Réglage du compas d'oscillo-battant, ajustement des galets de compression périphériques, réglage des gâches et lubrification complète de la crémone.";
+        } else if (hasEtancheite) {
+          menuTitle = "Réglage d'étanchéité à l'air et compression des ouvrants (fenêtres / portes-fenêtres)";
+          menuDesc = "Passage des galets de verrouillage en position hiver/compression renforcée, ajustement de l'ouvrant sur paumelles, contrôle de l'état des joints périphériques et essais de fermeture.";
+        }
+
+        lines.push(makeLine('MENUISERIE', "Main-d'œuvre", 'service', menuTitle, menuDesc, 1.5, 'h', hr, defaultTva));
+
+        if (info.isControleThermique) {
+          lines.push(makeLine(
+            'MENUISERIE',
+            "Contrôle & diagnostic",
+            'service',
+            "Contrôle thermique d'étanchéité avant / après réglage (pistolet thermique infrarouge)",
+            "Relevé des températures de surface sur le dormant, l'ouvrant et les joints périphériques au thermomètre infrarouge avant et après réglage pour valider la suppression des entrées d'air froid.",
+            0.5,
+            'f',
+            35.00,
+            defaultTva
+          ));
+        }
+      }
       if (info.isSerrurerie) {
         if (info.isPoigneeMenuiserie) {
           lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Remplacement poignée / crémone de fenêtre ou porte-fenêtre (type K-Line)", "Dépose poignée existante, contrôle tringlerie, pose nouvelle poignée aluminium et réglage gâches.", 1, 'h', hr, defaultTva));
           if (supplyMode === 'artisan_detail') addBgMaterial(/cl[ée]/i.test(lower) ? 'poignee_kline_cle' : 'poignee_kline', 1);
-       } else if (info.isSmartLock) {
+        } else if (info.isSmartLock) {
           const wantsFace = /(face|facial|visage|vision)/i.test(lower);
           const wantsDigital = /(digital|empreinte|doigt|biométri|biometri)/i.test(lower);
           const wantsCode = /(code|pin|clavier|keypad)/i.test(lower);
@@ -2384,15 +2412,66 @@
             if (wantsDigital || wantsCode) addBgMaterial('smartlock_opt_code_digital', 1);
           }
         } else {
-          const isMultipoint = /(3\s*points|trois\s*points|5\s*points|crémone|multipoint|ferco)/i.test(lower);
           const isEffraction = /(fractur|effraction|défonc|defonc|forcée|forcee)/i.test(lower);
-          lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', isEffraction ? "Mise en sécurité et remplacement serrure / cylindre suite effraction" : (isMultipoint ? "Remplacement serrure multipoints et réglage des gâches" : "Intervention serrurerie, dépose et remplacement de cylindre / serrure"), "Constatation dégâts, dépose organes endommagés, pose fermeture sécurisée, graissage graphite et essais.", isMultipoint || isEffraction ? 2 : 1, 'h', hr, defaultTva));
-          if (supplyMode === 'artisan_detail') {
-            if (isMultipoint) addBgMaterial(/5\s*points|auto/i.test(lower) ? 'brico_serr_ferco_5p_auto' : 'brico_serr_ferco_3p', 1);
-            if (/a2p\*\*/i.test(lower)) addBgMaterial('brico_cyl_vachette_radialis', 1);
-            else if (/a2p/i.test(lower)) addBgMaterial('brico_cyl_vachette_a2p', 1);
-            else if (/bouton/i.test(lower)) addBgMaterial('brico_cyl_abus_d6ps_b', 1);
-            else addBgMaterial('brico_cyl_abus_d66', 1);
+          const isClaquee = /(claqu[ée]e|sans\s+d[ée]g[âa]t|radio|mica)/i.test(lower);
+          const isCleCassee = /(cl[ée]\s+cass[ée]e|fragment|extract)/i.test(lower);
+          const isFermeeCle = /(ferm[ée]e\s+[àa]\s+cl[ée]|cl[ée]\s+perdue|perte\s+de\s+cl[ée]|porte\s+bloqu[ée]e)/i.test(lower);
+          const isMultipoint = /(3\s*points|trois\s*points|5\s*points|crémone|multipoint|ferco|bricard|picard)/i.test(lower);
+          const isApplique = /(applique|tringle)/i.test(lower);
+          const isVerrou = /(verrou|entreb[âa]illeur|judas)/i.test(lower);
+          const isCorniere = /(corni[èe]re|anti[- ]?pince|blindage|prot[èe]ge[- ]?gond)/i.test(lower);
+          const isGroom = /(ferme[- ]?porte|groom|geze)/i.test(lower);
+          const isGacheElec = /(g[âa]che\s+[ée]lectrique|interphone|visiophone)/i.test(lower);
+          const isAntiPanique = /(anti[- ]?panique|issue\s+de\s+secours)/i.test(lower);
+          const isAnnexe = /(garage|portail|portillon|bo[îi]te\s+aux\s+lettres|batteuse|cave|coffre)/i.test(lower);
+
+          if (isClaquee && !isEffraction) {
+            const isBlindee = /blind[ée]e|multipoint/i.test(lower);
+            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', isBlindee ? "Ouverture de porte blindée / multipoints claquée (technique non destructive)" : "Ouverture de porte simple claquée (technique fine sans dégât)", "Ouverture fine à la feuille mica / radio sans dégradation du cylindre ni de la porte, contrôle du pêne et lubrification graphite.", isBlindee ? 1.5 : 1, 'h', hr, defaultTva));
+          } else if (isCleCassee) {
+            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Extraction de clé cassée dans le cylindre et contrôle de fonctionnement", "Extraction du fragment à l'extracteur de précision sans endommager le rotor, nettoyage et graissage graphite.", 1, 'h', hr, defaultTva));
+          } else if (isCorniere) {
+            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Pose de cornières anti-pinces et renforts de sécurité sur porte d'entrée", "Prise de cotes, perçage, fixation par visserie inviolable des cornières anti-pinces et contrôle de fermeture.", 1.5, 'h', hr, defaultTva));
+            if (supplyMode === 'artisan_detail') addBgMaterial('serr_corniere_anti_pince', 1);
+          } else if (isGroom) {
+            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Pose et réglage hydraulique d'un ferme-porte (groom)", "Fixation du corps et du bras, réglage des vitesses de fermeture et d'à-coup final.", 1.5, 'h', hr, defaultTva));
+            if (supplyMode === 'artisan_detail') addBgMaterial('serr_ferme_porte', 1);
+          } else if (isGacheElec) {
+            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Remplacement / pose de gâche électrique 12V et réglage gâche", "Dépose gâche existante, pose et raccordement électrique 12V, ajustement du pêne et essais d'ouverture.", 1.5, 'h', hr, defaultTva));
+            if (supplyMode === 'artisan_detail') addBgMaterial('serr_gache_electrique', 1);
+          } else if (isAntiPanique) {
+            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Pose et réglage d'une fermeture anti-panique", "Traçage, pose du coffre et de la barre anti-panique, réglage des tringles/gâches et essais.", 2, 'h', hr, defaultTva));
+            if (supplyMode === 'artisan_detail') addBgMaterial('serr_barre_antipanique', 1);
+          } else if (isVerrou) {
+            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Pose d'un verrou de sûreté / entrebâilleur / judas optique", "Perçage au gabarit, pose du cylindre et du boîtier de verrou, fixation de la gâche et essais.", 1.5, 'h', hr, defaultTva));
+            if (supplyMode === 'artisan_detail') {
+              if (/judas|entreb[âa]illeur/i.test(lower) && !/verrou/i.test(lower)) addBgMaterial('serr_judas_entrebailleur', 1);
+              else addBgMaterial('serr_verrou_bouton', 1);
+            }
+          } else if (isAnnexe) {
+            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Intervention serrurerie sur porte de garage, portail, cave ou boîte aux lettres", "Déblocage / dépose de l'organe défectueux, pose de la nouvelle fermeture et graissage.", 1, 'h', hr, defaultTva));
+            if (supplyMode === 'artisan_detail') addBgMaterial('serr_garage_portail', 1);
+          } else {
+            const titleSerr = isEffraction
+              ? "Mise en sécurité et remplacement serrure / cylindre suite effraction"
+              : (isFermeeCle
+                  ? "Ouverture de porte fermée à clé (perçage maîtrisé) et remplacement cylindre"
+                  : (isMultipoint ? "Remplacement serrure multipoints et réglage des gâches" : "Intervention serrurerie, dépose et remplacement de cylindre / serrure"));
+            const hoursSerr = (isMultipoint || isEffraction || isFermeeCle || isApplique) ? 2 : 1;
+            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', titleSerr, "Constatation, dépose organes endommagés, pose fermeture sécurisée, ajustement gâches, graissage graphite et essais.", hoursSerr, 'h', hr, defaultTva));
+
+            if (supplyMode === 'artisan_detail') {
+              if (isApplique) addBgMaterial('serr_applique_multipoint', 1);
+              else if (isMultipoint) addBgMaterial(/5\s*points|auto/i.test(lower) ? 'brico_serr_ferco_5p_auto' : 'brico_serr_ferco_3p', 1);
+              else if (/larder|encastr[ée]e|monopoint/i.test(lower) && !/cylindre|barillet/i.test(lower)) addBgMaterial('serr_monopoint_encastre', 1);
+
+              if (!/sans\s+cylindre|hors\s+cylindre/i.test(lower) && (!isMultipoint && !isApplique || /cylindre|barillet|effraction|ferm[ée]e/i.test(lower))) {
+                if (/a2p\*\*/i.test(lower)) addBgMaterial('brico_cyl_vachette_radialis', 1);
+                else if (/a2p/i.test(lower)) addBgMaterial('brico_cyl_vachette_a2p', 1);
+                else if (/bouton/i.test(lower)) addBgMaterial('brico_cyl_abus_d6ps_b', 1);
+                else addBgMaterial('brico_cyl_abus_d66', 1);
+              }
+            }
           }
         }
       }
@@ -2571,10 +2650,11 @@
       const isChauffeEau = /(chauffe-eau|chauffe\s+eau|ballon\s+d'eau|cumulus|groupe\s+de\s+sécurité|détartrage|detartrage)/i.test(lower);
       const isNourriceVanne = /(nourrice|collecteur|vanne\s+d'arrêt|vanne\s+d'arret|robinet\s+d'arrêt|réducteur\s+de\s+pression)/i.test(lower);
       const isPlomberie = isDoucheSdb || isBaignoireAngle || isJointSilicone || isEvierCuisine || isMitigeurCuisine || isLavaboVasque || isRobinetSdb || isWc || isChauffeEau || isNourriceVanne || /(robinet|mitigeur|plomberie|sanitaire|fuite|siphon)/i.test(lower);
-      const isMenuiserie = /(raboter|rabotage|porte\s+qui\s+frotte|dégonder|réglage\s+fenêtre|réglage\s+porte|reglage\s+de\s+porte|gond|gonds|paumelle|graissage|graisser|baie\s+vitrée)/i.test(lower);
+     const isMenuiserie = /(raboter|rabotage|porte\s+qui\s+frotte|dégonder|r[ée]glage\s+(?:de\s+)?(?:fen[êe]tre|porte|baie|ouvrant|ch[âa]ssis)|fen[êe]tre\s+coulissante|porte[- ]fen[êe]tre|baie\s+vitr[ée]e|oscillo[- ]battant|entreb[âa]ill|entrebay|gond|gonds|paumelle|graissage|graisser|[ée]tanch[ée]it[ée]\s+(?:fen[êe]tre|porte|air|ouvrant)|courant\s+d'air|compression\s+des\s+galets)/i.test(lower);
+      const isControleThermique = /(thermique|thermisue|pistolet\s+therm|infrarouge|d[ée]perdition|pont\s+thermique|fuite\s+d'air)/i.test(lower);
       const isSmartLock = /(serrure\s+connectée?|switchbot|nuki|yale|reconnaissance\s+faciale)/i.test(lower);
       const isPoigneeMenuiserie = /(poignée|poignee|crémone|k-line|kline)/i.test(lower);
-      const isSerrurerie = isSmartLock || isPoigneeMenuiserie || /(serrure|cylindre|barillet|verrou|serrurerie|porte\s+claquée|3\s*points|5\s*points|fractur|effraction|défonc)/i.test(lower);
+      const isSerrurerie = isSmartLock || isPoigneeMenuiserie || /(serrure|serrurerie|cylindre|barillet|verrou|porte\s+claqu[ée]e|porte\s+ferm[ée]e|porte\s+bloqu[ée]e|porte\s+blind[ée]e|cl[ée]\s+cass[ée]e|cl[ée]\s+perdue|3\s*points|5\s*points|multipoint|cr[ée]mone|ferco|bricard|vachette|picard|thirard|abus|jpm|applique|larder|encastr[ée]e|corni[èe]re\s+anti[- ]?pince|blindage|g[âa]che\s+[ée]lectrique|ferme[- ]?porte|groom|entreb[âa]illeur|judas|anti[- ]?panique|porte\s+de\s+cave|porte\s+de\s+garage|portail|portillon|bo[îi]te\s+aux\s+lettres|batteuse|coffre[- ]?fort|fractur|effraction|d[ée]fonc)/i.test(lower);
       const isVolet = /(volet|tablier|manivelle|sangle|fin\s+de\s+course|fins\s+de\s+course|coulisse)/i.test(lower);
       const isElec = /(prise|interrupteur|luminaire|spot|disjoncteur|électricité|vmc|extracteur|visiophone|hotte)/i.test(lower);
       const isMontage = /(monter|montage|meuble|étagère|tringle|rideau|tv|miroir|fixer|fixation|rebouchage|enduit|peinture|nettoyage)/i.test(lower) && !isSmartLock && !isLavaboVasque && !isChauffage && !isChauffeEau;
@@ -2585,18 +2665,45 @@
       return {
         isDeposeCarrelage, isDoucheSdb, isBaignoireAngle, isJointSilicone, isChaudiere, isParquet, isChauffage,
         isPlomberie, isEvierCuisine, isMitigeurCuisine, hasDouchette, isLavaboVasque, isRobinetSdb, robinetCount,
-        isWc, isChauffeEau, isNourriceVanne, isMenuiserie, isSerrurerie, isSmartLock, isPoigneeMenuiserie,
+       isWc, isChauffeEau, isNourriceVanne, isMenuiserie, isControleThermique, isSerrurerie, isSmartLock, isPoigneeMenuiserie,
         isVolet, isElec, isMontage,
         m2Match: lower.match(/(\d+(?:[.,]\d+)?)\s*(?:m(?:2|²)|m\s?carrés?)/i),
         mlMatch: lower.match(/(\d+(?:[.,]\d+)?)\s*(?:ml|mètres?\s+linéaires?)/i)
       };
     }
-    function buildCleanSubject(info, rawText) {
+ function buildCleanSubject(info, rawText) {
       const parts = [];
       if (info.isParquet) parts.push("Pose de parquet flottant et plinthes");
       if (info.isChauffage) parts.push("Intervention chauffage / hydraulique");
       if (info.isPlomberie) parts.push("Intervention plomberie / équipements sanitaires");
-      if (info.isMenuiserie) parts.push("Réglage de porte / ouvrants et graissage");
+      if (info.isMenuiserie || info.isControleThermique) {
+        parts.push(info.isControleThermique
+          ? "Réglage d'ouvrants, étanchéité et contrôle thermique"
+          : "Réglage de porte / fenêtres et graissage");
+      }
+      if (info.isSerrurerie) parts.push(/(fractur|effraction|défonc)/i.test(rawText) ? "Mise en sécurité et serrurerie suite effraction" : "Intervention de serrurerie");
+      if (info.isVolet) parts.push("Réglage / réparation volet roulant");
+      if (info.isElec) parts.push("Appareillage électrique / VMC");
+      if (info.isMontage) parts.push("Montage, fixation et finitions");
+      return parts.length > 0 ? parts.join(' • ') : rawText.slice(0, 95);
+    }
+
+        lines.push(makeLine('MENUISERIE', "Main-d'œuvre", 'service', menuTitle, menuDesc, 1.5, 'h', hr, defaultTva));
+
+        if (info.isControleThermique) {
+          lines.push(makeLine(
+            'MENUISERIE',
+            "Contrôle & diagnostic",
+            'service',
+            "Contrôle thermique d'étanchéité avant / après réglage (pistolet thermique infrarouge)",
+            "Relevé des températures de surface sur le dormant, l'ouvrant et les joints périphériques au thermomètre infrarouge avant et après réglage pour valider la suppression des entrées d'air froid.",
+            0.5,
+            'f',
+            35.00,
+            defaultTva
+          ));
+        }
+      }
       if (info.isSerrurerie) parts.push(/(fractur|effraction|défonc)/i.test(rawText) ? "Mise en sécurité et serrurerie suite effraction" : "Intervention de serrurerie");
       if (info.isVolet) parts.push("Réglage / réparation volet roulant");
       if (info.isElec) parts.push("Appareillage électrique / VMC");
