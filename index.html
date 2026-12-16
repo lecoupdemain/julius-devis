@@ -2392,31 +2392,30 @@ const chunks = text
           }
           return;
         }
+if (/(cylindre|barillet|serrure|verrou|porte\s+d[' ]?entr[ée]e)/i.test(cLower)) {
+      const qtyMatch = cLower.match(/\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\s+(?:cylindres?|barillets?|serrures?|verrous?)\b/i);
+      const cylCount = parseFrenchNumberWord(qtyMatch ? qtyMatch[1] : '') || 1;
+      const isBouton = /bouton/i.test(cLower);
+      const isHauteSecu = /haute\s+s[ée]curit[ée]|a2p/i.test(cLower);
+      const isPorteEntree = /porte\s+d[' ]?entr[ée]e/i.test(cLower);
+      const hasCylindre = /cylindre|barillet/i.test(cLower);
 
-      if (/(cylindre|barillet|serrure|verrou|porte\s+d[' ]?entr[ée]e)/i.test(cLower)) {
-          const qtyMatch = cLower.match(/\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\s+(?:cylindres?|barillets?|serrures?|verrous?)\b/i);
-          const cylCount = parseFrenchNumberWord(qtyMatch ? qtyMatch[1] : '') || 1;
-          const isBouton = /bouton/i.test(cLower);
-          const isHauteSecu = /haute\s+s[ée]curit[ée]|a2p/i.test(cLower);
-          const isPorteEntree = /porte\s+d[' ]?entr[ée]e/i.test(cLower);
-          const hasCylindre = /cylindre|barillet/i.test(cLower);
-
-          if (isPorteEntree) {
-            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Réglage et contrôle fermeture porte d'entrée", "Contrôle d'aplomb, réglage paumelles/gâches, lubrification serrure et essais de fermeture.", 1.0, 'h', hr, defaultTva));
-          }
-          if (hasCylindre || !isPorteEntree) {
-            const specLabel = [
-              isHauteSecu ? "haute sécurité" : "",
-              isBouton ? "à bouton" : ""
-            ].filter(Boolean).join(' ');
-            const titleSerr = `Remplacement de ${cylCount} cylindre(s)${specLabel ? ' ' + specLabel : ''}${pieceLabel}`;
-            lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', titleSerr, "Dépose des cylindres existants, pose des nouveaux cylindres, alignement pêne/gâche et essais clés/bouton.", roundHoursCGV(cylCount * 0.5), 'h', hr, defaultTva));
-            if (supplyMode === 'artisan_detail') {
-              addEstMaterial('SERRURERIE', `Cylindres européens${specLabel ? ' ' + specLabel : ''} (x${cylCount})`, "Fourniture cylindres avec clés et vis de fixation.", cylCount, 'u', isHauteSecu ? 75.00 : 48.00);
-            }
-          }
-          return;
+      if (isPorteEntree) {
+        lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Réglage et contrôle fermeture porte d'entrée", "Contrôle d'aplomb, réglage paumelles/gâches, lubrification serrure et essais de fermeture.", 1.0, 'h', hr, defaultTva));
+      }
+      if (hasCylindre || !isPorteEntree) {
+        const specLabel = [
+          isHauteSecu ? "haute sécurité" : "",
+          isBouton ? "à bouton" : ""
+        ].filter(Boolean).join(' ');
+        const titleSerr = `Remplacement de ${cylCount} cylindre(s)${specLabel ? ' ' + specLabel : ''}${pieceLabel}`;
+        lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', titleSerr, "Dépose des cylindres existants, pose des nouveaux cylindres, alignement pêne/gâche et essais clés/bouton.", roundHoursCGV(cylCount * 0.5), 'h', hr, defaultTva));
+        if (supplyMode === 'artisan_detail') {
+          addEstMaterial('SERRURERIE', `Cylindres européens${specLabel ? ' ' + specLabel : ''} (x${cylCount})`, "Fourniture cylindres avec clés et vis de fixation.", cylCount, 'u', isHauteSecu ? 75.00 : 48.00);
         }
+      }
+      return;
+    }
 
        if (
           !/(cylindre|barillet|serrure|verrou|porte\s+d[' ]?entr[ée]e|porte\s+de\s+garage|\bgarage\b|volet|bubendorf|somfy|t[ée]l[ée]commande|moteur|fin\s+de\s+course|thermique|thermisue)/i.test(cLower) &&
@@ -2597,7 +2596,7 @@ const chunks = text
 
     function detectWork(lower) {
       const isDeposeCarrelage = /(dépose|depose|casser|enlever).{0,35}(carrelage|faïence|faience)/i.test(lower);
-      const isDoucheSdb = /(receveur|bac\s+[àa]\s+douche|bac\s+wedi|wedi|paroi\s+de\s+douche|colonne\s+de\s+douche|pommeau|flexibles?\s+de\s+douche|syphon|siphon)/i.test(lower);
+     const isDoucheSdb = /(receveur|bac\s+[àa]\s+douche|bac\s+wedi|wedi|paroi\s+de\s+douche|colonne\s+de\s+douche|pommeau|flexibles?\s+de\s+douche|syphon|siphon)/i.test(lower);
       const isBaignoireAngle = /(baignoire\s+d'angle|baignoire\s+angle|baignoire)/i.test(lower);
       const isJointSilicone = /(joint\s+silicone|silicone|joint\s+d'étanchéité|joint\s+etancheite)/i.test(lower);
     const isChaudiere = /(chaudière|chaudiere|viessmann|vitola|vaillant|de\s+dietrich|frisquet|saunier\s+duval|chaffoteaux|fuel|fioul|brûleur|bruleur)/i.test(lower);
