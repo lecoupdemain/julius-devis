@@ -2452,9 +2452,23 @@ if (/(cylindre|barillet|serrure|verrou|porte\s+d[' ]?entr[ée]e)/i.test(cLower))
           ));
           return;
         }
-if (/porte\s+d['’]?\s*entr[ée]e/i.test(cLower) && !/cylindre|barillet/i.test(cLower)) {
-          return;
-        }
+if (/porte\s+d['’]?\s*entr[ée]e|\bentr[ée]e\b/i.test(cLower) && !/cylindre|barillet/i.test(cLower)) {
+  return;
+}
+        if (/\bvmc\b|bouche\s+d['’]?extraction/i.test(cLower)) {
+  lines.push(makeLine(
+    'ÉLECTRICITÉ',
+    "Main-d'œuvre",
+    'service',
+    `Nettoyage bouche VMC${pieceLabel}`,
+    "Démontage, nettoyage complet de la bouche d'extraction et contrôle du tirage d'air.",
+    1.0,
+    'h',
+    hr,
+    defaultTva
+  ));
+  return;
+}
         const hit = typeof HOUSE_CATALOG !== 'undefined' ? HOUSE_CATALOG.find(entry => entry.rx.test(cLower)) : null;
         if (hit) {
           const qtyMatch = cLower.match(/\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\b/i);
