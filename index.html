@@ -2054,7 +2054,12 @@
       brico_serr_ferco_5p_auto: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Serrure 5 points automatique Ferco Fercomatic", desc: "Serrure 5 points à verrouillage automatique.", qty: 1, unit: "u", cost: 135.00, confirmed: true },
       poignee_kline: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Poignée fenêtre / porte-fenêtre aluminium K-Line d'origine", desc: "Poignée béquille aluminium laqué K-Line (carré 7 mm) avec visserie.", qty: 1, unit: "u", cost: 48.00, confirmed: true },
       poignee_kline_cle: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Poignée fenêtre / porte-fenêtre K-Line verrouillable à clé", desc: "Poignée aluminium verrouillable à clé pour sécurité enfants / effraction.", qty: 1, unit: "u", cost: 68.00, confirmed: true },
-      switchbot_pack: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Pack serrure connectée SwitchBot Pro/Ultra + module reconnaissance faciale", desc: "Serrure motorisée connectée + clavier/module facial extérieur + piles.", qty: 1, unit: "u", cost: 245.00, confirmed: true },
+     smartlock_pro_base: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Serrure connectée (type SwitchBot Lock Pro)", desc: "Bloc moteur connecté sur cylindre existant/débrayable (prix moyen marché à confirmer selon modèle).", qty: 1, unit: "u", cost: 95.00, confirmed: false },
+      smartlock_ultra_base: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Serrure connectée (type SwitchBot Lock Ultra)", desc: "Bloc moteur haute compatibilité / nouvelle génération (prix moyen marché à confirmer selon modèle).", qty: 1, unit: "u", cost: 110.00, confirmed: false },
+      smartlock_nuki_pro: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Serrure connectée haut de gamme (type Nuki Smart Lock Pro)", desc: "Serrure motorisée connectée avec Wi-Fi/Matter intégré (prix moyen marché à confirmer).", qty: 1, unit: "u", cost: 220.00, confirmed: false },
+      smartlock_opt_code_digital: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Clavier extérieur Code & Empreinte digitale (Digital)", desc: "Déverrouillage par code PIN et empreinte digitale (prix moyen marché à confirmer).", qty: 1, unit: "u", cost: 55.00, confirmed: false },
+      smartlock_opt_face: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Module extérieur Reconnaissance faciale 3D (Face)", desc: "Déverrouillage par reconnaissance faciale 3D + code/badge selon pack (prix moyen marché à confirmer).", qty: 1, unit: "u", cost: 95.00, confirmed: false },
+      switchbot_pack: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Pack serrure connectée + accès Face / Digital / Code", desc: "Serrure connectée + clavier/module d'accès extérieur (prix moyen marché à confirmer).", qty: 1, unit: "u", cost: 185.00, confirmed: false },
       reglage_gonds: { lot: "MENUISERIE", sub: "Main-d'œuvre", kind: "service", title: "Réglage de porte, gonds/paumelles et graissage complet", desc: "Dégondage, pose de rondelles de réglage, ajustement gâche et lubrification graphite/silicone.", qty: 1, unit: "h", pu: 60.00 },
       rabotage_porte: { lot: "MENUISERIE", sub: "Main-d'œuvre", kind: "service", title: "Dégondage et rabotage bas de porte intérieure", desc: "Ajustement précis en partie basse de l'ouvrant, ponçage chant et remise en place.", qty: 1, unit: "h", pu: 60.00 },
       lm_strat_artens_dunmore: { lot: "SOLS", sub: "Fourniture et pose", kind: "material", title: "Parquet stratifié passage intensif Ep. 8 mm (chutes +10% incluses)", desc: "Lames stratifiées classe 32/AC4 (moyenne fournisseur + coupe).", qty: 1, unit: "m²", cost: 15.00, confirmed: true },
@@ -2300,9 +2305,41 @@
         if (info.isPoigneeMenuiserie) {
           lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Remplacement poignée / crémone de fenêtre ou porte-fenêtre (type K-Line)", "Dépose poignée existante, contrôle tringlerie, pose nouvelle poignée aluminium et réglage gâches.", 1, 'h', hr, defaultTva));
           if (supplyMode === 'artisan_detail') addBgMaterial(/cl[ée]/i.test(lower) ? 'poignee_kline_cle' : 'poignee_kline', 1);
-        } else if (info.isSmartLock) {
-          lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', "Installation et paramétrage serrure connectée SwitchBot + reconnaissance faciale", "Montage bloc moteur intérieur et module facial extérieur, appairage, calibration fins de course et essais.", 1.5, 'h', hr, defaultTva));
-          if (supplyMode === 'artisan_detail') addBgMaterial('switchbot_pack', 1);
+       } else if (info.isSmartLock) {
+          const wantsFace = /(face|facial|visage|vision)/i.test(lower);
+          const wantsDigital = /(digital|empreinte|doigt|biométri|biometri)/i.test(lower);
+          const wantsCode = /(code|pin|clavier|keypad)/i.test(lower);
+          const isNuki = /nuki/i.test(lower);
+          const isUltra = /ultra/i.test(lower);
+
+          const optLabels = [];
+          if (wantsFace) optLabels.push('Face');
+          if (wantsDigital) optLabels.push('Digital');
+          if (wantsCode) optLabels.push('Code');
+
+          const suffix = optLabels.length > 0 ? ` (${optLabels.join(' + ')})` : '';
+          const extraPoseHours = (wantsFace || wantsDigital || wantsCode) ? 2.0 : 1.5;
+
+          lines.push(makeLine(
+            'SERRURERIE',
+            "Main-d'œuvre",
+            'service',
+            `Installation et paramétrage serrure connectée${suffix}`,
+            `Pose du bloc moteur, montage/appairage des accès${suffix ? ' : ' + optLabels.join(', ') : ''}, calibration fins de course et essais.`,
+            extraPoseHours,
+            'h',
+            hr,
+            defaultTva
+          ));
+
+          if (supplyMode === 'artisan_detail') {
+            if (isNuki) addBgMaterial('smartlock_nuki_pro', 1);
+            else if (isUltra) addBgMaterial('smartlock_ultra_base', 1);
+            else addBgMaterial('smartlock_pro_base', 1);
+
+            if (wantsFace) addBgMaterial('smartlock_opt_face', 1);
+            if (wantsDigital || wantsCode) addBgMaterial('smartlock_opt_code_digital', 1);
+          }
         } else {
           const isMultipoint = /(3\s*points|trois\s*points|5\s*points|crémone|multipoint|ferco)/i.test(lower);
           const isEffraction = /(fractur|effraction|défonc|defonc|forcée|forcee)/i.test(lower);
@@ -3100,32 +3137,36 @@ const hasReducedTva = tvaRates.some(r => r === 10 || r === 5.5);
       return `${prefix}_${doc.number}_${safeClient}.pdf`;
     }
 
-    function buildClientMessage(doc) {
+  function buildClientMessage(doc) {
       const totals = computeDocTotals(doc);
-      const s = state.settings;
-      const fullCompany = getFullCompanyName();
-      const greeting = doc.clientName && !doc.clientName.includes('à compléter') ? `Bonjour ${doc.clientName},` : 'Bonjour,';
-      const sig = `Bien cordialement,\nJulien — ${fullCompany}\nTél : ${s.companyPhone}\nEmail : ${s.companyEmail}`;
+      const greeting = doc.clientName && !doc.clientName.includes('à compléter')
+        ? `Bonjour ${doc.clientName},`
+        : 'Bonjour,';
+      const ending = 'Cordialement,';
       const hasPhotos = Boolean(doc.beforePhotoDataUrl || doc.afterPhotoDataUrl);
       const insuranceParagraph = (doc.isInsuranceClaim || hasPhotos)
-        ? (hasPhotos ? `\n\n📎 Document et photos Avant / Après intervention inclus en annexe du PDF : document à joindre directement à votre déclaration d'assurance.` : `\n\n📎 Document justificatif d'intervention d'urgence : à joindre directement à votre déclaration d'assurance.`)
+        ? (hasPhotos
+            ? '\n\nDocument et photos Avant / Après intervention inclus en annexe du PDF pour déclaration d\'assurance.'
+            : '\n\nDocument justificatif d\'intervention à joindre à votre déclaration d\'assurance.')
         : '';
 
       if (doc.type === 'ACOMPTE') {
         const refDevis = doc.sourceQuoteNumber ? ` suite à votre accord sur le devis n° ${doc.sourceQuoteNumber}` : '';
-        return `${greeting}\n\nVous trouverez en pièce jointe votre facture d'acompte n° ${doc.number} d'un montant de ${formatEuro(totals.totalTtc)} TTC (30%)${refDevis}, concernant : ${doc.subject}.\n\nDès réception de ce règlement (virement ou CB), nous confirmons la commande du matériel et la date d'intervention.${insuranceParagraph}\n\nMerci pour votre confiance,\n${sig}`;
+        return `${greeting}\n\nVeuillez trouver ci-joint votre facture d'acompte n° ${doc.number} d'un montant de ${formatEuro(totals.totalTtc)} TTC (30%)${refDevis}, concernant : ${doc.subject}.\n\nDès réception de ce règlement, nous validerons la commande du matériel et la date d'intervention.${insuranceParagraph}\n\n${ending}`;
       }
       if (doc.type === 'AVOIR') {
         const refInv = doc.sourceInvoiceNumber ? ` en régularisation de la facture n° ${doc.sourceInvoiceNumber}` : '';
-        return `${greeting}\n\nVous trouverez en pièce jointe votre facture d'avoir n° ${doc.number} d'un montant de ${formatEuro(totals.totalTtc)} TTC${refInv}, concernant : ${doc.subject}.\n\n${sig}`;
+        return `${greeting}\n\nVeuillez trouver ci-joint votre avoir n° ${doc.number} d'un montant de ${formatEuro(totals.totalTtc)} TTC${refInv}, concernant : ${doc.subject}.\n\n${ending}`;
       }
       if (doc.type === 'FACTURE') {
         const refDevis = doc.sourceQuoteNumber ? ` (réf. devis n° ${doc.sourceQuoteNumber})` : '';
-        const acMention = totals.deductedAcompteTtc > 0 ? ` — déduction faite de l'acompte de ${formatEuro(totals.deductedAcompteTtc)} TTC déjà versé, le solde net à régler s'élève à ${formatEuro(totals.netToPayTtc)} TTC` : ` d'un montant de ${formatEuro(totals.netToPayTtc)} TTC`;
-        return `${greeting}\n\nSuite à notre intervention, vous trouverez en pièce jointe votre facture n° ${doc.number}${refDevis}${acMention}, concernant : ${doc.subject}.${insuranceParagraph}\n\nRèglement possible par virement bancaire, carte bancaire ou espèces à réception.\n\nMerci encore pour votre confiance et au plaisir de vous rendre service !\n\n${sig}`;
+        const acMention = totals.deductedAcompteTtc > 0
+          ? ` — déduction faite de l'acompte de ${formatEuro(totals.deductedAcompteTtc)} TTC déjà versé, le solde net à régler est de ${formatEuro(totals.netToPayTtc)} TTC`
+          : ` d'un montant de ${formatEuro(totals.netToPayTtc)} TTC`;
+        return `${greeting}\n\nVeuillez trouver ci-joint votre facture n° ${doc.number}${refDevis}${acMention}, concernant : ${doc.subject}.${insuranceParagraph}\n\nRèglement possible par virement bancaire, carte bancaire ou espèces à réception.\n\n${ending}`;
       }
-      const validStr = doc.validUntil ? ` (valable jusqu'au ${formatDateFr(doc.validUntil)})` : '';
-      return `${greeting}\n\nComme convenu lors de notre échange, vous trouverez en pièce jointe votre devis n° ${doc.number}${validStr} d'un montant total de ${formatEuro(totals.totalTtc)} TTC, concernant : ${doc.subject}.${insuranceParagraph}\n\nPour valider ce devis, il vous suffit de me le retourner signé avec la mention « Bon pour accord ».\n\nJe reste à votre écoute pour toute question ou pour planifier l'intervention.\n\n${sig}`;
+      const validPart = doc.validUntil ? ` (valable jusqu'au ${formatDateFr(doc.validUntil)})` : '';
+      return `${greeting}\n\nVeuillez trouver ci-joint votre devis n° ${doc.number}${validPart} d'un montant total de ${formatEuro(totals.totalTtc)} TTC, concernant : ${doc.subject}.${insuranceParagraph}\n\nPour validation, merci de nous le retourner signé avec la mention « Bon pour accord ».\n\n${ending}`;
     }
 
     function updateClientMessagePreview(forceReset = false) {
@@ -3587,30 +3628,43 @@ const hasReducedTva = tvaRates.some(r => r === 10 || r === 5.5);
     }
 function buildReminderEmailData(doc) {
       const totals = computeDocTotals(doc);
-      const s = state.settings;
       const fullCompany = getFullCompanyName();
-      const firstNameOrName = doc.clientName && !doc.clientName.includes('à compléter') ? `Bonjour ${doc.clientName},` : 'Bonjour,';
-      const sig = `Bien cordialement,\nJulien — ${fullCompany}\nTél : ${s.companyPhone}\nEmail : ${s.companyEmail}`;
+      const clientGreeting = doc.clientName && !doc.clientName.includes('à compléter')
+        ? `Bonjour ${doc.clientName},`
+        : 'Bonjour,';
+      const ending = 'Cordialement,';
 
-      if (doc.type === 'ACOMPTE' || (doc.type === 'DEVIS' && (doc.isSigned || doc.acceptedManual))) {
-        const amountStr = doc.type === 'ACOMPTE' ? formatEuro(totals.totalTtc) : formatEuro(totals.acompteTtc);
+      if (doc.type === 'ACOMPTE') {
+        const refDevis = doc.sourceQuoteNumber ? ` suite à votre accord sur le devis n° ${doc.sourceQuoteNumber}` : '';
         return {
-          subject: `Suivi de votre chantier & règlement d'acompte — ${fullCompany}`,
-          body: `${firstNameOrName}\n\nJe reviens vers vous concernant votre projet : ${doc.subject} (réf. ${doc.number}).\n\nAfin que nous puissions valider définitivement la commande du matériel et bloquer votre créneau d'intervention, je me permets de vous rappeler le règlement de l'acompte de 30 % soit ${amountStr} TTC.\n\nDès réception (par virement bancaire ou carte bancaire), je vous confirme immédiatement notre passage.\n\nJe reste bien entendu à votre entière disposition pour toute question.\n\n${sig}`
+          subject: `Facture d'acompte n° ${doc.number} — ${fullCompany}`,
+          body: `${clientGreeting}\n\nVeuillez trouver ci-joint votre facture d'acompte n° ${doc.number} d'un montant de ${formatEuro(totals.totalTtc)} TTC (30%)${refDevis}, concernant : ${doc.subject}.\n\nDès réception de ce règlement, nous validerons la commande du matériel et la planification de l'intervention.\n\n${ending}`
         };
       }
 
       if (doc.type === 'FACTURE') {
+        const refDevis = doc.sourceQuoteNumber ? ` (réf. devis n° ${doc.sourceQuoteNumber})` : '';
+        const montantTexte = totals.deductedAcompteTtc > 0
+          ? ` — déduction faite de l'acompte de ${formatEuro(totals.deductedAcompteTtc)} TTC déjà versé, le solde net à régler est de ${formatEuro(totals.netToPayTtc)} TTC`
+          : ` d'un montant de ${formatEuro(totals.netToPayTtc)} TTC`;
         return {
-          subject: `Rappel amiable — Facture n° ${doc.number} (${fullCompany})`,
-          body: `${firstNameOrName}\n\nSauf erreur ou omission de notre part, le règlement de votre facture n° ${doc.number} du ${formatDateFr(doc.date)} d'un montant de ${formatEuro(totals.netToPayTtc)} TTC concernant : ${doc.subject}, ne nous est pas encore parvenu.\n\nJe vous remercie par avance de bien vouloir procéder à son règlement par virement bancaire ou carte bancaire dès que possible.\n\nSi votre paiement a été effectué entre-temps, merci de ne pas tenir compte de ce message.\n\n${sig}`
+          subject: `Facture n° ${doc.number} — ${fullCompany}`,
+          body: `${clientGreeting}\n\nVeuillez trouver ci-joint votre facture n° ${doc.number}${refDevis}${montantTexte}, concernant : ${doc.subject}.\n\nRèglement possible par virement bancaire, carte bancaire ou espèces à réception.\n\n${ending}`
+        };
+      }
+
+      if (doc.type === 'AVOIR') {
+        const refInv = doc.sourceInvoiceNumber ? ` en régularisation de la facture n° ${doc.sourceInvoiceNumber}` : '';
+        return {
+          subject: `Avoir n° ${doc.number} — ${fullCompany}`,
+          body: `${clientGreeting}\n\nVeuillez trouver ci-joint votre avoir n° ${doc.number} d'un montant de ${formatEuro(totals.totalTtc)} TTC${refInv}, concernant : ${doc.subject}.\n\n${ending}`
         };
       }
 
       const validPart = doc.validUntil ? ` (valable jusqu'au ${formatDateFr(doc.validUntil)})` : '';
       return {
-        subject: `Suivi de votre devis n° ${doc.number} — ${fullCompany}`,
-        body: `${firstNameOrName}\n\nJe me permets de revenir vers vous suite à l'envoi de notre devis n° ${doc.number} du ${formatDateFr(doc.date)}${validPart} d'un montant de ${formatEuro(totals.totalTtc)} TTC, concernant : ${doc.subject}.\n\nAvez-vous eu le temps d'en prendre connaissance ? Je reste à votre écoute si vous souhaitez des précisions techniques, ajuster un point ou planifier l'intervention.\n\nPour valider le devis, il vous suffit simplement de me le retourner signé avec la mention « Bon pour accord ».\n\n${sig}`
+        subject: `Devis n° ${doc.number} — ${fullCompany}`,
+        body: `${clientGreeting}\n\nVeuillez trouver ci-joint votre devis n° ${doc.number}${validPart} d'un montant total de ${formatEuro(totals.totalTtc)} TTC, concernant : ${doc.subject}.\n\nPour validation, merci de nous le retourner signé avec la mention « Bon pour accord ».\n\n${ending}`
       };
     }
 
@@ -3619,8 +3673,11 @@ function buildReminderEmailData(doc) {
       if (!doc) return;
       const to = (doc.clientEmail || '').trim();
       const { subject, body } = buildReminderEmailData(doc);
-      
+
       copyTextSafe(body);
+
+      const existing = document.getElementById('zohoPreviewModal');
+      if (existing) existing.remove();
 
       const modal = document.createElement('div');
       modal.id = 'zohoPreviewModal';
@@ -3628,20 +3685,20 @@ function buildReminderEmailData(doc) {
       modal.innerHTML = `
         <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg p-5 space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 class="text-base font-extrabold text-brand-900">✉️ Relance client prête pour Zoho Mail</h3>
+            <h3 class="text-base font-extrabold text-brand-900">✉️ Envoi ${escapeHtml(getDocTypeDisplayLabel(doc.type))} — Zoho Mail</h3>
             <button type="button" onclick="document.getElementById('zohoPreviewModal').remove()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
           </div>
           <div class="space-y-2 text-xs">
-            <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
               <span class="truncate"><strong>À :</strong> ${escapeHtml(to || 'Aucune adresse email enregistrée')}</span>
               ${to ? `<button type="button" onclick="copyTextSafe('${escapeHtml(to).replace(/'/g, "\\'")}'); showToast('Email copié !', 'info');" class="bg-white border border-slate-300 px-2.5 py-1 rounded-full font-bold shrink-0">Copier email</button>` : ''}
             </div>
-            <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
               <span class="truncate"><strong>Objet :</strong> ${escapeHtml(subject)}</span>
               <button type="button" onclick="copyTextSafe('${escapeHtml(subject).replace(/'/g, "\\'")}'); showToast('Objet copié !', 'info');" class="bg-white border border-slate-300 px-2.5 py-1 rounded-full font-bold shrink-0">Copier objet</button>
             </div>
             <div>
-              <label class="block font-bold text-slate-600 mb-1">Message (déjà copié dans ton presse-papiers) :</label>
+              <label class="block font-bold text-slate-600 mb-1">Texte prêt à coller (déjà copié) :</label>
               <textarea id="zohoCustomBody" rows="7" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs leading-relaxed outline-none focus:border-brand-600">${escapeHtml(body)}</textarea>
             </div>
           </div>
@@ -3651,9 +3708,8 @@ function buildReminderEmailData(doc) {
           </div>
         </div>
       `;
-     document.body.appendChild(modal);
+      document.body.appendChild(modal);
     }
-
     function renderPilotageDashboard() {
       const container = document.getElementById('docsStatsBanner');
       if (!container) return;
