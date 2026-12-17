@@ -2454,6 +2454,7 @@
        }
         if (
           !/(cylindre|barillet|serrure|verrou|porte\s+d[' ]?entr[ée]e|porte\s+de\s+garage|\bgarage\b|volet|bubendorf|somfy|t[ée]l[ée]commande|moteur|fin\s+de\s+course|thermique|thermisue|poign[ée]e|b[ée]quille|k-line|kline)/i.test(cLower) &&
+          !/(poign[ée]e|b[ée]quille|cr[ée]mone|k-line|kline)/i.test(cLower) &&
           /(porte[- ]?fen[êe]tre|fen[êe]tre|baie\s+vitr[ée]e|coulissant|oscillo|ossilobattant|entreb[âa]ill|ouvrant|ch[âa]ssis)/i.test(cLower)
         ) {
           const isPorteFenetre = /porte[- ]?fen[êe]tre/i.test(cLower);
