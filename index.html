@@ -2292,10 +2292,10 @@
       ).join('');
     }
 
-    // =========================================================================
+   // =========================================================================
     // 7. MOTEUR D'ANALYSE MÉTIER & GÉNÉRATION DEVIS
     // =========================================================================
-function buildQuoteLinesFromText(rawText) {
+    function buildQuoteLinesFromText(rawText) {
       const text = String(rawText || '').trim();
       const lower = text.toLowerCase();
       const info = detectWork(lower);
@@ -2321,7 +2321,8 @@ function buildQuoteLinesFromText(rawText) {
       const addEstMaterial = (lot, title, desc, qty, unit, avgCostHt) => {
         lines.push(makeLine(lot, "Fourniture et pose", 'material', title, desc, qty, unit, round2(avgCostHt * (1 + margin / 100)), defaultTva, avgCostHt, margin, true));
       };
-const chunks = text
+
+      const chunks = text
         .replace(/’/g, "'")
         .replace(/\b(r[ée]glage\s+avec\s+t[ée]l[ée]commande\s+somfy)\b/gi, ' $1')
         .replace(/\b(r[ée]glage|changement|remplacement|pose|installation|test\s+thermique|contr[ôo]le\s+thermique)\b/gi, ' | $1')
@@ -2330,7 +2331,8 @@ const chunks = text
         .filter(Boolean);
 
       let bubendorfLineAdded = false;
-if (/porte\s+d['’]?\s*entr[ée]e/i.test(lower) && !lines.some(l => /porte\s+d['’]?\s*entr[ée]e/i.test(l.title))) {
+
+      if (/porte\s+d['’]?\s*entr[ée]e/i.test(lower) && !lines.some(l => /porte\s+d['’]?\s*entr[ée]e/i.test(l.title))) {
         lines.push(makeLine(
           'SERRURERIE',
           "Main-d'œuvre",
@@ -2343,6 +2345,7 @@ if (/porte\s+d['’]?\s*entr[ée]e/i.test(lower) && !lines.some(l => /porte\s+d[
           defaultTva
         ));
       }
+
       chunks.forEach(chunk => {
         const cLower = chunk.toLowerCase();
         const pieceMatch = cLower.match(/\b(cuisine|chambre\s+d[' ]?amie|chambre\s+parentale|suite\s+parentale|chambre|salon|salle\s+[àa]\s+manger|salle\s+de\s+bain|salle\s+d[' ]?eau|sdb|sde|wc|toilettes?|bureau|s[ée]jour|entr[ée]e|palier|couloir|d[ée]gagement|dressing|buanderie|cellier|garage|box|parking|grenier|combles|cave|balcon|loggia|terrasse|v[ée]randa|local\s+poubelles?|local\s+v[ée]los?|local\s+[àa]\s+v[ée]los?|local\s+commun|parties\s+communes|copropri[ée]t[ée]|hall)\b/i);
@@ -2353,11 +2356,11 @@ if (/porte\s+d['’]?\s*entr[ée]e/i.test(lower) && !lines.some(l => /porte\s+d[
             'MENUISERIE',
             "Contrôle & diagnostic",
             'service',
-            `Contrôle thermique d'étanchéité${pieceLabel} (pistolet thermique infrarouge)`,
-            "Relevé des températures de surface sur dormant, ouvrant et joints avant/après réglage pour valider l'étanchéité.",
-            0.5,
+            `Relevé thermique d'étanchéité${pieceLabel} (thermomètre infrarouge)`,
+            "Relevé comparatif des écarts de température sur dormant, ouvrant et joints avant/après réglage (indication de performance, hors reprise d'étanchéité lourde).",
+            1,
             'f',
-            35.00,
+            17.50,
             defaultTva
           ));
           return;
@@ -2381,8 +2384,8 @@ if (/porte\s+d['’]?\s*entr[ée]e/i.test(lower) && !lines.some(l => /porte\s+d[
         if (/(bubendorf|somfy|t[ée]l[ée]commande|moteur)/i.test(cLower) && /(volet|moteur|t[ée]l[ée]commande|r[ée]glage|changement|remplacement)/i.test(cLower)) {
           const isBubendorf = /bubendorf/i.test(cLower) || /bubendorf/i.test(lower);
           const hasSomfyRemote = /somfy|t[ée]l[ée]commande/i.test(cLower) || /somfy|t[ée]l[ée]commande/i.test(lower);
-          const motorLabel = isBubendorf ? "Remplacement moteur de volet roulant Bubendorf" : "Remplacement / réglage moteur de volet roulant";
-          const remoteNote = hasSomfyRemote ? " + programmation / réglage avec télécommande Somfy" : "";
+          const motorLabel = isBubendorf ? "Intervention moteur de volet roulant Bubendorf" : "Intervention / réglage moteur de volet roulant";
+          const remoteNote = hasSomfyRemote ? " + commande / réglage (protocole et modèle de télécommande ou commande à valider selon motorisation)" : "";
 
           if (bubendorfLineAdded && hasSomfyRemote && !/bubendorf|changement|remplacement|moteur/i.test(cLower)) {
             return;
@@ -2394,38 +2397,61 @@ if (/porte\s+d['’]?\s*entr[ée]e/i.test(lower) && !lines.some(l => /porte\s+d[
             "Main-d'œuvre",
             'service',
             `${motorLabel}${remoteNote}${pieceLabel}`,
-            `Dépose du moteur existant, pose et réglage des fins de course${remoteNote} et contrôle complet des cycles.`,
+            "Dépose/contrôle de l'existant, pose et réglage des fins de course, validation compatibilité/protocole de commande (1 ou plusieurs commandes selon besoin) et essais.",
             2.0,
             'h',
             hr,
             defaultTva
           ));
           if (supplyMode === 'artisan_detail' && /(changement|remplacement|pose)/i.test(cLower)) {
-            addEstMaterial('VOLETS', `${isBubendorf ? "Moteur volet roulant Bubendorf" : "Moteur volet roulant"}${hasSomfyRemote ? " & commande/réception Somfy" : ""}`, "Fourniture motorisation et accessoires de réglage/commande.", 1, 'u', 185.00);
+            addEstMaterial(
+              'VOLETS',
+              `${isBubendorf ? "Motorisation volet roulant Bubendorf" : "Motorisation volet roulant"}${hasSomfyRemote ? " & commande / interface (à confirmer)" : ""}`,
+              "Fourniture moteur / module et commande (référence, couple et type de télécommande ou point de commande à confirmer après relevé).",
+              1,
+              'u',
+              185.00
+            );
           }
           return;
         }
-if (/(cylindre|barillet|serrure|verrou)/i.test(cLower)) {
-      const qtyMatch = cLower.match(/\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\s+(?:cylindres?|barillets?|serrures?|verrous?)\b/i);
-      const cylCount = parseFrenchNumberWord(qtyMatch ? qtyMatch[1] : '') || 1;
-      const isBouton = /bouton/i.test(cLower);
-      const isHauteSecu = /haute\s+s[ée]curit[ée]|a2p/i.test(cLower);
-      const isPorteEntree = /porte\s+d[' ]?entr[ée]e/i.test(cLower);
-      const hasCylindre = /cylindre|barillet/i.test(cLower);
 
-      const specLabel = [
-        isHauteSecu ? "haute sécurité" : "",
-        isBouton ? "à bouton" : ""
-      ].filter(Boolean).join(' ');
-      const titleSerr = `Remplacement de ${cylCount} cylindre(s)${specLabel ? ' ' + specLabel : ''}${pieceLabel}`;
-      lines.push(makeLine('SERRURERIE', "Main-d'œuvre", 'service', titleSerr, "Dépose des cylindres existants, pose des nouveaux cylindres, alignement pêne/gâche et essais clés/bouton.", roundHoursCGV(cylCount * 0.5), 'h', hr, defaultTva));
-      if (supplyMode === 'artisan_detail') {
-        addEstMaterial('SERRURERIE', `Cylindres européens${specLabel ? ' ' + specLabel : ''} (x${cylCount})`, "Fourniture cylindres avec clés et vis de fixation.", cylCount, 'u', isHauteSecu ? 75.00 : 48.00);
-      }
-      return;
-    }
+        if (/(cylindre|barillet|serrure|verrou)/i.test(cLower)) {
+          const qtyMatch = cLower.match(/\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\s+(?:cylindres?|barillets?|serrures?|verrous?)\b/i);
+          const cylCount = parseFrenchNumberWord(qtyMatch ? qtyMatch[1] : '') || 1;
+          const isBouton = /bouton/i.test(cLower);
+          const isHauteSecu = /haute\s+s[ée]curit[ée]|a2p/i.test(cLower);
 
-       if (
+          const specLabel = [
+            isHauteSecu ? "haute sécurité" : "",
+            isBouton ? "à bouton" : ""
+          ].filter(Boolean).join(' ');
+          const titleSerr = `Remplacement de ${cylCount} cylindre(s)${specLabel ? ' ' + specLabel : ''}${pieceLabel}`;
+          lines.push(makeLine(
+            'SERRURERIE',
+            "Main-d'œuvre",
+            'service',
+            titleSerr,
+            "Dépose des cylindres existants, pose des nouveaux cylindres, alignement pêne/gâche et essais clés/bouton (dimensions, clés et s'entrouvrant à confirmer).",
+            roundHoursCGV(cylCount * 0.5),
+            'h',
+            hr,
+            defaultTva
+          ));
+          if (supplyMode === 'artisan_detail') {
+            addEstMaterial(
+              'SERRURERIE',
+              `Cylindres européens${specLabel ? ' ' + specLabel : ''} (x${cylCount})`,
+              "Fourniture cylindres avec clés et vis de fixation (marque, dimensions, certification et clé unique à préciser).",
+              cylCount,
+              'u',
+              isHauteSecu ? 75.00 : 48.00
+            );
+          }
+          return;
+        }
+
+        if (
           !/(cylindre|barillet|serrure|verrou|porte\s+d[' ]?entr[ée]e|porte\s+de\s+garage|\bgarage\b|volet|bubendorf|somfy|t[ée]l[ée]commande|moteur|fin\s+de\s+course|thermique|thermisue)/i.test(cLower) &&
           /(porte[- ]?fen[êe]tre|fen[êe]tre|baie\s+vitr[ée]e|coulissant|oscillo|ossilobattant|entreb[âa]ill|ouvrant|ch[âa]ssis)/i.test(cLower)
         ) {
@@ -2435,16 +2461,27 @@ if (/(cylindre|barillet|serrure|verrou)/i.test(cLower)) {
 
           let ouvrantType = "fenêtre";
           let hours = 1.0;
-          if (isCoulissant) { ouvrantType = "baie vitrée / ouvrant coulissant"; hours = 1.5; }
-          else if (isPorteFenetre) { ouvrantType = "porte-fenêtre"; hours = 1.25; }
-          else if (isOscillo) { ouvrantType = "fenêtre oscillo-battante"; hours = 1.0; }
+          let ouvrantDesc = "Contrôle aplomb et fermeture, réglage paumelles/galets, graissage et essais (remplacement de joints abîmés non inclus).";
+          if (isCoulissant) {
+            ouvrantType = "baie vitrée / ouvrant coulissant";
+            hours = 1.5;
+            ouvrantDesc = "Nettoyage rail, réglage chariots et galets, alignement fermeture et graissage (remplacement de joints ou galets cassés non inclus).";
+          } else if (isPorteFenetre) {
+            ouvrantType = "porte-fenêtre";
+            hours = 1.25;
+            ouvrantDesc = "Contrôle aplomb/équerrage, réglage paumelles et compression des galets, graissage et essais (remplacement de joints abîmés non inclus).";
+          } else if (isOscillo) {
+            ouvrantType = "fenêtre oscillo-battante";
+            hours = 1.0;
+            ouvrantDesc = "Réglage compas et paumelles, compression des galets, graissage et essais (remplacement de joints abîmés non inclus).";
+          }
 
           lines.push(makeLine(
             'MENUISERIE',
             "Main-d'œuvre",
             'service',
             `Réglage et étanchéité ${ouvrantType}${pieceLabel}`,
-            "Contrôle aplomb/équerrage, réglage paumelles/chariots, compression des galets, contrôle joints et graissage.",
+            ouvrantDesc,
             hours,
             'h',
             hr,
@@ -2452,23 +2489,53 @@ if (/(cylindre|barillet|serrure|verrou)/i.test(cLower)) {
           ));
           return;
         }
-if (/porte\s+d['’]?\s*entr[ée]e|\bentr[ée]e\b/i.test(cLower) && !/cylindre|barillet/i.test(cLower)) {
-  return;
-}
+
+        if (/porte\s+d['’]?\s*entr[ée]e|\bentr[ée]e\b/i.test(cLower) && !/cylindre|barillet/i.test(cLower)) {
+          return;
+        }
+
         if (/\bvmc\b|bouche\s+d['’]?extraction/i.test(cLower)) {
-  lines.push(makeLine(
-    'ÉLECTRICITÉ',
-    "Main-d'œuvre",
-    'service',
-    `Nettoyage bouche VMC${pieceLabel}`,
-    "Démontage, nettoyage complet de la bouche d'extraction et contrôle du tirage d'air.",
-    1.0,
-    'h',
-    hr,
-    defaultTva
-  ));
-  return;
-}
+          const isMoteur = /(moteur|caisson|groupe|remplacement|changement|pose)/i.test(cLower) && !/bouche/i.test(cLower);
+          const isGrenier = /(grenier|combles)/i.test(cLower);
+
+          if (isMoteur || isGrenier) {
+            lines.push(makeLine(
+              'VENTILATION',
+              "Main-d'œuvre",
+              'service',
+              `Remplacement moteur / caisson VMC${isGrenier ? ' (grenier / combles)' : pieceLabel}`,
+              "Mise hors tension, dépose de l'ancien groupe VMC, pose et raccordement électrique/aéraulique du nouveau caisson, contrôle d'étanchéité des gaines et essais d'extraction.",
+              2.0,
+              'h',
+              hr,
+              defaultTva
+            ));
+            if (supplyMode === 'artisan_detail' && /(changement|remplacement|pose)/i.test(cLower)) {
+              addEstMaterial(
+                'VENTILATION',
+                "Groupe / caisson VMC (simple ou hygroréglable à confirmer)",
+                "Fourniture caisson VMC et colliers/accessoires de raccordement (modèle et débit à confirmer selon installation).",
+                1,
+                'u',
+                140.00
+              );
+            }
+          } else {
+            lines.push(makeLine(
+              'VENTILATION',
+              "Main-d'œuvre",
+              'service',
+              `Nettoyage bouche VMC${pieceLabel}`,
+              "Démontage, nettoyage de la bouche d'extraction et contrôle du débit d'air.",
+              0.5,
+              'h',
+              hr,
+              defaultTva
+            ));
+          }
+          return;
+        }
+
         const hit = typeof HOUSE_CATALOG !== 'undefined' ? HOUSE_CATALOG.find(entry => entry.rx.test(cLower)) : null;
         if (hit) {
           const qtyMatch = cLower.match(/\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\b/i);
@@ -2479,6 +2546,16 @@ if (/porte\s+d['’]?\s*entr[ée]e|\bentr[ée]e\b/i.test(cLower) && !/cylindre|b
           lines.push(makeLine(hit.lot, "Main-d'œuvre", hit.kind, `${hit.title}${pieceLabel}${countSuffix}`, hit.desc, finalQty, hit.unit, finalPu, defaultTva));
           if (supplyMode === 'artisan_detail' && hit.matKey && BACKGROUND_PRICE_DB[hit.matKey]) {
             addBgMaterial(hit.matKey, itemCount);
+          } else if (supplyMode === 'artisan_detail' && hit.lot === 'PLOMBERIE' && /(mitigeur|robinet|douchette)/i.test(cLower)) {
+            const hasDouchette = /douchette/i.test(cLower);
+            addEstMaterial(
+              'PLOMBERIE',
+              `${hasDouchette ? "Mitigeur avec douchette" : "Mitigeur sanitaire"}${pieceLabel} (à confirmer)`,
+              "Fourniture robinetterie et flexibles (référence et finition à valider selon choix client).",
+              itemCount,
+              'u',
+              hasDouchette ? 140.00 : 110.00
+            );
           }
         }
       });
@@ -2494,7 +2571,8 @@ if (/porte\s+d['’]?\s*entr[ée]e|\bentr[ée]e\b/i.test(cLower) && !/cylindre|b
 
       return lines;
     }
- async function generateStructuredQuote() {
+
+    async function generateStructuredQuote() {
       const rawText = document.getElementById('workInput').value.trim();
       if (!rawText) { showToast("Décris ou dicte d'abord les travaux à réaliser.", "warning"); document.getElementById('workInput').focus(); return; }
 
@@ -2590,7 +2668,7 @@ if (/porte\s+d['’]?\s*entr[ée]e|\bentr[ée]e\b/i.test(cLower) && !/cylindre|b
         clientName, clientType: document.getElementById('clientType').value, clientSiren: document.getElementById('clientSiren').value.trim(),
         clientAddress: fullAddress, clientPhone: document.getElementById('clientPhone').value.trim(), clientEmail: document.getElementById('clientEmail').value.trim(),
         siteAddress, zoneLabel: zoneLabels[zone] || zoneLabels.zone1, subject: aiSubject || buildCleanSubject(info, rawText),
-        lines, tvaRate: defaultTva, tvaAttestationChecked: false, isInsuranceClaim: isIns,
+        lines, tvaRate: defaultTva, tvaAttestationChecked: false, urgentStartChecked: false, isInsuranceClaim: isIns,
         beforePhotoDataUrl: state.draftBeforePhoto || null, beforePhotoStamp: state.draftBeforeStamp || null,
         afterPhotoDataUrl: state.draftAfterPhoto || null, afterPhotoStamp: state.draftAfterStamp || null,
         isSigned: false, signatureDataUrl: null, signedAt: null
@@ -2603,7 +2681,7 @@ if (/porte\s+d['’]?\s*entr[ée]e|\bentr[ée]e\b/i.test(cLower) && !/cylindre|b
       showToast("Devis généré !", "success");
     }
 
-   function parseFrenchNumberWord(text) {
+    function parseFrenchNumberWord(text) {
       if (!text) return null;
       const lower = text.toLowerCase();
       const digitMatch = lower.match(/\b(\d+(?:[.,]\d+)?)\b/);
@@ -2620,10 +2698,10 @@ if (/porte\s+d['’]?\s*entr[ée]e|\bentr[ée]e\b/i.test(cLower) && !/cylindre|b
 
     function detectWork(lower) {
       const isDeposeCarrelage = /(dépose|depose|casser|enlever).{0,35}(carrelage|faïence|faience)/i.test(lower);
-     const isDoucheSdb = /(receveur|bac\s+[àa]\s+douche|bac\s+wedi|wedi|paroi\s+de\s+douche|colonne\s+de\s+douche|pommeau|flexibles?\s+de\s+douche|syphon|siphon)/i.test(lower);
+      const isDoucheSdb = /(receveur|bac\s+[àa]\s+douche|bac\s+wedi|wedi|paroi\s+de\s+douche|colonne\s+de\s+douche|pommeau|flexibles?\s+de\s+douche|syphon|siphon)/i.test(lower);
       const isBaignoireAngle = /(baignoire\s+d'angle|baignoire\s+angle|baignoire)/i.test(lower);
       const isJointSilicone = /(joint\s+silicone|silicone|joint\s+d'étanchéité|joint\s+etancheite)/i.test(lower);
-    const isChaudiere = /(chaudière|chaudiere|viessmann|vitola|vaillant|de\s+dietrich|frisquet|saunier\s+duval|chaffoteaux|fuel|fioul|brûleur|bruleur)/i.test(lower);
+      const isChaudiere = /(chaudière|chaudiere|viessmann|vitola|vaillant|de\s+dietrich|frisquet|saunier\s+duval|chaffoteaux|fuel|fioul|brûleur|bruleur)/i.test(lower);
       const isParquet = /(parquet\s+flottant|parquet|stratifié|stratifie|contrecollé|flottant|sous-couche|plinthe|barre\s+de\s+seuil)/i.test(lower);
       const isChauffage = isChaudiere || /(radiateur|sèche-serviettes|seche-serviettes|thermostatique|purgeur|vase\s+d'expansion|circulateur|chauffage)/i.test(lower);
       const isEvierCuisine = /(évier|evier)/i.test(lower) && !/(robinet|mitigeur)/i.test(lower);
@@ -2635,7 +2713,7 @@ if (/porte\s+d['’]?\s*entr[ée]e|\bentr[ée]e\b/i.test(cLower) && !/cylindre|b
       const isChauffeEau = /(chauffe-eau|chauffe\s+eau|ballon\s+d'eau|cumulus|groupe\s+de\s+sécurité|détartrage|detartrage)/i.test(lower);
       const isNourriceVanne = /(nourrice|collecteur|vanne\s+d'arrêt|vanne\s+d'arret|robinet\s+d'arrêt|réducteur\s+de\s+pression)/i.test(lower);
       const isPlomberie = isDoucheSdb || isBaignoireAngle || isJointSilicone || isEvierCuisine || isMitigeurCuisine || isLavaboVasque || isRobinetSdb || isWc || isChauffeEau || isNourriceVanne || /(robinet|mitigeur|plomberie|sanitaire|fuite|siphon)/i.test(lower);
-     const isMenuiserie = /(raboter|rabotage|porte\s+qui\s+frotte|dégonder|r[ée]glage\s+(?:de\s+)?(?:fen[êe]tre|porte|baie|ouvrant|ch[âa]ssis)|fen[êe]tre\s+coulissante|porte[- ]fen[êe]tre|baie\s+vitr[ée]e|oscillo[- ]battant|entreb[âa]ill|entrebay|gond|gonds|paumelle|graissage|graisser|[ée]tanch[ée]it[ée]\s+(?:fen[êe]tre|porte|air|ouvrant)|courant\s+d'air|compression\s+des\s+galets)/i.test(lower);
+      const isMenuiserie = /(raboter|rabotage|porte\s+qui\s+frotte|dégonder|r[ée]glage\s+(?:de\s+)?(?:fen[êe]tre|porte|baie|ouvrant|ch[âa]ssis)|fen[êe]tre\s+coulissante|porte[- ]fen[êe]tre|baie\s+vitr[ée]e|oscillo[- ]battant|entreb[âa]ill|entrebay|gond|gonds|paumelle|graissage|graisser|[ée]tanch[ée]it[ée]\s+(?:fen[êe]tre|porte|air|ouvrant)|courant\s+d'air|compression\s+des\s+galets)/i.test(lower);
       const isControleThermique = /(thermique|thermisue|pistolet\s+therm|infrarouge|d[ée]perdition|pont\s+thermique|fuite\s+d'air)/i.test(lower);
       const isSmartLock = /(serrure\s+connectée?|switchbot|nuki|yale|reconnaissance\s+faciale)/i.test(lower);
       const isPoigneeMenuiserie = /(poignée|poignee|crémone|k-line|kline)/i.test(lower);
@@ -2650,28 +2728,28 @@ if (/porte\s+d['’]?\s*entr[ée]e|\bentr[ée]e\b/i.test(cLower) && !/cylindre|b
       return {
         isDeposeCarrelage, isDoucheSdb, isBaignoireAngle, isJointSilicone, isChaudiere, isParquet, isChauffage,
         isPlomberie, isEvierCuisine, isMitigeurCuisine, hasDouchette, isLavaboVasque, isRobinetSdb, robinetCount,
-       isWc, isChauffeEau, isNourriceVanne, isMenuiserie, isControleThermique, isSerrurerie, isSmartLock, isPoigneeMenuiserie,
+        isWc, isChauffeEau, isNourriceVanne, isMenuiserie, isControleThermique, isSerrurerie, isSmartLock, isPoigneeMenuiserie,
         isVolet, isElec, isMontage,
         m2Match: lower.match(/(\d+(?:[.,]\d+)?)\s*(?:m(?:2|²)|m\s?carrés?)/i),
         mlMatch: lower.match(/(\d+(?:[.,]\d+)?)\s*(?:ml|mètres?\s+linéaires?)/i)
       };
     }
-function buildCleanSubject(info, rawText) {
-      const parts = [];
-      if (info.isParquet) parts.push("Pose de parquet flottant et plinthes");
-      if (info.isChauffage) parts.push("Intervention chauffage / hydraulique");
-      if (info.isPlomberie) parts.push("Intervention plomberie / équipements sanitaires");
-    
-    if (info.isMenuiserie || info.isControleThermique) {
-        parts.push(info.isControleThermique
-          ? "Réglage d'ouvrants, étanchéité et contrôle thermique"
-          : "Réglage de porte / fenêtres et graissage");
-      }
-      if (info.isSerrurerie) parts.push(/(fractur|effraction|défonc)/i.test(rawText) ? "Mise en sécurité et serrurerie suite effraction" : "Intervention de serrurerie");
-      if (info.isVolet) parts.push("Réglage / réparation volet roulant");
-      if (info.isElec) parts.push("Appareillage électrique / VMC");
-      if (info.isMontage) parts.push("Montage, fixation et finitions");
-      return parts.length > 0 ? parts.join(' • ') : rawText.slice(0, 95);
+
+    function buildCleanSubject(info, rawText) {
+      const domainParts = [];
+      if (info.isSerrurerie) domainParts.push("serrurerie");
+      if (info.isMenuiserie || info.isControleThermique) domainParts.push("menuiseries");
+      if (info.isPlomberie) domainParts.push("plomberie");
+      if (info.isChauffage) domainParts.push("chauffage");
+      if (info.isElec) domainParts.push("VMC / électricité");
+      if (info.isVolet) domainParts.push("volet roulant");
+      if (info.isParquet) domainParts.push("revêtement de sol");
+      if (info.isMontage) domainParts.push("finitions");
+
+      if (domainParts.length === 0) return rawText.slice(0, 95);
+      if (domainParts.length === 1) return `Travaux d'entretien et de dépannage : ${domainParts[0]}`;
+      const last = domainParts.pop();
+      return `Travaux d'entretien et de dépannage : ${domainParts.join(', ')} et ${last}`;
     }
     // =========================================================================
     // 7B. COMPTEURS MONOTONES & WORKFLOW COMPTABLE
