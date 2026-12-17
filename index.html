@@ -2155,6 +2155,7 @@
       { lot: "VOLETS", kind: "service", rx: /(lame\s+de\s+volet|verrou\s+de\s+volet|attache\s+tablier)/i, title: "Remplacement lames ou verrous de tablier de volet roulant", desc: "Remplacement des lames/verrous abîmés et contrôle de montée/descente.", qty: 1.5, unit: "h", puType: "hourly" },
 
       // --- PLOMBERIE & SANITAIRE ---
+     { lot: "PLOMBERIE", kind: "service", rx: /(r[ée]ducteur\s+de\s+pression)/i, title: "Pose / remplacement réducteur de pression", desc: "Coupure eau, dépose ancien réducteur, pose neuf avec manomètre/joints et contrôle de pression.", qty: 1, unit: "h", puType: "hourly", matKey: "reducteur_pression" },
       { lot: "PLOMBERIE", kind: "service", rx: /(nourrice|collecteur|vanne\s+d['’]?\s*arr[êe]t|vanne\s+d['’]?\s*arret|vanne\s+1\/4|robinet\s+d['’]?\s*arr[êe]t|robinet\s+d['’]?\s*arret|robinet\s*d?arret|robinets?\s*d['’ ]?arret|r[ée]ducteur\s+de\s+pression)/i, title: "Pose / remplacement vanne ou robinet d'arrêt", desc: "Coupure eau, dépose ancien robinet/vanne d'arrêt, pose neuf avec joints/étanchéité et contrôle.", qty: 0.75, unit: "h", puType: "hourly", matKey: "vanne_arret" },
       { lot: "PLOMBERIE", kind: "service", rx: /(siphon|syphon|bonde|vidage)/i, title: "Remplacement siphon / bonde / vidage sanitaire", desc: "Démontage ancien siphon/bonde, pose équipement neuf avec joints et contrôle d'évacuation/étanchéité.", qty: 0.5, unit: "h", puType: "hourly", matKey: "siphon_pvc" },
       { lot: "PLOMBERIE", kind: "service", rx: /(d[ée]bouchage|canalisation\s+bouch[ée]e|siphon\s+bouch[ée]|wc\s+bouch[ée]|[ée]vier\s+bouch[ée]|douche\s+bouch[ée])/i, title: "Débouchage canalisation / siphon / sanitaire", desc: "Démontage/nettoyage ou dégorgement mécanique et contrôle d'écoulement.", qty: 1.5, unit: "h", puType: "hourly" },
@@ -2450,11 +2451,8 @@
             );
           }
           return;
-        }
-
-        if (
-          !/(cylindre|barillet|serrure|verrou|porte\s+d[' ]?entr[ée]e|porte\s+de\s+garage|\bgarage\b|volet|bubendorf|somfy|t[ée]l[ée]commande|moteur|fin\s+de\s+course|thermique|thermisue)/i.test(cLower) &&
-          /(porte[- ]?fen[êe]tre|fen[êe]tre|baie\s+vitr[ée]e|coulissant|oscillo|ossilobattant|entreb[âa]ill|ouvrant|ch[âa]ssis)/i.test(cLower)
+        }if (
+          !/(cylindre|barillet|serrure|verrou|porte\s+d[' ]?entr[ée]e|porte\s+de\s+garage|\bgarage\b|volet|bubendorf|somfy|t[ée]l[ée]commande|moteur|fin\s+de\s+course|thermique|thermisue|poign[ée]e|b[ée]quille|k-line|kline)/i.test(cLower) &&
         ) {
           const isPorteFenetre = /porte[- ]?fen[êe]tre/i.test(cLower);
           const isCoulissant = /(coulissant|baie\s+vitr[ée]e|rail)/i.test(cLower);
