@@ -1299,10 +1299,11 @@
       return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : isoDate;
     }
     function roundHoursCGV(hours) {
-      const n = parseFloat(hours);
-      if (isNaN(n) || n <= 0) return 1;
-      return n <= 1 ? 1 : Math.ceil(n * 4 - 1e-9) / 4;
-    }
+  const n = parseFloat(hours);
+  if (isNaN(n) || n <= 0) return 1;
+  if (n === 0.5) return 0.5;
+  return n <= 1 ? 1 : Math.ceil(n * 4 - 1e-9) / 4;
+}
     function autoGrow(el) { if (!el) return; el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }
     function copyTextSafe(text) {
       if (!text) return false;
@@ -2381,7 +2382,7 @@
           return;
         }
 
-        if (/(bubendorf|somfy|t[ée]l[ée]commande|moteur)/i.test(cLower) && /(volet|moteur|t[ée]l[ée]commande|r[ée]glage|changement|remplacement)/i.test(cLower)) {
+       if (!/\bvmc\b/i.test(cLower) && /(bubendorf|somfy|t[ée]l[ée]commande|moteur)/i.test(cLower) && /(volet|moteur|t[ée]l[ée]commande|r[ée]glage|changement|remplacement)/i.test(cLower)) {
           const isBubendorf = /bubendorf/i.test(cLower) || /bubendorf/i.test(lower);
           const hasSomfyRemote = /somfy|t[ée]l[ée]commande/i.test(cLower) || /somfy|t[ée]l[ée]commande/i.test(lower);
           const motorLabel = isBubendorf ? "Intervention moteur de volet roulant Bubendorf" : "Intervention / réglage moteur de volet roulant";
