@@ -2155,16 +2155,16 @@
       { lot: "VOLETS", kind: "service", rx: /(lame\s+de\s+volet|verrou\s+de\s+volet|attache\s+tablier)/i, title: "Remplacement lames ou verrous de tablier de volet roulant", desc: "Remplacement des lames/verrous abîmés et contrôle de montée/descente.", qty: 1.5, unit: "h", puType: "hourly" },
 
       // --- PLOMBERIE & SANITAIRE ---
+      { lot: "PLOMBERIE", kind: "service", rx: /(nourrice|collecteur|vanne\s+d['’]?\s*arr[êe]t|vanne\s+d['’]?\s*arret|vanne\s+1\/4|robinet\s+d['’]?\s*arr[êe]t|robinet\s+d['’]?\s*arret|robinet\s*d?arret|robinets?\s*d['’ ]?arret|r[ée]ducteur\s+de\s+pression)/i, title: "Pose / remplacement vanne ou robinet d'arrêt", desc: "Coupure eau, dépose ancien robinet/vanne d'arrêt, pose neuf avec joints/étanchéité et contrôle.", qty: 0.75, unit: "h", puType: "hourly", matKey: "vanne_arret" },
+      { lot: "PLOMBERIE", kind: "service", rx: /(siphon|syphon|bonde|vidage)/i, title: "Remplacement siphon / bonde / vidage sanitaire", desc: "Démontage ancien siphon/bonde, pose équipement neuf avec joints et contrôle d'évacuation/étanchéité.", qty: 0.5, unit: "h", puType: "hourly", matKey: "siphon_pvc" },
       { lot: "PLOMBERIE", kind: "service", rx: /(d[ée]bouchage|canalisation\s+bouch[ée]e|siphon\s+bouch[ée]|wc\s+bouch[ée]|[ée]vier\s+bouch[ée]|douche\s+bouch[ée])/i, title: "Débouchage canalisation / siphon / sanitaire", desc: "Démontage/nettoyage ou dégorgement mécanique et contrôle d'écoulement.", qty: 1.5, unit: "h", puType: "hourly" },
       { lot: "PLOMBERIE", kind: "service", rx: /(fuite\s+d'eau|petite\s+fuite|suintement|joint\s+qui\s+fuit|raccord\s+qui\s+fuit)/i, title: "Recherche et colmatage fuite d'eau / remplacement joints", desc: "Mise hors eau, remplacement joint/raccord ou reprise d'étanchéité et essai en pression.", qty: 1.5, unit: "h", puType: "hourly" },
       { lot: "PLOMBERIE", kind: "service", rx: /(mitigeur|robinet|m[ée]langeur|douchette)/i, title: "Remplacement mitigeur / robinet / douchette", desc: "Coupure eau, dépose ancien équipement, pose neuf avec joints et contrôle étanchéité.", qty: 1.5, unit: "h", puType: "hourly" },
-      { lot: "PLOMBERIE", kind: "service", rx: /([ée]vier|lavabo|vasque|lave-mains|siphon)/i, title: "Pose / remplacement évier, vasque, lavabo ou siphon", desc: "Dépose/pose de l'équipement sanitaire, raccordement évacuation et eau, essais.", qty: 2, unit: "h", puType: "hourly" },
+      { lot: "PLOMBERIE", kind: "service", rx: /([ée]vier|lavabo|vasque|lave-mains)/i, title: "Pose / remplacement évier, vasque ou lavabo", desc: "Dépose/pose de l'équipement sanitaire, raccordement évacuation et eau, essais.", qty: 2, unit: "h", puType: "hourly" },
       { lot: "PLOMBERIE", kind: "service", rx: /(chasse\s+d'eau|m[ée]canisme\s+wc|flotteur|cuvette|wc|toilette)/i, title: "Réparation / remplacement mécanisme WC ou cuvette", desc: "Intervention sur chasse d'eau/flotteur/cuvette, réglage niveau et contrôle.", qty: 1.5, unit: "h", puType: "hourly" },
       { lot: "PLOMBERIE", kind: "service", rx: /(joint\s+silicone|silicone|refaire\s+les\s+joints)/i, title: "Réfection joints silicone sanitaires (douche / baignoire / évier)", desc: "Dépose ancien joint, nettoyage/dégraissage, pose cordon silicone sanitaire et lissage.", qty: 1, unit: "h", puType: "hourly" },
       { lot: "PLOMBERIE", kind: "service", rx: /(chauffe-eau|chauffe\s+eau|cumulus|ballon\s+d'eau|groupe\s+de\s+s[ée]curit[ée]|d[ée]tartrage)/i, title: "Entretien / détartrage / groupe de sécurité chauffe-eau", desc: "Coupure, intervention sur chauffe-eau ou groupe de sécurité, remise en eau et essais.", qty: 2, unit: "h", puType: "hourly" },
-      { lot: "PLOMBERIE", kind: "service", rx: /(nourrice|collecteur|vanne\s+d'arr[ê]t|vanne\s+1\/4|r[ée]ducteur\s+de\s+pression)/i, title: "Pose / remplacement vanne d'arrêt, nourrice ou réducteur de pression", desc: "Coupure, pose des organes hydrauliques avec étanchéité et contrôle sous pression.", qty: 2, unit: "h", puType: "hourly" },
       { lot: "PLOMBERIE", kind: "service", rx: /(lave-linge|lave-vaisselle|machine\s+[àa]\s+laver|raccordement\s+eau)/i, title: "Raccordement eau / évacuation lave-linge ou lave-vaisselle", desc: "Pose/raccordement robinet d'arrivée et évacuation, contrôle d'étanchéité.", qty: 1, unit: "h", puType: "hourly" },
-
       // --- CHAUFFAGE ---
       { lot: "CHAUFFAGE", kind: "service", rx: /(purge|purger\s+les\s+radiateurs|pression\s+chaudi[è]re|1[.,]5\s*bar)/i, title: "Purge des radiateurs et mise en pression circuit chauffage", desc: "Purge d'air des émetteurs, appoint d'eau à la pression nominale et contrôle.", qty: 1, unit: "h", puType: "hourly" },
       { lot: "CHAUFFAGE", kind: "service", rx: /(radiateur|s[èe]che-serviettes|t[ê]te\s+thermostatique|robinet\s+thermostatique|purgeur)/i, title: "Intervention / réglage radiateur, sèche-serviettes ou tête thermostatique", desc: "Dépose/pose ou réglage organe de chauffage, purge et contrôle de chauffe.", qty: 1.5, unit: "h", puType: "hourly" },
@@ -2547,7 +2547,7 @@
           lines.push(makeLine(hit.lot, "Main-d'œuvre", hit.kind, `${hit.title}${pieceLabel}${countSuffix}`, hit.desc, finalQty, hit.unit, finalPu, defaultTva));
           if (supplyMode === 'artisan_detail' && hit.matKey && BACKGROUND_PRICE_DB[hit.matKey]) {
             addBgMaterial(hit.matKey, itemCount);
-          } else if (supplyMode === 'artisan_detail' && hit.lot === 'PLOMBERIE' && /(mitigeur|robinet|douchette)/i.test(cLower)) {
+          } else if (supplyMode === 'artisan_detail' && hit.lot === 'PLOMBERIE' && !/(siphon|syphon|bonde|vidage|arr[êe]t|arret|darret)/i.test(cLower) && /(mitigeur|robinet|douchette)/i.test(cLower)) {
             const hasDouchette = /douchette/i.test(cLower);
             addEstMaterial(
               'PLOMBERIE',
@@ -2682,9 +2682,9 @@
       showToast("Devis généré !", "success");
     }
 
-    function parseFrenchNumberWord(text) {
+   function parseFrenchNumberWord(text) {
       if (!text) return null;
-      const lower = text.toLowerCase();
+      const lower = text.toLowerCase().replace(/\bd['’]?un(e?)\b/g, 'un$1').replace(/\bdun(e?)\b/g, 'un$1');
       const digitMatch = lower.match(/\b(\d+(?:[.,]\d+)?)\b/);
       if (digitMatch) return parseFloat(digitMatch[1].replace(',', '.'));
       const words = {
