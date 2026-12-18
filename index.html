@@ -1252,6 +1252,7 @@
     function updateHeaderBadges() {
       document.getElementById('badgeClientsCount').textContent = state.clients.length;
       document.getElementById('badgeDocsCount').textContent = state.docs.length;
+      try { gUpdateBadge(); } catch (e) {}
     }
 
     function updateDriveConnectionUi() {
@@ -1501,7 +1502,8 @@
 
       if ((state.settings.googleBridgeUrl || '').trim()) {
         await postToGoogleBridge({
-          action: 'create_event',
+          action: 'upsert_event',
+          docId: doc.id,
           title,
           startIso: startDateObj.toISOString(),
           endIso: endDateObj.toISOString(),
@@ -2217,6 +2219,7 @@ const BACKGROUND_PRICE_DB = {
   daaf: { lot: "ÉLECTRICITÉ", sub: "Fournitures & matériel", kind: "material", title: "Détecteur avertisseur autonome de fumée (DAAF) NF", desc: "Détecteur de fumée à pile lithium 10 ans avec fixation.", qty: 1, unit: "u", cost: 14.00, confirmed: false },
   bloc_porte: { lot: "MENUISERIE", sub: "Fournitures & matériel", kind: "material", title: "Bloc-porte intérieur prépercé (huisserie + porte + quincaillerie)", desc: "Bloc-porte alvéolaire avec huisserie, paumelles, poignée et serrure à condamnation.", qty: 1, unit: "u", cost: 95.00, confirmed: false },
   bal_standard: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Boîte aux lettres normalisée extérieure avec serrure", desc: "Boîte aux lettres NF format standard, fixation murale ou sur poteau, clés incluses.", qty: 1, unit: "u", cost: 55.00, confirmed: false },
+  bonde_lavabo: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Bonde de lavabo à tirette ou clic-clac chromée", desc: "Bonde de lavabo avec garniture et joint (se fournit avec le mitigeur selon le modèle).", qty: 1, unit: "u", cost: 9.00, confirmed: false },
   tete_thermostatique: { lot: "CHAUFFAGE", sub: "Fournitures & matériel", kind: "material", title: "Tête thermostatique pour radiateur à eau chaude", desc: "Tête thermostatique à sonde, compatible corps de robinet standard M30x1,5.", qty: 1, unit: "u", cost: 20.00, confirmed: false },
   thermostat_programmable: { lot: "CHAUFFAGE", sub: "Fournitures & matériel", kind: "material", title: "Thermostat d\'ambiance programmable sans fil", desc: "Thermostat programmable avec récepteur radio, piles et fixations.", qty: 1, unit: "u", cost: 70.00, confirmed: false },
   prise_2pt_encastree: { lot: "ÉLECTRICITÉ", sub: "Fournitures & matériel", kind: "material", title: "Prise de courant 2P+T encastrée avec plaque de finition", desc: "Prise 16 A complète avec plaque (type Legrand Dooxie / Céliane).", qty: 1, unit: "u", cost: 7.00, confirmed: false },
@@ -2498,7 +2501,7 @@ const BACKGROUND_PRICE_DB = {
 
       chunks.forEach(chunk => {
         const cLower = chunk.toLowerCase();
-        const pieceMatch = cLower.match(/\b(cuisine|chambre\s+d[' ]?amie|chambre\s+parentale|suite\s+parentale|chambre|salon|salle\s+[àa]\s+manger|salle\s+de\s+bain|salle\s+d[' ]?eau|sdb|sde|wc|toilettes?|bureau|s[ée]jour|entr[ée]e|palier|couloir|d[ée]gagement|dressing|buanderie|cellier|garage|box|parking|grenier|combles|cave|balcon|loggia|terrasse|v[ée]randa|local\s+poubelles?|local\s+v[ée]los?|local\s+[àa]\s+v[ée]los?|local\s+commun|parties\s+communes|copropri[ée]t[ée]|hall)\b/i);
+        const pieceMatch = cLower.match(/\b(cuisine|chambre\s+d[' ]?amie|chambre\s+parentale|suite\s+parentale|chambre|salon|salle\s+[àa]\s+manger|salle\s+de\s+bain|salle\s+d[' ]?eau|sdb|sde|wc|toilettes?|bureau|s[ée]jour|entr[ée]e|palier|couloir|d[ée]gagement|dressing|buanderie|cellier|garage|box|parking|grenier|combles|cave|balcon|loggia|terrasse|v[ée]randa|local\s+poubelles?|local\s+v[ée]los?|local\s+[àa]\s+v[ée]los?|local\s+commun|parties\s+communes|copropri[ée]t[ée]|hall|rdc|rez[- ]de[- ]chauss[ée]e)\b/i) || cLower.match(/(?<![\p{L}\p{N}])((?:\d+(?:er|e|[èe]me)?\s+)?[ée]tage)(?![\p{L}\p{N}])/iu);
         const pieceLabel = pieceMatch ? ` (${pieceMatch[1].replace(/\s+/g, ' ')})` : '';
 
         if (/(thermique|thermisue|pistolet\s+therm|infrarouge|test\s+therm)/i.test(cLower)) {
@@ -3653,6 +3656,7 @@ function updateReplacedPartsUI(choice, isLocked = false) {
           state.currentDoc.signedAt = new Date().toLocaleString('fr-FR');
           document.getElementById('signatureDateStamp').textContent = `Signé électroniquement le ${state.currentDoc.signedAt}`;
           saveCurrentDocToHistory(); renderJuliusStep3Verification(state.currentDoc, computeDocTotals(state.currentDoc)); schedulePdfCacheRefresh(250);
+          try { const _sid = state.currentDoc.id; setTimeout(() => gOnQuoteAccepted(_sid), 600); } catch (e) {}
         }
       };
       canvas.addEventListener('pointerup', endDraw); canvas.addEventListener('pointercancel', endDraw);
@@ -4116,7 +4120,7 @@ function saveCurrentDocManual() {
       const filtered = state.clients.filter(c => !q || `${c.name} ${c.city} ${c.street} ${c.phone} ${c.email}`.toLowerCase().includes(q));
       document.getElementById('clientsListContainer').innerHTML = filtered.length === 0
         ? `<div class="text-center text-slate-500 text-sm py-8">Aucun client enregistré.</div>`
-        : filtered.map(c => `<div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-slate-200 hover:bg-brand-50/40 transition"><div class="min-w-0"><div class="font-bold text-sm text-slate-900">${escapeHtml(c.name)} <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">${escapeHtml(c.type || 'B2C')}</span></div><div class="text-xs text-slate-600 truncate">${escapeHtml([c.street, c.city].filter(Boolean).join(', '))}</div><div class="text-[11px] text-slate-500">${escapeHtml([c.phone, c.email].filter(Boolean).join(' • '))}</div></div><div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="selectSavedClient('${c.id}')" class="bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-3 py-1.5 rounded-full">Choisir</button><button type="button" onclick="deleteSavedClient('${c.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-full ${state.pendingDeleteClientId === c.id ? 'bg-red-600 text-white' : 'bg-red-50 text-red-600'}">${state.pendingDeleteClientId === c.id ? 'Confirmer ?' : '🗑️'}</button></div></div>`).join('');
+        : filtered.map(c => `<div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-slate-200 hover:bg-brand-50/40 transition"><div class="min-w-0"><div class="font-bold text-sm text-slate-900">${escapeHtml(c.name)} <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">${escapeHtml(c.type || 'B2C')}</span></div><div class="text-xs text-slate-600 truncate">${escapeHtml([c.street, c.city].filter(Boolean).join(', '))}</div><div class="text-[11px] text-slate-500">${escapeHtml([c.phone, c.email].filter(Boolean).join(' • '))}</div></div><div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">${gClientQuickButtons(c)}<button type="button" onclick="selectSavedClient('${c.id}')" class="bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-3 py-1.5 rounded-full">Choisir</button><button type="button" onclick="deleteSavedClient('${c.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-full ${state.pendingDeleteClientId === c.id ? 'bg-red-600 text-white' : 'bg-red-50 text-red-600'}">${state.pendingDeleteClientId === c.id ? 'Confirmer ?' : '🗑️'}</button></div></div>`).join('');
     }
 
     function selectSavedClient(id) {
@@ -4382,6 +4386,7 @@ function saveCurrentDocManual() {
       }
       renderPilotageDashboard();
       showToast(state.docs[idx].acceptedManual ? "Devis marqué comme accepté !" : "Statut remis en attente.", "info");
+      if (state.docs[idx].acceptedManual) { try { setTimeout(() => gOnQuoteAccepted(quoteId), 400); } catch (e) {} }
     }
 function buildReminderEmailData(doc) {
       const totals = computeDocTotals(doc);
@@ -5191,12 +5196,21 @@ function createOptionQuote(i) {
         hc ? hc.desc : "Prestation décrite d'après votre demande (durée estimée).", hours, 'h', c.hr, c.tva, null, null, !hc && !sure);
     }
 
+    // Ajoute la pièce / le lieu sur la ligne : « Remplacement mitigeur (Salle de bain) »
+    function withRoom(line, room) {
+      const r = String(room || '').replace(/<[^>]*>/g, '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      if (!line || !r || line.title.toLowerCase().includes('(' + r.toLowerCase() + ')')) return line;
+      line.title = line.title + ' (' + r + ')';
+      line.desc = (line.desc ? line.desc.replace(/\s+$/, '') + ' ' : '') + 'Lieu : ' + r + '.';
+      return line;
+    }
+
     function linesFromAiResult(ai) {
       const c = { hr: parseFloat(state.settings.hourlyRate) || 60, margin: parseFloat(state.settings.defaultMargin) || 20, tva: getDefaultTvaRate(), supply: document.getElementById('supplyMode').value };
       const optIds = new Set((ai.options || []).map(o => o.id));
       const main = [], optMap = {};
       (ai.items || []).slice(0, 30).forEach(it => {
-        const l = aiItemToLine(it, c);
+        const l = withRoom(aiItemToLine(it, c), it.room);
         if (!l) return;
         if (it.optionId && optIds.has(it.optionId)) (optMap[it.optionId] = optMap[it.optionId] || []).push(l);
         else main.push(l);
@@ -5271,6 +5285,680 @@ function createOptionQuote(i) {
         if (add) line.desc = ((line.desc || '') + add).trim();
       });
     }
+
+    // =========================================================================
+    // 12b. GESTION : fiche client, suivi (réponse / signature / paiement / relances), compta, agenda
+    // =========================================================================
+    const G = { tab: 'suivi', filter: 'all', year: String(new Date().getFullYear()), period: 'all', events: null, eventsErr: '', eventsLoading: false };
+    const G_REMIND_QUOTE = [3, 7, 14];   // relances d'un devis : jours après l'envoi
+    const G_REMIND_INV = [1, 10, 20];    // relances d'une facture : jours après l'échéance
+
+    const gEsc = s => escapeHtml(String(s == null ? '' : s));
+    const gNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+    const gDayNum = iso => { const p = String(iso || todayLocal()).slice(0, 10).split('-').map(Number); return Math.floor(Date.UTC(p[0], (p[1] || 1) - 1, p[2] || 1) / 864e5); };
+    const gAge = iso => gDayNum(todayLocal()) - gDayNum(iso);
+    const gFindDoc = id => state.docs.find(x => x.id === id) || (state.currentDoc && state.currentDoc.id === id ? state.currentDoc : null);
+
+    function gTrack(d) {
+      if (!d.track || d.track.ownerId !== d.id) d.track = { ownerId: d.id };   // un acompte/une facture créé depuis un devis repart de zéro
+      const t = d.track;
+      t.reminders = t.reminders || []; t.payments = t.payments || []; t.log = t.log || [];
+      return t;
+    }
+    function gLog(t, type, text) { t.log.push({ at: new Date().toISOString(), type, text }); }
+    function gPatchDoc(id, fn) {
+      const d = state.docs.find(x => x.id === id);
+      if (!d) return null;
+      fn(gTrack(d), d);
+      if (state.currentDoc && state.currentDoc.id === id) {
+        state.currentDoc.track = JSON.parse(JSON.stringify(d.track));
+        state.currentDoc.acceptedManual = d.acceptedManual;
+      }
+      safeSaveJson(STORAGE_KEYS.docs, state.docs);
+      try { scheduleCloudSyncPush(); } catch (e) {}
+      return d;
+    }
+    function gPhoneIntl(p) { const dg = String(p || '').replace(/\D/g, ''); return dg.startsWith('0') ? '33' + dg.slice(1) : dg; }
+    function gMapsUrl(addr) { return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(addr); }
+    function gSignature() { return `${getFullCompanyName()}${state.settings.companyPhone ? ' — ' + state.settings.companyPhone : ''}`; }
+
+    // ---------- Montants dus / payés ----------
+    function gDue(d) {
+      const t = computeDocTotals(d), tr = gTrack(d);
+      const total = d.type === 'FACTURE' ? t.netToPayTtc : (d.type === 'ACOMPTE' ? t.totalTtc : 0);
+      const paid = round2(tr.payments.reduce((s, p) => s + (Number(p.amount) || 0), 0));
+      const rest = Math.max(0, round2(total - paid));
+      const grace = d.clientType === 'B2B' ? 30 : 8;
+      const dueDate = addDaysLocal(d.date || todayLocal(), grace);
+      const overdue = (rest > 0.005 && d.locked && gAge(dueDate) > 0) ? gAge(dueDate) : 0;
+      return { total, paid, rest, dueDate, overdue };
+    }
+    function gQuoteLinks(q) {
+      const same = x => x.sourceQuoteId === q.id || (q.number && x.sourceQuoteNumber === q.number);
+      return { ac: state.docs.filter(a => a.type === 'ACOMPTE' && a.locked && same(a)), fi: state.docs.filter(f => f.type === 'FACTURE' && f.locked && same(f)) };
+    }
+
+    // ---------- Statut unifié d'un document ----------
+    const G_CLS = { grey: 'bg-slate-100 text-slate-700 border-slate-300', amber: 'bg-amber-100 text-amber-950 border-amber-300', red: 'bg-red-100 text-red-900 border-red-300', green: 'bg-emerald-100 text-emerald-900 border-emerald-300', blue: 'bg-blue-100 text-blue-900 border-blue-300', indigo: 'bg-indigo-100 text-indigo-900 border-indigo-300' };
+    function gState(d) {
+      const t = gTrack(d);
+      const lastRem = t.reminders.filter(r => r.kind === 'relance');
+      if (d.type === 'DEVIS') {
+        const { ac, fi } = gQuoteLinks(d);
+        const signed = Boolean(d.isSigned || d.acceptedManual || ac.length || fi.length);
+        if (t.refusedAt) return { code: 'refused', label: '❌ Refusé', cls: G_CLS.grey, hint: t.refuseReason ? 'Motif : ' + t.refuseReason : 'Devis refusé' };
+        if (fi.length) return { code: 'closed', label: '✅ Facturé', cls: G_CLS.green, hint: 'Facture finale émise' };
+        if (signed) return { code: 'signed', label: ac.length ? '🧾 Signé · acompte facturé' : '✍️ Signé', cls: G_CLS.indigo, hint: ac.length ? 'Reste à facturer en fin de chantier' : 'Acompte de 30 % à demander', planned: Boolean(t.plannedAt) };
+        if (!t.sentAt) return { code: 'draft', label: '📝 Pas encore envoyé', cls: G_CLS.grey, hint: 'Créé il y a ' + gAge(d.date) + ' j' };
+        const lvl = lastRem.length, since = gAge(t.sentAt), next = G_REMIND_QUOTE[lvl];
+        const remind = next != null && since >= next;
+        const base = t.repliedAt ? { code: 'replied', label: '💬 A répondu', cls: G_CLS.blue } : { code: 'sent', label: '📤 Envoyé, sans réponse', cls: G_CLS.amber };
+        return Object.assign(base, { remind, level: lvl + 1, hint: (t.repliedAt ? 'Réponse du ' + formatDateFr(t.repliedAt) + (t.replyNote ? ' : ' + t.replyNote : '') + ' • ' : '') + 'envoyé il y a ' + since + ' j' + (remind ? ' → relance ' + (lvl + 1) + ' conseillée' : (next != null ? ' (prochaine relance à J+' + next + ')' : ' (3 relances faites)')) });
+      }
+      if (d.type === 'AVOIR') return { code: 'credit', label: '↩️ Avoir', cls: G_CLS.grey, hint: d.locked ? 'Émis' : 'Brouillon' };
+      const du = gDue(d);
+      if (!d.locked) return { code: 'draft', label: '📝 Brouillon (non émis)', cls: G_CLS.grey, hint: 'À finaliser dans le document' };
+      if (du.total > 0 && du.rest <= 0.005) return { code: 'paid', label: '💶 Payé', cls: G_CLS.green, hint: 'Réglé le ' + formatDateFr((t.payments.slice(-1)[0] || {}).date || d.date) };
+      const lvl = lastRem.length, nextOver = G_REMIND_INV[lvl];
+      const remind = du.overdue > 0 && nextOver != null && du.overdue >= nextOver;
+      const part = du.paid > 0;
+      if (du.overdue > 0) return { code: 'late', label: '⏰ En retard de ' + du.overdue + ' j', cls: G_CLS.red, remind, level: lvl + 1, hint: 'Reste ' + formatEuro(du.rest) + ' TTC (échéance ' + formatDateFr(du.dueDate) + ')' + (remind ? ' → relance ' + (lvl + 1) + ' conseillée' : '') };
+      return { code: part ? 'partial' : 'unpaid', label: part ? '🟠 Payé en partie' : '🕒 À encaisser', cls: part ? G_CLS.amber : G_CLS.blue, hint: 'Reste ' + formatEuro(du.rest) + ' TTC • échéance ' + formatDateFr(du.dueDate) };
+    }
+
+    // ---------- Petits formulaires ----------
+    function gForm(opt) {
+      return new Promise(resolve => {
+        const old = document.getElementById('gFormModal'); if (old) old.remove();
+        const m = document.createElement('div');
+        m.id = 'gFormModal';
+        m.className = 'no-print fixed inset-0 z-[80] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3';
+        const fields = (opt.fields || []).map(f => {
+          const common = `id="gf_${f.id}" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-600"`;
+          let input;
+          if (f.type === 'select') input = `<select ${common}>${f.options.map(o => `<option value="${gEsc(o[0])}" ${o[0] === f.value ? 'selected' : ''}>${gEsc(o[1])}</option>`).join('')}</select>`;
+          else if (f.type === 'textarea') input = `<textarea ${common} rows="3">${gEsc(f.value || '')}</textarea>`;
+          else input = `<input ${common} type="${f.type || 'text'}" ${f.step ? `step="${f.step}"` : ''} value="${gEsc(f.value == null ? '' : f.value)}" />`;
+          return `<div><label class="block text-xs font-bold text-slate-600 mb-1">${gEsc(f.label)}</label>${input}</div>`;
+        }).join('');
+        m.innerHTML = `<div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-5 space-y-3">
+          <h3 class="text-base font-extrabold text-brand-900">${gEsc(opt.title)}</h3>
+          ${opt.intro ? `<p class="text-xs text-slate-600">${gEsc(opt.intro)}</p>` : ''}
+          <div class="space-y-2.5">${fields}</div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" id="gfCancel" class="px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-bold">Annuler</button>
+            <button type="button" id="gfOk" class="px-5 py-2.5 rounded-full bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold shadow">${gEsc(opt.okLabel || 'Valider')}</button>
+          </div></div>`;
+        document.body.appendChild(m);
+        const close = v => { m.remove(); resolve(v); };
+        m.querySelector('#gfCancel').onclick = () => close(null);
+        m.querySelector('#gfOk').onclick = () => { const out = {}; (opt.fields || []).forEach(f => { out[f.id] = m.querySelector('#gf_' + f.id).value; }); close(out); };
+        const first = m.querySelector('input,textarea,select'); if (first) setTimeout(() => { try { first.focus(); } catch (e) {} }, 30);
+      });
+    }
+
+    // ---------- Pont Google (lecture possible) ----------
+    async function gBridge(action, payload, ms) {
+      const url = (state.settings.googleBridgeUrl || '').trim();
+      if (!url) return { ok: false, error: 'no_bridge' };
+      const c = new AbortController(); const tm = setTimeout(() => c.abort(), ms || 15000);
+      try {
+        const r = await fetch(url, { method: 'POST', redirect: 'follow', signal: c.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ code: state.settings.appCode || '117980', action }, payload || {})) });
+        if (!r.ok) return { ok: false, error: 'http_' + r.status };
+        return await r.json();
+      } catch (e) { return { ok: false, error: e && e.name === 'AbortError' ? 'timeout' : 'network' }; } finally { clearTimeout(tm); }
+    }
+
+    // ---------- Messages (Zoho Mail / WhatsApp) ----------
+    function gBuildMessage(d, kind) {
+      const totals = computeDocTotals(d), du = gDue(d), st = gState(d);
+      const hello = d.clientName && !/à compléter/.test(d.clientName) ? `Bonjour ${d.clientName},` : 'Bonjour,';
+      const sig = `Cordialement,\n${gSignature()}`;
+      const ref = `${getDocTypeDisplayLabel(d.type)} n° ${d.number}`;
+      if (kind === 'envoi') { const m = buildReminderEmailData(d); return { subject: m.subject, body: m.body }; }
+      const lvl = Math.max(1, Math.min(3, gTrack(d).reminders.filter(r => r.kind === 'relance').length + 1));
+      if (d.type === 'DEVIS') {
+        const amount = formatEuro(totals.totalTtc) + ' TTC', sent = formatDateFr(gTrack(d).sentAt || d.date), valid = d.validUntil ? formatDateFr(d.validUntil) : '';
+        const bodies = [
+          `${hello}\n\nJe me permets de revenir vers vous au sujet de mon devis n° ${d.number} (${d.subject}), d'un montant de ${amount}, envoyé le ${sent}.\n\nAvez-vous pu le consulter ? Je reste disponible pour répondre à vos questions ou ajuster la proposition.\n\n${sig}`,
+          `${hello}\n\nJe reviens vers vous concernant le devis n° ${d.number} (${d.subject}), ${amount}.\n\nMon planning se remplit : pour pouvoir vous réserver une date d'intervention, j'aurais besoin de votre accord${valid ? ' avant le ' + valid : ''}. N'hésitez pas à m'appeler si un point reste à préciser.\n\n${sig}`,
+          `${hello}\n\nDernier rappel concernant le devis n° ${d.number} (${d.subject}), ${amount}${valid ? ', valable jusqu\'au ' + valid : ''}. Passé ce délai, il devra être actualisé.\n\nSi ce projet n'est plus d'actualité, merci de me le signaler simplement, je clôturerai le dossier.\n\n${sig}`
+        ];
+        return { subject: `${lvl === 3 ? 'Dernier rappel' : 'Relance'} — devis n° ${d.number} — ${getFullCompanyName()}`, body: bodies[lvl - 1] };
+      }
+      const amount = formatEuro(du.rest) + ' TTC', echeance = formatDateFr(du.dueDate), pro = d.clientType === 'B2B';
+      const bodies = [
+        `${hello}\n\nSauf erreur de ma part, ${ref} d'un montant de ${amount}, échue le ${echeance}, n'a pas encore été réglée.\n\nSi votre règlement est déjà parti, merci de ne pas tenir compte de ce message. Sinon, vous pouvez régler par carte bancaire, virement ou espèces.\n\n${sig}`,
+        `${hello}\n\nMalgré mon précédent message, ${ref} (${amount}), échue le ${echeance}, reste impayée.\n\nMerci de procéder à son règlement sous 8 jours, ou de me contacter si un point pose difficulté.\n\n${sig}`,
+        `${hello}\n\nDernière relance avant mise en demeure : ${ref} (${amount}), échue le ${echeance}, reste impayée.\n\nSans règlement sous 8 jours, des pénalités de retard seront appliquées conformément à mes conditions de vente${pro ? ', ainsi que l\'indemnité forfaitaire de recouvrement de 40 €' : ''}.\n\n${sig}`
+      ];
+      return { subject: `${lvl === 3 ? 'Dernière relance' : 'Rappel de paiement'} — ${ref} — ${getFullCompanyName()}`, body: bodies[lvl - 1] };
+    }
+
+    function gLogContact(id, via, kind) {
+      gPatchDoc(id, (t, d) => {
+        const today = todayLocal();
+        if (kind === 'envoi') { if (!t.sentAt) t.sentAt = today; t.sentVia = via; gLog(t, 'envoi', `Envoyé par ${via}`); }
+        else { t.reminders.push({ date: today, via, kind: 'relance', level: t.reminders.filter(r => r.kind === 'relance').length + 1 }); gLog(t, 'relance', `Relance ${t.reminders.length} par ${via}`); }
+        t.lastContactAt = today;
+      });
+      gRefresh();
+    }
+
+    function gOpenMsg(id, kind) {
+      const d = gFindDoc(id); if (!d) return;
+      const msg = gBuildMessage(d, kind), to = (d.clientEmail || '').trim(), phone = gPhoneIntl(d.clientPhone);
+      const old = document.getElementById('gMsgModal'); if (old) old.remove();
+      const m = document.createElement('div');
+      m.id = 'gMsgModal';
+      m.className = 'no-print fixed inset-0 z-[70] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3';
+      m.innerHTML = `<div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-5 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h3 class="text-base font-extrabold text-brand-900">${kind === 'envoi' ? '📤 Envoyer' : '🔔 Relancer'} — ${gEsc(getDocTypeDisplayLabel(d.type))} ${gEsc(d.number)}</h3>
+          <button type="button" onclick="document.getElementById('gMsgModal').remove()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
+        </div>
+        <div class="text-xs space-y-1.5">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><strong>À :</strong> ${gEsc(to || 'aucune adresse email enregistrée')} ${d.clientPhone ? ' • 📞 ' + gEsc(d.clientPhone) : ''}</div>
+          <label class="block font-bold text-slate-600">Objet</label>
+          <input id="gMsgSubject" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-brand-600" value="${gEsc(msg.subject)}" />
+          <label class="block font-bold text-slate-600">Message (modifiable)</label>
+          <textarea id="gMsgBody" rows="9" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs leading-relaxed outline-none focus:border-brand-600">${gEsc(msg.body)}</textarea>
+          <p class="text-[11px] text-slate-500">📎 Pense à joindre le PDF : ouvre le dossier puis « Télécharger le PDF », ou utilise « Partager » depuis le document.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" id="gMsgZoho" class="px-3 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow">✉️ Zoho Mail</button>
+          <button type="button" id="gMsgMailto" class="px-3 py-2.5 rounded-full bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold shadow">📧 Appli Mail</button>
+          <button type="button" id="gMsgWa" class="px-3 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">💬 WhatsApp</button>
+        </div>
+        <div class="flex flex-wrap justify-between gap-2 pt-1 border-t border-slate-100">
+          <button type="button" id="gMsgOpenDoc" class="text-xs font-bold text-brand-700 underline">📄 Ouvrir le document</button>
+          <button type="button" id="gMsgMark" class="text-xs font-bold text-slate-600 underline">✓ Marquer comme ${kind === 'envoi' ? 'envoyé' : 'relancé'} (sans ouvrir d'appli)</button>
+        </div></div>`;
+      document.body.appendChild(m);
+      const body = () => m.querySelector('#gMsgBody').value, subj = () => m.querySelector('#gMsgSubject').value;
+      m.querySelector('#gMsgZoho').onclick = () => { copyTextSafe(body()); window.open('https://mail.zoho.eu/zm/#compose', '_blank'); showToast('Texte copié : colle-le dans Zoho Mail' + (to ? ' (à : ' + to + ')' : ''), 'info'); gLogContact(id, 'Zoho Mail', kind); m.remove(); };
+      m.querySelector('#gMsgMailto').onclick = () => { window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subj())}&body=${encodeURIComponent(body())}`; gLogContact(id, 'mail', kind); m.remove(); };
+      m.querySelector('#gMsgWa').onclick = () => { window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(body())}` : `https://wa.me/?text=${encodeURIComponent(body())}`, '_blank'); gLogContact(id, 'WhatsApp', kind); m.remove(); };
+      m.querySelector('#gMsgMark').onclick = () => { gLogContact(id, 'manuel', kind); m.remove(); showToast('Noté dans l\'historique.', 'success'); };
+      m.querySelector('#gMsgOpenDoc').onclick = () => { m.remove(); gClose(); openSavedDoc(id); };
+    }
+
+    // ---------- Actions sur un document ----------
+    async function gMarkReplied(id) {
+      const r = await gForm({ title: '💬 Le client a répondu', intro: 'Note ce qu\'il a dit : tu le retrouveras dans l\'historique.', fields: [{ id: 'date', label: 'Date de la réponse', type: 'date', value: todayLocal() }, { id: 'note', label: 'Réponse (facultatif)', type: 'textarea', value: '' }], okLabel: 'Enregistrer' });
+      if (!r) return;
+      gPatchDoc(id, (t) => { t.repliedAt = r.date || todayLocal(); t.replyNote = (r.note || '').trim(); gLog(t, 'reponse', 'Réponse du client' + (t.replyNote ? ' : ' + t.replyNote : '')); });
+      showToast('Réponse enregistrée.', 'success'); gRefresh();
+    }
+    async function gMarkRefused(id) {
+      const r = await gForm({ title: '❌ Devis refusé', fields: [{ id: 'why', label: 'Motif (prix, délai, autre artisan…)', type: 'text', value: '' }], okLabel: 'Classer comme refusé' });
+      if (!r) return;
+      gPatchDoc(id, (t) => { t.refusedAt = todayLocal(); t.refuseReason = (r.why || '').trim(); gLog(t, 'refus', 'Devis refusé' + (t.refuseReason ? ' : ' + t.refuseReason : '')); });
+      gRefresh();
+    }
+    function gMarkSigned(id) {
+      const d = gPatchDoc(id, (t, doc) => { doc.acceptedManual = true; t.refusedAt = null; t.signedAt = todayLocal(); gLog(t, 'signature', 'Devis accepté / signé'); });
+      showToast('Devis marqué comme signé.', 'success'); gRefresh();
+      if (d) setTimeout(() => gOnQuoteAccepted(id), 300);
+    }
+    function gReopen(id) { gPatchDoc(id, (t) => { t.refusedAt = null; t.refuseReason = ''; gLog(t, 'reouverture', 'Devis rouvert'); }); gRefresh(); }
+    async function gRecordPayment(id) {
+      const d = gFindDoc(id); if (!d) return;
+      const du = gDue(d);
+      const r = await gForm({ title: '💶 Paiement reçu — ' + getDocTypeDisplayLabel(d.type) + ' ' + d.number, intro: 'Reste à régler : ' + formatEuro(du.rest) + ' TTC', fields: [
+        { id: 'amount', label: 'Montant reçu (TTC)', type: 'number', step: '0.01', value: du.rest.toFixed(2) },
+        { id: 'date', label: 'Date du règlement', type: 'date', value: todayLocal() },
+        { id: 'mode', label: 'Mode de règlement', type: 'select', value: 'Virement', options: [['Carte bancaire', 'Carte bancaire'], ['Virement', 'Virement'], ['Espèces', 'Espèces']] },
+        { id: 'note', label: 'Référence / note (facultatif)', type: 'text', value: '' }], okLabel: 'Enregistrer le paiement' });
+      if (!r) return;
+      const amount = round2(parseFloat(String(r.amount).replace(',', '.')));
+      if (!(amount > 0)) { showToast('Montant invalide.', 'warning'); return; }
+      gPatchDoc(id, (t) => { t.payments.push({ id: 'pay_' + Date.now(), date: r.date || todayLocal(), amount, mode: r.mode, note: (r.note || '').trim() }); gLog(t, 'paiement', `Paiement ${formatEuro(amount)} (${r.mode})`); });
+      showToast('Paiement enregistré : ' + formatEuro(amount), 'success'); gRefresh();
+    }
+    function gUndoPayment(id, payId) {
+      gPatchDoc(id, (t) => { t.payments = t.payments.filter(p => p.id !== payId); gLog(t, 'paiement', 'Paiement annulé'); });
+      gRefresh();
+    }
+    function gShowHistory(id) {
+      const d = gFindDoc(id); if (!d) return;
+      const t = gTrack(d);
+      const rows = t.log.slice().reverse().map(e => `<li class="flex gap-2 text-xs"><span class="text-slate-400 shrink-0">${gEsc(formatDateFr(String(e.at).slice(0, 10)))}</span><span>${gEsc(e.text)}</span></li>`).join('') || '<li class="text-xs text-slate-500">Aucune action enregistrée.</li>';
+      const pays = t.payments.map(p => `<li class="flex items-center justify-between gap-2 text-xs bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5"><span>${gEsc(formatDateFr(p.date))} • ${gEsc(p.mode)}${p.note ? ' • ' + gEsc(p.note) : ''}</span><span class="font-bold">${formatEuro(p.amount)}</span><button type="button" onclick="gUndoPayment('${d.id}','${p.id}'); document.getElementById('gHistModal').remove();" class="text-red-600 font-bold">✕</button></li>`).join('');
+      const old = document.getElementById('gHistModal'); if (old) old.remove();
+      const m = document.createElement('div'); m.id = 'gHistModal';
+      m.className = 'no-print fixed inset-0 z-[70] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3';
+      m.innerHTML = `<div class="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[88vh] overflow-y-auto p-5 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3"><h3 class="text-base font-extrabold text-brand-900">🕘 ${gEsc(getDocTypeDisplayLabel(d.type))} ${gEsc(d.number)}</h3><button type="button" onclick="document.getElementById('gHistModal').remove()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold">✕</button></div>
+        ${pays ? `<div><div class="text-xs font-bold text-slate-600 mb-1">Paiements</div><ul class="space-y-1.5">${pays}</ul></div>` : ''}
+        <div><div class="text-xs font-bold text-slate-600 mb-1">Historique</div><ul class="space-y-1">${rows}</ul></div>
+        <div class="flex justify-end"><button type="button" onclick="document.getElementById('gHistModal').remove(); gClose(); openSavedDoc('${d.id}')" class="text-xs font-bold text-brand-700 underline">📄 Ouvrir le document</button></div></div>`;
+      document.body.appendChild(m);
+    }
+
+    // ---------- Boutons d'une ligne de dossier ----------
+    function gDocButtons(d, st) {
+      const b = (cls, label, js) => `<button type="button" onclick="${js}" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full ${cls}">${label}</button>`;
+      const hi = 'bg-brand-700 hover:bg-brand-800 text-white', lo = 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50';
+      const out = [];
+      if (d.type === 'DEVIS') {
+        if (st.code === 'draft') out.push(b(hi, '📤 Envoyer', `gOpenMsg('${d.id}','envoi')`), b(lo, '✍️ Signé', `gMarkSigned('${d.id}')`));
+        else if (st.code === 'sent' || st.code === 'replied') out.push(b(st.remind ? 'bg-red-600 hover:bg-red-700 text-white' : hi, '🔔 Relancer', `gOpenMsg('${d.id}','relance')`), b(lo, '💬 Réponse', `gMarkReplied('${d.id}')`), b(lo, '✍️ Signé', `gMarkSigned('${d.id}')`), b(lo, '❌ Refusé', `gMarkRefused('${d.id}')`));
+        else if (st.code === 'signed') out.push(b(st.planned ? lo : hi, st.planned ? '📅 Replanifier' : '📅 Planifier', `gPlan('${d.id}')`));
+        else if (st.code === 'refused') out.push(b(lo, '↩️ Rouvrir', `gReopen('${d.id}')`));
+      } else if (d.type === 'FACTURE' || d.type === 'ACOMPTE') {
+        if (st.code === 'draft') out.push(b(lo, '📄 Ouvrir', `gClose(); openSavedDoc('${d.id}')`));
+        else {
+          if (!gTrack(d).sentAt) out.push(b(hi, '📤 Envoyer', `gOpenMsg('${d.id}','envoi')`));
+          if (st.code !== 'paid') out.push(b(st.remind ? 'bg-red-600 hover:bg-red-700 text-white' : lo, '🔔 Relancer', `gOpenMsg('${d.id}','relance')`), b(hi, '💶 Paiement reçu', `gRecordPayment('${d.id}')`));
+        }
+      }
+      out.push(b(lo, '🕘', `gShowHistory('${d.id}')`));
+      return out.join('');
+    }
+    function gDocRow(d, opt) {
+      const st = gState(d), t = computeDocTotals(d);
+      const amount = d.type === 'FACTURE' ? t.netToPayTtc : t.totalTtc;
+      const clientBtn = opt && opt.showClient ? `<button type="button" onclick="gOpenFicheByDoc('${d.id}')" class="font-extrabold text-sm text-brand-900 underline decoration-dotted text-left">${gEsc(d.clientName || 'Client')}</button>` : '';
+      return `<div class="rounded-2xl border ${st.remind ? 'border-red-300 bg-red-50/40' : 'border-slate-200 bg-white'} p-3 space-y-2">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="min-w-0">${clientBtn}<div class="text-xs text-slate-600">${gEsc(getDocTypeDisplayLabel(d.type))} <strong>${gEsc(d.number)}</strong> • ${gEsc(formatDateFr(d.date))} • ${gEsc((d.subject || '').slice(0, 70))}</div></div>
+          <div class="text-right shrink-0"><div class="font-extrabold text-sm text-slate-900">${formatEuro(amount)} TTC</div><span class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${st.cls}">${st.label}</span></div>
+        </div>
+        <div class="text-[11px] text-slate-500">${gEsc(st.hint || '')}</div>
+        <div class="flex flex-wrap gap-1.5">${gDocButtons(d, st)}</div></div>`;
+    }
+
+    // ---------- Fiche client ----------
+    function gClientDocs(c) {
+      const n = gNorm(c.name), ph = String(c.phone || '').replace(/\D/g, '');
+      return state.docs.filter(d => d.clientId === c.id || (n && gNorm(d.clientName) === n) || (ph.length >= 9 && String(d.clientPhone || '').replace(/\D/g, '') === ph)).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    }
+    function gClientAddress(c, docs) {
+      const live = (docs || []).find(d => d.type === 'DEVIS' && d.siteAddress) || (docs || []).find(d => d.siteAddress);
+      if (live) return { text: live.siteAddress, from: 'chantier du ' + getDocTypeDisplayLabel(live.type).toLowerCase() + ' ' + live.number };
+      const a = [c.street, c.city].filter(Boolean).join(', ');
+      if (a) return { text: a, from: 'adresse du client' };
+      const d2 = (docs || []).find(d => d.clientAddress);
+      return d2 ? { text: d2.clientAddress, from: 'adresse sur le document' } : { text: '', from: '' };
+    }
+    function gClientQuickButtons(c) {
+      const addr = [c.street, c.city].filter(Boolean).join(', ');
+      return `<button type="button" onclick="openClientFiche('${c.id}')" class="bg-white border border-brand-300 text-brand-900 text-xs font-bold px-2.5 py-1.5 rounded-full hover:bg-brand-50">👤 Fiche</button>` +
+        (addr ? `<a href="${gEsc(gMapsUrl(addr))}" target="_blank" rel="noopener" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-2.5 py-1.5 rounded-full">🧭</a>` : '');
+    }
+    function openClientFiche(id) {
+      const c = state.clients.find(x => x.id === id);
+      if (c) gShowFiche(c);
+    }
+    function gOpenFicheByDoc(docId) {
+      const d = gFindDoc(docId); if (!d) return;
+      const c = state.clients.find(x => x.id === d.clientId) || state.clients.find(x => gNorm(x.name) === gNorm(d.clientName));
+      gShowFiche(c || { id: '', name: d.clientName, type: d.clientType, siren: d.clientSiren, street: d.clientAddress, city: '', phone: d.clientPhone, email: d.clientEmail, notes: '' });
+    }
+    function gClientTotals(docs) {
+      let quoted = 0, signedHt = 0, invoiced = 0, paid = 0, rest = 0;
+      docs.forEach(d => {
+        const t = computeDocTotals(d), st = gState(d);
+        if (d.type === 'DEVIS' && st.code !== 'refused') quoted = round2(quoted + t.totalHt);
+        if (d.type === 'DEVIS' && ['signed', 'closed'].includes(st.code)) signedHt = round2(signedHt + t.totalHt);
+        if ((d.type === 'FACTURE' || d.type === 'ACOMPTE') && d.locked) { const du = gDue(d); invoiced = round2(invoiced + du.total); paid = round2(paid + du.paid); rest = round2(rest + du.rest); }
+      });
+      return { quoted, signedHt, invoiced, paid, rest };
+    }
+    function gShowFiche(c) {
+      const docs = gClientDocs(c), tot = gClientTotals(docs), addr = gClientAddress(c, docs), phone = gPhoneIntl(c.phone);
+      const old = document.getElementById('gFicheModal'); if (old) old.remove();
+      const m = document.createElement('div'); m.id = 'gFicheModal';
+      m.className = 'no-print fixed inset-0 z-[65] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-3';
+      const act = (cls, href, label, extra) => `<a href="${href}" ${extra || ''} class="flex flex-col items-center justify-center gap-0.5 rounded-2xl px-2 py-3 text-xs font-extrabold text-center shadow-sm ${cls}">${label}</a>`;
+      const log = docs.flatMap(d => gTrack(d).log.map(e => ({ at: e.at, text: `${d.number} — ${e.text}` }))).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 12);
+      m.innerHTML = `<div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+        <div class="p-4 sm:p-5 bg-brand-800 text-white flex items-start justify-between gap-3">
+          <div class="min-w-0"><h3 class="text-lg font-extrabold truncate">👤 ${gEsc(c.name)} <span class="text-[10px] bg-brand-900 px-2 py-0.5 rounded-full align-middle">${gEsc(c.type || 'B2C')}</span></h3>
+          <p class="text-[11px] text-brand-100 truncate">${gEsc([c.phone, c.email].filter(Boolean).join(' • ') || 'Pas de coordonnées enregistrées')}${c.siren ? ' • SIREN ' + gEsc(c.siren) : ''}</p></div>
+          <button type="button" onclick="document.getElementById('gFicheModal').remove()" class="w-8 h-8 rounded-full bg-brand-900 hover:bg-brand-700 flex items-center justify-center font-bold shrink-0">✕</button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 bg-slate-50/60">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${addr.text ? act('bg-emerald-600 hover:bg-emerald-700 text-white', gEsc(gMapsUrl(addr.text)), '🧭<span>Aller chez le client</span>', 'target="_blank" rel="noopener"') : act('bg-slate-200 text-slate-500', '#', '🧭<span>Pas d\'adresse</span>', 'onclick="return false"')}
+            ${c.phone ? act('bg-brand-700 hover:bg-brand-800 text-white', 'tel:' + gEsc(String(c.phone).replace(/[^\d+]/g, '')), '📞<span>Appeler</span>') : act('bg-slate-200 text-slate-500', '#', '📞<span>Pas de n°</span>', 'onclick="return false"')}
+            ${c.phone ? act('bg-green-600 hover:bg-green-700 text-white', 'https://wa.me/' + phone, '💬<span>WhatsApp</span>', 'target="_blank" rel="noopener"') : act('bg-slate-200 text-slate-500', '#', '💬<span>Pas de n°</span>', 'onclick="return false"')}
+            ${c.email ? act('bg-blue-600 hover:bg-blue-700 text-white', 'mailto:' + gEsc(c.email), '✉️<span>Mail</span>') : act('bg-slate-200 text-slate-500', '#', '✉️<span>Pas d\'email</span>', 'onclick="return false"')}
+          </div>
+          ${addr.text ? `<div class="text-xs bg-white border border-slate-200 rounded-2xl p-3">📍 <strong>${gEsc(addr.text)}</strong> <span class="text-slate-500">(${gEsc(addr.from)})</span></div>` : ''}
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+            <div class="bg-white border border-slate-200 rounded-2xl p-2.5"><div class="text-[10px] uppercase font-bold text-slate-500">Devisé HT</div><div class="font-extrabold text-sm">${formatEuro(tot.quoted)}</div></div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-2.5"><div class="text-[10px] uppercase font-bold text-slate-500">Signé HT</div><div class="font-extrabold text-sm">${formatEuro(tot.signedHt)}</div></div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-2.5"><div class="text-[10px] uppercase font-bold text-slate-500">Encaissé TTC</div><div class="font-extrabold text-sm text-emerald-700">${formatEuro(tot.paid)}</div></div>
+            <div class="bg-white border ${tot.rest > 0.005 ? 'border-red-300' : 'border-slate-200'} rounded-2xl p-2.5"><div class="text-[10px] uppercase font-bold text-slate-500">Reste dû TTC</div><div class="font-extrabold text-sm ${tot.rest > 0.005 ? 'text-red-600' : ''}">${formatEuro(tot.rest)}</div></div>
+          </div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">📝 Notes sur ce client (code porte, étage, animaux, préférences…)</label>
+            <textarea id="gFicheNotes" rows="2" class="w-full rounded-2xl border border-slate-300 bg-white p-3 text-sm outline-none focus:border-brand-600" ${c.id ? '' : 'disabled'}>${gEsc(c.notes || '')}</textarea></div>
+          <div class="space-y-2"><div class="text-xs font-extrabold text-slate-700 uppercase tracking-wide">Dossiers (${docs.length})</div>
+            ${docs.length ? docs.map(d => gDocRow(d, { showClient: false })).join('') : '<div class="text-sm text-slate-500 text-center py-4">Aucun dossier pour ce client.</div>'}</div>
+          ${log.length ? `<div><div class="text-xs font-extrabold text-slate-700 uppercase tracking-wide mb-1">Dernières actions</div><ul class="space-y-1">${log.map(e => `<li class="text-xs flex gap-2"><span class="text-slate-400 shrink-0">${gEsc(formatDateFr(String(e.at).slice(0, 10)))}</span><span>${gEsc(e.text)}</span></li>`).join('')}</ul></div>` : ''}
+        </div>
+        ${c.id ? `<div class="p-3 border-t border-slate-200 bg-white flex justify-end"><button type="button" onclick="document.getElementById('gFicheModal').remove(); selectSavedClient('${c.id}')" class="px-5 py-2.5 rounded-full bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold shadow">➕ Nouveau devis pour ce client</button></div>` : ''}
+      </div>`;
+      document.body.appendChild(m);
+      const ta = m.querySelector('#gFicheNotes');
+      if (ta && c.id) ta.onblur = () => { const cl = state.clients.find(x => x.id === c.id); if (cl && (cl.notes || '') !== ta.value) { cl.notes = ta.value; safeSaveJson(STORAGE_KEYS.clients, state.clients); showToast('Note enregistrée.', 'success'); } };
+    }
+
+    // ---------- Fenêtre « Gestion » ----------
+    function openGestion(tab) {
+      if (tab) G.tab = tab;
+      let m = document.getElementById('gestionModal');
+      if (!m) {
+        m = document.createElement('div'); m.id = 'gestionModal';
+        m.className = 'no-print hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-3';
+        m.innerHTML = `<div class="bg-white rounded-3xl shadow-2xl w-full max-w-5xl max-h-[94vh] flex flex-col overflow-hidden">
+          <div class="p-4 sm:p-5 bg-brand-800 text-white flex items-center justify-between gap-3"><div><h3 class="text-lg font-extrabold">📈 Gestion : suivi clients, compta &amp; agenda</h3><p class="text-[11px] text-brand-100">Qui a répondu, signé, payé • relances • tableaux pour ton expert-comptable • agenda</p></div>
+            <button type="button" onclick="gClose()" class="w-8 h-8 rounded-full bg-brand-900 hover:bg-brand-700 flex items-center justify-center font-bold shrink-0">✕</button></div>
+          <div id="gTabs" class="px-3 sm:px-4 pt-2.5 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center gap-1.5"></div>
+          <div id="gBody" class="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 bg-slate-50/60"></div></div>`;
+        document.body.appendChild(m);
+      }
+      m.classList.remove('hidden');
+      gRefresh();
+      if (G.tab === 'agenda' && G.events === null) gLoadAgenda();
+    }
+    function gClose() { const m = document.getElementById('gestionModal'); if (m) m.classList.add('hidden'); }
+    function gSetTab(t) { G.tab = t; gRefresh(); if (t === 'agenda' && G.events === null) gLoadAgenda(); }
+    function gRefresh() {
+      const m = document.getElementById('gestionModal');
+      if (m && !m.classList.contains('hidden')) {
+        const tabs = [['suivi', '📋 Suivi'], ['clients', '👤 Clients'], ['compta', '📊 Compta'], ['agenda', '📅 Agenda']];
+        m.querySelector('#gTabs').innerHTML = tabs.map(([k, l]) => `<button type="button" onclick="gSetTab('${k}')" class="px-3.5 py-2 rounded-t-2xl text-xs sm:text-sm ${G.tab === k ? 'font-extrabold bg-white text-brand-900 border-t border-x border-slate-200' : 'font-semibold text-slate-600 hover:text-brand-900'}">${l}</button>`).join('');
+        const body = m.querySelector('#gBody');
+        try { body.innerHTML = G.tab === 'suivi' ? gRenderSuivi() : G.tab === 'clients' ? gRenderClients() : G.tab === 'compta' ? gRenderCompta() : gRenderAgenda(); }
+        catch (e) { body.innerHTML = `<div class="text-sm text-red-700 p-4">Erreur d'affichage : ${gEsc(e && e.message)}</div>`; }
+      }
+      const fm = document.getElementById('gFicheModal');
+      if (fm && fm.dataset.client) { /* la fiche est reconstruite à la demande */ }
+    }
+
+    // ---------- Onglet Suivi ----------
+    function gSetFilter(f) { G.filter = f; gRefresh(); }
+    function gRenderSuivi() {
+      const docs = state.docs.filter(d => d.type !== 'AVOIR').map(d => ({ d, st: gState(d) }));
+      const toRemind = docs.filter(x => x.st.remind);
+      const waiting = docs.filter(x => ['sent', 'replied'].includes(x.st.code));
+      const signed = docs.filter(x => x.st.code === 'signed');
+      const unpaid = docs.filter(x => ['unpaid', 'partial', 'late'].includes(x.st.code));
+      const sumRest = unpaid.reduce((s, x) => s + gDue(x.d).rest, 0);
+      const waitingHt = waiting.reduce((s, x) => s + computeDocTotals(x.d).totalHt, 0);
+      const month = todayLocal().slice(0, 7);
+      const cashMonth = state.docs.reduce((s, d) => s + gTrack(d).payments.filter(p => String(p.date).startsWith(month)).reduce((a, p) => a + (Number(p.amount) || 0), 0), 0);
+      const kpi = (label, value, sub, cls) => `<div class="rounded-2xl border ${cls} p-3"><div class="text-[10px] uppercase font-extrabold tracking-wide opacity-80">${label}</div><div class="text-lg font-extrabold">${value}</div><div class="text-[11px] opacity-80">${sub}</div></div>`;
+      const filters = [['all', 'Tout'], ['remind', `🔔 À relancer (${toRemind.length})`], ['waiting', `⏳ Sans réponse (${waiting.length})`], ['signed', `✍️ Signés (${signed.length})`], ['unpaid', `💶 À encaisser (${unpaid.length})`], ['paid', '✅ Payés'], ['refused', '❌ Refusés']];
+      const pick = x => G.filter === 'all' ? true : G.filter === 'remind' ? x.st.remind : G.filter === 'waiting' ? ['sent', 'replied', 'draft'].includes(x.st.code) && x.d.type === 'DEVIS' : G.filter === 'signed' ? x.st.code === 'signed' : G.filter === 'unpaid' ? ['unpaid', 'partial', 'late'].includes(x.st.code) : G.filter === 'paid' ? ['paid', 'closed'].includes(x.st.code) : x.st.code === 'refused';
+      const prio = x => (x.st.remind ? 0 : x.st.code === 'late' ? 1 : x.st.code === 'draft' ? 3 : ['sent', 'replied'].includes(x.st.code) ? 2 : ['signed', 'unpaid', 'partial'].includes(x.st.code) ? 2 : 5);
+      const list = docs.filter(pick).sort((a, b) => prio(a) - prio(b) || String(b.d.date).localeCompare(String(a.d.date)));
+      return `<div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        ${kpi('À relancer', toRemind.length, toRemind.length ? 'relances conseillées' : 'rien d\'urgent', toRemind.length ? 'bg-red-50 border-red-300 text-red-900' : 'bg-white border-slate-200')}
+        ${kpi('Devis en attente', formatEuro(waitingHt) + ' HT', waiting.length + ' devis envoyés', 'bg-amber-50 border-amber-300 text-amber-950')}
+        ${kpi('À encaisser', formatEuro(sumRest), unpaid.length + ' pièce(s) • ' + unpaid.filter(x => x.st.code === 'late').length + ' en retard', unpaid.length ? 'bg-blue-50 border-blue-300 text-blue-900' : 'bg-white border-slate-200')}
+        ${kpi('Encaissé ce mois', formatEuro(cashMonth), 'TTC', 'bg-emerald-50 border-emerald-300 text-emerald-900')}</div>
+        <div class="flex flex-wrap gap-1.5">${filters.map(([k, l]) => `<button type="button" onclick="gSetFilter('${k}')" class="text-xs px-3 py-1.5 rounded-full border ${G.filter === k ? 'bg-brand-700 text-white border-brand-700 font-extrabold' : 'bg-white text-slate-700 border-slate-300 font-semibold'}">${l}</button>`).join('')}</div>
+        <div class="space-y-2.5">${list.length ? list.map(x => gDocRow(x.d, { showClient: true })).join('') : '<div class="text-center text-sm text-slate-500 py-10">Aucun dossier dans cette vue.</div>'}</div>`;
+    }
+
+    // ---------- Onglet Clients ----------
+    function gRenderClients() {
+      const q = (G.clientQuery || '').toLowerCase();
+      const rows = state.clients.map(c => { const docs = gClientDocs(c); return { c, docs, tot: gClientTotals(docs) }; })
+        .filter(r => !q || `${r.c.name} ${r.c.city} ${r.c.phone}`.toLowerCase().includes(q))
+        .sort((a, b) => b.tot.rest - a.tot.rest || String(a.c.name).localeCompare(String(b.c.name)));
+      return `<input type="text" placeholder="🔍 Rechercher un client…" value="${gEsc(G.clientQuery || '')}" oninput="G.clientQuery=this.value; gRefresh(); document.querySelector('#gBody input').focus();" class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-2 text-sm outline-none focus:border-brand-600" />
+        <div class="space-y-2">${rows.length ? rows.map(({ c, docs, tot }) => {
+          const addr = [c.street, c.city].filter(Boolean).join(', ');
+          return `<div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl border ${tot.rest > 0.005 ? 'border-red-300 bg-red-50/40' : 'border-slate-200 bg-white'}">
+            <div class="min-w-0"><div class="font-bold text-sm">${gEsc(c.name)} <span class="text-[10px] bg-slate-100 px-2 py-0.5 rounded-full">${gEsc(c.type || 'B2C')}</span></div><div class="text-xs text-slate-600 truncate">${gEsc(addr || c.phone || '')}</div><div class="text-[11px] text-slate-500">${docs.length} dossier(s) • encaissé ${formatEuro(tot.paid)}${tot.rest > 0.005 ? ' • <span class="text-red-600 font-bold">reste dû ' + formatEuro(tot.rest) + '</span>' : ''}</div></div>
+            <div class="flex items-center gap-1.5 shrink-0">${gClientQuickButtons(c)}</div></div>`;
+        }).join('') : '<div class="text-center text-sm text-slate-500 py-10">Aucun client.</div>'}</div>`;
+    }
+
+    // ---------- Compta : calculs ----------
+    function gPeriodFilter(iso) {
+      const y = String(iso || '').slice(0, 4), mo = Number(String(iso || '').slice(5, 7));
+      if (y !== G.year) return false;
+      if (G.period === 'all') return true;
+      if (G.period[0] === 'T') { const q = Number(G.period[1]); return mo >= (q - 1) * 3 + 1 && mo <= q * 3; }
+      return mo === Number(G.period.slice(1));
+    }
+    function gIssued() { return state.docs.filter(d => d.locked && ['FACTURE', 'ACOMPTE', 'AVOIR'].includes(d.type)); }
+    function gAcompteCovered(a) { return state.docs.some(f => f.type === 'FACTURE' && f.locked && ((f.deductedAcomptes || []).some(x => (x.id && x.id === a.id) || (x.number && x.number === a.number)) || (a.sourceQuoteId && f.sourceQuoteId === a.sourceQuoteId))); }
+    function gSign(d) { return d.type === 'AVOIR' ? -1 : 1; }
+    function gSalesRows() {
+      return gIssued().filter(d => gPeriodFilter(d.date)).sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.number).localeCompare(String(b.number))).map(d => {
+        const t = computeDocTotals(d), du = gDue(d), s = gSign(d);
+        const advance = d.type === 'ACOMPTE' && gAcompteCovered(d);
+        return { d, date: d.date, type: getDocTypeDisplayLabel(d.type), number: d.number, client: d.clientName, siren: d.clientSiren || '', ht: round2(s * t.totalHt), tva: round2(s * t.totalTva), ttc: round2(s * t.totalTtc), paid: d.type === 'AVOIR' ? 0 : du.paid, rest: d.type === 'AVOIR' ? 0 : du.rest, advance, note: advance ? 'acompte déduit de la facture finale (non compté dans le CA)' : '' };
+      });
+    }
+    function gVatByRate() {
+      const map = {};
+      gSalesRows().filter(r => !r.advance).forEach(r => { const t = computeDocTotals(r.d), s = gSign(r.d); Object.keys(t.tvaMap).forEach(k => { map[k] = map[k] || { base: 0, tax: 0 }; map[k].base = round2(map[k].base + s * t.tvaMap[k].base); map[k].tax = round2(map[k].tax + s * t.tvaMap[k].tax); }); });
+      return map;
+    }
+    function gPaymentsRows() {
+      const out = [];
+      state.docs.forEach(d => { if (!d.locked || !['FACTURE', 'ACOMPTE'].includes(d.type)) return; const t = computeDocTotals(d); const ttc = d.type === 'FACTURE' ? t.netToPayTtc : t.totalTtc;
+        gTrack(d).payments.forEach(p => { if (!gPeriodFilter(p.date)) return; const vat = {}; Object.keys(t.tvaMap).forEach(k => { const share = ttc > 0 ? (t.tvaMap[k].base + t.tvaMap[k].tax) / t.totalTtc : 0; vat[k] = round2(p.amount * share * Number(k) / (100 + Number(k))); });
+          out.push({ date: p.date, client: d.clientName, piece: d.number, mode: p.mode, amount: round2(p.amount), vat, note: p.note || '' }); }); });
+      return out.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    }
+    function gAging() {
+      const map = {};
+      gIssued().forEach(d => { if (d.type === 'AVOIR') return; const du = gDue(d); if (du.rest <= 0.005) return; const k = gNorm(d.clientName) || 'inconnu'; const o = map[k] = map[k] || { client: d.clientName, current: 0, b30: 0, b60: 0, b90: 0, total: 0, oldest: 0 };
+        const od = du.overdue; if (od <= 0) o.current = round2(o.current + du.rest); else if (od <= 30) o.b30 = round2(o.b30 + du.rest); else if (od <= 60) o.b60 = round2(o.b60 + du.rest); else o.b90 = round2(o.b90 + du.rest);
+        o.total = round2(o.total + du.rest); o.oldest = Math.max(o.oldest, od); });
+      return Object.values(map).sort((a, b) => b.total - a.total);
+    }
+    function gControls() {
+      const out = [], ok = (m) => out.push({ lvl: 'ok', m }), warn = (m) => out.push({ lvl: 'warn', m }), bad = (m) => out.push({ lvl: 'bad', m });
+      const s = state.settings;
+      const siret = String(s.companySiret || s.siret || '').trim(), tvaIntra = String(s.companyTvaIntra || s.tvaIntra || s.vatNumber || '').trim();
+      (siret ? ok : bad)(siret ? 'SIRET renseigné.' : 'SIRET non renseigné dans ⚙️ Paramètres (mention obligatoire sur chaque facture).');
+      (tvaIntra ? ok : warn)(tvaIntra ? 'N° de TVA intracommunautaire renseigné.' : 'N° de TVA intracommunautaire non renseigné dans ⚙️ (obligatoire si tu es assujetti à la TVA).');
+      const groups = {};
+      gIssued().forEach(d => { const m = String(d.number || '').match(/^([A-Z]+)(\d{4})(\d+)$/); if (!m) return; const k = m[1] + m[2]; (groups[k] = groups[k] || []).push(Number(m[3])); });
+      let gaps = [];
+      Object.keys(groups).forEach(k => { const arr = groups[k].sort((a, b) => a - b); for (let i = 1; i < arr.length; i++) if (arr[i] !== arr[i - 1] + 1) gaps.push(`${k}${String(arr[i - 1] + 1).padStart(3, '0')}${arr[i] - arr[i - 1] > 2 ? ' à ' + k + String(arr[i] - 1).padStart(3, '0') : ''}`); if (arr[0] !== 1) gaps.push(`${k}001 à ${k}${String(arr[0] - 1).padStart(3, '0')} (début de série)`); });
+      (gaps.length ? bad : ok)(gaps.length ? 'Numérotation avec trou(s) : ' + gaps.join(', ') + '. Une numérotation continue est exigée : garde une explication (pièce annulée…) pour le contrôle.' : 'Numérotation des factures, acomptes et avoirs continue, sans trou.');
+      const drafts = state.docs.filter(d => !d.locked && ['FACTURE', 'ACOMPTE', 'AVOIR'].includes(d.type));
+      (drafts.length ? warn : ok)(drafts.length ? drafts.length + ' brouillon(s) de facture/acompte/avoir non émis : à finaliser ou supprimer.' : 'Aucun brouillon de facture en suspens.');
+      const b2bNoSiren = gIssued().filter(d => d.clientType === 'B2B' && !d.clientSiren);
+      (b2bNoSiren.length ? warn : ok)(b2bNoSiren.length ? b2bNoSiren.length + ' facture(s) à un client professionnel sans SIREN : ' + b2bNoSiren.slice(0, 4).map(d => d.number).join(', ') : 'Clients professionnels : SIREN présent sur toutes les factures.');
+      const late = gIssued().filter(d => d.type !== 'AVOIR' && gDue(d).overdue > 0);
+      (late.length ? warn : ok)(late.length ? late.length + ' facture(s) impayée(s) échue(s) pour ' + formatEuro(late.reduce((a, d) => a + gDue(d).rest, 0)) + ' TTC (voir « Balance clients »).' : 'Aucune facture échue impayée.');
+      const signedNoInv = state.docs.filter(d => d.type === 'DEVIS' && gState(d).code === 'signed' && gAge((gTrack(d).signedAt || d.date)) > 60 && !gQuoteLinks(d).fi.length);
+      (signedNoInv.length ? warn : ok)(signedNoInv.length ? signedNoInv.length + ' devis signé(s) depuis plus de 60 jours sans facture finale : ' + signedNoInv.slice(0, 4).map(d => d.number).join(', ') : 'Pas de devis signé oublié sans facturation.');
+      const badSum = gIssued().filter(d => { const t = computeDocTotals(d); return Math.abs(round2(t.totalHt + t.totalTva) - t.totalTtc) > 0.011; });
+      (badSum.length ? bad : ok)(badSum.length ? 'Écart HT + TVA ≠ TTC sur : ' + badSum.map(d => d.number).join(', ') : 'Totaux HT + TVA = TTC sur toutes les pièces émises.');
+      const bigCash = gPaymentsRows().filter(p => p.mode === 'Espèces' && p.amount > 1000);
+      if (bigCash.length) warn(bigCash.length + ' règlement(s) en espèces de plus de 1 000 € : vérifie le plafond légal applicable.');
+      return out;
+    }
+
+    // ---------- Compta : affichage ----------
+    function gTable(head, rows, opt) {
+      opt = opt || {}; const num = opt.num || [];
+      return `<div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white"><table class="min-w-full text-xs"><thead class="bg-slate-100 text-slate-700"><tr>${head.map((h, i) => `<th class="px-2.5 py-2 text-left font-extrabold whitespace-nowrap ${num.includes(i) ? 'text-right' : ''}">${gEsc(h)}</th>`).join('')}</tr></thead>
+        <tbody>${rows.length ? rows.map(r => `<tr class="border-t border-slate-100 ${r._cls || ''}">${r.cells.map((c, i) => `<td class="px-2.5 py-1.5 whitespace-nowrap ${num.includes(i) ? 'text-right tabular-nums' : ''}">${c}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${head.length}" class="px-3 py-4 text-center text-slate-500">Aucune ligne sur cette période.</td></tr>`}</tbody>
+        ${opt.foot ? `<tfoot class="bg-slate-50 font-extrabold"><tr class="border-t-2 border-slate-300">${opt.foot.map((c, i) => `<td class="px-2.5 py-2 whitespace-nowrap ${num.includes(i) ? 'text-right tabular-nums' : ''}">${c}</td>`).join('')}</tr></tfoot>` : ''}</table></div>`;
+    }
+    function gSetPeriod(y, p) { if (y) G.year = y; if (p) G.period = p; gRefresh(); }
+    function gRenderCompta() {
+      const years = Array.from(new Set(state.docs.map(d => String(d.date || '').slice(0, 4)).concat([String(new Date().getFullYear())]))).filter(Boolean).sort().reverse();
+      const sales = gSalesRows(), vat = gVatByRate(), pays = gPaymentsRows(), aging = gAging(), ctrl = gControls();
+      const real = sales.filter(r => !r.advance);
+      const sum = (arr, k) => round2(arr.reduce((s, r) => s + r[k], 0));
+      const periods = [['all', 'Année'], ['T1', 'T1'], ['T2', 'T2'], ['T3', 'T3'], ['T4', 'T4']].concat(Array.from({ length: 12 }, (_, i) => ['M' + String(i + 1).padStart(2, '0'), ['jan', 'fév', 'mar', 'avr', 'mai', 'juin', 'juil', 'août', 'sep', 'oct', 'nov', 'déc'][i]]));
+      const modeTot = {}; pays.forEach(p => { modeTot[p.mode] = round2((modeTot[p.mode] || 0) + p.amount); });
+      const rates = Object.keys(vat).sort((a, b) => Number(a) - Number(b));
+      const vatCash = {}; pays.forEach(p => Object.keys(p.vat).forEach(k => { vatCash[k] = round2((vatCash[k] || 0) + p.vat[k]); }));
+      const ctrlIcon = { ok: '✅', warn: '⚠️', bad: '❌' }, ctrlCls = { ok: 'text-emerald-800', warn: 'text-amber-800', bad: 'text-red-700 font-bold' };
+      const pdfNote = '';
+      return `<div class="flex flex-wrap items-center gap-2">
+          <select onchange="gSetPeriod(this.value,null)" class="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold">${years.map(y => `<option ${y === G.year ? 'selected' : ''}>${y}</option>`).join('')}</select>
+          <div class="flex flex-wrap gap-1">${periods.map(([k, l]) => `<button type="button" onclick="gSetPeriod(null,'${k}')" class="text-[11px] px-2.5 py-1 rounded-full border ${G.period === k ? 'bg-brand-700 text-white border-brand-700 font-extrabold' : 'bg-white text-slate-700 border-slate-300'}">${l}</button>`).join('')}</div></div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+          <div class="rounded-2xl border border-slate-200 bg-white p-3"><div class="text-[10px] uppercase font-extrabold text-slate-500">Chiffre d'affaires HT</div><div class="text-lg font-extrabold">${formatEuro(sum(real, 'ht'))}</div></div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-3"><div class="text-[10px] uppercase font-extrabold text-slate-500">TVA facturée</div><div class="text-lg font-extrabold">${formatEuro(sum(real, 'tva'))}</div></div>
+          <div class="rounded-2xl border border-emerald-300 bg-emerald-50 p-3"><div class="text-[10px] uppercase font-extrabold text-emerald-800">Encaissé TTC</div><div class="text-lg font-extrabold text-emerald-900">${formatEuro(sum(pays, 'amount'))}</div></div>
+          <div class="rounded-2xl border ${aging.length ? 'border-red-300 bg-red-50' : 'border-slate-200 bg-white'} p-3"><div class="text-[10px] uppercase font-extrabold text-slate-500">Créances clients (global)</div><div class="text-lg font-extrabold">${formatEuro(round2(aging.reduce((s, r) => s + r.total, 0)))}</div></div></div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="gExportAll(false)" class="text-xs bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold px-3.5 py-2 rounded-full shadow-sm">⬇️ Pack comptable (4 fichiers CSV)</button>
+          <button type="button" onclick="gExportAll(true)" class="text-xs bg-teal-700 hover:bg-teal-800 text-white font-bold px-3.5 py-2 rounded-full shadow-sm">☁️ Envoyer au Drive</button>
+          <button type="button" onclick="gMailAccountant()" class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-bold px-3.5 py-2 rounded-full shadow-sm">✉️ Écrire à mon comptable</button></div>
+        <section class="space-y-1.5"><h4 class="text-sm font-extrabold text-brand-900">1. Journal des ventes</h4>
+          ${gTable(['Date', 'Pièce', 'N°', 'Client', 'HT', 'TVA', 'TTC', 'Encaissé', 'Reste dû'], sales.map(r => ({ _cls: r.advance ? 'text-slate-400' : '', cells: [gEsc(formatDateFr(r.date)), gEsc(r.type), gEsc(r.number) + (r.advance ? ' <span title="' + gEsc(r.note) + '">ⓘ</span>' : ''), gEsc(r.client), formatEuro(r.ht), formatEuro(r.tva), formatEuro(r.ttc), formatEuro(r.paid), r.rest > 0.005 ? '<span class="text-red-600 font-bold">' + formatEuro(r.rest) + '</span>' : '—'] })), { num: [4, 5, 6, 7, 8], foot: ['', '', '', 'Total (hors acomptes déduits)', formatEuro(sum(real, 'ht')), formatEuro(sum(real, 'tva')), formatEuro(sum(real, 'ttc')), formatEuro(sum(real, 'paid')), formatEuro(sum(real, 'rest'))] })}
+          <p class="text-[11px] text-slate-500">ⓘ Un acompte déjà déduit d'une facture finale n'est pas compté deux fois dans le chiffre d'affaires.</p></section>
+        <section class="space-y-1.5"><h4 class="text-sm font-extrabold text-brand-900">2. TVA par taux</h4>
+          ${gTable(['Taux', 'Base HT facturée', 'TVA facturée', 'TVA sur encaissements'], rates.map(k => ({ cells: [k + ' %', formatEuro(vat[k].base), formatEuro(vat[k].tax), formatEuro(vatCash[k] || 0)] })), { num: [1, 2, 3], foot: ['Total', formatEuro(round2(rates.reduce((s, k) => s + vat[k].base, 0))), formatEuro(round2(rates.reduce((s, k) => s + vat[k].tax, 0))), formatEuro(round2(Object.values(vatCash).reduce((s, v) => s + v, 0)))] })}
+          <p class="text-[11px] text-slate-500">Pour des prestations de services, la TVA est en principe exigible à l'encaissement (sauf option pour les débits) : à valider avec ton expert-comptable. Attestations de TVA réduite : voir les documents.</p></section>
+        <section class="space-y-1.5"><h4 class="text-sm font-extrabold text-brand-900">3. Encaissements (règlements reçus)</h4>
+          ${gTable(['Date', 'Client', 'Pièce', 'Mode', 'Montant TTC', 'Note'], pays.map(p => ({ cells: [gEsc(formatDateFr(p.date)), gEsc(p.client), gEsc(p.piece), gEsc(p.mode), formatEuro(p.amount), gEsc(p.note)] })), { num: [4], foot: ['', '', '', Object.keys(modeTot).map(k => k + ' ' + formatEuro(modeTot[k])).join(' • ') || 'Total', formatEuro(sum(pays, 'amount')), ''] })}</section>
+        <section class="space-y-1.5"><h4 class="text-sm font-extrabold text-brand-900">4. Balance clients (créances par ancienneté)</h4>
+          ${gTable(['Client', 'Non échu', '1–30 j', '31–60 j', '+ de 60 j', 'Total dû'], aging.map(r => ({ cells: [gEsc(r.client), formatEuro(r.current), formatEuro(r.b30), formatEuro(r.b60), r.b90 ? '<span class="text-red-600 font-bold">' + formatEuro(r.b90) + '</span>' : '—', '<strong>' + formatEuro(r.total) + '</strong>'] })), { num: [1, 2, 3, 4, 5], foot: ['Total', ...['current', 'b30', 'b60', 'b90', 'total'].map(k => formatEuro(round2(aging.reduce((s, r) => s + r[k], 0))))] })}</section>
+        <section class="space-y-1.5"><h4 class="text-sm font-extrabold text-brand-900">5. Contrôle avant l'expert-comptable ou un contrôle fiscal</h4>
+          <ul class="space-y-1 bg-white border border-slate-200 rounded-2xl p-3">${ctrl.map(c => `<li class="text-xs ${ctrlCls[c.lvl]}">${ctrlIcon[c.lvl]} ${gEsc(c.m)}</li>`).join('')}</ul>
+          <p class="text-[11px] text-slate-500">Ces contrôles t'aident à préparer tes pièces ; ils ne remplacent pas l'avis de ton expert-comptable.</p></section>`;
+    }
+
+    // ---------- Compta : exports ----------
+    function gCsvCell(v) { const s = String(v == null ? '' : v).replace(/\r?\n/g, ' '); return /[;"]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+    function gNum(n) { return round2(n).toFixed(2).replace('.', ','); }
+    function gCsv(head, rows) { return '\uFEFF' + [head, ...rows].map(r => r.map(gCsvCell).join(';')).join('\r\n'); }
+    function gExportFiles() {
+      const tag = `${G.year}${G.period === 'all' ? '' : '_' + G.period}`;
+      const sales = gSalesRows(), pays = gPaymentsRows(), aging = gAging(), vat = gVatByRate();
+      const vatCash = {}; pays.forEach(p => Object.keys(p.vat).forEach(k => { vatCash[k] = round2((vatCash[k] || 0) + p.vat[k]); }));
+      return [
+        { name: `1_Journal_ventes_${tag}.csv`, csv: gCsv(['Date', 'Pièce', 'Numéro', 'Client', 'Statut client', 'SIREN', 'HT', 'TVA', 'TTC', 'Encaissé', 'Reste dû', 'Remarque'], sales.map(r => [formatDateFr(r.date), r.type, r.number, r.client, r.d.clientType || 'B2C', r.siren, gNum(r.ht), gNum(r.tva), gNum(r.ttc), gNum(r.paid), gNum(r.rest), r.note])) },
+        { name: `2_TVA_par_taux_${tag}.csv`, csv: gCsv(['Taux', 'Base HT facturée', 'TVA facturée', 'TVA sur encaissements'], Object.keys(vat).sort((a, b) => a - b).map(k => [k + ' %', gNum(vat[k].base), gNum(vat[k].tax), gNum(vatCash[k] || 0)])) },
+        { name: `3_Encaissements_${tag}.csv`, csv: gCsv(['Date', 'Client', 'Pièce', 'Mode', 'Montant TTC', 'Note'], pays.map(p => [formatDateFr(p.date), p.client, p.piece, p.mode, gNum(p.amount), p.note])) },
+        { name: `4_Balance_clients_${tag}.csv`, csv: gCsv(['Client', 'Non échu', '1-30 j', '31-60 j', '+ de 60 j', 'Total dû'], aging.map(r => [r.client, gNum(r.current), gNum(r.b30), gNum(r.b60), gNum(r.b90), gNum(r.total)])) }
+      ];
+    }
+    async function gExportAll(toDrive) {
+      const files = gExportFiles();
+      if (toDrive) {
+        if (!(state.settings.googleBridgeUrl || '').trim()) { showToast("Configure d'abord ton lien Google dans ⚙️ Paramètres.", 'warning'); return; }
+        for (const f of files) await postToGoogleBridge({ action: 'save_text', subFolder: 'Comptabilite_Expert', filename: f.name, mimeType: 'text/csv;charset=utf-8', content: f.csv });
+        showToast('4 fichiers envoyés dans Drive › Comptabilite_Expert.', 'success'); return;
+      }
+      files.forEach((f, i) => setTimeout(() => { const url = URL.createObjectURL(new Blob([f.csv], { type: 'text/csv;charset=utf-8' })); const a = document.createElement('a'); a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }, i * 400));
+      showToast('Pack comptable : 4 fichiers téléchargés.', 'success');
+    }
+    async function gMailAccountant() {
+      let to = (state.settings.accountantEmail || '').trim();
+      if (!to) {
+        const r = await gForm({ title: '✉️ Email de ton comptable', fields: [{ id: 'mail', label: 'Adresse email', type: 'email', value: '' }], okLabel: 'Enregistrer' });
+        if (!r || !r.mail.trim()) return;
+        to = r.mail.trim(); state.settings.accountantEmail = to; safeSaveJson(STORAGE_KEYS.settings, state.settings);
+      }
+      const real = gSalesRows().filter(r => !r.advance), pays = gPaymentsRows();
+      const body = `Bonjour,\n\nVoici les pièces de ${G.period === 'all' ? 'l\'année ' + G.year : G.period + ' ' + G.year} pour ${getFullCompanyName()} :\n- Chiffre d'affaires HT : ${formatEuro(real.reduce((s, r) => s + r.ht, 0))}\n- TVA facturée : ${formatEuro(real.reduce((s, r) => s + r.tva, 0))}\n- Encaissements TTC : ${formatEuro(pays.reduce((s, p) => s + p.amount, 0))}\n\nLe journal des ventes, la TVA par taux, les encaissements et la balance clients sont joints (4 fichiers).\n\nCordialement,\n${gSignature()}`;
+      copyTextSafe(body);
+      window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent('Pièces comptables ' + G.year + ' — ' + getFullCompanyName())}&body=${encodeURIComponent(body)}`;
+      showToast('Message prêt. Télécharge le pack (bouton vert) puis joins les 4 fichiers.', 'info');
+    }
+
+    // ---------- Agenda ----------
+    function gEventPhone(desc) { const m = String(desc || '').match(/T[ée]l[ée]phone client\s*:\s*([+\d][\d .]{7,})/i); return m ? m[1].trim() : ''; }
+    async function gLoadAgenda() {
+      G.eventsLoading = true; G.eventsErr = ''; gRefresh();
+      const from = new Date(); from.setHours(0, 0, 0, 0); const to = new Date(from.getTime() + 21 * 864e5);
+      const r = await gBridge('list_events', { fromIso: from.toISOString(), toIso: to.toISOString() }, 20000);
+      G.eventsLoading = false;
+      if (r && r.ok && Array.isArray(r.events)) { G.events = r.events; G.eventsErr = ''; }
+      else if (r && r.ok) { G.events = []; G.eventsErr = 'Le script Google doit être mis à jour (Code_corrige.gs) pour lire ton agenda.'; }
+      else { G.events = []; G.eventsErr = r && r.error === 'no_bridge' ? 'Relie d\'abord ton Google dans ⚙️ Paramètres.' : r && r.error === 'unknown_action' ? 'Le script Google doit être mis à jour (Code_corrige.gs) pour lire ton agenda.' : 'Agenda injoignable (' + ((r && r.error) || 'erreur') + ').'; }
+      gRefresh();
+    }
+    function gRenderAgenda() {
+      const toPlan = state.docs.filter(d => d.type === 'DEVIS' && gState(d).code === 'signed' && !gTrack(d).plannedAt);
+      const planBlock = toPlan.length ? `<div class="rounded-2xl border border-indigo-300 bg-indigo-50/50 p-3 space-y-2"><div class="text-xs font-extrabold text-indigo-900 uppercase tracking-wide">Devis signés à planifier (${toPlan.length})</div>${toPlan.map(d => `<div class="flex flex-wrap items-center justify-between gap-2 text-xs"><span><strong>${gEsc(d.clientName)}</strong> — ${gEsc(d.number)} • ${gEsc((d.subject || '').slice(0, 50))}</span><button type="button" onclick="gPlan('${d.id}')" class="bg-brand-700 hover:bg-brand-800 text-white font-bold px-3 py-1.5 rounded-full">📅 Planifier</button></div>`).join('')}</div>` : '';
+      let list;
+      if (G.eventsLoading) list = '<div class="text-center text-sm text-slate-500 py-10">⏳ Lecture de ton agenda…</div>';
+      else if (G.eventsErr) list = `<div class="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">${gEsc(G.eventsErr)}</div>`;
+      else if (!(G.events || []).length) list = '<div class="text-center text-sm text-slate-500 py-10">Rien de prévu dans les 3 prochaines semaines.</div>';
+      else {
+        const byDay = {};
+        G.events.slice().sort((a, b) => String(a.startIso).localeCompare(String(b.startIso))).forEach(e => { const k = new Date(e.startIso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); (byDay[k] = byDay[k] || []).push(e); });
+        list = Object.keys(byDay).map(day => `<div class="space-y-1.5"><div class="text-xs font-extrabold text-slate-700 uppercase tracking-wide capitalize">${gEsc(day)}</div>${byDay[day].map(e => {
+          const s = new Date(e.startIso), en = new Date(e.endIso), hm = x => x.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), ph = gEventPhone(e.description);
+          return `<div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl border border-slate-200 bg-white"><div class="min-w-0"><div class="font-bold text-sm">${e.allDay ? 'Journée' : hm(s) + ' – ' + hm(en)} • ${gEsc(e.title)}</div>${e.location ? `<div class="text-xs text-slate-600 truncate">📍 ${gEsc(e.location)}</div>` : ''}</div>
+            <div class="flex gap-1.5 shrink-0">${e.location ? `<a href="${gEsc(gMapsUrl(e.location))}" target="_blank" rel="noopener" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-full">🧭 Y aller</a>` : ''}${ph ? `<a href="tel:${gEsc(ph.replace(/[^\d+]/g, ''))}" class="bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-3 py-1.5 rounded-full">📞</a>` : ''}</div></div>`;
+        }).join('')}</div>`).join('');
+      }
+      return `<div class="flex items-center justify-between gap-2"><div class="text-sm font-extrabold text-brand-900">📅 Mes 3 prochaines semaines</div><button type="button" onclick="gLoadAgenda()" class="text-xs bg-white border border-slate-300 font-bold px-3 py-1.5 rounded-full">🔄 Actualiser</button></div>${planBlock}<div class="space-y-3">${list}</div>`;
+    }
+    function gEventRange(d, date, time, hours) {
+      const [y, mo, da] = String(date).split('-').map(Number), [hh, mm] = String(time || '09:00').split(':').map(Number);
+      const start = new Date(y, (mo || 1) - 1, da || 1, hh || 9, mm || 0, 0), end = new Date(start.getTime() + (Number(hours) || 2) * 3600 * 1000);
+      return { start, end };
+    }
+    function gEventPayload(d, start, end) {
+      const t = computeDocTotals(d);
+      return { docId: d.id, title: `🔧 ${d.clientName} — ${d.subject}`, startIso: start.toISOString(), endIso: end.toISOString(), location: d.siteAddress || d.clientAddress || '',
+        description: [`Document : ${getDocTypeDisplayLabel(d.type)} N° ${d.number} (${formatEuro(t.totalTtc)} TTC)`, d.clientPhone ? `Téléphone client : ${d.clientPhone}` : '', d.clientEmail ? `Email : ${d.clientEmail}` : '', `Travaux : ${d.subject}`].filter(Boolean).join('\n') };
+    }
+    async function gSchedule(d, date, time, hours, askConflict) {
+      const { start, end } = gEventRange(d, date, time, hours);
+      if (!(state.settings.googleBridgeUrl || '').trim()) { window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('🔧 ' + d.clientName + ' — ' + d.subject)}&dates=${start.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')}/${end.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')}`, '_blank'); return { ok: true, local: true }; }
+      const ev = await gBridge('list_events', { fromIso: start.toISOString(), toIso: end.toISOString() }, 15000);
+      const tag = '[Julius ' + d.id.replace(/[^A-Za-z0-9_-]/g, '') + ']';
+      const clash = (ev && ev.ok ? ev.events : []).filter(e => !String(e.description || '').includes(tag));
+      if (clash.length) {
+        const msg = 'Attention : tu as déjà ' + clash.map(e => `« ${e.title} »`).join(', ') + ' sur ce créneau.';
+        if (askConflict) { if (!window.confirm(msg + '\n\nPlanifier quand même ?')) return { ok: false, cancelled: true }; }
+        else showToast(msg, 'warning');
+      }
+      const r = await gBridge('upsert_event', gEventPayload(d, start, end), 20000);
+      if (r && r.ok && !r.eventId) return { ok: false, error: 'unknown_action' };
+      return r || { ok: false };
+    }
+    async function gPlan(id) {
+      const d = gFindDoc(id); if (!d) return;
+      const r = await gForm({ title: '📅 Planifier le chantier', intro: `${d.clientName} — ${d.subject}`, fields: [
+        { id: 'date', label: 'Date', type: 'date', value: d.startDate || todayLocal() }, { id: 'time', label: 'Heure de début', type: 'time', value: d.startTime || '09:00' }, { id: 'hours', label: 'Durée (heures)', type: 'number', step: '0.5', value: d.durationHours || 2 }], okLabel: 'Ajouter à mon agenda' });
+      if (!r) return;
+      showToast('Ajout à ton agenda…', 'info');
+      const res = await gSchedule(d, r.date, r.time, r.hours, true);
+      if (res && res.ok) { gPatchDoc(id, (t, doc) => { t.plannedAt = r.date + ' ' + r.time; doc.startDate = r.date; doc.startTime = r.time; doc.durationHours = Number(r.hours) || 2; gLog(t, 'agenda', 'Chantier planifié le ' + formatDateFr(r.date) + ' à ' + r.time); }); showToast(res.local ? 'Google Agenda ouvert pour valider.' : '📅 Chantier ajouté à ton agenda.', 'success'); G.events = null; gRefresh(); if (G.tab === 'agenda') gLoadAgenda(); }
+      else if (!(res && res.cancelled)) showToast('Agenda : ' + ((res && res.error) === 'unknown_action' ? 'mets à jour le script Google (Code_corrige.gs).' : 'échec (' + ((res && res.error) || 'erreur') + ').'), 'warning');
+    }
+    // À la signature : le chantier se met seul dans l'agenda
+    async function gOnQuoteAccepted(id) {
+      const d = gFindDoc(id);
+      if (!d || d.type !== 'DEVIS' || gTrack(d).plannedAt || !(state.settings.googleBridgeUrl || '').trim() || !d.startDate) return;
+      const res = await gSchedule(d, d.startDate, d.startTime || '09:00', d.durationHours || 2, false);
+      if (res && res.ok && !res.local) { gPatchDoc(id, (t) => { t.plannedAt = d.startDate + ' ' + (d.startTime || '09:00'); gLog(t, 'agenda', 'Chantier ajouté automatiquement à l\'agenda'); }); showToast('📅 Chantier ajouté à ton agenda (' + formatDateFr(d.startDate) + ').', 'success'); gRefresh(); }
+    }
+
+    // ---------- Bouton d'accès ----------
+    function gInstallEntry() {
+      const ref = document.querySelector('button[onclick="openDocsModal()"]');
+      if (!ref || document.getElementById('btnGestionHeader')) return;
+      const b = document.createElement('button');
+      b.type = 'button'; b.id = 'btnGestionHeader'; b.setAttribute('onclick', 'openGestion()');
+      b.className = ref.className;
+      b.innerHTML = '<span>📈</span><span class="hidden sm:inline">Gestion</span><span id="badgeGestionRemind" class="hidden bg-red-500 text-white text-xs font-extrabold px-1.5 py-0.5 rounded-full min-w-[22px] text-center">0</span>';
+      ref.insertAdjacentElement('afterend', b);
+      gUpdateBadge();
+    }
+    function gUpdateBadge() {
+      const el = document.getElementById('badgeGestionRemind'); if (!el) return;
+      let n = 0; try { n = state.docs.filter(d => d.type !== 'AVOIR' && gState(d).remind).length; } catch (e) {}
+      el.textContent = n; el.classList.toggle('hidden', n === 0);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', gInstallEntry); else gInstallEntry();
+    setInterval(gUpdateBadge, 60000);
 
     // ===== DICTÉE VOCALE (iPhone Safari, Chrome Android / Galaxy Tab) =====
     function applySpokenPunctuation(t) {
