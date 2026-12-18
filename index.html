@@ -3260,9 +3260,10 @@ document.getElementById('docValidRow').classList.toggle('hidden', doc.type !== '
 
       const lotOrder = [], lotsMap = {};
       doc.lines.forEach((line, originalIdx) => {
-        const lotKey = (line.lot || 'PRESTATION').toUpperCase();
+        const lotKey = (line.room ? String(line.room) : (line.lot || 'PRESTATION')).toUpperCase();
         const subKey = line.subSection || "Main-d'œuvre";
-        if (!lotsMap[lotKey]) { lotOrder.push(lotKey); lotsMap[lotKey] = { totalHt: 0, subOrder: [], subs: {} }; }
+        if (!lotsMap[lotKey]) { lotOrder.push(lotKey); lotsMap[lotKey] = { totalHt: 0, hours: 0, isRoom: false, subOrder: [], subs: {} }; }
+        if (line.room) { lotsMap[lotKey].isRoom = true; if (line.kind === 'service' && line.unit === 'h') lotsMap[lotKey].hours = round2(lotsMap[lotKey].hours + (Number(line.qty) || 0)); }
         if (!lotsMap[lotKey].subs[subKey]) { lotsMap[lotKey].subOrder.push(subKey); lotsMap[lotKey].subs[subKey] = { totalHt: 0, items: [] }; }
         const lineHt = round2((Number(line.qty) || 0) * (Number(line.puHt) || 0));
         lotsMap[lotKey].totalHt = round2(lotsMap[lotKey].totalHt + lineHt);
@@ -3272,10 +3273,12 @@ document.getElementById('docValidRow').classList.toggle('hidden', doc.type !== '
       let html = '';
       lotOrder.forEach((lotKey, lIdx) => {
         const lotNum = lIdx + 1, lotData = lotsMap[lotKey];
-        html += `<tr class="doc-row bg-brand-100/80 text-brand-900 font-extrabold"><td class="py-2 px-2">${lotNum}</td><td class="py-2 px-2 uppercase tracking-wide" colspan="4">${escapeHtml(lotKey)}</td><td class="py-2 px-2 text-right">${formatEuro(lotData.totalHt)}</td><td class="no-print"></td></tr>`;
+        const lotTitle = lotData.isRoom ? lotKey + (lotData.hours > 0 ? ` — ${formatQty(lotData.hours)} h de travail` : '') : lotKey;
+        if (lotData.isRoom) lotData.subOrder.sort((a, b) => (/mat|fourn/i.test(a) ? 1 : 0) - (/mat|fourn/i.test(b) ? 1 : 0));   // travaux d'abord, matériel ensuite
+        html += `<tr class="doc-row bg-brand-100/80 text-brand-900 font-extrabold"><td class="py-2 px-2">${lotNum}</td><td class="py-2 px-2 uppercase tracking-wide" colspan="4">${escapeHtml(lotTitle)}</td><td class="py-2 px-2 text-right">${formatEuro(lotData.totalHt)}</td><td class="no-print"></td></tr>`;
         lotData.subOrder.forEach((subKey, sIdx) => {
           const subNum = `${lotNum}.${sIdx + 1}`, subData = lotData.subs[subKey];
-          html += `<tr class="doc-row bg-slate-100/80 text-slate-700 font-bold"><td class="py-1.5 px-2 text-[11px]">${subNum}</td><td class="py-1.5 px-2 text-[11px]" colspan="4">${escapeHtml(subKey)}</td><td class="py-1.5 px-2 text-right text-[11px]">${formatEuro(subData.totalHt)}</td><td class="no-print"></td></tr>`;
+          html += `<tr class="doc-row bg-slate-100/80 text-slate-700 font-bold"><td class="py-1.5 px-2 text-[11px]">${subNum}</td><td class="py-1.5 px-2 text-[11px]" colspan="4">${escapeHtml(lotData.isRoom ? (/mat|fourn/i.test(subKey) ? 'Matériel utilisé' : 'Ce que je fais & temps prévu') : subKey)}</td><td class="py-1.5 px-2 text-right text-[11px]">${formatEuro(subData.totalHt)}</td><td class="no-print"></td></tr>`;
           subData.items.forEach(({ line, originalIdx, lineHt }, iIdx) => {
             const unconf = line.priceUnconfirmed && !isLocked ? `<button type="button" onclick="openLineModal(${originalIdx})" class="no-print ml-1.5 inline-block bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-400 text-[10px] font-extrabold px-2 py-0.5 rounded-full">⚠️ Prix moyen à confirmer</button>` : '';
             const act = isLocked ? `<span class="text-slate-400 text-[10px]">🔒</span>` : `<button type="button" onclick="openLineModal(${originalIdx})" class="p-1 text-brand-700 hover:bg-brand-100 rounded">✏️</button><button type="button" onclick="deleteDocLine(${originalIdx})" class="p-1 text-red-600 hover:bg-red-50 rounded">🗑️</button>`;
@@ -5213,9 +5216,8 @@ function createOptionQuote(i) {
     // Ajoute la pièce / le lieu sur la ligne : « Remplacement mitigeur (Salle de bain) »
     function withRoom(line, room) {
       const r = String(room || '').replace(/<[^>]*>/g, '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
-      if (!line || !r || line.title.toLowerCase().includes('(' + r.toLowerCase() + ')')) return line;
-      line.title = line.title + ' (' + r + ')';
-      line.desc = (line.desc ? line.desc.replace(/\s+$/, '') + ' ' : '') + 'Lieu : ' + r + '.';
+      if (!line || !r) return line;
+      line.room = r.charAt(0).toUpperCase() + r.slice(1);   // le devis est regroupé par pièce à l'affichage
       return line;
     }
 
@@ -5226,8 +5228,10 @@ function createOptionQuote(i) {
       (ai.items || []).slice(0, 30).forEach(it => {
         const l = withRoom(aiItemToLine(it, c), it.room);
         if (!l) return;
-        if (it.optionId && optIds.has(it.optionId)) (optMap[it.optionId] = optMap[it.optionId] || []).push(l);
-        else main.push(l);
+        // Même prestation, même pièce, même prix : une seule ligne (les quantités s'additionnent)
+        const dup = arr => { const d = arr.find(x => x.kind === l.kind && (x.room || '') === (l.room || '') && x.title === l.title && x.desc === l.desc && x.unit === l.unit && x.puHt === l.puHt); if (d) { d.qty = round2((parseFloat(d.qty) || 0) + (parseFloat(l.qty) || 0)); return true; } return false; };
+        if (it.optionId && optIds.has(it.optionId)) { const arr = (optMap[it.optionId] = optMap[it.optionId] || []); if (!dup(arr)) arr.push(l); }
+        else if (!dup(main)) main.push(l);
       });
       if (!main.length) return null;
       const lines = [];
@@ -5286,14 +5290,25 @@ function createOptionQuote(i) {
       U.questions.filter(q => !only || only(q)).forEach(q => {
         const qs = stems(q.label + ' ' + (q.choices || []).join(' '));
         let best = cand[0], bestScore = 0;
-        cand.forEach(l => { let sc = 0; stems(l.title + ' ' + l.desc).forEach(w => { if (qs.has(w)) sc++; }); if (sc > bestScore) { best = l; bestScore = sc; } });
+        cand.forEach(l => { let sc = 0; stems(l.title + ' ' + l.desc + ' ' + (l.room || '')).forEach(w => { if (qs.has(w)) sc++; }); if (sc > bestScore) { best = l; bestScore = sc; } });
         const a = state.clarifyAnswers[q.id];
         const entry = plan.get(best) || { given: [], assumed: [] };
         if (a) entry.given.push(`${q.label} = ${a}`); else if (q.assumption) entry.assumed.push(`${q.label} = ${q.assumption}`);
         plan.set(best, entry);
       });
+      // Réponse « apparent / encastré » : elle doit se lire sur TOUTES les lignes d'appareillage, pas seulement une
+      const qa = U.questions.filter(q => !only || only(q)).map(q => String(state.clarifyAnswers[q.id] || ''))
+        .find(a => /apparent|goulotte|moulure|saillie|encastr|saign/i.test(a));
+      if (qa) {
+        const app = /apparent|goulotte|moulure|saillie/i.test(qa) && !/^\s*encastr/i.test(qa);
+        cand.filter(l => /prise|interrupteur|va-et-vient|appareillage|luminaire|spot/i.test(l.title) || /encastr|saillie|apparent/i.test(l.title)).forEach(l => {
+          const f = t => String(t || '').replace(app ? /encastr[ée]e?s?/gi : /(en saillie|en apparent|apparente?s?)(?! \()/gi, app ? 'en saillie (apparent)' : 'encastré');
+          l.title = f(l.title); l.desc = f(l.desc);
+        });
+      }
       plan.forEach((e, line) => {
         let add = '';
+        if (qa) { e.given = e.given.filter(g => !/apparent|goulotte|moulure|saillie|encastr|saign/i.test(g)); if (line.kind !== 'travel' && /prise|interrupteur|va-et-vient/i.test(line.title)) add += ' Pose ' + (/apparent|goulotte|moulure|saillie/i.test(qa) ? 'en apparent (moulures/goulottes)' : 'encastrée (saignées/rebouchage)') + ' — choix client.'; }
         if (e.given.length) add += ' Précisions client : ' + e.given.join(' ; ') + '.';
         if (e.assumed.length) add += ' Hypothèse retenue : ' + e.assumed.join(' ; ') + '.';
         if (add) line.desc = ((line.desc || '') + add).trim();
