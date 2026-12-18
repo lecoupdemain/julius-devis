@@ -5261,7 +5261,7 @@ function createOptionQuote(i) {
       if (hc && hc.unit !== 'h') return makeLine(hc.lot, "Main-d'œuvre", hc.kind, hc.title, hc.desc, hc.qty, hc.unit, hc.fixedPu || c.hr, c.tva);
       const hours = Math.min(16, Math.max(0.5, Number(it.hours) || (it.unit === 'h' ? qtyIn : (hc ? hc.qty : 1))));
       return makeLine(hc ? hc.lot : (it.lot || 'PRESTATION'), "Main-d'œuvre", 'service', hc ? hc.title : (it.title || 'Prestation'),
-        hc ? hc.desc : "Prestation décrite d'après votre demande (durée estimée).", hours, 'h', c.hr, c.tva, null, null, !hc && !sure);
+        hc ? hc.desc : (String(it.what || '').replace(/<[^>]*>/g, '').trim().slice(0, 160) || "Prestation décrite d'après votre demande (durée estimée)."), hours, 'h', c.hr, c.tva, null, null, !hc && !sure);
     }
 
     // Ajoute la pièce / le lieu sur la ligne : « Remplacement mitigeur (Salle de bain) »
