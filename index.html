@@ -1527,6 +1527,14 @@
     const ZONE3B_REGEX = /(?<![\p{L}\p{N}])(s[ée]lestat|ribeauvill[ée]|riquewihr|kaysersberg|munster|belfort|67600|68150|68240|68770|68140|90\d{3})(?![\p{L}\p{N}])/iu;
     const ZONE_FAR_REGEX = /(?<![\p{L}\p{N}])(strasbourg|haguenau|saverne|montb[ée]liard|[ée]pinal|besan[çc]on|vesoul|remiremont|g[ée]rardmer|(?!67600)67\d{3}|88\d{3}|25\d{3}|70\d{3})(?![\p{L}\p{N}])/iu;
 
+    function zoneHintFromText(t) {
+      let m;
+      if ((m = String(t || '').match(ZONE_FAR_REGEX))) return { z: 'zone3b', city: m[1] };
+      if ((m = String(t || '').match(ZONE3B_REGEX))) return { z: 'zone3b', city: m[1] };
+      if ((m = String(t || '').match(ZONE3A_REGEX))) return { z: 'zone3', city: m[1] };
+      return null;
+    }
+
     function zone3TravelLine(z, tva) {
       const r = ZONE_RATES[z] || ZONE_RATES.zone3;
       return makeLine('DÉPLACEMENT', "Déplacement & logistique", 'travel', "Forfait Déplacement - " + r.label, "Déplacement aller-retour et diagnostic initial sur site — " + r.short + " (art. 3.2 des CGV).", 1, 'f', r.price, tva);
@@ -2796,6 +2804,12 @@ const dimLabel = dimMatch ? (dimMatch[1] === '1/4' ? ' 1/4 de tour' : ` ${dimMat
       // Distance réelle (Google Maps) si une adresse est saisie ; sinon lieu cité dans la dictée (« chez M. X à Colmar »)
       const mapsDone = await autoZoneFromMaps(true);
       if (!mapsDone) autoSelectTravelZoneFromAddress(rawText, true);
+      else {
+        // L'adresse saisie fait foi, mais on prévient si la dictée parle d'un lieu plus éloigné
+        const _hint = zoneHintFromText(rawText), _selv = document.getElementById('travelZone').value;
+        const _rk = { zone1: 1, zone2: 2, zone3: 3, zone3b: 4 };
+        if (_hint && _rk[_selv] && _rk[_hint.z] > _rk[_selv]) showToast('⚠️ Ta dictée parle de « ' + _hint.city + ' » mais l\'adresse saisie donne ' + zonePriceLabel(_selv) + '. Vérifie la zone de déplacement.', 'warning');
+      }
       const zone = document.getElementById('travelZone').value;
       const supplyMode = document.getElementById('supplyMode').value;
       const zoneLabels = { zone1: 'Zone 1 (≤ 20 km Kembs — 50 € HT)', zone2: 'Zone 2 (21 à 35 km Mulhouse — 60 € HT)', zone3: 'Zone 3a (36 à 55 km — 95 € HT)', zone3b: 'Zone 3b (56 à 75 km — 140 € HT)', none: 'Sans déplacement (0 €)' };
