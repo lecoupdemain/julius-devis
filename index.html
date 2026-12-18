@@ -1704,74 +1704,6 @@
       );
     }
 
- function toggleSpeech(target) {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        showToast("La dictée vocale n'est pas prise en charge sur ce navigateur (utilise Chrome).", "warning");
-        return;
-      }
-      if (state.speechRec) {
-        state.speechManualStop = true;
-        state.speechRec.stop();
-        return;
-      }
-
-      const rec = new SpeechRecognition();
-      rec.lang = 'fr-FR';
-      rec.continuous = true;
-      rec.interimResults = false;
-      state.speechManualStop = false;
-
-      const btnId = target === 'client' ? 'btnDictateClient' : 'btnDictateWork';
-      const lblId = target === 'client' ? 'lblDictateClient' : 'lblDictateWork';
-      const defaultLbl = target === 'client' ? 'Dicter au micro' : 'Dicter les travaux';
-
-      rec.onstart = () => {
-        state.speechRec = rec;
-        state.speechTarget = target;
-        document.getElementById(btnId).classList.add('mic-recording');
-        document.getElementById(lblId).textContent = 'Écoute active... (Reclique pour couper)';
-      };
-      rec.onresult = (event) => {
-        let transcript = '';
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          if (event.results[i].isFinal) {
-            transcript += ' ' + event.results[i][0].transcript;
-          }
-        }
-        transcript = transcript.trim();
-        if (!transcript) return;
-
-        if (target === 'client') {
-          parseSpokenClient(transcript);
-        } else {
-          const area = document.getElementById('workInput');
-          area.value = area.value.trim() ? (area.value.trim() + ' ' + transcript) : transcript;
-          refreshJuliusWorkSuggestions();
-        }
-      };
-      rec.onerror = (e) => {
-        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-          state.speechManualStop = true;
-          showToast("Micro bloqué : vérifie l'autorisation micro dans le navigateur.", "warning");
-        }
-      };
-     rec.onend = () => {
-        if (!state.speechManualStop && state.speechTarget === target) {
-          try {
-            rec.start();
-            return;
-          } catch (_) {}
-        }
-        state.speechRec = null;
-        state.speechTarget = null;
-        state.speechManualStop = false;
-        document.getElementById(btnId).classList.remove('mic-recording');
-        document.getElementById(lblId).textContent = defaultLbl;
-      };
-      rec.start();
-    }
-
     function parseSpokenClient(text) {
       let rest = text;
       const emailMatch = rest.match(/[\w.+-]+@[\w-]+\.[\w.-]+/i);
@@ -2142,7 +2074,21 @@ const BACKGROUND_PRICE_DB = {
   lm_sc_axton_silence_2: { lot: "SOLS", sub: "Fournitures & matériel", kind: "material", title: "Sous-couche acoustique sol stratifié Silence Ep. 2 mm", desc: "Sous-couche phonique et égalisatrice 2 mm.", qty: 1, unit: "m²", cost: 2.50, confirmed: true },
   depose_sol: { lot: "SOLS", sub: "Main-d'œuvre", kind: "service", title: "Dépose de l'ancien revêtement de sol et préparation du support", desc: "Dépose, aspiration fine et contrôle de planéité avant pose du nouveau sol.", qty: 15, unit: "m²", pu: 10.00 },
   protection_sols: { lot: "CHANTIER", sub: "Préparation & protection", kind: "service", title: "Forfait Protection des sols & Nettoyage fin de chantier", desc: "Bâchage des zones de passage, aspiration fine et remise en propreté complète.", qty: 1, unit: "f", pu: 60.00 },
-  dechetterie: { lot: "CHANTIER", sub: "Déplacement & logistique", kind: "service", title: "Évacuation des déchets en déchetterie professionnelle", desc: "Tri, chargement, transport et dépôt en déchetterie pro agréée.", qty: 1, unit: "f", pu: 45.00 }
+  dechetterie: { lot: "CHANTIER", sub: "Déplacement & logistique", kind: "service", title: "Évacuation des déchets en déchetterie professionnelle", desc: "Tri, chargement, transport et dépôt en déchetterie pro agréée.", qty: 1, unit: "f", pu: 45.00 },
+  receveur_extraplat: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Receveur de douche extra-plat résine 90x90 + bonde Ø90", desc: "Receveur extra-plat antidérapant avec bonde de douche et pieds réglables.", qty: 1, unit: "u", cost: 190.00, confirmed: false },
+  receveur_wedi: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Receveur de douche Wedi Fundo à carreler 90x90 + kit d'étanchéité", desc: "Receveur prêt à carreler avec siphon, bandes et colle d'étanchéité Wedi.", qty: 1, unit: "u", cost: 360.00, confirmed: false },
+  paroi_douche: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Paroi de douche fixe verre trempé 8 mm + profilé", desc: "Paroi fixe ou porte pivotante avec profilés et joints d'étanchéité.", qty: 1, unit: "u", cost: 210.00, confirmed: false },
+  colonne_douche: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Colonne de douche thermostatique avec pommeau et douchette", desc: "Colonne laiton chromé avec mitigeur thermostatique et flexible.", qty: 1, unit: "u", cost: 150.00, confirmed: false },
+  mitigeur_thermo_douche: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Mitigeur thermostatique douche ou bain-douche", desc: "Mitigeur thermostatique avec raccords excentrés et cache-rosaces.", qty: 1, unit: "u", cost: 95.00, confirmed: false },
+  wc_suspendu_pack: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Pack WC suspendu : bâti-support, cuvette sans bride et plaque de commande", desc: "Bâti-support autoportant, cuvette suspendue avec abattant frein de chute et plaque double touche.", qty: 1, unit: "u", cost: 340.00, confirmed: false },
+  meuble_vasque: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Meuble sous-vasque avec vasque, siphon et mitigeur", desc: "Meuble de salle de bain avec vasque en céramique, siphon gain de place et mitigeur lavabo.", qty: 1, unit: "u", cost: 280.00, confirmed: false },
+  flexible_inox: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Flexible d'alimentation inox tressé 1/2 pouce (paire)", desc: "Paire de flexibles inox femelle/femelle avec joints.", qty: 1, unit: "u", cost: 14.00, confirmed: false },
+  radiateur_acier: { lot: "CHAUFFAGE", sub: "Fournitures & matériel", kind: "material", title: "Radiateur acier à eau chaude type 22 avec kit de pose", desc: "Radiateur panneau acier avec supports muraux, purgeur, bouchons et robinets thermostatiques.", qty: 1, unit: "u", cost: 150.00, confirmed: false },
+  radiateur_elec: { lot: "ÉLECTRICITÉ", sub: "Fournitures & matériel", kind: "material", title: "Radiateur électrique à inertie ou sèche-serviettes électrique", desc: "Appareil de chauffage électrique avec support mural et fil pilote.", qty: 1, unit: "u", cost: 160.00, confirmed: false },
+  visiophone_kit: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Kit visiophone ou interphone vidéo (platine de rue + moniteur intérieur)", desc: "Platine de rue, moniteur couleur, alimentation et petit matériel de raccordement.", qty: 1, unit: "u", cost: 190.00, confirmed: false },
+  daaf: { lot: "ÉLECTRICITÉ", sub: "Fournitures & matériel", kind: "material", title: "Détecteur avertisseur autonome de fumée (DAAF) NF", desc: "Détecteur de fumée à pile lithium 10 ans avec fixation.", qty: 1, unit: "u", cost: 16.00, confirmed: false },
+  bloc_porte: { lot: "MENUISERIE", sub: "Fournitures & matériel", kind: "material", title: "Bloc-porte intérieur prépercé (huisserie + porte + quincaillerie)", desc: "Bloc-porte alvéolaire avec huisserie, paumelles, poignée et serrure à condamnation.", qty: 1, unit: "u", cost: 140.00, confirmed: false },
+  bal_standard: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Boîte aux lettres normalisée extérieure avec serrure", desc: "Boîte aux lettres NF format standard, fixation murale ou sur poteau, clés incluses.", qty: 1, unit: "u", cost: 55.00, confirmed: false },
 };
     function addBackgroundItemToDoc(key) {
       const item = BACKGROUND_PRICE_DB[key];
@@ -2158,8 +2104,30 @@ const BACKGROUND_PRICE_DB = {
     // 5B. CATALOGUE MAISON (CENTAINES DE SITUATIONS COURANTES)
     // =========================================================================
     const HOUSE_CATALOG = [
+      // --- PLOMBERIE : CHAUFFE-EAU (prioritaire) ---
+      { lot: "PLOMBERIE", kind: "service", rx: /((remplac|chang|pos|install)\w*.{0,30}(chauffe[- ]?eau|cumulus|ballon\s+d['’]eau))|((chauffe[- ]?eau|cumulus|ballon\s+d['’]eau).{0,40}(fuit|fuyant|fuite|\bhs\b|remplac|chang))/i, title: "Remplacement chauffe-eau électrique (dépose, pose, raccordement, mise en service)", desc: "Vidange, dépose de l'ancien ballon, pose et raccordement du neuf, groupe de sécurité, remise en eau et essais.", qty: 2.5, unit: "h", puType: "hourly", matKey: "cedeo_ecs_4000320" },
+      // --- ENRICHISSEMENT : SANITAIRE, DOUCHE, WC ---
+      { lot: "PLOMBERIE", kind: "service", rx: /(wedi|fundo)/i, title: "Pose receveur de douche Wedi à carreler (bonde, étanchéité, raccordement)", desc: "Mise à niveau, pose du receveur, raccordement évacuation, bandes d'étanchéité et essai d'écoulement avant carrelage.", qty: 5.5, unit: "h", puType: "hourly", matKey: "receveur_wedi" },
+      { lot: "PLOMBERIE", kind: "service", rx: /(receveur|bac\s+[àa]\s+douche|douche\s+[àa]\s+l['’]italienne)/i, title: "Pose receveur de douche extra-plat (bonde, raccordement, étanchéité)", desc: "Dépose si nécessaire, pose et mise à niveau du receveur, raccordement évacuation et joints d'étanchéité.", qty: 4.5, unit: "h", puType: "hourly", matKey: "receveur_extraplat" },
+      { lot: "PLOMBERIE", kind: "service", rx: /(paroi|porte)\s+de\s+douche/i, title: "Pose paroi de douche (fixation, réglage et joints)", desc: "Traçage, perçage, fixation des profilés, mise en place du verre, réglage et joints d'étanchéité.", qty: 2.5, unit: "h", puType: "hourly", matKey: "paroi_douche" },
+      { lot: "PLOMBERIE", kind: "service", rx: /colonne\s+de\s+douche/i, title: "Pose colonne de douche (raccordement et réglage)", desc: "Dépose de l'ancienne robinetterie, pose de la colonne, raccordement eau chaude/froide et essais.", qty: 2, unit: "h", puType: "hourly", matKey: "colonne_douche" },
+      { lot: "PLOMBERIE", kind: "service", rx: /((mitigeur|robinet(?:terie)?)\s+(?:thermostatique\s+)?(?:de\s+|du\s+)?(?:douche|baignoire|bain)|thermostatique.{0,20}(?:douche|baignoire|bain))/i, title: "Remplacement mitigeur thermostatique douche / bain", desc: "Coupure d'eau, dépose de l'ancien mitigeur, pose du thermostatique, joints et contrôle de température.", qty: 2, unit: "h", puType: "hourly", matKey: "mitigeur_thermo_douche" },
+      { lot: "PLOMBERIE", kind: "service", rx: /(wc\s+suspendu|b[âa]ti[- ]?support|toilettes?\s+suspendu)/i, title: "Pose WC suspendu sur bâti-support (raccordement et plaque de commande)", desc: "Pose et calage du bâti-support, raccordement alimentation et évacuation, pose de la cuvette et de la plaque, essais.", qty: 6, unit: "h", puType: "hourly", matKey: "wc_suspendu_pack" },
+      { lot: "PLOMBERIE", kind: "service", rx: /(meuble\s+(?:sous[- ])?vasque|meuble\s+de\s+salle\s+de\s+bain|vasque\s+sur\s+meuble)/i, title: "Pose meuble sous-vasque (vasque, siphon, mitigeur)", desc: "Fixation du meuble, pose de la vasque et du mitigeur, raccordement siphon et alimentations, essais d'étanchéité.", qty: 3, unit: "h", puType: "hourly", matKey: "meuble_vasque" },
+      { lot: "PLOMBERIE", kind: "service", rx: /\bflexibles?\b(?!\s+(?:de\s+|d['’]\s*)?douche)/i, title: "Remplacement flexibles d'alimentation", desc: "Coupure d'eau, dépose des flexibles, pose de flexibles neufs inox, joints et contrôle d'étanchéité.", qty: 0.75, unit: "h", puType: "hourly", matKey: "flexible_inox" },
+      // --- ENRICHISSEMENT : CHAUFFAGE & ÉLECTRICITÉ LÉGÈRE ---
+      { lot: "ÉLECTRICITÉ", kind: "service", rx: /(radiateur\s+(?:[ée]lectrique|[àa]\s+inertie|rayonnant)|s[èe]che[- ]?serviettes?\s+[ée]lectrique)/i, title: "Pose / remplacement radiateur ou sèche-serviettes électrique (raccordement sur attente)", desc: "Dépose de l'ancien appareil, fixation murale, raccordement sur l'attente existante et essai de chauffe.", qty: 1.5, unit: "h", puType: "hourly", matKey: "radiateur_elec" },
+      { lot: "CHAUFFAGE", kind: "service", rx: /((?:remplac|chang|d[ée]pos|pos|install)\w*.{0,25}radiateur)/i, title: "Remplacement radiateur à eau chaude (vidange partielle, dépose, pose, purge)", desc: "Isolement et vidange partielle, dépose, pose du nouveau radiateur, robinets, remise en eau et purge.", qty: 3, unit: "h", puType: "hourly", matKey: "radiateur_acier" },
+      { lot: "ÉLECTRICITÉ", kind: "service", rx: /(d[ée]tecteur\s+(?:de\s+fum[ée]e|avertisseur)|daaf)/i, title: "Pose détecteur avertisseur autonome de fumée (DAAF)", desc: "Choix de l'emplacement, fixation et test de fonctionnement.", qty: 0.5, unit: "h", puType: "hourly", matKey: "daaf" },
+      // --- ENRICHISSEMENT : ACCÈS, DOMOTIQUE, MENUISERIE, SOLS ---
+      { lot: "SERRURERIE", kind: "service", rx: /(visiophone|interphone|portier\s+vid[ée]o|sonnette\s+vid[ée]o|platine\s+de\s+rue)/i, title: "Pose visiophone / interphone (platine, moniteur, câblage et réglages)", desc: "Fixation de la platine et du moniteur, raccordement, alimentation, réglage image/son et essai avec le client.", qty: 3, unit: "h", puType: "hourly", matKey: "visiophone_kit" },
+      { lot: "SERRURERIE", kind: "service", rx: /(cam[ée]ra|sonnette\s+connect[ée]e|d[ée]tecteur\s+d['’]ouverture|module\s+(?:connect[ée]|volet))/i, title: "Pose et paramétrage objet connecté (caméra, sonnette, détecteur, module)", desc: "Fixation, appairage au réseau ou à l'application, paramétrage et test avec le client.", qty: 1.5, unit: "h", puType: "hourly" },
+      { lot: "SERRURERIE", kind: "service", rx: /(?:pos|install|remplac|chang)\w*\s+(?:une?\s+|la\s+|notre\s+)?(?:nouvelle\s+)?bo[îi]te\s+aux\s+lettres\b(?!.{0,25}(?:serrure|batteuse|cl[ée]|barillet|verrou))/i, title: "Pose / remplacement boîte aux lettres", desc: "Dépose de l'ancienne boîte, perçage, fixation soignée de la nouvelle et contrôle de fermeture.", qty: 1.5, unit: "h", puType: "hourly", matKey: "bal_standard" },
+      { lot: "MENUISERIE", kind: "service", rx: /(bloc[- ]?porte|(?:pos|install|remplac|chang)\w*\s+(?:une?\s+|la\s+|les\s+)?porte\s+int[ée]rieure)/i, title: "Pose / remplacement bloc-porte intérieur", desc: "Dépose de l'ancien bloc, pose de l'huisserie, calage, réglage de la porte, quincaillerie et finition des jeux.", qty: 3, unit: "h", puType: "hourly", matKey: "bloc_porte" },
+      { lot: "MENUISERIE", kind: "service", rx: /(?:joints?\s+(?:d['’]\s*[ée]tanch[ée]it[ée]\s+)?(?:de\s+|des\s+|du\s+)?(?:la\s+|les\s+|l['’]\s*)?(?:fen[êe]tres?|porte[- ]fen[êe]tre|menuiseries?|ouvrants?))/i, title: "Remplacement joints d'étanchéité de fenêtre / porte-fenêtre", desc: "Dépose des joints usés, nettoyage des feuillures, pose de joints neufs et contrôle de fermeture.", qty: 2, unit: "h", puType: "hourly" },
+      { lot: "SOLS", kind: "service", rx: /(?:lames?\s+(?:de\s+)?(?:parquet|stratifi[ée])\s+(?:ab[iî]m[ée]e?s?|ray[ée]e?s?|gonfl[ée]e?s?|cass[ée]e?s?)|r[ée]paration\s+(?:de\s+|du\s+)?(?:parquet|stratifi[ée])|parquet\s+(?:qui\s+)?(?:grince|se\s+soul[èe]ve|gonfle))/i, title: "Réparation de parquet / stratifié (remplacement de lames, correction de grincements)", desc: "Dépose des lames atteintes, remplacement ou recalage, contrôle de planéité et finition des joints de dilatation.", qty: 2.5, unit: "h", puType: "hourly" },
       // --- SERRURERIE & ACCÈS ---
-      { lot: "SERRURERIE", kind: "service", rx: /(porte\s+claqu[ée]e|claqu[ée]e|mica|radio)/i, title: "Ouverture de porte claquée (sans dégât)", desc: "Ouverture fine non destructive, contrôle du pêne et lubrification graphite.", qty: 1, unit: "h", puType: "hourly" },
+      { lot: "SERRURERIE", kind: "service", rx: /(porte\s+claqu[ée]e|claqu[ée]e|\bmica\b|\bradio\b)/i, title: "Ouverture de porte claquée (sans dégât)", desc: "Ouverture fine non destructive, contrôle du pêne et lubrification graphite.", qty: 1, unit: "h", puType: "hourly" },
       { lot: "SERRURERIE", kind: "service", rx: /(porte\s+ferm[ée]e\s+[àa]\s+cl[ée]|cl[ée]\s+perdue|perte\s+de\s+cl[ée]|porte\s+bloqu[ée]e)/i, title: "Ouverture de porte fermée à clé / bloquée", desc: "Ouverture technique maîtrisée, contrôle serrure et mise en sécurité.", qty: 1.5, unit: "h", puType: "hourly" },
       { lot: "SERRURERIE", kind: "service", rx: /(cl[ée]\s+cass[ée]e|morceau\s+de\s+cl[ée]|extract)/i, title: "Extraction de clé cassée dans le cylindre", desc: "Extraction du fragment à l'extracteur de précision, nettoyage et graissage graphite.", qty: 1, unit: "h", puType: "hourly" },
       { lot: "SERRURERIE", kind: "service", rx: /(cylindre|barillet)/i, title: "Remplacement de cylindre / barillet européen", desc: "Dépose ancien cylindre, pose et réglage du nouveau cylindre avec clés et essais.", qty: 1, unit: "h", puType: "hourly", matKey: "brico_cyl_abus_d66" },
@@ -2169,7 +2137,7 @@ const BACKGROUND_PRICE_DB = {
       { lot: "SERRURERIE", kind: "service", rx: /(ferme[- ]?porte|groom|geze)/i, title: "Pose et réglage ferme-porte hydraulique (groom)", desc: "Pose du groom, réglage de la vitesse de fermeture et de l'à-coup final.", qty: 1.5, unit: "h", puType: "hourly", matKey: "serr_ferme_porte" },
       { lot: "SERRURERIE", kind: "service", rx: /(g[âa]che\s+[ée]lectrique|gache\s+elec|interphone|visiophone)/i, title: "Pose / remplacement gâche électrique ou contrôle d'accès", desc: "Dépose/pose de la gâche, raccordement et réglage de la fermeture.", qty: 1.5, unit: "h", puType: "hourly", matKey: "serr_gache_electrique" },
       { lot: "SERRURERIE", kind: "service", rx: /(anti[- ]?panique|issue\s+de\s+secours)/i, title: "Pose / réglage fermeture anti-panique", desc: "Pose du mécanisme anti-panique, réglage des pênes/tringles et contrôle de sécurité.", qty: 2, unit: "h", puType: "hourly", matKey: "serr_barre_antipanique" },
-      { lot: "SERRURERIE", kind: "service", rx: /(bo[îi]te\s+aux\s+lettres|bal|batteuse)/i, title: "Remplacement serrure / batteuse boîte aux lettres", desc: "Dépose ancienne batteuse, pose neuve et contrôle de fermeture.", qty: 1, unit: "h", puType: "hourly", matKey: "serr_garage_portail" },
+      { lot: "SERRURERIE", kind: "service", rx: /(bo[îi]te\s+aux\s+lettres|\bbal\b|batteuse)/i, title: "Remplacement serrure / batteuse boîte aux lettres", desc: "Dépose ancienne batteuse, pose neuve et contrôle de fermeture.", qty: 1, unit: "h", puType: "hourly", matKey: "serr_garage_portail" },
       { lot: "SERRURERIE", kind: "service", rx: /(portail|portillon|porte\s+de\s+garage|porte\s+de\s+cave|coffre[- ]?fort)/i, title: "Dépannage / remplacement serrure portail, garage, cave ou coffre", desc: "Intervention sur organe de fermeture, ajustement et lubrification.", qty: 1.5, unit: "h", puType: "hourly", matKey: "serr_garage_portail" },
       { lot: "SERRURERIE", kind: "service", rx: /(serrure\s+connect[ée]e?|switchbot|nuki|yale|reconnaissance\s+faciale|clavier\s+code|empreinte)/i, title: "Installation et paramétrage serrure connectée / accès", desc: "Pose du bloc moteur et/ou clavier/lecteur, réglage et essais d'ouverture.", qty: 1.5, unit: "h", puType: "hourly", matKey: "smartlock_pro_base" },
 
@@ -2205,9 +2173,9 @@ const BACKGROUND_PRICE_DB = {
       { lot: "CHAUFFAGE", kind: "service", rx: /(chaudi[è]re|viessmann|vitola|vaillant|de\s+dietrich|frisquet|saunier|chaffoteaux)/i, title: "Contrôle et réglage fonctionnement chaudière", desc: "Vérification paramètres de fonctionnement, contrôles de sécurité/étanchéité et réglages.", qty: 1.5, unit: "h", puType: "hourly" },
 
       // --- ÉLECTRICITÉ LÉGÈRE & VMC ---
-      { lot: "ÉLECTRICITÉ", kind: "service", rx: /(prise|interrupteur|va-et-vient|t[ée]l[ée]rupteur|douille|luminaire|applique\s+murale|spot)/i, title: "Pose / remplacement prise, interrupteur ou luminaire", desc: "Coupure courant, pose/raccordement appareillage ou luminaire et essai de fonctionnement.", qty: 1, unit: "h", puType: "hourly" },
+      { lot: "ÉLECTRICITÉ", kind: "service", rx: /(\bprises?\b|interrupteur|va-et-vient|t[ée]l[ée]rupteur|douille|luminaire|applique\s+murale|\bspots?\b)/i, title: "Pose / remplacement prise, interrupteur ou luminaire", desc: "Coupure courant, pose/raccordement appareillage ou luminaire et essai de fonctionnement.", qty: 1, unit: "h", puType: "hourly" },
       { lot: "ÉLECTRICITÉ", kind: "service", rx: /(vmc|bouche\s+d'extraction|extracteur|a[ée]ration)/i, title: "Nettoyage / remplacement bouche VMC ou extracteur d'air", desc: "Démontage/nettoyage ou pose d'équipement d'aération et contrôle du tirage.", qty: 1.5, unit: "h", puType: "hourly" },
-      { lot: "ÉLECTRICITÉ", kind: "service", rx: /(hotte|four|plaque\s+induction|branchement\s+[ée]lectrique|panne\s+[ée]lectrique)/i, title: "Raccordement / diagnostic panne électrique simple", desc: "Vérification, raccordement ou remise en service sécurisée de l'équipement.", qty: 1.5, unit: "h", puType: "hourly" },
+      { lot: "ÉLECTRICITÉ", kind: "service", rx: /(\bhotte\b|\bfour\b|plaque\s+induction|branchement\s+[ée]lectrique|panne\s+[ée]lectrique)/i, title: "Raccordement / diagnostic panne électrique simple", desc: "Vérification, raccordement ou remise en service sécurisée de l'équipement.", qty: 1.5, unit: "h", puType: "hourly" },
 
       // --- SOLS, MONTAGE, FIXATIONS & FINITIONS ---
       { lot: "SOLS", kind: "service", rx: /(parquet|stratifi[ée]|lame\s+pvc|vinyle|sous-couche|plinthe|barre\s+de\s+seuil)/i, title: "Pose de sol / plinthes / barres de seuil", desc: "Préparation, pose soignée des revêtements/plinthes/seuils et finitions.", qty: 2, unit: "h", puType: "hourly" },
@@ -2576,7 +2544,8 @@ const BACKGROUND_PRICE_DB = {
 
     // [MARQUE_REPÈRE_VANNES_ARRET : 1/4 tour, 1/2, 3/4, sous ...]
         if (/(vanne|robinet)\s*(?:d['’]?\s*)?arr[êe]t|1\/4\s*de\s*tour|(?:1\/2|3\/4|3\/8)\s*(?:"|pouces?|dn|mm)/i.test(cLower)) {
-          const qtyMatch = cLower.match(/\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\b/i);
+          const cNoMeasure = cLower.replace(/\d+(?:[.,]\d+)?\s*(?:m²|m2|ml|mm|cm|points?|bar|kw|w|v|litres?|l)(?![a-zà-ÿ])/g, ' ').replace(/\d\s*\/\s*\d/g, ' ');
+          const qtyMatch = cNoMeasure.match(/\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\b/i);
           const vanneCount = parseFrenchNumberWord(qtyMatch ? qtyMatch[1] : '') || 1;
          const dimMatch = cLower.match(/\b(1\/4|1\/2|3\/4|3\/8)\b/);
 const dimLabel = dimMatch ? (dimMatch[1] === '1/4' ? ' 1/4 de tour' : ` ${dimMatch[1]}`) : ' 1/4 de tour';
@@ -2602,7 +2571,8 @@ const dimLabel = dimMatch ? (dimMatch[1] === '1/4' ? ' 1/4 de tour' : ` ${dimMat
 
         const hit = typeof HOUSE_CATALOG !== 'undefined' ? HOUSE_CATALOG.find(entry => entry.rx.test(cLower)) : null;
         if (hit) {
-          const qtyMatch = cLower.match(/\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\b/i);
+          const cNoMeasure = cLower.replace(/\d+(?:[.,]\d+)?\s*(?:m²|m2|ml|mm|cm|points?|bar|kw|w|v|litres?|l)(?![a-zà-ÿ])/g, ' ').replace(/\d\s*\/\s*\d/g, ' ');
+          const qtyMatch = cNoMeasure.match(/\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\b/i);
           const itemCount = parseFrenchNumberWord(qtyMatch ? qtyMatch[1] : '') || 1;
           const countSuffix = itemCount > 1 ? ` — x${itemCount}` : '';
           const finalQty = hit.unit === 'h' ? roundHoursCGV(hit.qty * itemCount) : (hit.qty * itemCount);
@@ -2635,7 +2605,14 @@ const dimLabel = dimMatch ? (dimMatch[1] === '1/4' ? ' 1/4 de tour' : ` ${dimMat
       return lines;
     }
 
-    async function generateStructuredQuote() {
+    async function generateStructuredQuote(mode) {
+      if (state.generating) return;
+      state.generating = true;
+      try { await generateStructuredQuoteCore(mode); }
+      finally { state.generating = false; }
+    }
+
+    async function generateStructuredQuoteCore(mode) {
       const rawInput = document.getElementById('workInput').value.trim();
       const rawText = normalizeDictation(rawInput);
       if (!rawText) { showToast("Décris ou dicte d'abord les travaux à réaliser.", "warning"); document.getElementById('workInput').focus(); return; }
@@ -2658,51 +2635,57 @@ const dimLabel = dimMatch ? (dimMatch[1] === '1/4' ? ' 1/4 de tour' : ` ${dimMat
       let aiInsurance = false;
       const bridgeUrl = (state.settings.googleBridgeUrl || '').trim();
 let pendingOptions = [];
-     if (bridgeUrl && !state.understanding) {
-        showToast("Analyse intelligente Julius en cours...", "info");
-        try {
-          const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 45000);
-          const resp = await fetch(bridgeUrl, {
-            method: 'POST',
-            redirect: 'follow',
-            signal: controller.signal,
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              code: state.settings.appCode || '117980',
-              action: 'analyze_quote',
-              text: rawText,
-              hourlyRate: parseFloat(state.settings.hourlyRate) || 60,
-              margin: parseFloat(state.settings.defaultMargin) || 20,
-              travelLabel: zoneLabels[zone] || zoneLabels.zone1,
-              supplyMode: supplyMode,
-              tvaRate: defaultTva
-            })
-          });
-          clearTimeout(timer);
-          if (resp.ok) {
-            const data = await resp.json();
-            if (data && data.ok && data.result && Array.isArray(data.result.lines) && data.result.lines.length > 0) {
-              lines = data.result.lines
-                .filter(l => l && l.title && Number(l.qty) > 0)
-                .map(l => makeLine(
-                  l.lot,
-                  l.subSection,
-                  l.kind,
-                  l.title,
-                  l.desc,
-                  Number(l.qty) || 1,
-                  l.unit || 'u',
-                  Number(l.puHt) || 0,
-                  l.tvaRate || defaultTva
-                ));
-              aiSubject = data.result.subject || null;
-              aiInsurance = Boolean(data.result.isInsuranceClaim);
-            }
-          }
-        } catch (err) {
-          console.log("Bascule sur le mode local:", err);
+     let aiSummary = '';
+     if (bridgeUrl) {
+        const hold = (state.aiHold && state.aiHold.key === rawText) ? state.aiHold : null;
+        const answered = state.understanding ? (state.understanding.questions || []).filter(q => state.clarifyAnswers[q.id]) : [];
+        const mayAsk = !state.understanding && !hold && mode !== 'skip';
+        let ai = null;
+        if (hold && mode === 'skip' && !answered.length) {
+          ai = hold.ai;                                   // « Générer quand même » : on réutilise l'analyse déjà faite, aucun nouvel appel
+        } else {
+          showToast(hold ? "Julius tient compte de tes réponses…" : "Julius analyse ton chantier…", "info");
+          let sendText = rawText;
+          if (answered.length) sendText += '. Précisions de l\'artisan : ' + answered.map(q => q.label + ' : ' + state.clarifyAnswers[q.id]).join(' ; ');
+          ai = await buildQuoteWithAi(sendText, { noQuestions: !mayAsk });
         }
+
+        // Doute détecté : on s'arrête UNE fois pour poser 1 à 3 questions rapides (facultatives)
+        const qs = ai ? sanitizeAiQuestions(ai.questions) : [];
+        if (ai && mayAsk && qs.length) {
+          state.aiHold = { key: rawText, ai };
+          state.understanding = understandingFromAi(ai, rawText, qs);
+          state.clarifyAnswers = {}; state.clarifyOptions = {};
+          state.understanding.options.forEach(o => { state.clarifyOptions[o.id] = true; });
+          renderClarifyBox();
+          const card = document.getElementById('clarifyCard');
+          if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          showToast(`Julius a ${qs.length} question${qs.length > 1 ? 's' : ''} rapide${qs.length > 1 ? 's' : ''} (facultatif).`, "info");
+          return;
+        }
+
+        let built = ai && linesFromAiResult(ai);
+        if (!built && hold && hold.ai) {                  // 2e appel en échec : on garde l'analyse du 1er appel
+          built = linesFromAiResult(hold.ai);
+          if (built) { ai = hold.ai; showToast("Réponses non envoyées (réseau) : devis fait avec les hypothèses par défaut.", "warning"); }
+        }
+        if (built) {
+          lines = built.lines;
+          pendingOptions = built.options;
+          aiSubject = ai.subject || null;
+          aiSummary = String(ai.summary || '');
+          if (state.understanding) {                      // option décochée dans la boîte : ses lignes retournent dans le devis principal
+            pendingOptions = pendingOptions.filter(o => {
+              if (state.clarifyOptions[o.id] === false) { lines.push(...o.lines); return false; }
+              return true;
+            });
+            annotateLinesWithClarifications(lines);
+          }
+          if (ai.outOfScope && ai.outOfScope.length) showToast("Hors périmètre, non chiffré : " + ai.outOfScope.join(', '), "warning");
+        } else {
+          showToast("Mode secours : chiffrage local (sans IA).", "warning");
+        }
+        state.aiHold = null;
       }
 
      if (!lines) {
@@ -2749,7 +2732,7 @@ pendingOptions,
       saveCurrentDocToHistory();
       renderDocEditor();
       goToStep(3);
-      showToast("Devis généré !", "success");
+      showToast(aiSummary ? ("Devis généré. " + aiSummary.replace(/^Voilà ce que j'ai compris\s*:\s*/i, "Compris : ").slice(0, 200)) : "Devis généré !", "success");
     }
 
    function parseFrenchNumberWord(text) {
@@ -4832,7 +4815,7 @@ async function understandQuote() {
 }
 
 function clearUnderstanding() {
-  state.understanding = null; state.clarifyAnswers = {}; state.clarifyOptions = {};
+  state.understanding = null; state.clarifyAnswers = {}; state.clarifyOptions = {}; state.aiHold = null;
   renderClarifyBox();
 }
 
@@ -4854,12 +4837,12 @@ function renderClarifyBox() {
   if (!U) { body.classList.add('hidden'); body.innerHTML = ''; return; }
   const chip = (on, oc, label) => `<button type="button" onclick="${oc}" class="text-xs font-semibold px-3 py-1.5 rounded-full border transition ${on ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-brand-900 border-brand-300 hover:bg-brand-100'}">${escapeHtml(label)}</button>`;
   const phases = U.phases.filter(p => p.label).map(p => `<span class="text-[11px] bg-amber-100 text-amber-950 font-bold px-2 py-0.5 rounded-full">${escapeHtml(p.label)}</span>`).join(' ');
-  const qs = U.questions.map(q => `<div class="space-y-1"><div class="text-[11px] font-bold text-slate-600">${escapeHtml(q.label)}</div><div class="flex flex-wrap gap-1.5">${q.choices.map((c, i) => chip(state.clarifyAnswers[q.id] === c, `answerClarify('${q.id}',${i})`, c)).join('')}</div></div>`).join('');
+  const qs = U.questions.map(q => `<div class="space-y-1"><div class="text-[11px] font-bold text-slate-600">${escapeHtml(q.label)}</div><div class="flex flex-wrap gap-1.5">${q.choices.map((c, i) => chip(state.clarifyAnswers[q.id] === c, `answerClarify('${q.id}',${i})`, c)).join('')}</div>${q.assumption && !state.clarifyAnswers[q.id] ? `<div class="text-[10px] text-slate-500">Sans réponse, je pars sur : ${escapeHtml(q.assumption)}</div>` : ''}</div>`).join('');
   const os = U.options.map(o => chip(state.clarifyOptions[o.id], `toggleClarifyOption('${o.id}')`, (state.clarifyOptions[o.id] ? '✓ ' : '') + 'Option chiffrée à part : ' + o.label)).join('');
   body.innerHTML = `<div class="text-xs text-slate-700">${escapeHtml(U.summary)}</div>
     ${phases ? `<div class="flex flex-wrap gap-1.5">${phases}</div>` : ''}${qs}
     ${os ? `<div class="flex flex-wrap gap-1.5">${os}</div>` : ''}
-    <div class="flex justify-end"><button type="button" onclick="generateStructuredQuote()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-4 py-2 rounded-full border border-slate-300 transition">Passer direct au devis →</button></div>`;
+    <div class="flex flex-wrap justify-end gap-2">${U.questions.length ? `<button type="button" onclick="generateStructuredQuote('answers')" class="bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-4 py-2 rounded-full shadow transition">Générer avec mes réponses →</button>` : ''}<button type="button" onclick="generateStructuredQuote('skip')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-4 py-2 rounded-full border border-slate-300 transition">${U.questions.length ? 'Générer quand même →' : 'Passer direct au devis →'}</button></div>`;
   body.classList.remove('hidden');
 }
 
@@ -4875,7 +4858,7 @@ function mergeDrafts(local, drafts) {
     if (covered) return;
     const mat = d.kind === 'material';
     out.push(makeLine(d.lot, mat ? 'Fournitures & matériel' : "Main-d'œuvre", mat ? 'material' : 'service', d.title,
-      "Poste issu de l'analyse du récit : quantité et prix à valider.", d.qty, d.unit, mat ? 0 : hr, tva, mat ? 0 : null, mat ? margin : null, true));
+      "Poste issu de l'analyse du récit : quantité et prix à valider.", mat ? d.qty : (d.unit === 'h' ? d.qty : 1.5), mat ? d.unit : 'h', mat ? 0 : hr, tva, mat ? 0 : null, mat ? margin : null, true));
     added++;
   });
   if (added) out = out.filter(l => !(l.lot === 'PRESTATION' && /^Intervention technique :/.test(l.title)));
@@ -4957,6 +4940,281 @@ function createOptionQuote(i) {
   showToast(`Brouillon du devis option créé (${number}). Le devis ${main.number} reste intact.`, "success");
 }
     // =========================================================================
+    // ===== IA → LIGNES (l'IA comprend, le JS chiffre : taux horaire, marge, TVA, zones) =====
+    function buildCatalogForAi() {
+      const labor = HOUSE_CATALOG.map((e, i) => `L${i}|${e.lot}|${e.title}|${e.qty}${e.unit}`);
+      const db = Object.entries(BACKGROUND_PRICE_DB).map(([k, v]) =>
+        `${k}|${v.lot}|${v.title}|${v.kind === 'material' ? 'fourniture' : 'prestation'}|${v.unit}`);
+      return "MAIN-D'ŒUVRE (id|lot|libellé|durée type)\n" + labor.join('\n') +
+        "\n\nFOURNITURES ET PRESTATIONS (id|lot|libellé|type|unité)\n" + db.join('\n');
+    }
+
+    async function buildQuoteWithAi(text, opts) {
+      opts = opts || {};
+      const url = (state.settings.googleBridgeUrl || '').trim();
+      if (!url) return null;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 40000);
+      try {
+        const resp = await fetch(url, {
+          method: 'POST', redirect: 'follow', signal: controller.signal,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ code: state.settings.appCode || '117980', action: 'build_quote', text: String(text).slice(0, 1500), catalog: buildCatalogForAi(), noQuestions: !!opts.noQuestions, supplyMode: document.getElementById('supplyMode').value })
+        });
+        if (!resp.ok) { showToast("IA : erreur HTTP " + resp.status, "warning"); return null; }
+        const json = await resp.json();
+        if (!json || !json.ok) {
+          showToast("IA : " + ((json && json.error) || 'réponse vide') + ((json && json.status) ? ' (' + json.status + ')' : ''), "warning");
+          return null;
+        }
+        if (!json.result || !Array.isArray(json.result.items) || !json.result.items.length) { showToast("IA : aucun poste renvoyé", "warning"); return null; }
+        return json.result;
+      } catch (e) {
+        showToast(e && e.name === 'AbortError' ? "IA : délai dépassé (40 s)" : "IA : pas de réponse du script Google", "warning");
+        return null;
+      } finally { clearTimeout(timer); }
+    }
+
+    function travelLineForZone(tva) {
+      const z = document.getElementById('travelZone').value;
+      if (z === 'zone1') return makeLine('DÉPLACEMENT', "Déplacement & logistique", 'travel', "Forfait Arrivée - Zone 1 (≤ 20 km de Kembs)", "Déplacement aller-retour et diagnostic initial sur site (art. 3.2 des CGV).", 1, 'f', 50, tva);
+      if (z === 'zone2') return makeLine('DÉPLACEMENT', "Déplacement & logistique", 'travel', "Forfait Arrivée - Zone 2 (21 à 35 km de Kembs / Mulhouse)", "Déplacement aller-retour et diagnostic initial sur site — Zone 2 (art. 3.2 des CGV).", 1, 'f', 60, tva);
+      if (z === 'zone3') return makeLine('DÉPLACEMENT', "Déplacement & logistique", 'travel', "Forfait Déplacement - Zone 3 (> 35 km de Kembs — Sur devis)", "Déplacement hors zone standard (> 35 km), tarif à confirmer selon distance.", 1, 'f', 80, tva, null, null, true);
+      return null;
+    }
+
+    function aiItemToLine(it, c) {
+      const qtyIn = Number(it.qty) > 0 ? Number(it.qty) : 1;
+      const cid = String(it.catalogId || '');
+      const bg = cid && BACKGROUND_PRICE_DB[cid];
+      const hc = /^L\d+$/.test(cid) ? HOUSE_CATALOG[parseInt(cid.slice(1), 10)] : null;
+      const sure = it.confident !== false;
+      if (it.type === 'material') {
+        if (c.supply === 'client_fournit') return null;
+        if (bg && bg.kind === 'material') {
+          return makeLine(bg.lot, bg.sub, 'material', bg.title, bg.desc, qtyIn, bg.unit, round2(bg.cost * (1 + c.margin / 100)), c.tva, bg.cost, c.margin, !bg.confirmed);
+        }
+        const cost = Number(it.costHt) > 0 ? Number(it.costHt) : 0;
+        return makeLine(it.lot || 'PRESTATION', 'Fournitures & matériel', 'material', it.title || 'Fourniture', 'Fourniture (prix moyen estimé : à confirmer).', qtyIn,
+          ['u', 'f', 'm²', 'ml'].includes(it.unit) ? it.unit : 'u', round2(cost * (1 + c.margin / 100)), c.tva, cost, c.margin, true);
+      }
+      if (bg && bg.kind === 'service') {
+        const q = bg.unit === 'h' ? (Number(it.hours) || qtyIn) : qtyIn;
+        return makeLine(bg.lot, bg.sub, 'service', bg.title, bg.desc, q, bg.unit, bg.pu, c.tva);
+      }
+      if (hc && hc.unit !== 'h') return makeLine(hc.lot, "Main-d'œuvre", hc.kind, hc.title, hc.desc, hc.qty, hc.unit, hc.fixedPu || c.hr, c.tva);
+      const hours = Math.min(16, Math.max(0.5, Number(it.hours) || (it.unit === 'h' ? qtyIn : (hc ? hc.qty : 1))));
+      return makeLine(hc ? hc.lot : (it.lot || 'PRESTATION'), "Main-d'œuvre", 'service', hc ? hc.title : (it.title || 'Prestation'),
+        hc ? hc.desc : "Prestation décrite d'après votre demande (durée estimée).", hours, 'h', c.hr, c.tva, null, null, !hc && !sure);
+    }
+
+    function linesFromAiResult(ai) {
+      const c = { hr: parseFloat(state.settings.hourlyRate) || 60, margin: parseFloat(state.settings.defaultMargin) || 20, tva: getDefaultTvaRate(), supply: document.getElementById('supplyMode').value };
+      const optIds = new Set((ai.options || []).map(o => o.id));
+      const main = [], optMap = {};
+      (ai.items || []).slice(0, 30).forEach(it => {
+        const l = aiItemToLine(it, c);
+        if (!l) return;
+        if (it.optionId && optIds.has(it.optionId)) (optMap[it.optionId] = optMap[it.optionId] || []).push(l);
+        else main.push(l);
+      });
+      if (!main.length) return null;
+      const lines = [];
+      const t = travelLineForZone(c.tva); if (t) lines.push(t);
+      lines.push(...main);
+      if (document.getElementById('saturdaySurchargeCheck').checked) {
+        const mo = lines.filter(l => l.kind === 'service').reduce((a, l) => a + round2(l.qty * l.puHt), 0);
+        if (mo > 0) lines.push(makeLine('MAJORATION', "Conditions d'intervention", 'service', "Majoration intervention samedi (+25% sur main-d'œuvre — art. 4.3 des CGV)", `Application majoration contractuelle de 25% sur ${formatEuro(mo)} HT.`, 1, 'f', round2(mo * 0.25), c.tva));
+      }
+      const options = (ai.options || []).filter(o => optMap[o.id]).slice(0, 2).map(o => ({ id: o.id, label: String(o.label).slice(0, 70), createdNumber: null, lines: optMap[o.id] }));
+      return { lines, options };
+    }
+
+    // ===== QUESTIONS DE JULIUS (après analyse, facultatives) =====
+    function sanitizeAiQuestions(qs) {
+      const id = v => String(v || '').toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 40);
+      return (Array.isArray(qs) ? qs : [])
+        .filter(q => q && q.label && Array.isArray(q.choices) && q.choices.length >= 2 && ['scope', 'phase', 'price'].includes(q.affects))
+        .slice(0, 3)
+        .map((q, i) => {
+          const choices = q.choices.slice(0, 4).map(c => String(c).slice(0, 50));
+          return { id: id(q.id) || ('q' + (i + 1)), label: String(q.label).slice(0, 70), affects: q.affects, choices,
+                   assumption: choices.includes(q.assumption) ? q.assumption : choices[0] };
+        });
+    }
+
+    function understandingFromAi(ai, sourceText, questions) {
+      return {
+        normalizedText: String(ai.normalizedText || sourceText), sourceText,
+        summary: String(ai.summary || '').slice(0, 400),
+        phases: (Array.isArray(ai.phases) ? ai.phases : []).slice(0, 3).map(p => ({ label: String((p && p.label) || '').slice(0, 40) })),
+        questions,
+        options: (Array.isArray(ai.options) ? ai.options : []).filter(o => o && /^[A-Za-z0-9_]{1,40}$/.test(String(o.id)) && o.label).slice(0, 2)
+                   .map(o => ({ id: String(o.id), label: String(o.label).slice(0, 70), span: String(o.span || '') })),
+        lines_draft: []
+      };
+    }
+
+    // Réponses données => précision ajoutée à la 1re ligne ; sans réponse => hypothèse retenue, écrite noir sur blanc
+    function annotateLinesWithClarifications(lines) {
+      const U = state.understanding;
+      if (!U || !U.questions || !U.questions.length) return;
+      const first = lines.find(l => l.kind !== 'travel');
+      if (!first) return;
+      const given = U.questions.filter(q => state.clarifyAnswers[q.id]).map(q => `${q.label} = ${state.clarifyAnswers[q.id]}`);
+      const assumed = U.questions.filter(q => !state.clarifyAnswers[q.id] && q.assumption).map(q => `${q.label} = ${q.assumption}`);
+      let add = '';
+      if (given.length) add += ' Précisions client : ' + given.join(' ; ') + '.';
+      if (assumed.length) add += ' Hypothèse retenue : ' + assumed.join(' ; ') + '.';
+      if (add) first.desc = ((first.desc || '') + add).trim();
+    }
+
+    // ===== DICTÉE VOCALE (iPhone Safari, Chrome Android / Galaxy Tab) =====
+    function applySpokenPunctuation(t) {
+      return String(t || '')
+        .replace(/(\d)\s*virgule\s*(\d)/gi, '$1,$2')
+        .replace(/\s*(?<![\p{L}\p{N}])(?:à la ligne|a la ligne|nouvelle ligne)(?![\p{L}\p{N}])\s*/giu, '\n')
+        .replace(/\s*\bpoint[- ]virgule\b\s*/gi, '; ')
+        .replace(/\s*\bpoint final\b\s*/gi, '. ')
+        .replace(/\s*\bvirgule\b\s*/gi, ', ')
+        .replace(/[ \t]{2,}/g, ' ');
+    }
+
+    // Android envoie parfois des segments cumulatifs ("ok", "ok je", "ok je pose") : on ne garde que le dernier
+    function dedupeSegments(segs) {
+      const out = [];
+      segs.forEach(sg => {
+        const t = sg.trim(); if (!t) return;
+        const prev = out.length ? out[out.length - 1].toLowerCase() : '';
+        const cur = t.toLowerCase();
+        if (prev && cur === prev) return;
+        if (prev && cur.startsWith(prev)) { out[out.length - 1] = t; return; }
+        out.push(t);
+      });
+      return out.join(' ');
+    }
+
+    async function acquireWakeLock() {
+      try { if ('wakeLock' in navigator && !state.wakeLock) state.wakeLock = await navigator.wakeLock.request('screen'); } catch (_) {}
+    }
+    function releaseWakeLock() {
+      try { if (state.wakeLock) state.wakeLock.release(); } catch (_) {}
+      state.wakeLock = null;
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && state.speechRec) { state.speechManualStop = true; try { state.speechRec.stop(); } catch (_) {} }
+    });
+
+    function toggleSpeech(target) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+
+      if (state.speechRec) {            // 2e appui = arrêt
+        state.speechManualStop = true;
+        try { state.speechRec.stop(); } catch (_) {}
+        return;
+      }
+
+      // iPhone en mode « écran d'accueil » ou navigateur sans dictée : micro du clavier (le plus fiable)
+      if (!SR || (isIOS && standalone)) {
+        if (target === 'work') {
+          const a = document.getElementById('workInput'); a.focus();
+          showToast(isIOS ? "Touche le micro 🎤 en bas à droite du clavier de l'iPhone pour dicter."
+                          : "Dictée non prise en charge ici : utilise le micro 🎤 du clavier, ou ouvre l'app dans Chrome.", "info");
+        } else {
+          showToast("Utilise le micro 🎤 du clavier pour dicter dans les champs client.", "info");
+        }
+        return;
+      }
+
+      const area = document.getElementById('workInput');
+      const btnId = target === 'client' ? 'btnDictateClient' : 'btnDictateWork';
+      const lblId = target === 'client' ? 'lblDictateClient' : 'lblDictateWork';
+      const defaultLbl = target === 'client' ? 'Dicter au micro' : 'Dicter les travaux';
+
+      const rec = new SR();
+      rec.lang = 'fr-FR';
+      rec.continuous = true;
+      rec.interimResults = true;        // le texte s'écrit en direct, tu vois que ça marche
+      rec.maxAlternatives = 1;
+      state.speechRec = rec;            // verrouille tout de suite : pas de double démarrage
+      state.speechTarget = target;
+      state.speechManualStop = false;
+
+      let baseText = target === 'work' ? area.value : '';
+      let doneIdx = -1;
+      let restarts = [];
+      let lastError = '';
+
+      const finish = () => {
+        state.speechRec = null; state.speechTarget = null; state.speechManualStop = false;
+        releaseWakeLock();
+        const b = document.getElementById(btnId), l = document.getElementById(lblId);
+        if (b) b.classList.remove('mic-recording');
+        if (l) l.textContent = defaultLbl;
+        if (target === 'work') { area.value = area.value.replace(/[ \t]{2,}/g, ' ').replace(/\s+$/, ''); refreshJuliusWorkSuggestions(); }
+      };
+
+      rec.onstart = () => {
+        document.getElementById(btnId).classList.add('mic-recording');
+        document.getElementById(lblId).textContent = "Je t'écoute… (touche pour arrêter)";
+        acquireWakeLock();
+      };
+
+      rec.onresult = (event) => {
+        if (target === 'client') {
+          for (let i = Math.max(event.resultIndex, doneIdx + 1); i < event.results.length; i++) {
+            if (event.results[i].isFinal) { doneIdx = i; const tr = (event.results[i][0].transcript || '').trim(); if (tr) parseSpokenClient(tr); }
+          }
+          return;
+        }
+        const finals = [], interims = [];
+        for (let i = 0; i < event.results.length; i++) (event.results[i].isFinal ? finals : interims).push(event.results[i][0].transcript || '');
+        const spoken = applySpokenPunctuation(dedupeSegments(finals) + ' ' + interims.join(' ')).trim();
+        const base = baseText.replace(/\s+$/, '');
+        area.value = base ? (spoken.startsWith('\n') ? base + spoken : base + ' ' + spoken) : spoken;
+        area.scrollTop = area.scrollHeight;
+        refreshJuliusWorkSuggestions();
+      };
+
+      rec.onerror = (e) => {
+        lastError = e.error || '';
+        if (lastError === 'no-speech' || lastError === 'aborted') return;
+        state.speechManualStop = true;
+        if (lastError === 'not-allowed' || lastError === 'service-not-allowed') {
+          showToast(isIOS
+            ? "Micro refusé. iPhone : Réglages > Safari > Micro (autoriser) et Réglages > Général > Clavier > Activer la dictée."
+            : "Micro bloqué : touche le cadenas à côté de l'adresse > Autorisations > Micro > Autoriser (ou ouvre l'app dans Chrome).", "warning");
+        } else if (lastError === 'network') {
+          showToast("Pas de connexion pour la dictée : utilise le micro 🎤 du clavier.", "warning");
+        } else if (lastError === 'audio-capture') {
+          showToast("Aucun micro détecté sur cet appareil.", "warning");
+        } else {
+          showToast("Dictée interrompue (" + lastError + "). Touche à nouveau pour reprendre.", "warning");
+        }
+      };
+
+      rec.onend = () => {
+        if (!state.speechManualStop && state.speechRec === rec) {
+          const now = Date.now();
+          restarts = restarts.filter(t => now - t < 5000); restarts.push(now);
+          if (restarts.length <= 4) {          // coupure normale après un silence : on reprend tout seul
+            baseText = target === 'work' ? area.value : ''; doneIdx = -1;
+            setTimeout(() => {
+              if (state.speechManualStop || state.speechRec !== rec) return;
+              try { rec.start(); } catch (_) { finish(); showToast("Le micro s'est coupé : touche le bouton pour reprendre.", "info"); }
+            }, 250);
+            return;
+          }
+          showToast("Le micro s'est coupé : touche le bouton pour reprendre.", "info");
+        }
+        finish();
+      };
+
+      try { rec.start(); } catch (_) { finish(); showToast("Impossible de démarrer le micro. Réessaie.", "warning"); }
+    }
+
     // 13. INITIALISATION
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
@@ -4971,4 +5229,3 @@ function createOptionQuote(i) {
   </script>
 </body>
 </html>
-    
