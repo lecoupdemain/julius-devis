@@ -2338,7 +2338,7 @@ const BACKGROUND_PRICE_DB = {
 
       let bubendorfLineAdded = false;
 
-      if (/porte\s+d['’]?\s*entr[ée]e/i.test(lower) && !lines.some(l => /porte\s+d['’]?\s*entr[ée]e/i.test(l.title))) {
+      if (/porte\s+d['’]?\s*entr[ée]e/i.test(lower) && !/(groom|ferme[- ]?porte|serrure|cylindre|barillet|verrou|cr[ée]mone|poign[ée]e|b[ée]quille)/i.test(lower) && !lines.some(l => /porte\s+d['’]?\s*entr[ée]e/i.test(l.title))) {
         lines.push(makeLine(
           'SERRURERIE',
           "Main-d'œuvre",
@@ -2496,7 +2496,7 @@ const BACKGROUND_PRICE_DB = {
           return;
         }
 
-        if (/porte\s+d['’]?\s*entr[ée]e|\bentr[ée]e\b/i.test(cLower) && !/cylindre|barillet/i.test(cLower)) {
+        if (/porte\s+d['’]?\s*entr[ée]e|\bentr[ée]e\b/i.test(cLower) && !/cylindre|barillet|groom|ferme[- ]?porte|serrure|verrou|cr[ée]mone|poign[ée]e|b[ée]quille|judas|entreb[âa]illeur|g[âa]che/i.test(cLower)) {
           return;
         }
 
@@ -2544,7 +2544,7 @@ const BACKGROUND_PRICE_DB = {
 
     // [MARQUE_REPÈRE_VANNES_ARRET : 1/4 tour, 1/2, 3/4, sous ...]
         if (/(vanne|robinet)\s*(?:d['’]?\s*)?arr[êe]t|1\/4\s*de\s*tour|(?:1\/2|3\/4|3\/8)\s*(?:"|pouces?|dn|mm)/i.test(cLower)) {
-          const cNoMeasure = cLower.replace(/\d+(?:[.,]\d+)?\s*(?:m²|m2|ml|mm|cm|points?|bar|kw|w|v|litres?|l)(?![a-zà-ÿ])/g, ' ').replace(/\d\s*\/\s*\d/g, ' ');
+          const cNoMeasure = cLower.replace(/(?:\d+(?:[.,]\d+)?|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\s*(?:m²|m2|ml|mm|cm|points?|bar|kw|w|v|litres?|l|m[èe]tres?(?:\s+carr[ée]s?)?)(?![a-zà-ÿ])/g, ' ').replace(/\d\s*\/\s*\d/g, ' ');
           const qtyMatch = cNoMeasure.match(/\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\b/i);
           const vanneCount = parseFrenchNumberWord(qtyMatch ? qtyMatch[1] : '') || 1;
          const dimMatch = cLower.match(/\b(1\/4|1\/2|3\/4|3\/8)\b/);
@@ -2571,7 +2571,8 @@ const dimLabel = dimMatch ? (dimMatch[1] === '1/4' ? ' 1/4 de tour' : ` ${dimMat
 
         const hit = typeof HOUSE_CATALOG !== 'undefined' ? HOUSE_CATALOG.find(entry => entry.rx.test(cLower)) : null;
         if (hit) {
-          const cNoMeasure = cLower.replace(/\d+(?:[.,]\d+)?\s*(?:m²|m2|ml|mm|cm|points?|bar|kw|w|v|litres?|l)(?![a-zà-ÿ])/g, ' ').replace(/\d\s*\/\s*\d/g, ' ');
+          if (!pieceLabel && lines.some(l => l.title.startsWith(hit.title))) return;   // même prestation citée 2 fois sans pièce : une seule ligne
+          const cNoMeasure = cLower.replace(/(?:\d+(?:[.,]\d+)?|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\s*(?:m²|m2|ml|mm|cm|points?|bar|kw|w|v|litres?|l|m[èe]tres?(?:\s+carr[ée]s?)?)(?![a-zà-ÿ])/g, ' ').replace(/\d\s*\/\s*\d/g, ' ');
           const qtyMatch = cNoMeasure.match(/\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\b/i);
           const itemCount = parseFrenchNumberWord(qtyMatch ? qtyMatch[1] : '') || 1;
           const countSuffix = itemCount > 1 ? ` — x${itemCount}` : '';
@@ -2609,7 +2610,7 @@ const dimLabel = dimMatch ? (dimMatch[1] === '1/4' ? ' 1/4 de tour' : ` ${dimMat
       document.querySelectorAll('button[onclick^="generateStructuredQuote"]').forEach(b => {
         if (busy) {
           b.dataset.idleHtml = b.innerHTML; b.disabled = true; b.classList.add('opacity-60', 'cursor-wait');
-          b.innerHTML = '<span>⏳ Julius réfléchit… (jusqu\'à 40 s)</span>';
+          b.innerHTML = '<span>⏳ Julius réfléchit… (jusqu\'à 75 s)</span>';
         } else if (b.dataset.idleHtml !== undefined) {
           b.innerHTML = b.dataset.idleHtml; delete b.dataset.idleHtml; b.disabled = false; b.classList.remove('opacity-60', 'cursor-wait');
         }
@@ -2698,9 +2699,6 @@ let pendingOptions = [];
               if (state.clarifyOptions[o.id] === false) { lines.push(...o.lines); return false; }
               return true;
             });
-            const optList = pendingOptions.concat(state.understanding.options || []);
-            annotateLinesWithClarifications(lines, q => !optList.some(o => questionRelatesToOption(q, o)));
-            pendingOptions.forEach(o => annotateLinesWithClarifications(o.lines, q => questionRelatesToOption(q, o)));
           }
           if (ai.outOfScope && ai.outOfScope.length) showToast("Hors périmètre, non chiffré : " + ai.outOfScope.join(', '), "warning");
         } else {
@@ -2721,6 +2719,12 @@ let pendingOptions = [];
     lines = buildQuoteLinesFromText(rawText);
   }
 }
+
+      if (state.understanding && lines) {      // réponses / hypothèses : une seule fois, au bon endroit
+        const optList = pendingOptions.concat(state.understanding.options || []);
+        annotateLinesWithClarifications(lines, q => !optList.some(o => questionRelatesToOption(q, o)));
+        pendingOptions.forEach(o => annotateLinesWithClarifications(o.lines, q => questionRelatesToOption(q, o)));
+      }
 
       const clientName = document.getElementById('clientName').value.trim() || 'Client';
       const clientStreet = document.getElementById('clientStreet').value.trim();
@@ -2757,6 +2761,8 @@ pendingOptions,
       saveCurrentDocToHistory();
       renderDocEditor();
       goToStep(3);
+      const zeroLines = lines.filter(l => l.kind !== 'travel' && !(Number(l.puHt) > 0));
+      if (zeroLines.length) showToast(`Attention : ${zeroLines.length} ligne(s) à 0 € à compléter (${zeroLines.slice(0, 2).map(l => l.title.slice(0, 32)).join(' ; ')}).`, "warning");
       showToast(aiSummary ? ("Devis généré. " + aiSummary.replace(/^Voilà ce que j'ai compris\s*:\s*/i, "Compris : ").slice(0, 200)) : "Devis généré !", "success");
     }
 
@@ -4907,10 +4913,6 @@ function buildLinesFromUnderstanding(U) {
     buildQuoteLinesFromText(mainText),
     U.lines_draft.filter(l => !l.optionId || !active.some(o => o.id === l.optionId))
   );
-  if (answered.length) {
-    const first = lines.find(l => l.kind !== 'travel');
-    if (first) first.desc = (first.desc + ' Précisions client : ' + answered.map(q => `${q.label} = ${state.clarifyAnswers[q.id]}`).join(' ; ') + '.').trim();
-  }
   const options = active.map(o => ({
     id: o.id,
     label: o.label,
@@ -4979,7 +4981,7 @@ function createOptionQuote(i) {
       const url = (state.settings.googleBridgeUrl || '').trim();
       if (!url) return null;
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 40000);
+      const timer = setTimeout(() => controller.abort(), 75000);
       try {
         const resp = await fetch(url, {
           method: 'POST', redirect: 'follow', signal: controller.signal,
@@ -4995,7 +4997,7 @@ function createOptionQuote(i) {
         if (!json.result || !Array.isArray(json.result.items) || !json.result.items.length) { showToast("IA : aucun poste renvoyé", "warning"); return null; }
         return json.result;
       } catch (e) {
-        showToast(e && e.name === 'AbortError' ? "IA : délai dépassé (40 s)" : "IA : pas de réponse du script Google", "warning");
+        showToast(e && e.name === 'AbortError' ? "IA : délai dépassé (75 s)" : "IA : pas de réponse du script Google", "warning");
         return null;
       } finally { clearTimeout(timer); }
     }
@@ -5081,7 +5083,6 @@ function createOptionQuote(i) {
       };
     }
 
-    // Réponses données => précision ajoutée à la 1re ligne ; sans réponse => hypothèse retenue, écrite noir sur blanc
     function questionRelatesToOption(q, o) {
       const stop = /^(fourniture|installation|remplacement|prestation|travaux|intervention|changement)$/;
       const words = t => (String(t || '').toLowerCase().match(/[a-zà-ÿ]{6,}/g) || []).filter(x => !stop.test(x));
@@ -5089,20 +5090,31 @@ function createOptionQuote(i) {
       return words(q.label + ' ' + (q.choices || []).join(' ')).some(x => ow.has(x));
     }
 
-    // Réponses données => précision ajoutée à la 1re ligne ; sans réponse => hypothèse retenue, écrite noir sur blanc
+    // Chaque réponse (ou hypothèse) est écrite sur la ligne la plus proche de la question ; à défaut, sur la 1re ligne
     // `only` : ne garde que les questions concernées (principal = hors options ; devis option = liées à l'option)
     function annotateLinesWithClarifications(lines, only) {
       const U = state.understanding;
       if (!U || !U.questions || !U.questions.length) return;
-      const first = lines.find(l => l.kind !== 'travel');
-      if (!first) return;
-      const qs = U.questions.filter(q => !only || only(q));
-      const given = qs.filter(q => state.clarifyAnswers[q.id]).map(q => `${q.label} = ${state.clarifyAnswers[q.id]}`);
-      const assumed = qs.filter(q => !state.clarifyAnswers[q.id] && q.assumption).map(q => `${q.label} = ${q.assumption}`);
-      let add = '';
-      if (given.length) add += ' Précisions client : ' + given.join(' ; ') + '.';
-      if (assumed.length) add += ' Hypothèse retenue : ' + assumed.join(' ; ') + '.';
-      if (add) first.desc = ((first.desc || '') + add).trim();
+      const cand = lines.filter(l => l.kind !== 'travel');
+      if (!cand.length) return;
+      const stop = /^(fourniture|installation|remplacement|prestation|travaux|intervention|changement|préparation|raccordement|contrôle|essais|réglage|dépose)$/;
+      const stems = t => new Set((String(t || '').toLowerCase().match(/[a-zà-ÿ]{5,}/g) || []).filter(x => !stop.test(x)).map(x => x.slice(0, 6)));
+      const plan = new Map();
+      U.questions.filter(q => !only || only(q)).forEach(q => {
+        const qs = stems(q.label + ' ' + (q.choices || []).join(' '));
+        let best = cand[0], bestScore = 0;
+        cand.forEach(l => { let sc = 0; stems(l.title + ' ' + l.desc).forEach(w => { if (qs.has(w)) sc++; }); if (sc > bestScore) { best = l; bestScore = sc; } });
+        const a = state.clarifyAnswers[q.id];
+        const entry = plan.get(best) || { given: [], assumed: [] };
+        if (a) entry.given.push(`${q.label} = ${a}`); else if (q.assumption) entry.assumed.push(`${q.label} = ${q.assumption}`);
+        plan.set(best, entry);
+      });
+      plan.forEach((e, line) => {
+        let add = '';
+        if (e.given.length) add += ' Précisions client : ' + e.given.join(' ; ') + '.';
+        if (e.assumed.length) add += ' Hypothèse retenue : ' + e.assumed.join(' ; ') + '.';
+        if (add) line.desc = ((line.desc || '') + add).trim();
+      });
     }
 
     // ===== DICTÉE VOCALE (iPhone Safari, Chrome Android / Galaxy Tab) =====
@@ -5265,3 +5277,4 @@ function createOptionQuote(i) {
   </script>
 </body>
 </html>
+    
