@@ -3252,6 +3252,38 @@ if (partsBlock) {
       if (checks.length === 0) checks.push("✅ Tous les contrôles légaux et comptables sont au vert. Prêt à envoyer !");
       document.getElementById('juliusStep3Checks').innerHTML = checks.map(c => `<div>${escapeHtml(c)}</div>`).join('');
     }
+    function syncDocHeaderFields() {
+      const doc = state.currentDoc;
+      if (!doc || doc.locked) return;
+      if (doc.type === 'DEVIS') doc.number = document.getElementById('docNumberInput').value.trim();
+      doc.date = document.getElementById('docDateInput').value;
+      doc.validUntil = document.getElementById('docValidUntilInput').value;
+      doc.startDate = document.getElementById('docStartDateInput').value;
+      doc.startTime = document.getElementById('docStartTimeInput').value || '09:00';
+      doc.workDate = document.getElementById('docWorkDateInput').value;
+      doc.clientName = document.getElementById('docClientNameInput').value.trim();
+      doc.clientAddress = document.getElementById('docClientAddressInput').value.trim();
+      doc.siteAddress = document.getElementById('docSiteAddressInput').value.trim();
+      doc.subject = document.getElementById('docSubjectInput').value.trim();
+
+      document.getElementById('docNumberMirror').textContent = doc.number === 'BROUILLON' ? 'BROUILLON' : `N° ${doc.number}`;
+      document.getElementById('docDateMirror').textContent = formatDateFr(doc.date);
+      document.getElementById('docValidUntilMirror').textContent = formatDateFr(doc.validUntil);
+      document.getElementById('docStartDateMirror').textContent = doc.startDate ? `${formatDateFr(doc.startDate)} à ${doc.startTime}` : 'À convenir après signature';
+      document.getElementById('docWorkDateMirror').textContent = doc.workDate ? formatDateFr(doc.workDate) : 'À préciser';
+      document.getElementById('docClientNameMirror').textContent = doc.clientName;
+      document.getElementById('docClientAddressMirror').textContent = doc.clientAddress;
+      document.getElementById('docSiteAddressMirror').textContent = doc.siteAddress;
+      document.getElementById('docSubjectMirror').textContent = doc.subject;
+
+      updateClientMessagePreview(false);
+      saveCurrentDocToHistory();
+      schedulePdfCacheRefresh();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
 
     // =========================================================================
     // 9. MODALES LIGNES & REMISE
