@@ -1543,8 +1543,96 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupZone3Options); else setupZone3Options();
 
+    // ---- Distance réelle par Google Maps (via le script Google), zone choisie automatiquement ----
+    const MAPS_ZONE = { resolvedKey: '', manualKey: '', cache: {}, timer: null, busy: null };
+
+    function currentJobAddress() {
+      const g = id => { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
+      const site = g('siteAddress');
+      if (site.length >= 6) return site;
+      const city = g('clientCity');
+      if (!city) return '';
+      const full = (g('clientStreet') + ' ' + city).trim();
+      return full.length >= 4 ? full : '';
+    }
+
+    function zoneForKm(km) {
+      if (km <= 20) return 'zone1';
+      if (km <= 35) return 'zone2';
+      if (km <= 55) return 'zone3';
+      return 'zone3b';
+    }
+
+    function zonePriceLabel(z) {
+      if (z === 'zone1') return 'Zone 1, 50 €';
+      if (z === 'zone2') return 'Zone 2, 60 €';
+      return ZONE_RATES[z].short + ', ' + ZONE_RATES[z].price + ' €';
+    }
+
+    async function fetchRoadDistance(address) {
+      const url = (state.settings.googleBridgeUrl || '').trim();
+      if (!url) return null;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 9000);
+      try {
+        const resp = await fetch(url, { method: 'POST', redirect: 'follow', signal: controller.signal,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ code: state.settings.appCode || '117980', action: 'distance', address }) });
+        if (!resp.ok) return null;
+        const j = await resp.json();
+        return (j && j.ok && Number(j.km) >= 0) ? j : null;
+      } catch (e) { return null; } finally { clearTimeout(timer); }
+    }
+
+    // Retourne true si la zone a été fixée grâce à Google Maps
+    async function autoZoneFromMaps(showNotif) {
+      const addr = currentJobAddress();
+      if (!addr) return false;
+      const key = addr.toLowerCase();
+      if (MAPS_ZONE.manualKey === key) return false;            // tu as choisi la zone à la main pour cette adresse
+      let info = MAPS_ZONE.cache[key];
+      if (!info) {
+        if (MAPS_ZONE.busy && MAPS_ZONE.busy.key === key) { await MAPS_ZONE.busy.p; info = MAPS_ZONE.cache[key]; }
+        else {
+          const p = fetchRoadDistance(addr);
+          MAPS_ZONE.busy = { key, p };
+          info = await p; MAPS_ZONE.busy = null;
+          if (info) MAPS_ZONE.cache[key] = info;
+        }
+      }
+      if (!info || currentJobAddress().toLowerCase() !== key) return false;
+      const sel = document.getElementById('travelZone');
+      if (!sel || sel.value === 'none') { MAPS_ZONE.resolvedKey = key; return true; }
+      const z = zoneForKm(info.km);
+      const changed = sel.value !== z;
+      sel.value = z;
+      MAPS_ZONE.resolvedKey = key;
+      if (showNotif && (changed || !info.__told)) {
+        info.__told = true;
+        showToast('📍 Google Maps : ' + String(info.km).replace('.', ',') + ' km, ' + info.minutes + ' min depuis Kembs → ' + zonePriceLabel(z) + (info.km > 75 ? ' (au-delà de 75 km : vérifie le tarif)' : '') + '.', 'info');
+      }
+      return true;
+    }
+
+    function scheduleMapsZone() {
+      clearTimeout(MAPS_ZONE.timer);
+      MAPS_ZONE.timer = setTimeout(() => { autoZoneFromMaps(true).catch(() => {}); }, 1400);
+    }
+
+    function setupMapsZoneListeners() {
+      ['siteAddress', 'clientStreet', 'clientCity'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.addEventListener('input', scheduleMapsZone); el.addEventListener('change', scheduleMapsZone); }
+      });
+      const sel = document.getElementById('travelZone');
+      if (sel) sel.addEventListener('change', () => { const a = currentJobAddress().toLowerCase(); if (a) MAPS_ZONE.manualKey = a; });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupMapsZoneListeners); else setupMapsZoneListeners();
+
     function autoSelectTravelZoneFromAddress(addressText, showNotif = false) {
       if (!addressText) return;
+      const _ak = currentJobAddress().toLowerCase();
+      if (_ak && (MAPS_ZONE.resolvedKey === _ak || MAPS_ZONE.manualKey === _ak)) return;   // la distance réelle (ou ton choix) prime sur la liste de villes
       let target = null, far = false;
       if (ZONE_FAR_REGEX.test(addressText)) { target = 'zone3b'; far = true; }
       else if (ZONE3B_REGEX.test(addressText)) target = 'zone3b';
@@ -2686,8 +2774,9 @@ const dimLabel = dimMatch ? (dimMatch[1] === '1/4' ? ' 1/4 de tour' : ` ${dimMat
       }
 
       const defaultTva = getDefaultTvaRate();
-      // Lieu cité dans la dictée (« chez M. X à Colmar ») : bascule la zone si besoin
-      autoSelectTravelZoneFromAddress(rawText, true);
+      // Distance réelle (Google Maps) si une adresse est saisie ; sinon lieu cité dans la dictée (« chez M. X à Colmar »)
+      const mapsDone = await autoZoneFromMaps(true);
+      if (!mapsDone) autoSelectTravelZoneFromAddress(rawText, true);
       const zone = document.getElementById('travelZone').value;
       const supplyMode = document.getElementById('supplyMode').value;
       const zoneLabels = { zone1: 'Zone 1 (≤ 20 km Kembs — 50 € HT)', zone2: 'Zone 2 (21 à 35 km Mulhouse — 60 € HT)', zone3: 'Zone 3a (36 à 55 km — 95 € HT)', zone3b: 'Zone 3b (56 à 75 km — 140 € HT)', none: 'Sans déplacement (0 €)' };
