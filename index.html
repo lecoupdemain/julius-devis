@@ -2242,6 +2242,53 @@ const BACKGROUND_PRICE_DB = {
   robinet_machine_laver: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Robinet d\'arrêt machine à laver double sortie", desc: "Robinet 1/4 de tour avec sortie lave-linge et lave-vaisselle.", qty: 1, unit: "u", cost: 9.00, confirmed: false },
   plinthe_stratifie: { lot: "SOLS", sub: "Fournitures & matériel", kind: "material", title: "Plinthes assorties pour sol stratifié", desc: "Plinthes MDF ou stratifiées assorties, avec clips de fixation (au mètre).", qty: 1, unit: "ml", cost: 3.50, confirmed: false },
 };
+
+// --- Familles de fournitures (vannes, multicouche, cuivre, PER, PVC, pattes murales) : générées par taille.
+// Prix = achat HT estimé (revendeur pro), NON confirmés : badge orange tant que tu ne les as pas validés.
+const PRICE_FAMILIES = [];
+(function () {
+  const L = (lot, prefix, label, desc, unit, sizes) => PRICE_FAMILIES.push({ lot, prefix, label, desc, unit, sizes });
+  // sizes : [clé, libellé de la taille, prix d'achat HT]
+  const V = [['12', '1/2" (15x21)'], ['34', '3/4" (20x27)'], ['1', '1" (26x34)'], ['114', '1"1/4 (33x42)'], ['112', '1"1/2 (40x49)'], ['2', '2" (50x60)']];
+  const vs = arr => V.map((v, i) => [v[0], v[1], arr[i]]);
+  L('PLOMBERIE', 'vanne_ff', 'Vanne à sphère laiton F/F (femelle-femelle)', 'Vanne à boisseau sphérique laiton, poignée papillon, filetage femelle/femelle.', 'u', vs([4.5, 6.5, 10, 17, 24, 38]));
+  L('PLOMBERIE', 'vanne_mf', 'Vanne à sphère laiton M/F (mâle-femelle)', 'Vanne à boisseau sphérique laiton, poignée papillon, filetage mâle/femelle.', 'u', vs([5.5, 8, 12.5, 20, 28, 44]));
+  L('PLOMBERIE', 'bypass_adoucisseur', 'Kit bypass adoucisseur (3 vannes + raccords)', 'Bypass d\'adoucisseur : 3 vannes à sphère, mamelons et raccords, montage by-pass.', 'u', [['34', '3/4"', 48], ['1', '1"', 58]]);
+  const mc = [['16', 'Ø16', 0], ['20', 'Ø20', 0], ['26', 'Ø26', 0], ['32', 'Ø32', 0]];
+  const sz = (list, arr) => list.map((x, i) => [x[0], x[1], arr[i]]);
+  L('PLOMBERIE', 'mc_tube', 'Tube multicouche', 'Tube multicouche nu, au mètre.', 'ml', sz(mc, [1.4, 1.9, 3.2, 4.8]));
+  L('PLOMBERIE', 'mc_manchon', 'Raccord multicouche à sertir : manchon droit', 'Manchon droit multicouche à sertir.', 'u', sz(mc, [2.2, 2.8, 5, 8]));
+  L('PLOMBERIE', 'mc_coude', 'Raccord multicouche à sertir : coude 90°', 'Coude 90° multicouche à sertir.', 'u', sz(mc, [2.8, 3.5, 6.5, 10.5]));
+  L('PLOMBERIE', 'mc_te', 'Raccord multicouche à sertir : té égal', 'Té égal multicouche à sertir.', 'u', sz(mc, [3.8, 4.8, 9, 14]));
+  L('PLOMBERIE', 'mc_male', 'Raccord multicouche à sertir : mâle fileté', 'Raccord mâle fileté multicouche à sertir.', 'u', sz(mc, [3.2, 4, 7.5, 11]));
+  L('PLOMBERIE', 'mc_femelle', 'Raccord multicouche à sertir : femelle taraudé', 'Raccord femelle taraudé multicouche à sertir.', 'u', sz(mc, [3.5, 4.4, 8, 12]));
+  const cu = [['14', 'Ø14'], ['16', 'Ø16'], ['18', 'Ø18'], ['22', 'Ø22'], ['28', 'Ø28'], ['35', 'Ø35']];
+  L('PLOMBERIE', 'cu_tube', 'Tube cuivre', 'Tube cuivre écroui ou recuit, au mètre.', 'ml', sz(cu, [5.5, 6.2, 7.2, 9.5, 13, 18]));
+  L('PLOMBERIE', 'cu_manchon', 'Raccord cuivre à braser : manchon', 'Manchon cuivre à braser.', 'u', sz(cu, [0.6, 0.8, 1, 1.5, 3.5, 7]));
+  L('PLOMBERIE', 'cu_coude', 'Raccord cuivre à braser : coude 90°', 'Coude 90° cuivre à braser.', 'u', sz(cu, [0.7, 0.9, 1.2, 1.8, 4.2, 9]));
+  L('PLOMBERIE', 'cu_te', 'Raccord cuivre à braser : té égal', 'Té égal cuivre à braser.', 'u', sz(cu, [1.2, 1.5, 2, 3, 7, 15]));
+  L('PLOMBERIE', 'cu_male', 'Raccord cuivre à braser : mâle fileté', 'Raccord mâle fileté laiton/cuivre à braser.', 'u', sz(cu, [2.5, 3, 3.8, 5, 9, 16]));
+  L('PLOMBERIE', 'cu_femelle', 'Raccord cuivre à braser : femelle taraudé', 'Raccord femelle taraudé laiton/cuivre à braser.', 'u', sz(cu, [2.7, 3.2, 4, 5.5, 10, 17]));
+  const pe = [['16', 'Ø16'], ['20', 'Ø20'], ['25', 'Ø25'], ['32', 'Ø32']];
+  L('PLOMBERIE', 'per_tube', 'Tube PER', 'Tube PER nu, au mètre.', 'ml', sz(pe, [0.8, 1.3, 2.2, 3.4]));
+  L('PLOMBERIE', 'per_manchon', 'Raccord PER : manchon', 'Manchon droit PER (glissement ou sertissage).', 'u', sz(pe, [3, 4, 7, 12]));
+  L('PLOMBERIE', 'per_coude', 'Raccord PER : coude 90°', 'Coude 90° PER (glissement ou sertissage).', 'u', sz(pe, [3.5, 4.8, 8.5, 15]));
+  L('PLOMBERIE', 'per_te', 'Raccord PER : té égal', 'Té égal PER (glissement ou sertissage).', 'u', sz(pe, [5, 6.8, 12, 21]));
+  L('PLOMBERIE', 'per_male', 'Raccord PER : mâle fileté', 'Raccord mâle fileté PER.', 'u', sz(pe, [4.2, 5.5, 9.5, 16]));
+  L('PLOMBERIE', 'per_femelle', 'Raccord PER : femelle taraudé', 'Raccord femelle taraudé PER.', 'u', sz(pe, [4.5, 6, 10.5, 17.5]));
+  const pv = [['32', 'Ø32'], ['40', 'Ø40'], ['50', 'Ø50'], ['63', 'Ø63'], ['80', 'Ø80'], ['100', 'Ø100'], ['125', 'Ø125']];
+  L('PLOMBERIE', 'pvc_tube', 'Tube PVC évacuation (au mètre)', 'Tube PVC évacuation NF, au mètre.', 'ml', sz(pv, [1.6, 1.9, 2.6, 4, 5.4, 6.2, 9.5]));
+  L('PLOMBERIE', 'pvc_coude87', 'PVC évacuation : coude 87°30', 'Coude 87°30 PVC évacuation, collé.', 'u', sz(pv, [1, 1.3, 1.8, 3.6, 4.5, 5.2, 11]));
+  L('PLOMBERIE', 'pvc_coude45', 'PVC évacuation : coude 45°', 'Coude 45° PVC évacuation, collé.', 'u', sz(pv, [0.95, 1.2, 1.7, 3.4, 4.3, 5, 10.5]));
+  L('PLOMBERIE', 'pvc_manchon', 'PVC évacuation : manchon', 'Manchon PVC évacuation, collé.', 'u', sz(pv, [0.7, 0.9, 1.2, 2.4, 3.2, 3.8, 8]));
+  L('PLOMBERIE', 'pvc_te', 'PVC évacuation : té 87°30', 'Té 87°30 PVC évacuation, collé.', 'u', sz(pv, [1.8, 2.3, 3.2, 6, 8.5, 9.5, 19]));
+  L('PLOMBERIE', 'pvc_culotte', 'PVC évacuation : culotte 45°', 'Culotte simple 45° PVC évacuation, collée.', 'u', sz(pv, [2.5, 3.2, 4.2, 8, 11, 12.5, 26]));
+  L('PLOMBERIE', 'patte_murale', 'Patte murale (platine) femelle', 'Patte murale à visser, taraudée femelle, pour alimentation robinet ou machine.', 'u', [['12', '1/2" (15x21)', 3.5], ['34', '3/4" (20x27)', 4.5]]);
+  PRICE_FAMILIES.forEach(f => f.sizes.forEach(([k, sl, cost]) => {
+    BACKGROUND_PRICE_DB[f.prefix + '_' + k] = { lot: f.lot, sub: 'Fournitures & matériel', kind: 'material', title: f.label + ' ' + sl, desc: f.desc, qty: 1, unit: f.unit, cost, confirmed: false, fam: f.prefix };
+  }));
+})();
+
     function addBackgroundItemToDoc(key) {
       const item = BACKGROUND_PRICE_DB[key];
       if (!item || !state.currentDoc || state.currentDoc.locked) return;
@@ -5147,10 +5194,13 @@ function createOptionQuote(i) {
     // ===== IA → LIGNES (l'IA comprend, le JS chiffre : taux horaire, marge, TVA, zones) =====
     function buildCatalogForAi() {
       const labor = HOUSE_CATALOG.map((e, i) => `L${i}|${e.lot}|${e.title}|${e.qty}${e.unit}`);
-      const db = Object.entries(BACKGROUND_PRICE_DB).map(([k, v]) =>
+      const db = Object.entries(BACKGROUND_PRICE_DB).filter(([, v]) => !v.fam).map(([k, v]) =>
         `${k}|${v.lot}|${v.title}|${v.kind === 'material' ? 'fourniture' : 'prestation'}|${v.unit}`);
+      // familles par taille : un seul id « préfixe_{t1,t2,…} » = un id par taille (ex. vanne_ff_34 = vanne F/F 3/4")
+      const fam = PRICE_FAMILIES.map(f => `${f.prefix}_{${f.sizes.map(x => x[0]).join(',')}}|${f.lot}|${f.label} — tailles : ${f.sizes.map(x => x[0] + '=' + x[1]).join(' ')}|fourniture|${f.unit}`);
       return "MAIN-D'ŒUVRE (id|lot|libellé|durée type)\n" + labor.join('\n') +
-        "\n\nFOURNITURES ET PRESTATIONS (id|lot|libellé|type|unité)\n" + db.join('\n');
+        "\n\nFOURNITURES ET PRESTATIONS (id|lot|libellé|type|unité)\n" + db.join('\n') +
+        "\n\nFAMILLES PAR TAILLE : l'id de la ligne = préfixe + _ + clé de taille, ex. vanne_ff_34, pvc_coude87_50, mc_te_20 (id|lot|libellé|type|unité)\n" + fam.join('\n');
     }
 
     async function buildQuoteWithAi(text, opts) {
