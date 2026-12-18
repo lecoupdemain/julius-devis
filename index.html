@@ -5112,6 +5112,7 @@ function mergeDrafts(local, drafts) {
     const covered = out.some(l => l.kind !== 'travel' && l.lot === d.lot && words.some(w => (l.title + ' ' + l.desc).toLowerCase().includes(w)));
     if (covered) return;
     const mat = d.kind === 'material';
+    if (!mat && out.some(l => l.kind === 'service' && l.lot === d.lot)) return;   // le moteur local a déjà chiffré de la main-d'œuvre dans ce métier : pas de forfait « ensemble » en double
     out.push(makeLine(d.lot, mat ? 'Fournitures & matériel' : "Main-d'œuvre", mat ? 'material' : 'service', d.title,
       "Poste issu de l'analyse du récit : quantité et prix à valider.", mat ? d.qty : (d.unit === 'h' ? d.qty : 1.5), mat ? d.unit : 'h', mat ? 0 : hr, tva, mat ? 0 : null, mat ? margin : null, true));
     added++;
