@@ -1519,8 +1519,48 @@
     // =========================================================================
     const ZONE2_CITIES_REGEX = /\b(mulhouse|illzach|kingersheim|wittenheim|pfastatt|lutterbach|morschwiller|didenheim|brunstatt|wittelsheim|staffelfelden|ensuès|ensheim|altkirch|cernay|thann|soultz|guebwiller|fessenheim|68100|68200|68110|68260|68270|68120|68460|68350)\b/i;
 
+    // Zones au-delà de 35 km (rayon de travail max ≈ 75 km) : 3a = 36–55 km, 3b = 56–75 km
+    const ZONE_RATES = { zone3: { price: 95, label: 'Zone 3a (36 à 55 km de Kembs)', short: 'Zone 3a 36–55 km' }, zone3b: { price: 140, label: 'Zone 3b (56 à 75 km de Kembs)', short: 'Zone 3b 56–75 km' } };
+    const ZONE3A_REGEX = /(?<![\p{L}\p{N}])(colmar|horbourg|wintzenheim|turckheim|logelbach|delle|68000|68920|68124|90100)(?![\p{L}\p{N}])/iu;
+    const ZONE3B_REGEX = /(?<![\p{L}\p{N}])(s[ée]lestat|ribeauvill[ée]|riquewihr|kaysersberg|munster|belfort|67600|68150|68240|68770|68140|90\d{3})(?![\p{L}\p{N}])/iu;
+    const ZONE_FAR_REGEX = /(?<![\p{L}\p{N}])(strasbourg|haguenau|saverne|montb[ée]liard|[ée]pinal|besan[çc]on|vesoul|remiremont|g[ée]rardmer|(?!67600)67\d{3}|88\d{3}|25\d{3}|70\d{3})(?![\p{L}\p{N}])/iu;
+
+    function zone3TravelLine(z, tva) {
+      const r = ZONE_RATES[z] || ZONE_RATES.zone3;
+      return makeLine('DÉPLACEMENT', "Déplacement & logistique", 'travel', "Forfait Déplacement - " + r.label, "Déplacement aller-retour et diagnostic initial sur site — " + r.short + " (art. 3.2 des CGV).", 1, 'f', r.price, tva);
+    }
+
+    // Ajoute le choix « Zone 3b » au menu sans toucher au HTML d'origine
+    function setupZone3Options() {
+      const sel = document.getElementById('travelZone');
+      if (!sel || sel.querySelector('option[value="zone3b"]')) return;
+      const o3 = sel.querySelector('option[value="zone3"]');
+      if (o3) o3.textContent = 'Zone 3a (36 à 55 km) — ' + ZONE_RATES.zone3.price + ' € HT';
+      const o3b = document.createElement('option');
+      o3b.value = 'zone3b';
+      o3b.textContent = 'Zone 3b (56 à 75 km) — ' + ZONE_RATES.zone3b.price + ' € HT';
+      if (o3 && o3.nextSibling) sel.insertBefore(o3b, o3.nextSibling); else sel.appendChild(o3b);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupZone3Options); else setupZone3Options();
+
     function autoSelectTravelZoneFromAddress(addressText, showNotif = false) {
       if (!addressText) return;
+      let target = null, far = false;
+      if (ZONE_FAR_REGEX.test(addressText)) { target = 'zone3b'; far = true; }
+      else if (ZONE3B_REGEX.test(addressText)) target = 'zone3b';
+      else if (ZONE3A_REGEX.test(addressText)) target = 'zone3';
+      if (target) {
+        const sel3 = document.getElementById('travelZone');
+        const cur = sel3 ? sel3.value : null;
+        const rank = { zone1: 1, zone2: 2, zone3: 3, zone3b: 4 };
+        if (sel3 && rank[cur] && rank[cur] < rank[target]) {
+          sel3.value = target;
+          if (showNotif) showToast(far
+            ? "Lieu au-delà de 75 km : Zone 3b appliquée par défaut. Vérifie le forfait déplacement."
+            : "Secteur à plus de 35 km détecté : " + ZONE_RATES[target].label + " (" + ZONE_RATES[target].price + " € HT) sélectionnée. Modifie-la si besoin.", "info");
+        }
+        return;
+      }
       if (ZONE2_CITIES_REGEX.test(addressText)) {
         const sel = document.getElementById('travelZone');
         if (sel && sel.value === 'zone1') {
@@ -1818,7 +1858,7 @@
 
     function computeExpressAdjustedHt(baseHt) {
       const zone = document.getElementById('travelZone').value;
-      const zoneSupplement = zone === 'zone2' ? 10 : (zone === 'zone3' ? 30 : 0);
+      const zoneSupplement = zone === 'zone2' ? 10 : (zone === 'zone3' ? 45 : (zone === 'zone3b' ? 90 : 0));
       const hr = parseFloat(state.settings.hourlyRate) || 60.00;
       const extraHours = Math.max(0, (state.expressDurationHours || 1) - 1);
       const raw = (baseHt + zoneSupplement + extraHours * hr) * (1 + (state.expressBoostPct || 0) / 100);
@@ -1830,7 +1870,7 @@
       const titleEl = document.getElementById('expressModalTitle');
       const tva = getDefaultTvaRate();
       const zone = document.getElementById('travelZone').value;
-      const zoneNote = zone === 'zone2' ? ' (inclut +10 € Zone 2 Mulhouse)' : (zone === 'zone3' ? ' (inclut +30 € Zone 3)' : '');
+      const zoneNote = zone === 'zone2' ? ' (inclut +10 € Zone 2 Mulhouse)' : (zone === 'zone3' ? ' (inclut +45 € Zone 3a)' : (zone === 'zone3b' ? ' (inclut +90 € Zone 3b)' : ''));
 
       if (!state.expressBranchKey) {
         titleEl.textContent = "⚡ Choisis la branche d'intervention";
@@ -1886,7 +1926,7 @@
       const dur = state.expressDurationHours || 1;
 
       const finalTitle = dur > 1 ? `${item.title} — accès difficile / intervention longue (${formatQty(dur)}h)` : item.title;
-      const descWithZone = zone === 'zone2' ? item.desc.replace('Zone 1', 'Zone 2 — Mulhouse / 21–35 km') : (zone === 'zone3' ? item.desc.replace('Zone 1', 'Zone 3 > 35 km') : item.desc);
+      const descWithZone = zone === 'zone2' ? item.desc.replace('Zone 1', 'Zone 2 — Mulhouse / 21–35 km') : ((zone === 'zone3' || zone === 'zone3b') ? item.desc.replace('Zone 1', (ZONE_RATES[zone] || ZONE_RATES.zone3).short) : item.desc);
       const lines = [makeLine(lotName, "Forfait intervention", 'service', finalTitle, descWithZone, 1, 'f', finalHt, defaultTva)];
 
       const rawClientName = document.getElementById('clientName').value.trim();
@@ -1897,7 +1937,7 @@
       const siteSame = document.getElementById('siteSameAsClient').checked;
       const siteAddress = siteSame ? fullAddress : (document.getElementById('siteAddress').value.trim() || fullAddress);
 
-      const zoneLabels = { zone1: 'Zone 1 (≤ 20 km Kembs — inclus au forfait)', zone2: 'Zone 2 (21 à 35 km Mulhouse — inclus au forfait)', zone3: 'Zone 3 (> 35 km — inclus au forfait)', none: 'Sans déplacement' };
+      const zoneLabels = { zone1: 'Zone 1 (≤ 20 km Kembs — inclus au forfait)', zone2: 'Zone 2 (21 à 35 km Mulhouse — inclus au forfait)', zone3: 'Zone 3a (36 à 55 km — inclus au forfait)', zone3b: 'Zone 3b (56 à 75 km — inclus au forfait)', none: 'Sans déplacement' };
       const todayStr = todayLocal();
       const isIns = Boolean(item.insuranceHint) || Boolean(state.draftBeforePhoto) || Boolean(state.draftAfterPhoto);
 
@@ -2315,7 +2355,7 @@ const BACKGROUND_PRICE_DB = {
 
       if (zone === 'zone1') lines.push(makeLine('DÉPLACEMENT', "Déplacement & logistique", 'travel', "Forfait Arrivée - Zone 1 (≤ 20 km de Kembs)", "Déplacement aller-retour et diagnostic initial sur site (art. 3.2 des CGV).", 1, 'f', 50.00, defaultTva));
       else if (zone === 'zone2') lines.push(makeLine('DÉPLACEMENT', "Déplacement & logistique", 'travel', "Forfait Arrivée - Zone 2 (21 à 35 km de Kembs / Mulhouse)", "Déplacement aller-retour et diagnostic initial sur site — Zone 2 (art. 3.2 des CGV).", 1, 'f', 60.00, defaultTva));
-      else if (zone === 'zone3') lines.push(makeLine('DÉPLACEMENT', "Déplacement & logistique", 'travel', "Forfait Déplacement - Zone 3 (> 35 km de Kembs — Sur devis)", "Déplacement aller-retour hors zone standard (> 35 km), tarif à confirmer selon distance.", 1, 'f', 80.00, defaultTva, null, null, true));
+      else if (zone === 'zone3' || zone === 'zone3b') lines.push(zone3TravelLine(zone, defaultTva));
 
       const addBgMaterial = (key, qtyOverride = null) => {
         const item = BACKGROUND_PRICE_DB[key];
@@ -2646,9 +2686,11 @@ const dimLabel = dimMatch ? (dimMatch[1] === '1/4' ? ' 1/4 de tour' : ` ${dimMat
       }
 
       const defaultTva = getDefaultTvaRate();
+      // Lieu cité dans la dictée (« chez M. X à Colmar ») : bascule la zone si besoin
+      autoSelectTravelZoneFromAddress(rawText, true);
       const zone = document.getElementById('travelZone').value;
       const supplyMode = document.getElementById('supplyMode').value;
-      const zoneLabels = { zone1: 'Zone 1 (≤ 20 km Kembs — 50 € HT)', zone2: 'Zone 2 (21 à 35 km Mulhouse — 60 € HT)', zone3: 'Zone 3 (> 35 km — Sur devis)', none: 'Sans déplacement (0 €)' };
+      const zoneLabels = { zone1: 'Zone 1 (≤ 20 km Kembs — 50 € HT)', zone2: 'Zone 2 (21 à 35 km Mulhouse — 60 € HT)', zone3: 'Zone 3a (36 à 55 km — 95 € HT)', zone3b: 'Zone 3b (56 à 75 km — 140 € HT)', none: 'Sans déplacement (0 €)' };
 
       let lines = null;
       let aiSubject = null;
@@ -2719,6 +2761,14 @@ let pendingOptions = [];
     lines = buildQuoteLinesFromText(rawText);
   }
 }
+
+      // Filet de sécurité : une chaudière à gaz est hors périmètre (qualification PG) : aucune ligne « chaudière » ne doit être chiffrée
+      if (lines && scope.outOfScopeHits.some(h => /gaz/i.test(h)) && /chaudi[èe]re/i.test(lower)) {
+        const n0 = lines.length;
+        lines = lines.filter(l => !/chaudi[èe]re/i.test(l.title));
+        pendingOptions.forEach(o => { o.lines = o.lines.filter(l => !/chaudi[èe]re/i.test(l.title)); });
+        if (lines.length < n0) showToast("Chaudière gaz retirée du devis (hors périmètre, qualification PG requise).", "warning");
+      }
 
       if (state.understanding && lines) {      // réponses / hypothèses : une seule fois, au bon endroit
         const optList = pendingOptions.concat(state.understanding.options || []);
@@ -4769,7 +4819,7 @@ function sanitizeUnderstanding(data) {
   const options = (Array.isArray(r.options) ? r.options : [])
     .filter(o => o && o.label && o.span && (txt.includes(o.span) || txtFold.includes(String(o.span).toLowerCase().replace(/\s+/g, ' '))))
     .slice(0, 2)
-    .map(o => ({ id: id(o.id), label: String(o.label).slice(0, 70), span: o.span }));
+    .map(o => ({ id: id(o.id), label: String(o.label).slice(0, 140), span: o.span }));
   const optIds = options.map(o => o.id);
   const lines_draft = (Array.isArray(r.lines_draft) ? r.lines_draft : [])
     .filter(l => l && l.title && Number(l.qty) > 0).slice(0, 20)
@@ -5006,7 +5056,7 @@ function createOptionQuote(i) {
       const z = document.getElementById('travelZone').value;
       if (z === 'zone1') return makeLine('DÉPLACEMENT', "Déplacement & logistique", 'travel', "Forfait Arrivée - Zone 1 (≤ 20 km de Kembs)", "Déplacement aller-retour et diagnostic initial sur site (art. 3.2 des CGV).", 1, 'f', 50, tva);
       if (z === 'zone2') return makeLine('DÉPLACEMENT', "Déplacement & logistique", 'travel', "Forfait Arrivée - Zone 2 (21 à 35 km de Kembs / Mulhouse)", "Déplacement aller-retour et diagnostic initial sur site — Zone 2 (art. 3.2 des CGV).", 1, 'f', 60, tva);
-      if (z === 'zone3') return makeLine('DÉPLACEMENT', "Déplacement & logistique", 'travel', "Forfait Déplacement - Zone 3 (> 35 km de Kembs — Sur devis)", "Déplacement hors zone standard (> 35 km), tarif à confirmer selon distance.", 1, 'f', 80, tva, null, null, true);
+      if (z === 'zone3' || z === 'zone3b') return zone3TravelLine(z, tva);
       return null;
     }
 
@@ -5054,7 +5104,7 @@ function createOptionQuote(i) {
         const mo = lines.filter(l => l.kind === 'service').reduce((a, l) => a + round2(l.qty * l.puHt), 0);
         if (mo > 0) lines.push(makeLine('MAJORATION', "Conditions d'intervention", 'service', "Majoration intervention samedi (+25% sur main-d'œuvre — art. 4.3 des CGV)", `Application majoration contractuelle de 25% sur ${formatEuro(mo)} HT.`, 1, 'f', round2(mo * 0.25), c.tva));
       }
-      const options = (ai.options || []).filter(o => optMap[o.id]).slice(0, 2).map(o => ({ id: o.id, label: String(o.label).slice(0, 70), createdNumber: null, lines: optMap[o.id] }));
+      const options = (ai.options || []).filter(o => optMap[o.id]).slice(0, 2).map(o => ({ id: o.id, label: String(o.label).slice(0, 140), createdNumber: null, lines: optMap[o.id] }));
       return { lines, options };
     }
 
@@ -5078,7 +5128,7 @@ function createOptionQuote(i) {
         phases: (Array.isArray(ai.phases) ? ai.phases : []).slice(0, 3).map(p => ({ label: String((p && p.label) || '').slice(0, 40) })),
         questions,
         options: (Array.isArray(ai.options) ? ai.options : []).filter(o => o && /^[A-Za-z0-9_]{1,40}$/.test(String(o.id)) && o.label).slice(0, 2)
-                   .map(o => ({ id: String(o.id), label: String(o.label).slice(0, 70), span: String(o.span || '') })),
+                   .map(o => ({ id: String(o.id), label: String(o.label).slice(0, 140), span: String(o.span || '') })),
         lines_draft: []
       };
     }
