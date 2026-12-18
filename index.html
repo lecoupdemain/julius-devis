@@ -2605,11 +2605,27 @@ const dimLabel = dimMatch ? (dimMatch[1] === '1/4' ? ' 1/4 de tour' : ` ${dimMat
       return lines;
     }
 
+    function setGenerateBusy(busy) {
+      document.querySelectorAll('button[onclick^="generateStructuredQuote"]').forEach(b => {
+        if (busy) {
+          b.dataset.idleHtml = b.innerHTML; b.disabled = true; b.classList.add('opacity-60', 'cursor-wait');
+          b.innerHTML = '<span>⏳ Julius réfléchit… (jusqu\'à 40 s)</span>';
+        } else if (b.dataset.idleHtml !== undefined) {
+          b.innerHTML = b.dataset.idleHtml; delete b.dataset.idleHtml; b.disabled = false; b.classList.remove('opacity-60', 'cursor-wait');
+        }
+      });
+    }
+
     async function generateStructuredQuote(mode) {
-      if (state.generating) return;
+      if (state.generating) { showToast("Julius est déjà en train de chiffrer, patiente un instant…", "info"); return; }
       state.generating = true;
+      setGenerateBusy(true);
       try { await generateStructuredQuoteCore(mode); }
-      finally { state.generating = false; }
+      catch (err) {
+        console.error(err);
+        showToast("Erreur pendant la génération : " + ((err && err.message) || err) + ". Réessaie, ou clique « Générer quand même ».", "error");
+      }
+      finally { state.generating = false; setGenerateBusy(false); }
     }
 
     async function generateStructuredQuoteCore(mode) {
@@ -2639,7 +2655,7 @@ const dimLabel = dimMatch ? (dimMatch[1] === '1/4' ? ' 1/4 de tour' : ` ${dimMat
       const bridgeUrl = (state.settings.googleBridgeUrl || '').trim();
 let pendingOptions = [];
      let aiSummary = '';
-     if (bridgeUrl) {
+     if (bridgeUrl) { try {
         const hold = (state.aiHold && state.aiHold.key === rawText) ? state.aiHold : null;
         const answered = state.understanding ? (state.understanding.questions || []).filter(q => state.clarifyAnswers[q.id]) : [];
         const mayAsk = !state.understanding && !hold && mode !== 'skip';
@@ -2682,14 +2698,19 @@ let pendingOptions = [];
               if (state.clarifyOptions[o.id] === false) { lines.push(...o.lines); return false; }
               return true;
             });
-            annotateLinesWithClarifications(lines);
+            const optList = pendingOptions.concat(state.understanding.options || []);
+            annotateLinesWithClarifications(lines, q => !optList.some(o => questionRelatesToOption(q, o)));
+            pendingOptions.forEach(o => annotateLinesWithClarifications(o.lines, q => questionRelatesToOption(q, o)));
           }
           if (ai.outOfScope && ai.outOfScope.length) showToast("Hors périmètre, non chiffré : " + ai.outOfScope.join(', '), "warning");
         } else {
           showToast("Mode secours : chiffrage local (sans IA).", "warning");
         }
         state.aiHold = null;
-      }
+      } catch (aiErr) {
+        console.error(aiErr); lines = null; pendingOptions = [];
+        showToast("Erreur IA (" + ((aiErr && aiErr.message) || aiErr) + ") : mode secours local.", "warning");
+      } }
 
      if (!lines) {
   if (state.understanding) {
@@ -2731,6 +2752,7 @@ pendingOptions,
         isSigned: false, signatureDataUrl: null, signedAt: null
       };
 
+      state.aiHold = null; clearUnderstanding();   // les réponses sont enregistrées dans le devis : on repart propre
       saveClientIfNeeded();
       saveCurrentDocToHistory();
       renderDocEditor();
@@ -4737,7 +4759,7 @@ function sanitizeUnderstanding(data) {
   const questions = (Array.isArray(r.questions) ? r.questions : [])
     .filter(q => q && q.label && Array.isArray(q.choices) && q.choices.length >= 2 && ['scope', 'phase', 'price'].includes(q.affects))
     .slice(0, 3)
-    .map(q => ({ id: id(q.id), label: String(q.label).slice(0, 60), affects: q.affects, choices: q.choices.slice(0, 4).map(c => String(c).slice(0, 50)) }));
+    .map(q => ({ id: id(q.id), label: String(q.label).slice(0, 140), affects: q.affects, choices: q.choices.slice(0, 4).map(c => String(c).slice(0, 50)) }));
   const options = (Array.isArray(r.options) ? r.options : [])
     .filter(o => o && o.label && o.span && (txt.includes(o.span) || txtFold.includes(String(o.span).toLowerCase().replace(/\s+/g, ' '))))
     .slice(0, 2)
@@ -4987,6 +5009,7 @@ function createOptionQuote(i) {
     }
 
     function aiItemToLine(it, c) {
+      it = Object.assign({}, it, { title: String(it.title || ''), lot: String(it.lot || '') });
       const qtyIn = Number(it.qty) > 0 ? Number(it.qty) : 1;
       const cid = String(it.catalogId || '');
       const bg = cid && BACKGROUND_PRICE_DB[cid];
@@ -5041,7 +5064,7 @@ function createOptionQuote(i) {
         .slice(0, 3)
         .map((q, i) => {
           const choices = q.choices.slice(0, 4).map(c => String(c).slice(0, 50));
-          return { id: id(q.id) || ('q' + (i + 1)), label: String(q.label).slice(0, 70), affects: q.affects, choices,
+          return { id: id(q.id) || ('q' + (i + 1)), label: String(q.label).slice(0, 140), affects: q.affects, choices,
                    assumption: choices.includes(q.assumption) ? q.assumption : choices[0] };
         });
     }
@@ -5059,13 +5082,23 @@ function createOptionQuote(i) {
     }
 
     // Réponses données => précision ajoutée à la 1re ligne ; sans réponse => hypothèse retenue, écrite noir sur blanc
-    function annotateLinesWithClarifications(lines) {
+    function questionRelatesToOption(q, o) {
+      const stop = /^(fourniture|installation|remplacement|prestation|travaux|intervention|changement)$/;
+      const words = t => (String(t || '').toLowerCase().match(/[a-zà-ÿ]{6,}/g) || []).filter(x => !stop.test(x));
+      const ow = new Set(words(o.label));
+      return words(q.label + ' ' + (q.choices || []).join(' ')).some(x => ow.has(x));
+    }
+
+    // Réponses données => précision ajoutée à la 1re ligne ; sans réponse => hypothèse retenue, écrite noir sur blanc
+    // `only` : ne garde que les questions concernées (principal = hors options ; devis option = liées à l'option)
+    function annotateLinesWithClarifications(lines, only) {
       const U = state.understanding;
       if (!U || !U.questions || !U.questions.length) return;
       const first = lines.find(l => l.kind !== 'travel');
       if (!first) return;
-      const given = U.questions.filter(q => state.clarifyAnswers[q.id]).map(q => `${q.label} = ${state.clarifyAnswers[q.id]}`);
-      const assumed = U.questions.filter(q => !state.clarifyAnswers[q.id] && q.assumption).map(q => `${q.label} = ${q.assumption}`);
+      const qs = U.questions.filter(q => !only || only(q));
+      const given = qs.filter(q => state.clarifyAnswers[q.id]).map(q => `${q.label} = ${state.clarifyAnswers[q.id]}`);
+      const assumed = qs.filter(q => !state.clarifyAnswers[q.id] && q.assumption).map(q => `${q.label} = ${q.assumption}`);
       let add = '';
       if (given.length) add += ' Précisions client : ' + given.join(' ; ') + '.';
       if (assumed.length) add += ' Hypothèse retenue : ' + assumed.join(' ; ') + '.';
