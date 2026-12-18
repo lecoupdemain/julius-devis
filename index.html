@@ -2662,7 +2662,7 @@ let pendingOptions = [];
         showToast("Analyse intelligente Julius en cours...", "info");
         try {
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 25000);
+  const timer = setTimeout(() => controller.abort(), 45000);
           const resp = await fetch(bridgeUrl, {
             method: 'POST',
             redirect: 'follow',
@@ -2982,60 +2982,64 @@ pendingOptions,
       const lockedBanner = document.getElementById('lockedDocBanner');
       const editToolbar = document.getElementById('cockpitEditToolbar');
 
-      if (doc.type === 'DEVIS') {
-        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wide bg-brand-100 text-brand-900';
-        badge.textContent = `📄 DEVIS ${doc.number}`;
-        actionsEl.innerHTML = `<button type="button" onclick="createAcompteFromCurrentQuote()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3.5 py-2 rounded-full shadow transition">🧾 Créer Facture d'Acompte (30%)</button>
-          <button type="button" onclick="createFinalInvoiceFromCurrentQuote()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-full shadow transition">✅ Créer Facture Finale</button>`;
-        lockedBanner.classList.add('hidden'); editToolbar.classList.remove('hidden');actionsEl.insertAdjacentHTML('beforeend', `<span id="docOptionButtons" class="flex flex-wrap items-center gap-1.5"></span>`);
-const optBox = document.getElementById('docOptionButtons');
-if (optBox) optBox.innerHTML = buildOptionButtonsHtml(doc);
-      } else if (!isLocked) {
-        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wide bg-amber-100 text-amber-900 border border-amber-300';
-        badge.textContent = `📝 BROUILLON — ${getDocTypeDisplayLabel(doc.type)}`;
-        actionsEl.innerHTML = `<button type="button" onclick="lockAndIssueCurrentInvoice()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-extrabold px-4 py-2 rounded-full shadow transition">🔒 Valider &amp; Émettre (N° définitif)</button>`;
-        lockedBanner.classList.add('hidden'); editToolbar.classList.remove('hidden');
-      } else {
-        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-900 border border-emerald-300';
-        badge.textContent = `🔒 ${getDocTypeDisplayLabel(doc.type)} ÉMIS — ${doc.number}`;
-        actionsEl.innerHTML = ''; lockedBanner.classList.remove('hidden');
-        document.getElementById('lockedDocNumberSpan').textContent = doc.number;
-        document.getElementById('btnCreateCreditNote').classList.toggle('hidden', doc.type === 'AVOIR');
-        editToolbar.classList.add('hidden');
-      }
-const optBox = document.getElementById('docOptionButtons') || actionsEl;
-if (doc.type === 'DEVIS') optBox.innerHTML = buildOptionButtonsHtml(doc);
-      const insAlert = document.getElementById('step3InsuranceAlert');
-      if (doc.isInsuranceClaim) {
-        insAlert.classList.remove('hidden');
-        document.getElementById('step3InsuranceAlertMsg').textContent = (doc.beforePhotoDataUrl && doc.afterPhotoDataUrl)
-          ? "✅ Photos AVANT et APRÈS jointes au PDF ! La mention assurance est incluse dans le message client."
-          : "Pense à prendre la photo AVANT et la photo APRÈS intervention pour les joindre automatiquement au PDF client !";
-      } else { insAlert.classList.add('hidden'); }
+    if (doc.type === 'DEVIS') {
+  badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wide bg-brand-100 text-brand-900';
+  badge.textContent = `📄 DEVIS ${doc.number}`;
+  actionsEl.innerHTML = `<button type="button" onclick="createAcompteFromCurrentQuote()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3.5 py-2 rounded-full shadow transition">🧾 Créer Facture d'Acompte (30%)</button>
+    <button type="button" onclick="createFinalInvoiceFromCurrentQuote()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-full shadow transition">✅ Créer Facture Finale</button>`;
+  lockedBanner.classList.add('hidden');
+  editToolbar.classList.remove('hidden');
+  if (!document.getElementById('docOptionButtons')) {
+    actionsEl.insertAdjacentHTML('beforeend', `<span id="docOptionButtons" class="flex flex-wrap items-center gap-1.5"></span>`);
+  }
+  const optBox = document.getElementById('docOptionButtons');
+  if (optBox) optBox.innerHTML = buildOptionButtonsHtml(doc);
+} else if (!isLocked) {
+  badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wide bg-amber-100 text-amber-900 border border-amber-300';
+  badge.textContent = `📝 BROUILLON — ${getDocTypeDisplayLabel(doc.type)}`;
+  actionsEl.innerHTML = `<button type="button" onclick="lockAndIssueCurrentInvoice()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-extrabold px-4 py-2 rounded-full shadow transition">🔒 Valider &amp; Émettre (N° définitif)</button>`;
+  lockedBanner.classList.add('hidden');
+  editToolbar.classList.remove('hidden');
+} else {
+  badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-900 border border-emerald-300';
+  badge.textContent = `🔒 ${getDocTypeDisplayLabel(doc.type)} ÉMIS — ${doc.number}`;
+  actionsEl.innerHTML = '';
+  lockedBanner.classList.remove('hidden');
+  document.getElementById('lockedDocNumberSpan').textContent = doc.number;
+  document.getElementById('btnCreateCreditNote').classList.toggle('hidden', doc.type === 'AVOIR');
+  editToolbar.classList.add('hidden');
+}
 
-      const hasAnyPhoto = Boolean(doc.beforePhotoDataUrl || doc.afterPhotoDataUrl);
-      document.getElementById('docPhotosBlock').classList.toggle('hidden', !hasAnyPhoto);
-      document.getElementById('docBeforePhotoCard').classList.toggle('hidden', !doc.beforePhotoDataUrl);
-      if (doc.beforePhotoDataUrl) { document.getElementById('docBeforePhotoImg').src = doc.beforePhotoDataUrl; document.getElementById('docBeforePhotoStamp').textContent = doc.beforePhotoStamp ? `Prise le ${doc.beforePhotoStamp}` : ''; }
-      document.getElementById('docAfterPhotoCard').classList.toggle('hidden', !doc.afterPhotoDataUrl);
-      if (doc.afterPhotoDataUrl) { document.getElementById('docAfterPhotoImg').src = doc.afterPhotoDataUrl; document.getElementById('docAfterPhotoStamp').textContent = doc.afterPhotoStamp ? `Prise le ${doc.afterPhotoStamp}` : ''; }
+const insAlert = document.getElementById('step3InsuranceAlert');
+if (doc.isInsuranceClaim) {
+  insAlert.classList.remove('hidden');
+  document.getElementById('step3InsuranceAlertMsg').textContent = (doc.beforePhotoDataUrl && doc.afterPhotoDataUrl)
+    ? "✅ Photos AVANT et APRÈS jointes au PDF ! La mention assurance est incluse dans le message client."
+    : "Pense à prendre la photo AVANT et la photo APRÈS intervention pour les joindre automatiquement au PDF client !";
+} else { insAlert.classList.add('hidden'); }
 
-      document.getElementById('docTypeHeading').textContent = getDocTypeDisplayLabel(doc.type);
-      const numIn = document.getElementById('docNumberInput');
-      numIn.value = doc.number || ''; numIn.disabled = isLocked || doc.type !== 'DEVIS';
-      document.getElementById('docNumberMirror').textContent = doc.number === 'BROUILLON' ? 'BROUILLON' : `N° ${doc.number || ''}`;
+const hasAnyPhoto = Boolean(doc.beforePhotoDataUrl || doc.afterPhotoDataUrl);
+document.getElementById('docPhotosBlock').classList.toggle('hidden', !hasAnyPhoto);
+document.getElementById('docBeforePhotoCard').classList.toggle('hidden', !doc.beforePhotoDataUrl);
+if (doc.beforePhotoDataUrl) { document.getElementById('docBeforePhotoImg').src = doc.beforePhotoDataUrl; document.getElementById('docBeforePhotoStamp').textContent = doc.beforePhotoStamp ? `Prise le ${doc.beforePhotoStamp}` : ''; }
+document.getElementById('docAfterPhotoCard').classList.toggle('hidden', !doc.afterPhotoDataUrl);
+if (doc.afterPhotoDataUrl) { document.getElementById('docAfterPhotoImg').src = doc.afterPhotoDataUrl; document.getElementById('docAfterPhotoStamp').textContent = doc.afterPhotoStamp ? `Prise le ${doc.afterPhotoStamp}` : ''; }
 
-      const refRow = document.getElementById('docSourceRefRow');
-      if (doc.type === 'AVOIR' && doc.sourceInvoiceNumber) { refRow.textContent = `Annulation / Avoir sur Facture N° ${doc.sourceInvoiceNumber}`; refRow.classList.remove('hidden'); }
-      else if ((doc.type === 'ACOMPTE' || doc.type === 'FACTURE') && doc.sourceQuoteNumber) { refRow.textContent = `Selon Devis N° ${doc.sourceQuoteNumber}`; refRow.classList.remove('hidden'); }
-      else { refRow.classList.add('hidden'); }
+document.getElementById('docTypeHeading').textContent = getDocTypeDisplayLabel(doc.type);
+const numIn = document.getElementById('docNumberInput');
+numIn.value = doc.number || ''; numIn.disabled = isLocked || doc.type !== 'DEVIS';
+document.getElementById('docNumberMirror').textContent = doc.number === 'BROUILLON' ? 'BROUILLON' : `N° ${doc.number || ''}`;
 
-      document.getElementById('docDateInput').value = doc.date || ''; document.getElementById('docDateInput').disabled = isLocked;
-      document.getElementById('docDateMirror').textContent = formatDateFr(doc.date);
-      document.getElementById('docValidUntilInput').value = doc.validUntil || ''; document.getElementById('docValidUntilInput').disabled = isLocked;
-      document.getElementById('docValidUntilMirror').textContent = formatDateFr(doc.validUntil);
-      document.getElementById('docValidRow').classList.toggle('hidden', doc.type !== 'DEVIS');
+const refRow = document.getElementById('docSourceRefRow');
+if (doc.type === 'AVOIR' && doc.sourceInvoiceNumber) { refRow.textContent = `Annulation / Avoir sur Facture N° ${doc.sourceInvoiceNumber}`; refRow.classList.remove('hidden'); }
+else if ((doc.type === 'ACOMPTE' || doc.type === 'FACTURE') && doc.sourceQuoteNumber) { refRow.textContent = `Selon Devis N° ${doc.sourceQuoteNumber}`; refRow.classList.remove('hidden'); }
+else { refRow.classList.add('hidden'); }
 
+document.getElementById('docDateInput').value = doc.date || ''; document.getElementById('docDateInput').disabled = isLocked;
+document.getElementById('docDateMirror').textContent = formatDateFr(doc.date);
+document.getElementById('docValidUntilInput').value = doc.validUntil || ''; document.getElementById('docValidUntilInput').disabled = isLocked;
+document.getElementById('docValidUntilMirror').textContent = formatDateFr(doc.validUntil);
+document.getElementById('docValidRow').classList.toggle('hidden', doc.type !== 'DEVIS');
       const startIn = document.getElementById('docStartDateInput');
       const timeIn = document.getElementById('docStartTimeInput');
       startIn.value = doc.startDate || ''; startIn.disabled = isLocked;
@@ -3771,7 +3775,11 @@ async function finalPdfExport() {
       document.getElementById(id).classList.add('hidden');
       state.pendingDeleteDocId = null; state.pendingDeleteClientId = null; state.pendingResetTest = false; state.pendingPurgePhotos = false; state.pendingCleanTestDocs = false;
     }
-
+function saveCurrentDocManual() {
+  syncDocHeaderFields();
+  saveCurrentDocToHistory();
+  showToast("Dossier sauvegardé.", "success");
+}
     function saveCurrentDocToHistory() {
       if (!state.currentDoc) return;
       state.currentDoc.updatedAt = new Date().toISOString();
@@ -4786,7 +4794,7 @@ async function understandQuote() {
   btn.textContent = 'Julius réfléchit…';
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 25000);
+  const timer = setTimeout(() => controller.abort(), 45000);
   try {
     const resp = await fetch(url, {
       method: 'POST',
