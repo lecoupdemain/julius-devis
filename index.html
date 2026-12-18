@@ -2552,6 +2552,28 @@
           return;
         }
 
+       // [MARQUE_REPÈRE_VANNES_ARRET : 1/4 tour, 1/2, 3/4, sous évier]
+       if (/(vanne|robinet)\s*(?:d['’]?\s*)?arr[êe]t|1\/4\s*de\s*tour|(?:1\/2|3\/4|3\/8)\s*(?:"|pouces?|dn|mm)/i.test(cLower)) {
+          const qtyMatch = cLower.match(/\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\b/i);
+          const vanneCount = parseFrenchNumberWord(qtyMatch ? qtyMatch[1] : '') || 1;
+          const dimMatch = cLower.match(/\b(1\/4|1\/2|3\/4|3\/8)\b/);
+          const dimLabel = dimMatch ? ` ${dimMatch[1]}` : ' 1/4 de tour';
+          const sousEvierNote = /sous\s+[ée]vier|sous\s+lavabo/i.test(cLower) ? ' (sous évier)' : '';
+          lines.push(makeLine(
+            'PLOMBERIE',
+            "Main-d'œuvre",
+            'service',
+            `Pose / remplacement de ${vanneCount} vanne(s) d'arrêt${dimLabel}${sousEvierNote}${pieceLabel}`,
+            "Coupure eau, dépose anciennes vannes, pose neuves avec joints/PTFE et contrôle d'étanchéité.",
+            roundHoursCGV(vanneCount * 0.4),
+            'h',
+            hr,
+            defaultTva
+          ));
+          if (supplyMode === 'artisan_detail') addBgMaterial('vanne_arret', vanneCount);
+          return;
+        }
+
         const hit = typeof HOUSE_CATALOG !== 'undefined' ? HOUSE_CATALOG.find(entry => entry.rx.test(cLower)) : null;
         if (hit) {
           const qtyMatch = cLower.match(/\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\b/i);
@@ -2564,6 +2586,17 @@
             addBgMaterial(hit.matKey, itemCount);
           } else if (supplyMode === 'artisan_detail' && hit.lot === 'PLOMBERIE' && !/(siphon|syphon|bonde|vidage|arr[êe]t|arret|darret)/i.test(cLower) && /(mitigeur|robinet|douchette)/i.test(cLower)) {
             const hasDouchette = /douchette/i.test(cLower);
+            addEstMaterial(
+              'PLOMBERIE',
+              `${hasDouchette ? "Mitigeur avec douchette" : "Mitigeur sanitaire"}${pieceLabel} (à confirmer)`,
+              "Fourniture robinetterie et flexibles (référence et finition à valider selon choix client).",
+              itemCount,
+              'u',
+              hasDouchette ? 140.00 : 110.00
+            );
+          }
+        }
+      });
             addEstMaterial(
               'PLOMBERIE',
               `${hasDouchette ? "Mitigeur avec douchette" : "Mitigeur sanitaire"}${pieceLabel} (à confirmer)`,
