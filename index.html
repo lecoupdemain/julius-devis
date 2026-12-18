@@ -661,21 +661,20 @@
           </label>
         </div>
       <div id="docReplacedPartsBlock" class="avoid-break hidden mt-4 border border-slate-300 bg-slate-50 rounded-2xl p-3.5 text-[11px] space-y-1.5">
-          <div class="font-extrabold uppercase tracking-wide text-brand-900">Pièces et équipements remplacés (arrêté du 24 janvier 2017)</div>
-          <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5 text-slate-800">
-            <label class="flex items-start gap-2 cursor-pointer">
-              <input id="docReplacedPartsKeep" type="radio" name="docReplacedParts" value="keep" onchange="onReplacedPartsChange('keep')" class="pdf-hide-input mt-0.5 w-4 h-4 accent-brand-700 shrink-0" />
-              <span id="docReplacedPartsKeepMirror" class="pdf-mirror font-bold text-brand-900 text-sm leading-none mr-1">☐</span>
-              <span>Je souhaite conserver les pièces et équipements remplacés.</span>
-            </label>
-            <label class="flex items-start gap-2 cursor-pointer">
-              <input id="docReplacedPartsRemove" type="radio" name="docReplacedParts" value="remove" onchange="onReplacedPartsChange('remove')" class="pdf-hide-input mt-0.5 w-4 h-4 accent-brand-700 shrink-0" />
-              <span id="docReplacedPartsRemoveMirror" class="pdf-mirror font-bold text-brand-900 text-sm leading-none mr-1">☐</span>
-              <span>Je renonce à leur conservation et autorise l'enlèvement.</span>
-            </label>
-          </div>
+        <div class="font-extrabold uppercase tracking-wide text-brand-900">Pièces et équipements remplacés (arrêté du 24 janvier 2017)</div>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5 text-slate-800">
+          <label id="lblReplacedPartsKeep" class="flex items-start gap-2 cursor-pointer px-2.5 py-1.5 rounded-xl border border-transparent transition">
+            <input id="docReplacedPartsKeep" type="radio" name="docReplacedParts" value="keep" onclick="onReplacedPartsChange('keep')" style="accent-color:#0f5c5c;" class="pdf-hide-input mt-0.5 w-4 h-4 shrink-0" />
+            <span id="docReplacedPartsKeepMirror" class="pdf-mirror font-bold text-brand-900 text-sm leading-none mr-1">☐</span>
+            <span>Je souhaite conserver les pièces et équipements remplacés.</span>
+          </label>
+          <label id="lblReplacedPartsRemove" class="flex items-start gap-2 cursor-pointer px-2.5 py-1.5 rounded-xl border border-transparent transition">
+            <input id="docReplacedPartsRemove" type="radio" name="docReplacedParts" value="remove" onclick="onReplacedPartsChange('remove')" style="accent-color:#0f5c5c;" class="pdf-hide-input mt-0.5 w-4 h-4 shrink-0" />
+            <span id="docReplacedPartsRemoveMirror" class="pdf-mirror font-bold text-brand-900 text-sm leading-none mr-1">☐</span>
+            <span>Je renonce à leur conservation et autorise l'enlèvement.</span>
+          </label>
         </div>
-
+      </div>
         <div id="docSignatureBlock" class="avoid-break mt-5 border border-slate-300 rounded-2xl p-4 bg-white">
           <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-2">
             <div>
@@ -3169,26 +3168,34 @@ if (partsBlock) {
       renderDocEditor();
       schedulePdfCacheRefresh();
     }
+function onReplacedPartsChange(choiceValue) {
+      if (!state.currentDoc || state.currentDoc.locked) return;
+      const selected = choiceValue || document.querySelector('input[name="docReplacedParts"]:checked')?.value || '';
+      state.currentDoc.replacedPartsChoice = selected;
 
-    function onReplacedPartsChange(choiceValue) {
-  if (!state.currentDoc || state.currentDoc.locked) return;
-  const selected = choiceValue || document.querySelector('input[name="docReplacedParts"]:checked')?.value || '';
-  state.currentDoc.replacedPartsChoice = selected;
+      const keepIn = document.getElementById('docReplacedPartsKeep');
+      const remIn = document.getElementById('docReplacedPartsRemove');
+      if (keepIn) keepIn.checked = (selected === 'keep');
+      if (remIn) remIn.checked = (selected === 'remove');
 
-  const keepIn = document.getElementById('docReplacedPartsKeep');
-  const remIn = document.getElementById('docReplacedPartsRemove');
-  if (keepIn) keepIn.checked = selected === 'keep';
-  if (remIn) remIn.checked = selected === 'remove';
+      const lblKeep = document.getElementById('lblReplacedPartsKeep');
+      const lblRem = document.getElementById('lblReplacedPartsRemove');
+      if (lblKeep) lblKeep.className = selected === 'keep'
+        ? 'flex items-start gap-2 cursor-pointer px-2.5 py-1.5 rounded-xl border border-brand-600 bg-brand-50 font-bold text-brand-900 transition'
+        : 'flex items-start gap-2 cursor-pointer px-2.5 py-1.5 rounded-xl border border-transparent transition';
+      if (lblRem) lblRem.className = selected === 'remove'
+        ? 'flex items-start gap-2 cursor-pointer px-2.5 py-1.5 rounded-xl border border-brand-600 bg-brand-50 font-bold text-brand-900 transition'
+        : 'flex items-start gap-2 cursor-pointer px-2.5 py-1.5 rounded-xl border border-transparent transition';
 
-  const km = document.getElementById('docReplacedPartsKeepMirror');
-  const rm = document.getElementById('docReplacedPartsRemoveMirror');
-  if (km) km.textContent = selected === 'keep' ? '☑' : '☐';
-  if (rm) rm.textContent = selected === 'remove' ? '☑' : '☐';
+      const km = document.getElementById('docReplacedPartsKeepMirror');
+      const rm = document.getElementById('docReplacedPartsRemoveMirror');
+      if (km) km.textContent = selected === 'keep' ? '☑' : '☐';
+      if (rm) rm.textContent = selected === 'remove' ? '☑' : '☐';
 
-  saveCurrentDocToHistory();
-  renderJuliusStep3Verification(state.currentDoc, computeDocTotals(state.currentDoc));
-  schedulePdfCacheRefresh();
-}
+      saveCurrentDocToHistory();
+      renderJuliusStep3Verification(state.currentDoc, computeDocTotals(state.currentDoc));
+      schedulePdfCacheRefresh();
+    }
     function isPlaceholderValue(val = '') {
       const s = String(val || '').trim();
       if (!s) return true;
