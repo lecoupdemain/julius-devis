@@ -455,9 +455,16 @@
             <button id="btnSendMail" type="button" onclick="sendViaEmailClient()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full shadow transition">
               <span>✉️</span><span>Envoyer par Email (PDF + Texte)</span>
             </button>
-            <button id="btnDownloadPdf" type="button" onclick="downloadCurrentPdf()" class="flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full shadow transition">
-              <span>📄</span><span>PDF</span>
-            </button>
+            <button id="btnTestPdf" type="button" onclick="testPdfExport()"
+  class="flex items-center justify-center gap-1.5 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full transition">
+  <span>🧪</span><span>Test PDF</span>
+</button>
+
+<button id="btnFinalPdf" type="button" onclick="finalPdfExport()" disabled
+  title="Remplis SIRET, RC Pro, médiateur (B2C) et consentements obligatoires"
+  class="flex items-center justify-center gap-1.5 bg-slate-300 text-slate-500 cursor-not-allowed font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full transition">
+  <span>🔒</span><span id="lblFinalPdf">Prêt / Final</span>
+</button>
             <button type="button" onclick="printCurrentDoc()" class="flex items-center justify-center gap-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-full transition">
               <span>🖨️</span><span>Imprimer</span>
             </button>
@@ -3141,7 +3148,8 @@ if (partsBlock) {
       document.getElementById('docLegalFooter').textContent = buildDynamicLegalFooter(doc);
       updateClientMessagePreview(false);
       restoreSignatureIfPresent();
-      renderJuliusStep3Verification(doc, totals);
+     renderJuliusStep3Verification(doc, totals);
+      updatePdfActionButtonsState();
     }
 
  function onTvaAttestationChange() {
@@ -3294,6 +3302,7 @@ function updateReplacedPartsUI(choice, isLocked = false) {
 
       if (checks.length === 0) checks.push("✅ Tous les contrôles légaux et comptables sont au vert. Prêt à envoyer !");
       document.getElementById('juliusStep3Checks').innerHTML = checks.map(c => `<div>${escapeHtml(c)}</div>`).join('');
+     updatePdfActionButtonsState();
     }
     function syncDocHeaderFields() {
       const doc = state.currentDoc;
@@ -3592,7 +3601,8 @@ function updateReplacedPartsUI(choice, isLocked = false) {
       const doc = state.currentDoc;
       if (!doc) return;
       if (!validateLegalBeforeExport(doc)) return;
-      const btn = document.getElementById('btnDownloadPdf'); btn.disabled = true;
+     const btn = document.getElementById('btnFinalPdf') || document.getElementById('btnTestPdf');
+if (btn) btn.disabled = true;
       try {
         const key = getCurrentPdfCacheKey();
         const res = (state.cachedPdf && state.cachedPdf.key === key) ? state.cachedPdf : await generatePdfBlobAndFile();
@@ -3654,6 +3664,79 @@ function updateReplacedPartsUI(choice, isLocked = false) {
   syncDocHeaderFields();
   if (!validateLegalBeforeExport(state.currentDoc)) return;
   window.print();
+}
+    function getLegalReadiness(doc) {
+  const missing = [];
+  if (!doc) return { ready: false, missing: ['Document absent'] };
+
+  if (!isValidSiret(state.settings.companySiret) || isPlaceholderValue(state.settings.companySiret)) {
+    missing.push('SIRET (14 chiffres)');
+  }
+  if (isPlaceholderValue(state.settings.companyRcPro)) {
+    missing.push('RC Pro');
+  }
+  if (doc.clientType === 'B2C' && isPlaceholderValue(state.settings.companyMediator)) {
+    missing.push('Médiateur B2C');
+  }
+  missing.push(...getMissingMandatoryConsents(doc));
+
+  return { ready: missing.length === 0, missing };
+}
+
+function updatePdfActionButtonsState() {
+  const btnFinal = document.getElementById('btnFinalPdf');
+  const lblFinal = document.getElementById('lblFinalPdf');
+  if (!btnFinal || !state.currentDoc) return;
+
+  const { ready, missing } = getLegalReadiness(state.currentDoc);
+  btnFinal.disabled = !ready;
+
+  if (ready) {
+    btnFinal.className = 'flex items-center justify-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full shadow transition cursor-pointer';
+    btnFinal.title = 'Toutes les obligations sont remplies — Export final disponible';
+    if (lblFinal) lblFinal.textContent = 'Prêt / Final';
+  } else {
+    btnFinal.className = 'flex items-center justify-center gap-1.5 bg-slate-300 text-slate-500 cursor-not-allowed font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full transition';
+    btnFinal.title = 'Manque : ' + missing.join(' • ');
+    if (lblFinal) lblFinal.textContent = `Final (${missing.length})`;
+  }
+}
+
+async function testPdfExport() {
+  const doc = state.currentDoc;
+  if (!doc) return;
+  const { missing } = getLegalReadiness(doc);
+  if (missing.length > 0) {
+    showToast('Mode test : ' + missing.join(' • '), 'warning');
+  }
+  const btn = document.getElementById('btnTestPdf');
+  if (btn) btn.disabled = true;
+  try {
+    const res = await generatePdfBlobAndFile();
+    if (!res) return;
+    const url = URL.createObjectURL(res.blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'TEST_' + res.filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    showToast('PDF test téléchargé.', 'info');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function finalPdfExport() {
+  const doc = state.currentDoc;
+  if (!doc) return;
+  syncDocHeaderFields();
+  if (!validateLegalBeforeExport(doc)) {
+    updatePdfActionButtonsState();
+    return;
+  }
+  await downloadCurrentPdf();
 }
 
     // =========================================================================
@@ -4500,6 +4583,7 @@ return `
       };
       safeSaveJson(STORAGE_KEYS.settings, state.settings);
       applyCompanySettingsToDoc();
+      if (state.currentDoc) updatePdfActionButtonsState();
       applyLogoEverywhere();
       updateDriveConnectionUi();
       if (state.settings.googleBridgeUrl) {
