@@ -4695,7 +4695,225 @@ return `
       };
       reader.readAsText(file);
     }
+// ===== JULIUS : COMPRÉHENSION DU RÉCIT =====
+Object.assign(state, { understanding: null, clarifyAnswers: {}, clarifyOptions: {} });
 
+const DICTATION_FIXES = [
+  [/\b(?:groe|groum|grome|geze)\b/gi, 'groom'],
+  [/\b(?:w[ée]di|wedy|oueidi)\b/gi, 'wedi'],
+  [/\bpateres\b/gi, 'patères'],
+  [/\bevier\b/gi, 'évier'],
+  [/\b([13])\s*(?:\/|slash)\s*([248])\b/gi, '$1/$2'],
+  [/\bdemi[- ]pouce\b/gi, '1/2'],
+  [/\b(?:un\s+)?quart\s+de\s+tour\b/gi, '1/4 de tour'],
+  [/\bextra[ -]plat\b/gi, 'extra-plat'],
+  [/\b(3|5)\s*point\b/gi, '$1 points'],
+  [/\bk\s+line\b/gi, 'K-Line'],
+  [/\bswitch\s+bot\b/gi, 'switchbot']
+];
+
+function normalizeDictation(t) {
+  let s = String(t || '');
+  DICTATION_FIXES.forEach(([rx, to]) => { s = s.replace(rx, to); });
+  return s.replace(/\s{2,}/g, ' ').trim();
+}
+
+const UQ_UNITS = ['h', 'u', 'f', 'm²', 'ml'];
+
+function sanitizeUnderstanding(data) {
+  const r = data && data.ok && data.result;
+  if (!r || typeof r.normalizedText !== 'string' || !r.normalizedText.trim()) return null;
+  const id = s => String(s || '').toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 40);
+  const txt = r.normalizedText.trim();
+  const txtFold = txt.toLowerCase().replace(/\s+/g, ' ');
+  const questions = (Array.isArray(r.questions) ? r.questions : [])
+    .filter(q => q && q.label && Array.isArray(q.choices) && q.choices.length >= 2 && ['scope', 'phase', 'price'].includes(q.affects))
+    .slice(0, 3)
+    .map(q => ({ id: id(q.id), label: String(q.label).slice(0, 60), affects: q.affects, choices: q.choices.slice(0, 4).map(c => String(c).slice(0, 50)) }));
+  const options = (Array.isArray(r.options) ? r.options : [])
+    .filter(o => o && o.label && o.span && (txt.includes(o.span) || txtFold.includes(String(o.span).toLowerCase().replace(/\s+/g, ' '))))
+    .slice(0, 2)
+    .map(o => ({ id: id(o.id), label: String(o.label).slice(0, 70), span: o.span }));
+  const optIds = options.map(o => o.id);
+  const lines_draft = (Array.isArray(r.lines_draft) ? r.lines_draft : [])
+    .filter(l => l && l.title && Number(l.qty) > 0).slice(0, 20)
+    .map(l => ({
+      lot: String(l.lot || 'PRESTATION').toUpperCase(),
+      title: String(l.title).slice(0, 120),
+      qty: Number(l.qty),
+      unit: UQ_UNITS.includes(l.unit) ? l.unit : 'u',
+      kind: l.kind === 'material' ? 'material' : 'service',
+      optionId: optIds.includes(id(l.optionId)) ? id(l.optionId) : null
+    }));
+  return {
+    normalizedText: txt,
+    sourceText: '',
+    summary: String(r.summary || '').slice(0, 400),
+    phases: (Array.isArray(r.phases) ? r.phases : []).slice(0, 3).map(p => ({ label: String((p && p.label) || '').slice(0, 40) })),
+    questions,
+    options,
+    lines_draft
+  };
+}
+
+async function understandQuote() {
+  const raw = document.getElementById('workInput').value.trim();
+  if (!raw) { showToast("Décris d'abord les travaux.", "warning"); return; }
+  const url = (state.settings.googleBridgeUrl || '').trim();
+  const normalized = normalizeDictation(raw);
+  if (!url || normalized.length > 1500) {
+    showToast("Analyse indisponible : tu peux générer le devis directement.", "info");
+    return;
+  }
+  const btn = document.getElementById('btnUnderstand');
+  btn.disabled = true; btn.textContent = 'Julius réfléchit…';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const resp = await fetch(url, {
+      method: 'POST', redirect: 'follow', signal: controller.signal,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ code: state.settings.appCode || '117980', action: 'understand_quote', text: normalized })
+    });
+    const U = sanitizeUnderstanding(await resp.json());
+    if (!U) throw new Error('invalid');
+    U.sourceText = normalized;
+    state.understanding = U; state.clarifyAnswers = {}; state.clarifyOptions = {};
+    U.options.forEach(o => { state.clarifyOptions[o.id] = true; });
+    renderClarifyBox();
+  } catch (e) {
+    clearUnderstanding();
+    showToast("Julius n'a pas pu reformuler : génère directement, ça marche sans.", "info");
+  } finally {
+    clearTimeout(timer); btn.disabled = false; btn.textContent = 'Analyser le récit';
+  }
+}
+
+function clearUnderstanding() {
+  state.understanding = null; state.clarifyAnswers = {}; state.clarifyOptions = {};
+  renderClarifyBox();
+}
+
+function answerClarify(qid, i) {
+  const q = (state.understanding?.questions || []).find(x => x.id === qid);
+  if (!q) return;
+  state.clarifyAnswers[qid] = state.clarifyAnswers[qid] === q.choices[i] ? undefined : q.choices[i];
+  renderClarifyBox();
+}
+
+function toggleClarifyOption(oid) {
+  state.clarifyOptions[oid] = !state.clarifyOptions[oid];
+  renderClarifyBox();
+}
+
+function renderClarifyBox() {
+  const U = state.understanding, body = document.getElementById('clarifyBody');
+  if (!body) return;
+  if (!U) { body.classList.add('hidden'); body.innerHTML = ''; return; }
+  const chip = (on, oc, label) => `<button type="button" onclick="${oc}" class="text-xs font-semibold px-3 py-1.5 rounded-full border transition ${on ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-brand-900 border-brand-300 hover:bg-brand-100'}">${escapeHtml(label)}</button>`;
+  const phases = U.phases.filter(p => p.label).map(p => `<span class="text-[11px] bg-amber-100 text-amber-950 font-bold px-2 py-0.5 rounded-full">${escapeHtml(p.label)}</span>`).join(' ');
+  const qs = U.questions.map(q => `<div class="space-y-1"><div class="text-[11px] font-bold text-slate-600">${escapeHtml(q.label)}</div><div class="flex flex-wrap gap-1.5">${q.choices.map((c, i) => chip(state.clarifyAnswers[q.id] === c, `answerClarify('${q.id}',${i})`, c)).join('')}</div></div>`).join('');
+  const os = U.options.map(o => chip(state.clarifyOptions[o.id], `toggleClarifyOption('${o.id}')`, (state.clarifyOptions[o.id] ? '✓ ' : '') + 'Option chiffrée à part : ' + o.label)).join('');
+  body.innerHTML = `<div class="text-xs text-slate-700">${escapeHtml(U.summary)}</div>
+    ${phases ? `<div class="flex flex-wrap gap-1.5">${phases}</div>` : ''}${qs}
+    ${os ? `<div class="flex flex-wrap gap-1.5">${os}</div>` : ''}
+    <div class="flex justify-end"><button type="button" onclick="generateStructuredQuote()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-4 py-2 rounded-full border border-slate-300 transition">Passer direct au devis →</button></div>`;
+  body.classList.remove('hidden');
+}
+
+function mergeDrafts(local, drafts) {
+  const hr = parseFloat(state.settings.hourlyRate) || 60;
+  const margin = parseFloat(state.settings.defaultMargin) || 20;
+  const tva = getDefaultTvaRate();
+  const stop = /^(remplacement|installation|fourniture|intervention|changement|prestation|travaux|réglage|reglage)$/;
+  let out = local.slice(), added = 0;
+  drafts.forEach(d => {
+    const words = d.title.toLowerCase().split(/[^a-zà-ÿ0-9]+/).filter(w => w.length >= 6 && !stop.test(w));
+    const covered = out.some(l => l.kind !== 'travel' && l.lot === d.lot && words.some(w => (l.title + ' ' + l.desc).toLowerCase().includes(w)));
+    if (covered) return;
+    const mat = d.kind === 'material';
+    out.push(makeLine(d.lot, mat ? 'Fournitures & matériel' : "Main-d'œuvre", mat ? 'material' : 'service', d.title,
+      "Poste issu de l'analyse du récit : quantité et prix à valider.", d.qty, d.unit, mat ? 0 : hr, tva, mat ? 0 : null, mat ? margin : null, true));
+    added++;
+  });
+  if (added) out = out.filter(l => !(l.lot === 'PRESTATION' && /^Intervention technique :/.test(l.title)));
+  return out;
+}
+
+function buildLinesFromUnderstanding(U) {
+  const answered = U.questions.filter(q => state.clarifyAnswers[q.id]);
+  if (answered.some(q => /pose seule|client fournit|fourni par le client/i.test(state.clarifyAnswers[q.id]))) {
+    document.getElementById('supplyMode').value = 'client_fournit';
+    showToast("Pose seule détectée : matériel fourni par le client.", "info");
+  }
+  const active = U.options.filter(o => state.clarifyOptions[o.id]);
+  let mainText = U.normalizedText;
+  active.forEach(o => {
+    if (mainText.includes(o.span)) mainText = mainText.replace(o.span, ' ');
+    else mainText = mainText.replace(new RegExp(o.span.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), ' ');
+  });
+  mainText = mainText.replace(/\s{2,}/g, ' ').trim() || U.normalizedText;
+  const lines = mergeDrafts(
+    buildQuoteLinesFromText(mainText),
+    U.lines_draft.filter(l => !l.optionId || !active.some(o => o.id === l.optionId))
+  );
+  if (answered.length) {
+    const first = lines.find(l => l.kind !== 'travel');
+    if (first) first.desc = (first.desc + ' Précisions client : ' + answered.map(q => `${q.label} = ${state.clarifyAnswers[q.id]}`).join(' ; ') + '.').trim();
+  }
+  const options = active.map(o => ({
+    id: o.id,
+    label: o.label,
+    createdNumber: null,
+    lines: mergeDrafts(buildQuoteLinesFromText(o.span).filter(l => l.kind !== 'travel'), U.lines_draft.filter(l => l.optionId === o.id))
+  }));
+  return { lines, options };
+}
+
+function collectClarifications() {
+  const U = state.understanding;
+  if (!U) return { skipped: true, answers: [] };
+  return {
+    skipped: false,
+    summary: U.summary,
+    at: new Date().toISOString(),
+    answers: U.questions.map(q => ({ id: q.id, label: q.label, choice: state.clarifyAnswers[q.id] || 'unknown' }))
+  };
+}
+
+function optionSubjectSuffix(opts) {
+  return opts && opts.length ? ` (option « ${opts.map(o => o.label).join(' », « ')} » chiffrée séparément)` : '';
+}
+
+function buildOptionButtonsHtml(doc) {
+  return (doc.pendingOptions || []).map((o, i) => o.createdNumber
+    ? `<span class="text-[11px] font-bold bg-slate-100 text-slate-600 px-2.5 py-1.5 rounded-full">Option « ${escapeHtml(o.label)} » → devis ${escapeHtml(o.createdNumber)}</span>`
+    : `<button type="button" onclick="createOptionQuote(${i})" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-full shadow transition">➕ Créer le devis option : ${escapeHtml(o.label)}</button>`).join('');
+}
+
+function createOptionQuote(i) {
+  const main = state.currentDoc;
+  const opt = main && main.type === 'DEVIS' && main.pendingOptions && main.pendingOptions[i];
+  if (!opt || opt.createdNumber) return;
+  const number = allocateNextQuoteNumber();
+  opt.createdNumber = number;
+  saveCurrentDocToHistory();
+  const todayStr = todayLocal();
+  state.customMessageEdited = false;
+  state.currentDoc = {
+    ...JSON.parse(JSON.stringify(main)),
+    id: 'doc_' + Date.now(), number, locked: false,
+    date: todayStr, validUntil: addDaysLocal(todayStr, 30),
+    lines: JSON.parse(JSON.stringify(opt.lines)),
+    subject: `Option : ${opt.label} (complément au devis ${main.number})`,
+    optionOfNumber: main.number, pendingOptions: [], clarifications: null,
+    beforePhotoDataUrl: null, afterPhotoDataUrl: null, beforePhotoStamp: null, afterPhotoStamp: null,
+    tvaAttestationChecked: false, urgentStartChecked: false, replacedPartsChoice: '',
+    isSigned: false, signatureDataUrl: null, signedAt: null
+  };
+  saveCurrentDocToHistory(); renderDocEditor(); schedulePdfCacheRefresh(150);
+  showToast(`Brouillon du devis option créé (${number}). Le devis ${main.number} reste intact.`, "success");
+}
     // =========================================================================
     // 13. INITIALISATION
     // =========================================================================
