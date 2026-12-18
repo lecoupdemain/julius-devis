@@ -2069,62 +2069,61 @@
     }
 
     // =========================================================================
-    // 5. BASE DE PRIX INVISIBLE EN ARRIÈRE-PLAN (TARIFS ARTISANS RÉALISTES)
-    // =========================================================================
-    const BACKGROUND_PRICE_DB = {
-      vanne_arret: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Vanne d'arrêt laiton chromé 1/4 de tour NF (1/2\" ou 3/8\")", desc: "Fourniture vanne d'isolement à sphère 1/4 de tour + joints et PTFE.", qty: 1, unit: "u", cost: 18.00, confirmed: true },
-      siphon_pvc: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Siphon réglable PVC Ø32/40 + bonde de vidage", desc: "Siphon NF démontable avec joint conique et bonde chromée.", qty: 1, unit: "u", cost: 24.00, confirmed: true },
-      nourrice_laiton: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Nourrice sanitaire laiton 3/4\" (4 départs avec mini-vannes)", desc: "Collecteur laiton matricé avec vannes d'arrêt intégrées, bouchon et supports muraux.", qty: 1, unit: "u", cost: 68.00, confirmed: true },
-      reducteur_pression: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Réducteur de pression 3/4\" pré-réglé 3 bar + manomètre", desc: "Réducteur de pression laiton NF avec prise manomètre et joints.", qty: 1, unit: "u", cost: 58.00, confirmed: true },
-      mecanisme_wc: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mécanisme complet chasse d'eau WC double touche + flotteur silencieux", desc: "Mécanisme NF (type Geberit / Siamp) avec joint mousse cuvette.", qty: 1, unit: "f", cost: 52.00, confirmed: true },
-      kit_conso_plomb: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Kit consommables sanitaires (silicone, téflon, filasse, joints)", desc: "Cartouche silicone sanitaire anti-moisissure, pâte/filasse, PTFE, joints fibre/caoutchouc.", qty: 1, unit: "f", cost: 22.00, confirmed: true },
-      cedeo_rob_4117358: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mitigeur lavabo Taille M Grohe Eurosmart Chromé", desc: "Mitigeur monocommande lavabo avec flexibles de raccordement.", qty: 1, unit: "u", cost: 135.00, confirmed: true },
-      cedeo_rob_3519711: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mitigeur thermostatique bain-douche Grohe Grohtherm 800", desc: "Mitigeur thermostatique mural chromé avec raccords excentrés.", qty: 1, unit: "u", cost: 265.00, confirmed: true },
-      cedeo_rob_3384233: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mitigeur évier bec haut chromé (gamme pro)", desc: "Mitigeur cuisine bec haut orientable avec cartouche céramique et flexibles.", qty: 1, unit: "u", cost: 92.00, confirmed: true },
-      cedeo_rob_4954287: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mitigeur évier bec L avec douchette extractible chromé", desc: "Mitigeur cuisine à douchette extractible 2 jets + flexible et contrepoids.", qty: 1, unit: "u", cost: 170.00, confirmed: true },
-      cedeo_rob_1761191: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mitigeur évier Grohe Minta mousseur extractible Chromé", desc: "Mitigeur cuisine Grohe Minta bec haut extractible.", qty: 1, unit: "u", cost: 285.00, confirmed: true },
-      cedeo_rob_7818504: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Mitigeur monocommande évier Grohe BauLoop chromé", desc: "Mitigeur cuisine Grohe BauLoop bec haut orientable.", qty: 1, unit: "u", cost: 120.00, confirmed: true },
-      cedeo_geb_4862455: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Pack WC suspendu Geberit Duofix 112 cm + plaque Sigma20 + cuvette", desc: "Châssis autoportant Duofix, plaque double touche Sigma20 et cuvette suspendue.", qty: 1, unit: "u", cost: 635.00, confirmed: true },
-      cedeo_ecs_4000320: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Chauffe-eau électrique Atlantic Chaufféo Plus stéatite 200L", desc: "Ballon vertical mural stéatite 200L avec raccords diélectriques.", qty: 1, unit: "u", cost: 410.00, confirmed: true },
-      cedeo_ecs_1388993: { lot: "PLOMBERIE", sub: "Fourniture et pose", kind: "material", title: "Groupe de sécurité chauffe-eau 20x27 NF (Watts) + siphon", desc: "Groupe de sécurité 3/4\" laiton NF avec siphon entonnoir et raccord diélectrique.", qty: 1, unit: "u", cost: 28.00, confirmed: true },
-      purge_chauffage: { lot: "CHAUFFAGE", sub: "Main-d'œuvre", kind: "service", title: "Purge complète des radiateurs, contrôle pression et remise en service", desc: "Purge d'air de chaque émetteur, appoint d'eau à 1,5 bar et contrôle d'étanchéité.", qty: 1, unit: "h", pu: 60.00 },
-      moteur_filaire: { lot: "VOLETS", sub: "Fourniture et pose", kind: "material", title: "Moteur tubulaire volet roulant filaire (10 à 20 Nm) + bagues", desc: "Moteur filaire NF (type Somfy / Simu) avec roues d'adaptation axe octogonal.", qty: 1, unit: "u", cost: 145.00, confirmed: true },
-      moteur_somfy_radio: { lot: "VOLETS", sub: "Fourniture et pose", kind: "material", title: "Moteur volet roulant radio Somfy RTS / io + commande murale", desc: "Motorisation radio avec support, bagues d'adaptation et émetteur mural.", qty: 1, unit: "u", cost: 225.00, confirmed: true },
-      condensateur_volet: { lot: "VOLETS", sub: "Fourniture et pose", kind: "material", title: "Condensateur permanent moteur volet roulant (3,5 à 6 µF)", desc: "Condensateur permanent de remplacement pour moteur tubulaire.", qty: 1, unit: "u", cost: 22.00, confirmed: true },
-      verrous_volet: { lot: "VOLETS", sub: "Fourniture et pose", kind: "material", title: "Jeu de verrous automatiques / attaches rigides de tablier", desc: "Jeu de 3 verrous de sécurité anti-relevage pour axe octogonal.", qty: 1, unit: "f", cost: 35.00, confirmed: true },
-      kit_treuil_volet: { lot: "VOLETS", sub: "Fourniture et pose", kind: "material", title: "Kit treuil, cardan, sortie de caisson et manivelle", desc: "Ensemble mécanique complet pour volet roulant manuel.", qty: 1, unit: "f", cost: 75.00, confirmed: true },
-      brico_cyl_abus_d66: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Cylindre européen débrayable Abus D66 (6 goupilles + 5 clés)", desc: "Cylindre de sûreté débrayable (fonction urgence) haute qualité.", qty: 1, unit: "u", cost: 55.00, confirmed: true },
-      brico_cyl_abus_d6ps_b: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Cylindre à bouton intérieur Abus D6PS Anti-Casse", desc: "Cylindre européen à bouton intérieur anti-casse haute sûreté.", qty: 1, unit: "u", cost: 65.00, confirmed: true },
-      brico_cyl_vachette_a2p: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Cylindre haute sûreté Vachette HDI+ certifié A2P* (4 clés)", desc: "Cylindre certifié A2P* avec carte de propriété.", qty: 1, unit: "u", cost: 115.00, confirmed: true },
-      brico_cyl_vachette_radialis: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Cylindre très haute sûreté Vachette Radialis A2P**", desc: "Cylindre certifié A2P** haute protection.", qty: 1, unit: "u", cost: 245.00, confirmed: true },
-      brico_serr_ferco_3p: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Crémone serrure 3 points ajustable Ferco", desc: "Serrure 3 points à cylindre ajustable en hauteur.", qty: 1, unit: "u", cost: 85.00, confirmed: true },
-      brico_serr_ferco_5p_auto: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Serrure 5 points automatique Ferco Fercomatic", desc: "Serrure 5 points à verrouillage automatique.", qty: 1, unit: "u", cost: 135.00, confirmed: true },
-      serr_verrou_bouton: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Verrou de sûreté à bouton et cylindre extérieur (type Thirard / Abus)", desc: "Verrou en applique haute résistance avec cylindre 5 goupilles, gâche renforcée et 4 clés.", qty: 1, unit: "u", cost: 48.00, confirmed: true },
-      serr_monopoint_encastre: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Serrure à larder / encastrer monopoint axe 40/50 mm (type JPM / Vachette)", desc: "Coffre de serrure encastré réversible avec têtière inox et gâche.", qty: 1, unit: "u", cost: 38.00, confirmed: true },
-      serr_applique_multipoint: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Serrure en applique multipoints verticale avec tringles (type Bricard / Picard)", desc: "Serrure en applique 3 points haut et bas avec tringlerie, gâches et cache-tringles.", qty: 1, unit: "u", cost: 165.00, confirmed: true },
-      serr_corniere_anti_pince: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Jeu de cornières anti-pinces acier + protège-gonds renforcés", desc: "Cornières de blindage anti-effraction sur mesure avec visserie inviolable.", qty: 1, unit: "f", cost: 72.00, confirmed: true },
-      serr_judas_entrebailleur: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Entrebâilleur de sécurité + judas optique grand angle 200°", desc: "Entrebâilleur rigide ou à chaîne renforcée et judas optique laiton/chrome.", qty: 1, unit: "f", cost: 28.00, confirmed: true },
-      serr_ferme_porte: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Ferme-porte hydraulique à bras compas / glissière (type Groom / Geze)", desc: "Groom ferme-porte réglable force EN2-4 pour porte d'entrée, cave ou copropriété.", qty: 1, unit: "u", cost: 68.00, confirmed: true },
-      serr_gache_electrique: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Gâche électrique encastrée 12V à émission / rupture + têtière", desc: "Gâche électrique universelle pour porte d'entrée, portillon ou interphone.", qty: 1, unit: "u", cost: 52.00, confirmed: true },
-      serr_barre_antipanique: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Fermeture anti-panique 1 à 3 points (type JPM / Cisa)", desc: "Barre anti-panique certifiée EN 1125 pour issue de secours / local pro.", qty: 1, unit: "u", cost: 175.00, confirmed: true },
-      serr_garage_portail: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Serrure / batteuse / verrou de porte de garage, portail ou boîte aux lettres", desc: "Organe de fermeture spécifique (serrure en T, verrou baïonnette, cylindre demi-tour ou batteuse PTT).", qty: 1, unit: "u", cost: 42.00, confirmed: true },
-      poignee_kline: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Poignée fenêtre / porte-fenêtre aluminium K-Line d'origine", desc: "Poignée béquille aluminium laqué K-Line (carré 7 mm) avec visserie.", qty: 1, unit: "u", cost: 48.00, confirmed: true },
-      poignee_kline_cle: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Poignée fenêtre / porte-fenêtre K-Line verrouillable à clé", desc: "Poignée aluminium verrouillable à clé pour sécurité enfants / effraction.", qty: 1, unit: "u", cost: 68.00, confirmed: true },
-     smartlock_pro_base: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Serrure connectée (type SwitchBot Lock Pro)", desc: "Bloc moteur connecté sur cylindre existant/débrayable (prix moyen marché à confirmer selon modèle).", qty: 1, unit: "u", cost: 95.00, confirmed: false },
-      smartlock_ultra_base: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Serrure connectée (type SwitchBot Lock Ultra)", desc: "Bloc moteur haute compatibilité / nouvelle génération (prix moyen marché à confirmer selon modèle).", qty: 1, unit: "u", cost: 110.00, confirmed: false },
-      smartlock_nuki_pro: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Serrure connectée haut de gamme (type Nuki Smart Lock Pro)", desc: "Serrure motorisée connectée avec Wi-Fi/Matter intégré (prix moyen marché à confirmer).", qty: 1, unit: "u", cost: 220.00, confirmed: false },
-      smartlock_opt_code_digital: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Clavier extérieur Code & Empreinte digitale (Digital)", desc: "Déverrouillage par code PIN et empreinte digitale (prix moyen marché à confirmer).", qty: 1, unit: "u", cost: 55.00, confirmed: false },
-      smartlock_opt_face: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Module extérieur Reconnaissance faciale 3D (Face)", desc: "Déverrouillage par reconnaissance faciale 3D + code/badge selon pack (prix moyen marché à confirmer).", qty: 1, unit: "u", cost: 95.00, confirmed: false },
-      switchbot_pack: { lot: "SERRURERIE", sub: "Fourniture et pose", kind: "material", title: "Pack serrure connectée + accès Face / Digital / Code", desc: "Serrure connectée + clavier/module d'accès extérieur (prix moyen marché à confirmer).", qty: 1, unit: "u", cost: 185.00, confirmed: false },
-      reglage_gonds: { lot: "MENUISERIE", sub: "Main-d'œuvre", kind: "service", title: "Réglage de porte, gonds/paumelles et graissage complet", desc: "Dégondage, pose de rondelles de réglage, ajustement gâche et lubrification graphite/silicone.", qty: 1, unit: "h", pu: 60.00 },
-      rabotage_porte: { lot: "MENUISERIE", sub: "Main-d'œuvre", kind: "service", title: "Dégondage et rabotage bas de porte intérieure", desc: "Ajustement précis en partie basse de l'ouvrant, ponçage chant et remise en place.", qty: 1, unit: "h", pu: 60.00 },
-      lm_strat_artens_dunmore: { lot: "SOLS", sub: "Fourniture et pose", kind: "material", title: "Parquet stratifié passage intensif Ep. 8 mm (chutes +10% incluses)", desc: "Lames stratifiées classe 32/AC4 (moyenne fournisseur + coupe).", qty: 1, unit: "m²", cost: 15.00, confirmed: true },
-      lm_sc_axton_silence_2: { lot: "SOLS", sub: "Fourniture et pose", kind: "material", title: "Sous-couche acoustique sol stratifié Silence Ep. 2 mm", desc: "Sous-couche phonique et égalisatrice 2 mm.", qty: 1, unit: "m²", cost: 2.50, confirmed: true },
-      depose_sol: { lot: "SOLS", sub: "Main-d'œuvre", kind: "service", title: "Dépose de l'ancien revêtement de sol et préparation du support", desc: "Dépose, aspiration fine et contrôle de planéité avant pose du nouveau sol.", qty: 15, unit: "m²", pu: 10.00 },
-      protection_sols: { lot: "CHANTIER", sub: "Préparation & protection", kind: "service", title: "Forfait Protection des sols & Nettoyage fin de chantier", desc: "Bâchage des zones de passage, aspiration fine et remise en propreté complète.", qty: 1, unit: "f", pu: 60.00 },
-      dechetterie: { lot: "CHANTIER", sub: "Déplacement & logistique", kind: "service", title: "Évacuation des déchets en déchetterie professionnelle", desc: "Tri, chargement, transport et dépôt en déchetterie pro agréée.", qty: 1, unit: "f", pu: 45.00 }
-    };
-
+// 5. BASE DE PRIX INVISIBLE EN ARRIÈRE-PLAN (TARIFS ARTISANS RÉALISTES)
+// =========================================================================
+const BACKGROUND_PRICE_DB = {
+  vanne_arret: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Vanne d'arrêt laiton chromé 1/4 de tour NF (1/2\" ou 3/8\")", desc: "Fourniture vanne d'isolement à sphère 1/4 de tour + joints et PTFE.", qty: 1, unit: "u", cost: 18.00, confirmed: true },
+  siphon_pvc: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Siphon réglable PVC Ø32/40 + bonde de vidage", desc: "Siphon NF démontable avec joint conique et bonde chromée.", qty: 1, unit: "u", cost: 24.00, confirmed: true },
+  nourrice_laiton: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Nourrice sanitaire laiton 3/4\" (4 départs avec mini-vannes)", desc: "Collecteur laiton matricé avec vannes d'arrêt intégrées, bouchon et supports muraux.", qty: 1, unit: "u", cost: 68.00, confirmed: true },
+  reducteur_pression: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Réducteur de pression 3/4\" pré-réglé 3 bar + manomètre", desc: "Réducteur de pression laiton NF avec prise manomètre et joints.", qty: 1, unit: "u", cost: 58.00, confirmed: true },
+  mecanisme_wc: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Mécanisme complet chasse d'eau WC double touche + flotteur silencieux", desc: "Mécanisme NF (type Geberit / Siamp) avec joint mousse cuvette.", qty: 1, unit: "f", cost: 52.00, confirmed: true },
+  kit_conso_plomb: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Kit consommables sanitaires (silicone, téflon, filasse, joints)", desc: "Cartouche silicone sanitaire anti-moisissure, pâte/filasse, PTFE, joints fibre/caoutchouc.", qty: 1, unit: "f", cost: 22.00, confirmed: true },
+  cedeo_rob_4117358: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Mitigeur lavabo Taille M Grohe Eurosmart Chromé", desc: "Mitigeur monocommande lavabo avec flexibles de raccordement.", qty: 1, unit: "u", cost: 135.00, confirmed: true },
+  cedeo_rob_3519711: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Mitigeur thermostatique bain-douche Grohe Grohtherm 800", desc: "Mitigeur thermostatique mural chromé avec raccords excentrés.", qty: 1, unit: "u", cost: 265.00, confirmed: true },
+  cedeo_rob_3384233: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Mitigeur évier bec haut chromé (gamme pro)", desc: "Mitigeur cuisine bec haut orientable avec cartouche céramique et flexibles.", qty: 1, unit: "u", cost: 92.00, confirmed: true },
+  cedeo_rob_4954287: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Mitigeur évier bec L avec douchette extractible chromé", desc: "Mitigeur cuisine à douchette extractible 2 jets + flexible et contrepoids.", qty: 1, unit: "u", cost: 170.00, confirmed: true },
+  cedeo_rob_1761191: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Mitigeur évier Grohe Minta mousseur extractible Chromé", desc: "Mitigeur cuisine Grohe Minta bec haut extractible.", qty: 1, unit: "u", cost: 285.00, confirmed: true },
+  cedeo_rob_7818504: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Mitigeur monocommande évier Grohe BauLoop chromé", desc: "Mitigeur cuisine Grohe BauLoop bec haut orientable.", qty: 1, unit: "u", cost: 120.00, confirmed: true },
+  cedeo_geb_4862455: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Pack WC suspendu Geberit Duofix 112 cm + plaque Sigma20 + cuvette", desc: "Châssis autoportant Duofix, plaque double touche Sigma20 et cuvette suspendue.", qty: 1, unit: "u", cost: 635.00, confirmed: true },
+  cedeo_ecs_4000320: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Chauffe-eau électrique Atlantic Chaufféo Plus stéatite 200L", desc: "Ballon vertical mural stéatite 200L avec raccords diélectriques.", qty: 1, unit: "u", cost: 410.00, confirmed: true },
+  cedeo_ecs_1388993: { lot: "PLOMBERIE", sub: "Fournitures & matériel", kind: "material", title: "Groupe de sécurité chauffe-eau 20x27 NF (Watts) + siphon", desc: "Groupe de sécurité 3/4\" laiton NF avec siphon entonnoir et raccord diélectrique.", qty: 1, unit: "u", cost: 28.00, confirmed: true },
+  purge_chauffage: { lot: "CHAUFFAGE", sub: "Main-d'œuvre", kind: "service", title: "Purge complète des radiateurs, contrôle pression et remise en service", desc: "Purge d'air de chaque émetteur, appoint d'eau à 1,5 bar et contrôle d'étanchéité.", qty: 1, unit: "h", pu: 60.00 },
+  moteur_filaire: { lot: "VOLETS", sub: "Fournitures & matériel", kind: "material", title: "Moteur tubulaire volet roulant filaire (10 à 20 Nm) + bagues", desc: "Moteur filaire NF (type Somfy / Simu) avec roues d'adaptation axe octogonal.", qty: 1, unit: "u", cost: 145.00, confirmed: true },
+  moteur_somfy_radio: { lot: "VOLETS", sub: "Fournitures & matériel", kind: "material", title: "Moteur volet roulant radio Somfy RTS / io + commande murale", desc: "Motorisation radio avec support, bagues d'adaptation et émetteur mural.", qty: 1, unit: "u", cost: 225.00, confirmed: true },
+  condensateur_volet: { lot: "VOLETS", sub: "Fournitures & matériel", kind: "material", title: "Condensateur permanent moteur volet roulant (3,5 à 6 µF)", desc: "Condensateur permanent de remplacement pour moteur tubulaire.", qty: 1, unit: "u", cost: 22.00, confirmed: true },
+  verrous_volet: { lot: "VOLETS", sub: "Fournitures & matériel", kind: "material", title: "Jeu de verrous automatiques / attaches rigides de tablier", desc: "Jeu de 3 verrous de sécurité anti-relevage pour axe octogonal.", qty: 1, unit: "f", cost: 35.00, confirmed: true },
+  kit_treuil_volet: { lot: "VOLETS", sub: "Fournitures & matériel", kind: "material", title: "Kit treuil, cardan, sortie de caisson et manivelle", desc: "Ensemble mécanique complet pour volet roulant manuel.", qty: 1, unit: "f", cost: 75.00, confirmed: true },
+  brico_cyl_abus_d66: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Cylindre européen débrayable Abus D66 (6 goupilles + 5 clés)", desc: "Cylindre de sûreté débrayable (fonction urgence) haute qualité.", qty: 1, unit: "u", cost: 55.00, confirmed: true },
+  brico_cyl_abus_d6ps_b: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Cylindre à bouton intérieur Abus D6PS Anti-Casse", desc: "Cylindre européen à bouton intérieur anti-casse haute sûreté.", qty: 1, unit: "u", cost: 65.00, confirmed: true },
+  brico_cyl_vachette_a2p: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Cylindre haute sûreté Vachette HDI+ certifié A2P* (4 clés)", desc: "Cylindre certifié A2P* avec carte de propriété.", qty: 1, unit: "u", cost: 115.00, confirmed: true },
+  brico_cyl_vachette_radialis: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Cylindre très haute sûreté Vachette Radialis A2P**", desc: "Cylindre certifié A2P** haute protection.", qty: 1, unit: "u", cost: 245.00, confirmed: true },
+  brico_serr_ferco_3p: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Crémone serrure 3 points ajustable Ferco", desc: "Serrure 3 points à cylindre ajustable en hauteur.", qty: 1, unit: "u", cost: 85.00, confirmed: true },
+  brico_serr_ferco_5p_auto: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Serrure 5 points automatique Ferco Fercomatic", desc: "Serrure 5 points à verrouillage automatique.", qty: 1, unit: "u", cost: 135.00, confirmed: true },
+  serr_verrou_bouton: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Verrou de sûreté à bouton et cylindre extérieur (type Thirard / Abus)", desc: "Verrou en applique haute résistance avec cylindre 5 goupilles, gâche renforcée et 4 clés.", qty: 1, unit: "u", cost: 48.00, confirmed: true },
+  serr_monopoint_encastre: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Serrure à larder / encastrer monopoint axe 40/50 mm (type JPM / Vachette)", desc: "Coffre de serrure encastré réversible avec têtière inox et gâche.", qty: 1, unit: "u", cost: 38.00, confirmed: true },
+  serr_applique_multipoint: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Serrure en applique multipoints verticale avec tringles (type Bricard / Picard)", desc: "Serrure en applique 3 points haut et bas avec tringlerie, gâches et cache-tringles.", qty: 1, unit: "u", cost: 165.00, confirmed: true },
+  serr_corniere_anti_pince: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Jeu de cornières anti-pinces acier + protège-gonds renforcés", desc: "Cornières de blindage anti-effraction sur mesure avec visserie inviolable.", qty: 1, unit: "f", cost: 72.00, confirmed: true },
+  serr_judas_entrebailleur: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Entrebâilleur de sécurité + judas optique grand angle 200°", desc: "Entrebâilleur rigide ou à chaîne renforcée et judas optique laiton/chrome.", qty: 1, unit: "f", cost: 28.00, confirmed: true },
+  serr_ferme_porte: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Ferme-porte hydraulique à bras compas / glissière (type Groom / Geze)", desc: "Groom ferme-porte réglable force EN2-4 pour porte d'entrée, cave ou copropriété.", qty: 1, unit: "u", cost: 68.00, confirmed: true },
+  serr_gache_electrique: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Gâche électrique encastrée 12V à émission / rupture + têtière", desc: "Gâche électrique universelle pour porte d'entrée, portillon ou interphone.", qty: 1, unit: "u", cost: 52.00, confirmed: true },
+  serr_barre_antipanique: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Fermeture anti-panique 1 à 3 points (type JPM / Cisa)", desc: "Barre anti-panique certifiée EN 1125 pour issue de secours / local pro.", qty: 1, unit: "u", cost: 175.00, confirmed: true },
+  serr_garage_portail: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Serrure / batteuse / verrou de porte de garage, portail ou boîte aux lettres", desc: "Organe de fermeture spécifique (serrure en T, verrou baïonnette, cylindre demi-tour ou batteuse PTT).", qty: 1, unit: "u", cost: 42.00, confirmed: true },
+  poignee_kline: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Poignée fenêtre / porte-fenêtre aluminium K-Line d'origine", desc: "Poignée béquille aluminium laqué K-Line (carré 7 mm) avec visserie.", qty: 1, unit: "u", cost: 48.00, confirmed: true },
+  poignee_kline_cle: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Poignée fenêtre / porte-fenêtre K-Line verrouillable à clé", desc: "Poignée aluminium verrouillable à clé pour sécurité enfants / effraction.", qty: 1, unit: "u", cost: 68.00, confirmed: true },
+  smartlock_pro_base: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Serrure connectée (type SwitchBot Lock Pro)", desc: "Bloc moteur connecté sur cylindre existant/débrayable (prix moyen marché à confirmer selon modèle).", qty: 1, unit: "u", cost: 95.00, confirmed: false },
+  smartlock_ultra_base: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Serrure connectée (type SwitchBot Lock Ultra)", desc: "Bloc moteur haute compatibilité / nouvelle génération (prix moyen marché à confirmer selon modèle).", qty: 1, unit: "u", cost: 110.00, confirmed: false },
+  smartlock_nuki_pro: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Serrure connectée haut de gamme (type Nuki Smart Lock Pro)", desc: "Serrure motorisée connectée avec Wi-Fi/Matter intégré (prix moyen marché à confirmer).", qty: 1, unit: "u", cost: 220.00, confirmed: false },
+  smartlock_opt_code_digital: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Clavier extérieur Code & Empreinte digitale (Digital)", desc: "Déverrouillage par code PIN et empreinte digitale (prix moyen marché à confirmer).", qty: 1, unit: "u", cost: 55.00, confirmed: false },
+  smartlock_opt_face: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Module extérieur Reconnaissance faciale 3D (Face)", desc: "Déverrouillage par reconnaissance faciale 3D + code/badge selon pack (prix moyen marché à confirmer).", qty: 1, unit: "u", cost: 95.00, confirmed: false },
+  switchbot_pack: { lot: "SERRURERIE", sub: "Fournitures & matériel", kind: "material", title: "Pack serrure connectée + accès Face / Digital / Code", desc: "Serrure connectée + clavier/module d'accès extérieur (prix moyen marché à confirmer).", qty: 1, unit: "u", cost: 185.00, confirmed: false },
+  reglage_gonds: { lot: "MENUISERIE", sub: "Main-d'œuvre", kind: "service", title: "Réglage de porte, gonds/paumelles et graissage complet", desc: "Dégondage, pose de rondelles de réglage, ajustement gâche et lubrification graphite/silicone.", qty: 1, unit: "h", pu: 60.00 },
+  rabotage_porte: { lot: "MENUISERIE", sub: "Main-d'œuvre", kind: "service", title: "Dégondage et rabotage bas de porte intérieure", desc: "Ajustement précis en partie basse de l'ouvrant, ponçage chant et remise en place.", qty: 1, unit: "h", pu: 60.00 },
+  lm_strat_artens_dunmore: { lot: "SOLS", sub: "Fournitures & matériel", kind: "material", title: "Parquet stratifié passage intensif Ep. 8 mm (chutes +10% incluses)", desc: "Lames stratifiées classe 32/AC4 (moyenne fournisseur + coupe).", qty: 1, unit: "m²", cost: 15.00, confirmed: true },
+  lm_sc_axton_silence_2: { lot: "SOLS", sub: "Fournitures & matériel", kind: "material", title: "Sous-couche acoustique sol stratifié Silence Ep. 2 mm", desc: "Sous-couche phonique et égalisatrice 2 mm.", qty: 1, unit: "m²", cost: 2.50, confirmed: true },
+  depose_sol: { lot: "SOLS", sub: "Main-d'œuvre", kind: "service", title: "Dépose de l'ancien revêtement de sol et préparation du support", desc: "Dépose, aspiration fine et contrôle de planéité avant pose du nouveau sol.", qty: 15, unit: "m²", pu: 10.00 },
+  protection_sols: { lot: "CHANTIER", sub: "Préparation & protection", kind: "service", title: "Forfait Protection des sols & Nettoyage fin de chantier", desc: "Bâchage des zones de passage, aspiration fine et remise en propreté complète.", qty: 1, unit: "f", pu: 60.00 },
+  dechetterie: { lot: "CHANTIER", sub: "Déplacement & logistique", kind: "service", title: "Évacuation des déchets en déchetterie professionnelle", desc: "Tri, chargement, transport et dépôt en déchetterie pro agréée.", qty: 1, unit: "f", pu: 45.00 }
+};
     function addBackgroundItemToDoc(key) {
       const item = BACKGROUND_PRICE_DB[key];
       if (!item || !state.currentDoc || state.currentDoc.locked) return;
@@ -2335,8 +2334,8 @@
       };
 
       const addEstMaterial = (lot, title, desc, qty, unit, avgCostHt) => {
-        lines.push(makeLine(lot, "Fourniture et pose", 'material', title, desc, qty, unit, round2(avgCostHt * (1 + margin / 100)), defaultTva, avgCostHt, margin, true));
-      };
+  lines.push(makeLine(lot, "Fournitures & matériel", 'material', title, desc, qty, unit, round2(avgCostHt * (1 + margin / 100)), defaultTva, avgCostHt, margin, true));
+};
 
       const chunks = text
         .replace(/’/g, "'")
@@ -2556,9 +2555,8 @@
         if (/(vanne|robinet)\s*(?:d['’]?\s*)?arr[êe]t|1\/4\s*de\s*tour|(?:1\/2|3\/4|3\/8)\s*(?:"|pouces?|dn|mm)/i.test(cLower)) {
           const qtyMatch = cLower.match(/\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\b/i);
           const vanneCount = parseFrenchNumberWord(qtyMatch ? qtyMatch[1] : '') || 1;
-          const dimMatch = cLower.match(/\b(1\/4|1\/2|3\/4|3\/8)\b/);
-          const dimLabel = dimMatch ? ` ${dimMatch[1]}` : ' 1/4 de tour';
-
+         const dimMatch = cLower.match(/\b(1\/4|1\/2|3\/4|3\/8)\b/);
+const dimLabel = dimMatch ? (dimMatch[1] === '1/4' ? ' 1/4 de tour' : ` ${dimMatch[1]}`) : ' 1/4 de tour';
           const sousMatch = cLower.match(
             /sous\s+(?:double\s+vasque|vasque\s+double|vasque\s+simple|vasque|[ée]vier|lavabo|bidet|chauffe[- ]?eau|cumulus|ballon|baignoire|douche|lave[- ]?linge|lave[- ]?vaisselle|meuble|compteur|chaudi[è]re)/i
           );
@@ -2592,13 +2590,13 @@
           } else if (supplyMode === 'artisan_detail' && hit.lot === 'PLOMBERIE' && !/(siphon|syphon|bonde|vidage|arr[êe]t|arret|darret)/i.test(cLower) && /(mitigeur|robinet|douchette)/i.test(cLower)) {
             const hasDouchette = /douchette/i.test(cLower);
             addEstMaterial(
-              'PLOMBERIE',
-              `${hasDouchette ? "Mitigeur avec douchette" : "Mitigeur sanitaire"}${pieceLabel} (à confirmer)`,
-              "Fourniture robinetterie et flexibles (référence et finition à valider selon choix client).",
-              itemCount,
-              'u',
-              hasDouchette ? 140.00 : 110.00
-            );
+  'PLOMBERIE',
+  `${hasDouchette ? "Mitigeur avec douchette" : "Mitigeur sanitaire"}${pieceLabel} (à confirmer)`,
+  "Fourniture robinetterie et flexibles (référence et finition à valider selon choix client).",
+  itemCount,
+  'u',
+  hasDouchette ? 140.00 : 110.00
+);
           }
         }
       });
@@ -3343,13 +3341,17 @@ if (partsBlock) {
       document.getElementById('lineModal').classList.remove('hidden');
     }
 
-    function onLineKindChange() {
+   function onLineKindChange() {
       const kind = document.getElementById('lineKind').value;
       document.getElementById('materialMarginBox').classList.toggle('hidden', kind !== 'material');
-      if (kind === 'material') { document.getElementById('lineSubSection').value = "Fourniture et pose"; if (document.getElementById('lineUnit').value === 'h') document.getElementById('lineUnit').value = 'u'; }
-      else if (kind === 'travel') { document.getElementById('lineSubSection').value = "Déplacement & logistique"; document.getElementById('lineUnit').value = 'f'; }
+      if (kind === 'material') {
+        document.getElementById('lineSubSection').value = "Fournitures & matériel";
+        if (document.getElementById('lineUnit').value === 'h') document.getElementById('lineUnit').value = 'u';
+      } else if (kind === 'travel') {
+        document.getElementById('lineSubSection').value = "Déplacement & logistique";
+        document.getElementById('lineUnit').value = 'f';
+      }
     }
-
     function recalcUnitPriceFromMargin() {
       const cost = parseFloat(document.getElementById('lineCostHt').value);
       const margin = parseFloat(document.getElementById('lineMarginPct').value) || 0;
