@@ -4780,26 +4780,46 @@ async function understandQuote() {
     return;
   }
   const btn = document.getElementById('btnUnderstand');
-  btn.disabled = true; btn.textContent = 'Julius réfléchit…';
+  if (btn.disabled) return;
+  btn.disabled = true;
+  const prevLabel = btn.textContent;
+  btn.textContent = 'Julius réfléchit…';
+
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
+  const timer = setTimeout(() => controller.abort(), 25000);
   try {
     const resp = await fetch(url, {
-      method: 'POST', redirect: 'follow', signal: controller.signal,
+      method: 'POST',
+      redirect: 'follow',
+      signal: controller.signal,
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ code: state.settings.appCode || '117980', action: 'understand_quote', text: normalized })
+      body: JSON.stringify({
+        code: state.settings.appCode || '117980',
+        action: 'understand_quote',
+        text: normalized
+      })
     });
-    const U = sanitizeUnderstanding(await resp.json());
+    if (!resp.ok) throw new Error('http_' + resp.status);
+    const json = await resp.json();
+    const U = sanitizeUnderstanding(json);
     if (!U) throw new Error('invalid');
     U.sourceText = normalized;
-    state.understanding = U; state.clarifyAnswers = {}; state.clarifyOptions = {};
+    state.understanding = U;
+    state.clarifyAnswers = {};
+    state.clarifyOptions = {};
     U.options.forEach(o => { state.clarifyOptions[o.id] = true; });
     renderClarifyBox();
   } catch (e) {
     clearUnderstanding();
-    showToast("Julius n'a pas pu reformuler : génère directement, ça marche sans.", "info");
+    if (e && e.name === 'AbortError') {
+      showToast("Google Apps Script a mis plus de 25 s à répondre.", "warning");
+    } else {
+      showToast("Julius n'a pas pu reformuler : génère directement, ça marche sans.", "info");
+    }
   } finally {
-    clearTimeout(timer); btn.disabled = false; btn.textContent = 'Analyser le récit';
+    clearTimeout(timer);
+    btn.disabled = false;
+    btn.textContent = prevLabel || 'Analyser le récit';
   }
 }
 
