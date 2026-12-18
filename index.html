@@ -2280,6 +2280,9 @@ const BACKGROUND_PRICE_DB = {
 
     function refreshJuliusWorkSuggestions() {
       const text = document.getElementById('workInput').value;
+     if (state.understanding && normalizeDictation(text.trim()) !== state.understanding.sourceText) {
+  clearUnderstanding();
+}
       const { scope, detected, suggestions } = computeJuliusSuggestions(text);
       state.lastStep2Suggestions = suggestions.slice(0, 6);
 
@@ -2331,7 +2334,7 @@ const BACKGROUND_PRICE_DB = {
     // 7. MOTEUR D'ANALYSE MÉTIER & GÉNÉRATION DEVIS
     // =========================================================================
     function buildQuoteLinesFromText(rawText) {
-      const text = String(rawText || '').trim();
+      const text = normalizeDictation(String(rawText || '').trim());
       const lower = text.toLowerCase();
       const info = detectWork(lower);
       const defaultTva = getDefaultTvaRate();
@@ -2633,9 +2636,9 @@ const dimLabel = dimMatch ? (dimMatch[1] === '1/4' ? ' 1/4 de tour' : ` ${dimMat
     }
 
     async function generateStructuredQuote() {
-      const rawText = document.getElementById('workInput').value.trim();
+      const rawInput = document.getElementById('workInput').value.trim();
+      const rawText = normalizeDictation(rawInput);
       if (!rawText) { showToast("Décris ou dicte d'abord les travaux à réaliser.", "warning"); document.getElementById('workInput').focus(); return; }
-
       const lower = rawText.toLowerCase();
       const scope = checkScopeAndRcPro(lower);
       const info = detectWork(lower);
@@ -2654,8 +2657,8 @@ const dimLabel = dimMatch ? (dimMatch[1] === '1/4' ? ' 1/4 de tour' : ` ${dimMat
       let aiSubject = null;
       let aiInsurance = false;
       const bridgeUrl = (state.settings.googleBridgeUrl || '').trim();
-
-      if (bridgeUrl) {
+let pendingOptions = [];
+     if (bridgeUrl && !state.understanding) {
         showToast("Analyse intelligente Julius en cours...", "info");
         try {
           const controller = new AbortController();
@@ -2702,9 +2705,15 @@ const dimLabel = dimMatch ? (dimMatch[1] === '1/4' ? ' 1/4 de tour' : ` ${dimMat
         }
       }
 
-      if (!lines) {
-        lines = buildQuoteLinesFromText(rawText);
-      }
+     if (!lines) {
+  if (state.understanding) {
+    const built = buildLinesFromUnderstanding(state.understanding);
+    lines = built.lines;
+    pendingOptions = built.options;
+  } else {
+    lines = buildQuoteLinesFromText(rawText);
+  }
+}
 
       const clientName = document.getElementById('clientName').value.trim() || 'Client';
       const clientStreet = document.getElementById('clientStreet').value.trim();
@@ -2724,10 +2733,12 @@ const dimLabel = dimMatch ? (dimMatch[1] === '1/4' ? ' 1/4 de tour' : ` ${dimMat
         startTime: document.getElementById('step2InterventionTime').value || '09:00',
         durationHours: parseFloat(document.getElementById('step2InterventionDuration').value) || 2,
         workDate: '', sourceQuoteId: null, sourceQuoteNumber: null, sourceInvoiceId: null, sourceInvoiceNumber: null, deductedAcomptes: [],
-        rawWorkText: rawText, clientId: state.selectedClientId || null,
+        rawWorkText: rawInput, clientId: state.selectedClientId || null,
         clientName, clientType: document.getElementById('clientType').value, clientSiren: document.getElementById('clientSiren').value.trim(),
         clientAddress: fullAddress, clientPhone: document.getElementById('clientPhone').value.trim(), clientEmail: document.getElementById('clientEmail').value.trim(),
-        siteAddress, zoneLabel: zoneLabels[zone] || zoneLabels.zone1, subject: aiSubject || buildCleanSubject(info, rawText),
+        siteAddress, zoneLabel: zoneLabels[zone] || zoneLabels.zone1, subject: (aiSubject || buildCleanSubject(info, rawText)) + optionSubjectSuffix(pendingOptions),
+clarifications: collectClarifications(),
+pendingOptions,
         lines, tvaRate: defaultTva, tvaAttestationChecked: false, urgentStartChecked: false, isInsuranceClaim: isIns,
         beforePhotoDataUrl: state.draftBeforePhoto || null, beforePhotoStamp: state.draftBeforeStamp || null,
         afterPhotoDataUrl: state.draftAfterPhoto || null, afterPhotoStamp: state.draftAfterStamp || null,
@@ -2976,7 +2987,9 @@ const dimLabel = dimMatch ? (dimMatch[1] === '1/4' ? ' 1/4 de tour' : ` ${dimMat
         badge.textContent = `📄 DEVIS ${doc.number}`;
         actionsEl.innerHTML = `<button type="button" onclick="createAcompteFromCurrentQuote()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3.5 py-2 rounded-full shadow transition">🧾 Créer Facture d'Acompte (30%)</button>
           <button type="button" onclick="createFinalInvoiceFromCurrentQuote()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-full shadow transition">✅ Créer Facture Finale</button>`;
-        lockedBanner.classList.add('hidden'); editToolbar.classList.remove('hidden');
+        lockedBanner.classList.add('hidden'); editToolbar.classList.remove('hidden');actionsEl.insertAdjacentHTML('beforeend', `<span id="docOptionButtons" class="flex flex-wrap items-center gap-1.5"></span>`);
+const optBox = document.getElementById('docOptionButtons');
+if (optBox) optBox.innerHTML = buildOptionButtonsHtml(doc);
       } else if (!isLocked) {
         badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wide bg-amber-100 text-amber-900 border border-amber-300';
         badge.textContent = `📝 BROUILLON — ${getDocTypeDisplayLabel(doc.type)}`;
@@ -2990,7 +3003,8 @@ const dimLabel = dimMatch ? (dimMatch[1] === '1/4' ? ' 1/4 de tour' : ` ${dimMat
         document.getElementById('btnCreateCreditNote').classList.toggle('hidden', doc.type === 'AVOIR');
         editToolbar.classList.add('hidden');
       }
-
+const optBox = document.getElementById('docOptionButtons') || actionsEl;
+if (doc.type === 'DEVIS') optBox.innerHTML = buildOptionButtonsHtml(doc);
       const insAlert = document.getElementById('step3InsuranceAlert');
       if (doc.isInsuranceClaim) {
         insAlert.classList.remove('hidden');
