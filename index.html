@@ -2597,18 +2597,6 @@
           }
         }
       });
-            addEstMaterial(
-              'PLOMBERIE',
-              `${hasDouchette ? "Mitigeur avec douchette" : "Mitigeur sanitaire"}${pieceLabel} (à confirmer)`,
-              "Fourniture robinetterie et flexibles (référence et finition à valider selon choix client).",
-              itemCount,
-              'u',
-              hasDouchette ? 140.00 : 110.00
-            );
-          }
-        }
-      });
-
       if (!lines.some(l => l.kind !== 'travel')) {
         lines.push(makeLine('PRESTATION', "Main-d'œuvre", 'service', `Intervention technique : ${text}`, `Réalisation soignée sur site : ${text}. Réglages et nettoyage en fin d'intervention.`, 2, 'h', hr, defaultTva));
       }
