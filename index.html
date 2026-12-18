@@ -2552,18 +2552,23 @@
           return;
         }
 
-       // [MARQUE_REPÈRE_VANNES_ARRET : 1/4 tour, 1/2, 3/4, sous évier]
-       if (/(vanne|robinet)\s*(?:d['’]?\s*)?arr[êe]t|1\/4\s*de\s*tour|(?:1\/2|3\/4|3\/8)\s*(?:"|pouces?|dn|mm)/i.test(cLower)) {
+    // [MARQUE_REPÈRE_VANNES_ARRET : 1/4 tour, 1/2, 3/4, sous ...]
+        if (/(vanne|robinet)\s*(?:d['’]?\s*)?arr[êe]t|1\/4\s*de\s*tour|(?:1\/2|3\/4|3\/8)\s*(?:"|pouces?|dn|mm)/i.test(cLower)) {
           const qtyMatch = cLower.match(/\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\b/i);
           const vanneCount = parseFrenchNumberWord(qtyMatch ? qtyMatch[1] : '') || 1;
           const dimMatch = cLower.match(/\b(1\/4|1\/2|3\/4|3\/8)\b/);
           const dimLabel = dimMatch ? ` ${dimMatch[1]}` : ' 1/4 de tour';
-          const sousEvierNote = /sous\s+[ée]vier|sous\s+lavabo/i.test(cLower) ? ' (sous évier)' : '';
+
+          const sousMatch = cLower.match(
+            /sous\s+(?:double\s+vasque|vasque\s+double|vasque\s+simple|vasque|[ée]vier|lavabo|bidet|chauffe[- ]?eau|cumulus|ballon|baignoire|douche|lave[- ]?linge|lave[- ]?vaisselle|meuble|compteur|chaudi[è]re)/i
+          );
+          const sousLabel = sousMatch ? ` (${sousMatch[0].toLowerCase().replace(/\s+/g, ' ')})` : '';
+
           lines.push(makeLine(
             'PLOMBERIE',
             "Main-d'œuvre",
             'service',
-            `Pose / remplacement de ${vanneCount} vanne(s) d'arrêt${dimLabel}${sousEvierNote}${pieceLabel}`,
+            `Pose / remplacement de ${vanneCount} vanne(s) d'arrêt${dimLabel}${sousLabel || pieceLabel}`,
             "Coupure eau, dépose anciennes vannes, pose neuves avec joints/PTFE et contrôle d'étanchéité.",
             roundHoursCGV(vanneCount * 0.4),
             'h',
