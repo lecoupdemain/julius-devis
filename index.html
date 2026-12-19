@@ -6702,8 +6702,10 @@ function createOptionQuote(i) {
       q('v2Phone').classList.toggle('hidden', known); q('v2Addr').classList.toggle('hidden', known);
       q('v2Name').placeholder = known ? '🔎 Chercher un client (nom)' : '👤 Nom du client';
       q('v2KnownBox').classList.toggle('hidden', !known);
-      const recent = (state.clients || []).slice(-6).reverse();
-      q('v2Recent').innerHTML = picked ? '' : (recent.length ? recent.map(c => `<button type="button" data-id="${gEsc(c.id)}" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700">${gEsc(c.name)}${c.city ? ' <span class="text-slate-400 font-semibold">· ' + gEsc(String(c.city).replace(/^\d{5}\s*/, '')) + '</span>' : ''}</button>`).join('') : '<span class="text-xs text-slate-500">Aucun client enregistré pour l’instant : choisis « Nouveau client ».</span>');
+      const all = (state.clients || []).slice().reverse(), term = nm.toLowerCase();
+      const list = term ? all.filter(c => ((c.name || '') + ' ' + (c.city || '')).toLowerCase().includes(term)).slice(0, 4) : all.slice(0, 3);
+      const row = c => `<button type="button" data-id="${gEsc(c.id)}" class="w-full text-left px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold text-slate-800 flex justify-between gap-2"><span class="truncate">${gEsc(c.name)}</span><span class="text-slate-400 font-semibold text-xs shrink-0">${gEsc(String(c.city || '').replace(/^\d{5}\s*/, ''))}</span></button>`;
+      q('v2Recent').innerHTML = picked ? '' : (all.length ? (term ? '' : '<div class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Derniers clients</div>') + (list.length ? list.map(row).join('') : '<span class="text-xs text-slate-500">Aucun client trouvé : choisis « Nouveau client ».</span>') + (!term && all.length > 3 ? `<div class="text-[11px] text-slate-400">+ ${all.length - 3} autres : tape un nom ci-dessus</div>` : '') : '<span class="text-xs text-slate-500">Aucun client enregistré pour l’instant : choisis « Nouveau client ».</span>');
       const rc = q('v2Recap'); rc.classList.toggle('hidden', !picked);
       if (picked) rc.innerHTML = `<b class="text-slate-900">${gEsc(nm)}</b> ${g('clientPhone') ? '· ' + gEsc(g('clientPhone')) : ''}<br>📍 ${gEsc([g('clientStreet'), g('clientCity')].filter(Boolean).join(', ') || 'adresse non renseignée')}`;
       const sc = q('siteSameAsClient'); q('v2Site').classList.toggle('hidden', sc.checked);
@@ -6719,9 +6721,9 @@ function createOptionQuote(i) {
       mini.innerHTML = `<div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-white border border-slate-200" id="v2Seg">
           <button type="button" data-m="known" class="v2seg rounded-xl py-2 text-xs font-extrabold">👤 Client connu</button>
           <button type="button" data-m="new" class="v2seg rounded-xl py-2 text-xs font-extrabold">➕ Nouveau client</button></div>
-        <div id="v2KnownBox" class="space-y-2"><div id="v2Recent" class="flex flex-wrap gap-1.5"></div><div id="v2Recap" class="hidden rounded-xl bg-white border border-slate-200 p-2.5 text-xs text-slate-700"></div></div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><input id="v2Name" list="v2ClientList" placeholder="👤 Nom du client" class="${cls}" autocomplete="off"><datalist id="v2ClientList"></datalist>
         <input id="v2Phone" type="tel" placeholder="📞 Téléphone" class="${cls}"><input id="v2Addr" placeholder="📍 Adresse du client (rue, code postal, ville)" class="${cls}"></div>
+        <div id="v2KnownBox" class="space-y-2"><div id="v2Recent" class="flex flex-col gap-1.5"></div><div id="v2Recap" class="hidden rounded-xl bg-white border border-slate-200 p-2.5 text-xs text-slate-700"></div></div>
         <div id="v2SiteBox" class="space-y-1.5"><div class="grid grid-cols-2 gap-1.5"><button type="button" data-s="same" class="v2site rounded-xl py-2 text-xs font-bold">🏠 Chantier chez le client</button><button type="button" data-s="other" class="v2site rounded-xl py-2 text-xs font-bold">📍 Chantier ailleurs</button></div>
         <input id="v2Site" placeholder="📍 Adresse du chantier (rue, code postal, ville)" class="${cls} hidden"></div>
         <div class="text-[11px] text-slate-500">E-mail, SIREN, particulier ou pro : onglet « 1. Client », à compléter après.</div>`;
@@ -6731,7 +6733,7 @@ function createOptionQuote(i) {
       mini.querySelector('#v2SiteBox').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (b) v2SetSite(b.dataset.s === 'other'); });
       mini.querySelector('#v2Recent').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) v2PickClient(b.dataset.id); });
       document.getElementById('v2Name').addEventListener('input', e => {
-        const v = e.target.value; v2Fire('clientName', v);
+        const v = e.target.value; v2Fire('clientName', v); try { v2FillMini(); } catch (er) {}
         const c = (state.clients || []).find(x => (x.name || '').toLowerCase() === v.trim().toLowerCase());
         if (c && c.id) v2PickClient(c.id);
       });
