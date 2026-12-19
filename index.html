@@ -220,6 +220,20 @@
     #jaSend:disabled { opacity:.45; }
     #v3Ask { display:flex; align-items:center; gap:.35rem; background:linear-gradient(135deg,#f3dc84,#e2c04c); color:#3b2f06; border:none; border-radius:999px; font-weight:800; font-size:.8rem; padding:.5rem .85rem; box-shadow:0 8px 20px -8px rgba(226,192,76,.9); flex:0 0 auto; }
     @media (max-width:420px){ #v3Ask span { display:none; } #v3Ask { padding:.55rem; } }
+
+    /* fenêtre « Dernières vérifications » */
+    #v3Wave { position:fixed; inset:0; z-index:85; background:rgba(16,29,33,.6); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); display:flex; align-items:flex-end; justify-content:center; }
+    #v3Wave .v3w-panel { width:100%; max-width:560px; background:#fbf9ef; border-radius:30px 30px 0 0; padding:1.2rem 1.1rem calc(1.1rem + env(safe-area-inset-bottom)); box-shadow:0 -24px 60px -20px rgba(0,0,0,.55); animation:v3sheet .3s cubic-bezier(.2,.85,.25,1); max-height:92vh; overflow-y:auto; }
+    @media (min-width:700px){ #v3Wave { align-items:center; } #v3Wave .v3w-panel { border-radius:30px; } }
+    #v3Wave .v3w-head b { display:block; font-size:1.2rem; letter-spacing:-.02em; color:#1b3037; } #v3Wave .v3w-head span { font-size:.8rem; color:#6a7c82; }
+    #v3Wave .v3w-q { margin-top:1rem; } #v3Wave .v3w-l { font-weight:800; font-size:.9rem; color:#1b3037; margin-bottom:.45rem; }
+    #v3Wave .v3w-r { display:flex; flex-wrap:wrap; gap:.45rem; }
+    #v3Wave .v3chip { padding:.65rem .95rem; border-radius:999px; border:1.5px solid #e4dfc6; background:#fff; color:#4c616a; font-weight:700; font-size:.85rem; }
+    #v3Wave .v3chip.on { background:linear-gradient(135deg,#33555F,#4b7886); color:#fff; border-color:transparent; box-shadow:0 8px 18px -10px rgba(51,85,95,.9); }
+    #v3Wave input { width:100%; margin-top:.5rem; border:1.5px solid #e4dfc6; border-radius:16px; padding:.75rem .9rem; background:#fff; font-size:1rem; outline:none; }
+    #v3Wave .v3w-info { margin-top:1rem; font-size:.78rem; color:#6a7c82; }
+    #v3Wave .v3w-go { width:100%; margin-top:.9rem; padding:1rem; border-radius:20px; border:none; background:linear-gradient(135deg,#33555F,#4b7886); color:#fff; font-weight:800; font-size:1.05rem; box-shadow:0 14px 28px -12px rgba(51,85,95,.9); }
+    #v3Wave .v3w-cancel { width:100%; margin-top:.4rem; padding:.7rem; border:none; background:none; color:#6a7c82; font-weight:700; }
     .v3 #v2Quick button { border:1px solid var(--line); background:#fff; border-radius:999px; box-shadow:0 4px 12px -8px rgba(24,44,50,.5); }
     .v3 #clarifyCard { border-radius:24px; background:linear-gradient(135deg,#f3f7f8,#f6efcf); border-color:#d6d2b2; }
   </style>
@@ -1751,6 +1765,53 @@
       return full.length >= 4 ? full : '';
     }
 
+
+    // ---- Lieu du chantier : si la dictée cite une ville différente de l'adresse enregistrée, on demande (au lieu de deviner) ----
+    const SITE_ASKED = {};
+    function siteNorm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\bsaint(e)?\b/g, 'st$1').replace(/[^a-z0-9]/g, ''); }
+    function dictatedPlace(raw) {
+      const bad = /^(mme|madame|monsieur|mr|m|dr|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[ée]cembre|zone|domicile|maison|cuisine|salle|salon|chambre|entr[ée]e|ext[ée]rieur|l|la|le|les)$/i;
+      const re = /(?:^|[\s,.;:(])(?:[àÀ]|chez\s+\S+(?:\s+\S+)?\s+[àÀ]|sur|vers|au\s+niveau\s+de)\s+([A-ZÉÈÀÂÎÔÛ][\p{L}'’]+(?:[- ](?:[A-ZÉÈÀÂÎÔÛ][\p{L}'’]*|sur|le|la|les|en|de|du|des|lès|aux?)){0,3})/gu;
+      let m;
+      while ((m = re.exec(String(raw || '')))) {
+        let c = m[1].trim().replace(/[\s,.;:]+$/, '');
+        const first = c.split(/[- ]/)[0];
+        if (bad.test(first) || c.length < 3) continue;
+        c = c.replace(/\s+(le|la|les|en|de|du|des|sur|aux?)$/i, '');
+        return c;
+      }
+      return null;
+    }
+    function siteChoiceDialog(dictated, known) {
+      return new Promise(resolve => {
+        const ov = document.createElement('div'); ov.className = 'no-print';
+        ov.style.cssText = 'position:fixed;inset:0;z-index:80;background:rgba(16,29,33,.6);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:1rem';
+        ov.innerHTML = '<div style="background:#fff;border-radius:26px;max-width:26rem;width:100%;padding:1.3rem;box-shadow:0 30px 70px -20px rgba(0,0,0,.6)"><div style="font-weight:800;font-size:1.1rem;color:#1b3037;letter-spacing:-.02em">📍 Où est le chantier ?</div><p style="margin:.6rem 0 1rem;color:#4c616a;font-size:.92rem;line-height:1.5">Ta description parle de <b>' + jaEsc(dictated) + '</b>, mais l’adresse enregistrée pour ce client est <b>' + jaEsc(known) + '</b>. Le tarif de déplacement dépend de ce choix.</p><button type="button" data-c="d" style="width:100%;padding:.9rem;border-radius:16px;border:none;background:linear-gradient(135deg,#33555F,#4b7886);color:#fff;font-weight:800;margin-bottom:.5rem">Chantier à ' + jaEsc(dictated) + '</button><button type="button" data-c="k" style="width:100%;padding:.9rem;border-radius:16px;border:1.5px solid #d9d3b4;background:#f7f3e3;color:#1b3037;font-weight:800">Chantier à ' + jaEsc(known) + ' (adresse du client)</button></div>';
+        ov.addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b) return; ov.remove(); resolve(b.dataset.c); });
+        document.body.appendChild(ov);
+      });
+    }
+    async function confirmSiteIfDifferent(raw) {
+      try {
+        const place = dictatedPlace(raw); if (!place) return;
+        const same = document.getElementById('siteSameAsClient').checked;
+        const siteEl = document.getElementById('siteAddress');
+        const cityEl = document.getElementById('clientCity');
+        const known = same ? String(cityEl.value || '').trim() : String(siteEl.value || '').trim();
+        if (!known) return;
+        const a = siteNorm(place), b = siteNorm(known);
+        if (!a || !b || a.includes(b) || b.includes(a)) return;
+        const key = a + '|' + b; if (SITE_ASKED[key]) return;
+        SITE_ASKED[key] = 1;
+        const c = await siteChoiceDialog(place, known);
+        if (c === 'd') {
+          const sc = document.getElementById('siteSameAsClient'); sc.checked = false; toggleSiteAddressField();
+          siteEl.value = place; MAPS_ZONE.manualKey = ''; MAPS_ZONE.resolvedKey = '';
+          showToast('Chantier à ' + place + ' : zone recalculée.', 'info');
+        }
+      } catch (e) { console.warn('site', e); }
+    }
+
     function zoneForKm(km) {
       if (km <= 20) return 'zone1';
       if (km <= 35) return 'zone2';
@@ -1772,7 +1833,7 @@
       try {
         const resp = await fetch(url, { method: 'POST', redirect: 'follow', signal: controller.signal,
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ code: state.settings.appCode || '117980', action: 'distance', address }) });
+          body: JSON.stringify({ code: state.settings.appCode || '117980', action: 'distance', address: /\b\d{5}\b/.test(address) || /haut[- ]?rhin|alsace|\b68\b/i.test(address) ? address : (address + ', Haut-Rhin, France') }) });
         if (!resp.ok) return null;
         const j = await resp.json();
         return (j && j.ok && Number(j.km) >= 0) ? j : null;
@@ -2490,6 +2551,7 @@ const PRICE_FAMILIES = [];
     if (BACKGROUND_PRICE_DB[key]) return;
     BACKGROUND_PRICE_DB[key] = { lot, sub: 'Fournitures & matériel', kind: 'material', title, desc, qty: 1, unit, cost, confirmed: false };
   };
+    add("flexible_douche_inox","PLOMBERIE","Flexible de douche inox 1,50 m (écrous 1/2\")","Flexible de douchette lisse ou tressé, avec joints, raccords F 1/2\".","u",12.5);
     add("disj_10a","ÉLECTRICITÉ","Disjoncteur modulaire 10 A courbe C (éclairage)","Disjoncteur divisionnaire 1P+N 10 A, à peigner dans le tableau.","u",7.5);
     add("disj_16a","ÉLECTRICITÉ","Disjoncteur modulaire 16 A courbe C (prises)","Disjoncteur divisionnaire 1P+N 16 A.","u",8);
     add("disj_20a","ÉLECTRICITÉ","Disjoncteur modulaire 20 A courbe C (prises 2,5 mm²)","Disjoncteur divisionnaire 1P+N 20 A.","u",8.5);
@@ -2621,6 +2683,7 @@ const PRICE_FAMILIES = [];
       { lot: "PLOMBERIE", kind: "service", rx: /(siphon|syphon|bonde|vidage)/i, title: "Remplacement siphon / bonde / vidage sanitaire", desc: "Démontage ancien siphon/bonde, pose équipement neuf avec joints et contrôle d'évacuation/étanchéité.", qty: 0.5, unit: "h", puType: "hourly", matKey: "siphon_pvc" },
       { lot: "PLOMBERIE", kind: "service", rx: /(d[ée]bouchage|canalisation\s+bouch[ée]e|siphon\s+bouch[ée]|wc\s+bouch[ée]|[ée]vier\s+bouch[ée]|douche\s+bouch[ée])/i, title: "Débouchage canalisation / siphon / sanitaire", desc: "Démontage/nettoyage ou dégorgement mécanique et contrôle d'écoulement.", qty: 1.5, unit: "h", puType: "hourly" },
       { lot: "PLOMBERIE", kind: "service", rx: /(fuite\s+d'eau|petite\s+fuite|suintement|joint\s+qui\s+fuit|raccord\s+qui\s+fuit)/i, title: "Recherche et colmatage fuite d'eau / remplacement joints", desc: "Mise hors eau, remplacement joint/raccord ou reprise d'étanchéité et essai en pression.", qty: 1.5, unit: "h", puType: "hourly" },
+      { lot: "PLOMBERIE", kind: "service", rx: /flexible\s+(?:de\s+)?(?:douche|douchette)|douchette\s+(?:qui\s+)?(?:fuit|goutte)/i, title: "Remplacement flexible de douche / douchette", desc: "Dévissage de l'ancien flexible, pose du flexible neuf avec joints et contrôle d'étanchéité.", qty: 0.5, unit: "h", puType: "hourly", matKey: "flexible_douche_inox" },
       { lot: "PLOMBERIE", kind: "service", rx: /robinet\s+(?:ext[ée]rieur|de\s+jardin|d['’]ext[ée]rieur)|robinet.{0,25}jardin/i, title: "Remplacement robinet extérieur (purge hivernale, joints, étanchéité)", desc: "Coupure eau, dépose du robinet extérieur, pose du neuf avec clapet anti-retour et contrôle d'étanchéité.", qty: 1, unit: "h", puType: "hourly", matKey: "plb_robinet_ext" },
       { lot: "PLOMBERIE", kind: "service", rx: /(mitigeur|robinet|m[ée]langeur|douchette)/i, title: "Remplacement mitigeur / robinet / douchette", desc: "Coupure eau, dépose ancien équipement, pose neuf avec joints et contrôle étanchéité.", qty: 1.5, unit: "h", puType: "hourly" },
       { lot: "PLOMBERIE", kind: "service", rx: /([ée]vier|lavabo|vasque|lave-mains)/i, title: "Pose / remplacement évier, vasque ou lavabo", desc: "Dépose/pose de l'équipement sanitaire, raccordement évacuation et eau, essais.", qty: 2, unit: "h", puType: "hourly" },
@@ -3126,6 +3189,7 @@ const dimLabel = dimMatch ? (dimMatch[1] === '1/4' ? ' 1/4 de tour' : ` ${dimMat
         showToast(`Attention, NON chiffré (hors périmètre CGV/RC Pro) : ${scope.outOfScopeHits.join(', ')}.`, "warning");
       }
 
+      await confirmSiteIfDifferent(rawInput);
       const defaultTva = getDefaultTvaRate();
       // Distance réelle (Google Maps) si une adresse est saisie ; sinon lieu cité dans la dictée (« chez M. X à Colmar »)
       const mapsDone = await autoZoneFromMaps(true);
@@ -4202,6 +4266,7 @@ if (btn) btn.disabled = true;
       const subject = `${getDocTypeDisplayLabel(doc.type)} n° ${doc.number} — ${getFullCompanyName()}`;
       const body = document.getElementById('clientMessagePreview').value.trim() || buildClientMessage(doc);
       if (doc.clientEmail) { copyTextSafe(doc.clientEmail); showToast(`Email copié (${doc.clientEmail})`, "info"); }
+      else showToast("Pas d'e-mail enregistré pour ce client : ajoute-le avec « ✏️ Compléter la fiche client » (écran Chantier).", "warning");
       const key = getCurrentPdfCacheKey();
       const cached = (state.cachedPdf && state.cachedPdf.key === key) ? state.cachedPdf : null;
       if (cached && navigator.canShare && navigator.canShare({ files: [cached.file] })) {
@@ -6601,34 +6666,82 @@ function createOptionQuote(i) {
       box.innerHTML = '';
       items.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'text-xs bg-slate-100 hover:bg-brand-100 hover:text-brand-900 text-slate-700 px-3 py-1.5 rounded-full font-medium transition'; b.textContent = '+ ' + t.replace(/^(\p{L})/u, c => c.toUpperCase()).slice(0, 48); b.onclick = () => appendQuickWork(t.charAt(0).toLowerCase() + t.slice(1)); box.appendChild(b); });
     }
+
+    const V2W = { mode: 'new' };
+    function v2PickClient(id) { try { selectSavedClient(id); } catch (er) {} goToStep(2); v2FillMini(); }
+    function v2SetSite(other) {
+      const sc = document.getElementById('siteSameAsClient'), se = document.getElementById('siteAddress'), vs = document.getElementById('v2Site');
+      sc.checked = !other; toggleSiteAddressField(); vs.classList.toggle('hidden', !other);
+      if (other) { vs.focus(); if (se.value && !vs.value) vs.value = se.value; } else { MAPS_ZONE.manualKey = ''; }
+      v2PaintSeg();
+    }
+    function v2SetMode(m, silent) {
+      V2W.mode = m;
+      const known = m === 'known';
+      if (!silent && !known) { ['clientName', 'clientPhone', 'clientStreet', 'clientCity'].forEach(id => v2Fire(id, '')); }
+      v2FillMini();
+      if (!silent && known) setTimeout(() => { const n = document.getElementById('v2Name'); if (n) n.focus(); }, 50);
+    }
+    function v2PaintSeg() {
+      const on = 'background:linear-gradient(135deg,#33555F,#4b7886);color:#fff;box-shadow:0 6px 14px -8px rgba(51,85,95,.9)', off = 'background:transparent;color:#4c616a';
+      document.querySelectorAll('#v2Seg .v2seg').forEach(b => { b.style.cssText = b.dataset.m === V2W.mode ? on : off; });
+      const other = !document.getElementById('siteSameAsClient').checked;
+      document.querySelectorAll('#v2SiteBox .v2site').forEach(b => { const act = (b.dataset.s === 'other') === other; b.style.cssText = act ? 'background:#ECE3BD;color:#1b3037;border:1.5px solid #c9a227' : 'background:#fff;color:#4c616a;border:1.5px solid #e4dfc6'; });
+    }
     function v2FillMini() {
       const g = id => (document.getElementById(id) || {}).value || '';
       const set = (id, v) => { const e = document.getElementById(id); if (e && e.value !== v) e.value = v; };
       set('v2Name', g('clientName')); set('v2Phone', g('clientPhone'));
       set('v2Addr', [g('clientStreet'), g('clientCity')].filter(Boolean).join(', '));
       const dl = document.getElementById('v2ClientList'); if (dl) dl.innerHTML = (state.clients || []).slice(0, 80).map(c => `<option value="${gEsc(c.name)}"></option>`).join('');
+      // affichage selon « client connu » / « nouveau client »
+      const known = V2W.mode === 'known', nm = g('clientName').trim();
+      const picked = known && nm && (state.clients || []).some(c => (c.name || '').toLowerCase() === nm.toLowerCase());
+      const q = id => document.getElementById(id);
+      if (!q('v2Who')) return;
+      q('v2Phone').classList.toggle('hidden', known); q('v2Addr').classList.toggle('hidden', known);
+      q('v2Name').placeholder = known ? '🔎 Chercher un client (nom)' : '👤 Nom du client';
+      q('v2KnownBox').classList.toggle('hidden', !known);
+      const recent = (state.clients || []).slice(-6).reverse();
+      q('v2Recent').innerHTML = picked ? '' : (recent.length ? recent.map(c => `<button type="button" data-id="${gEsc(c.id)}" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700">${gEsc(c.name)}${c.city ? ' <span class="text-slate-400 font-semibold">· ' + gEsc(String(c.city).replace(/^\d{5}\s*/, '')) + '</span>' : ''}</button>`).join('') : '<span class="text-xs text-slate-500">Aucun client enregistré pour l’instant : choisis « Nouveau client ».</span>');
+      const rc = q('v2Recap'); rc.classList.toggle('hidden', !picked);
+      if (picked) rc.innerHTML = `<b class="text-slate-900">${gEsc(nm)}</b> ${g('clientPhone') ? '· ' + gEsc(g('clientPhone')) : ''}<br>📍 ${gEsc([g('clientStreet'), g('clientCity')].filter(Boolean).join(', ') || 'adresse non renseignée')}`;
+      const sc = q('siteSameAsClient'); q('v2Site').classList.toggle('hidden', sc.checked);
+      v2PaintSeg();
     }
     function v2Fire(id, v) { const e = document.getElementById(id); if (!e) return; e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }
     function v2Step2() {
       const s2 = document.getElementById('step2Section'), box = s2.querySelector('div.space-y-5'); if (!box) return;
       // 1) « Qui ? » : nom, téléphone, adresse du chantier, directement sur l'écran de départ
-      const mini = document.createElement('div');
-      mini.className = 'rounded-2xl border border-slate-200 bg-slate-50 p-3 grid grid-cols-1 sm:grid-cols-3 gap-2';
+      const mini = document.createElement('div'); mini.id = 'v2Who';
+      mini.className = 'rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2.5';
       const cls = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-600';
-      mini.innerHTML = `<input id="v2Name" list="v2ClientList" placeholder="👤 Client (nom)" class="${cls}" autocomplete="off"><datalist id="v2ClientList"></datalist>
-        <input id="v2Phone" type="tel" placeholder="📞 Téléphone" class="${cls}"><input id="v2Addr" placeholder="📍 Adresse du chantier (rue, code postal, ville)" class="${cls}">
-        <div class="sm:col-span-3 text-[11px] text-slate-500">Le reste (e-mail, SIREN, particulier ou pro) se règle dans l'onglet « 1. Client » : tu peux le faire après.</div>`;
+      mini.innerHTML = `<div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-white border border-slate-200" id="v2Seg">
+          <button type="button" data-m="known" class="v2seg rounded-xl py-2 text-xs font-extrabold">👤 Client connu</button>
+          <button type="button" data-m="new" class="v2seg rounded-xl py-2 text-xs font-extrabold">➕ Nouveau client</button></div>
+        <div id="v2KnownBox" class="space-y-2"><div id="v2Recent" class="flex flex-wrap gap-1.5"></div><div id="v2Recap" class="hidden rounded-xl bg-white border border-slate-200 p-2.5 text-xs text-slate-700"></div></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><input id="v2Name" list="v2ClientList" placeholder="👤 Nom du client" class="${cls}" autocomplete="off"><datalist id="v2ClientList"></datalist>
+        <input id="v2Phone" type="tel" placeholder="📞 Téléphone" class="${cls}"><input id="v2Addr" placeholder="📍 Adresse du client (rue, code postal, ville)" class="${cls}"></div>
+        <div id="v2SiteBox" class="space-y-1.5"><div class="grid grid-cols-2 gap-1.5"><button type="button" data-s="same" class="v2site rounded-xl py-2 text-xs font-bold">🏠 Chantier chez le client</button><button type="button" data-s="other" class="v2site rounded-xl py-2 text-xs font-bold">📍 Chantier ailleurs</button></div>
+        <input id="v2Site" placeholder="📍 Adresse du chantier (rue, code postal, ville)" class="${cls} hidden"></div>
+        <div class="text-[11px] text-slate-500">E-mail, SIREN, particulier ou pro : onglet « 1. Client », à compléter après.</div>`;
       box.insertBefore(mini, box.firstChild);
+      V2W.mode = (state.clients || []).length && !(document.getElementById('clientName').value || '').trim() ? 'known' : 'new';
+      mini.querySelector('#v2Seg').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (b) v2SetMode(b.dataset.m); });
+      mini.querySelector('#v2SiteBox').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (b) v2SetSite(b.dataset.s === 'other'); });
+      mini.querySelector('#v2Recent').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) v2PickClient(b.dataset.id); });
       document.getElementById('v2Name').addEventListener('input', e => {
         const v = e.target.value; v2Fire('clientName', v);
         const c = (state.clients || []).find(x => (x.name || '').toLowerCase() === v.trim().toLowerCase());
-        if (c && c.id) { const keep = state.step; try { selectSavedClient(c.id); } catch (er) {} goToStep(2); v2FillMini(); }
+        if (c && c.id) v2PickClient(c.id);
       });
       document.getElementById('v2Phone').addEventListener('input', e => v2Fire('clientPhone', e.target.value));
       document.getElementById('v2Addr').addEventListener('input', e => {
         const a = e.target.value, m = a.match(/^(.*?)[,\s]*(\d{5})\s+(.+)$/);
         if (m) { v2Fire('clientStreet', m[1].trim()); v2Fire('clientCity', (m[2] + ' ' + m[3]).trim()); } else { v2Fire('clientStreet', a); v2Fire('clientCity', ''); }
       });
+      document.getElementById('v2Site').addEventListener('input', e => { v2Fire('siteAddress', e.target.value); });
+      v2SetMode(V2W.mode, true);
       // 2) Ajouts rapides : sous la zone de texte, adaptés à tes devis
       const quick = [...box.children].find(c => /Ajouts rapides/.test(c.textContent || '') && c.querySelector('button'));
       const ta = document.getElementById('workInput').parentElement;
@@ -6871,6 +6984,117 @@ function createOptionQuote(i) {
       }
       JA.busy = false; JA.msgs.push(ans); jaSave(); jaRender();
     }
+
+    // Étapes réduites à 2 (Chantier → Devis) : la fiche client complète s'ouvre à la demande
+    function v2OpenFiche() {
+      goToStep(1);
+      const s1 = document.getElementById('step1Section');
+      if (!document.getElementById('v2FicheBack')) {
+        const b = document.createElement('div'); b.id = 'v2FicheBack'; b.className = 'no-print';
+        b.innerHTML = '<button type="button" onclick="goToStep(2)" style="width:100%;padding:.9rem;border-radius:18px;border:none;background:linear-gradient(135deg,#33555F,#4b7886);color:#fff;font-weight:800;box-shadow:0 12px 24px -12px rgba(51,85,95,.9)">✔ Terminé · retour au chantier</button>';
+        s1.insertBefore(b, s1.firstChild);
+      }
+      window.scrollTo({ top: 0 });
+    }
+
+    // Réglages du devis (zone, fourniture, TVA, majorations) : automatiques, donc repliés avec un résumé
+    function v3Params() {
+      const tz = document.getElementById('travelZone'); if (!tz || document.getElementById('v3Params')) return;
+      const g1 = tz.closest('div.grid'); const g2 = g1 && g1.nextElementSibling; if (!g1 || !g2) return;
+      const det = document.createElement('details'); det.id = 'v3Params';
+      det.className = 'rounded-2xl border border-slate-200 bg-white';
+      det.innerHTML = '<summary id="v3ParamsSum" class="cursor-pointer select-none px-4 py-3 text-xs font-extrabold text-slate-700"></summary><div class="p-3 space-y-3" id="v3ParamsBody"></div>';
+      g1.parentNode.insertBefore(det, g1);
+      const body = det.querySelector('#v3ParamsBody'); body.appendChild(g1); body.appendChild(g2);
+      const sameBlk = document.getElementById('siteSameAsClient').closest('div.rounded-2xl'); if (sameBlk) sameBlk.style.display = 'none';   // remplacé par « Chantier chez le client / ailleurs »
+      const upd = () => {
+        const sel = id => { const e = document.getElementById(id); return e && e.options[e.selectedIndex] ? e.options[e.selectedIndex].text : ''; };
+        const zone = sel('travelZone').replace(/\s*\(.*?\)/, '').replace(/\s*—.*$/, '').trim();
+        const price = (sel('travelZone').match(/(\d+)\s*€/) || [])[1];
+        const sup = /Client/.test(sel('supplyMode')) ? 'Client fournit' : 'Artisan fournit';
+        const tva = (sel('defaultTvaSelect').match(/(\d+(?:[.,]\d+)?)\s*%/) || [])[1];
+        const maj = document.getElementById('saturdaySurchargeCheck').checked ? ' · Samedi +25 %' : (document.getElementById('nightSurchargeCheck').checked ? ' · Nuit/dim. +50 %' : '');
+        document.getElementById('v3ParamsSum').textContent = '⚙️ ' + zone + (price ? ' (' + price + ' €)' : '') + ' · ' + sup + ' · TVA ' + (tva || '?') + ' %' + maj + '  — modifier';
+      };
+      upd(); det.addEventListener('change', upd); setInterval(upd, 900);
+    }
+
+    // ===== « Dernières vérifications » : une seule fenêtre, tout pré-rempli, un tap pour valider =====
+    function v3NextSaturday() { const d = new Date(); d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7)); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    function v3Go(mode) {
+      const w = document.getElementById('workInput');
+      if (!w || !w.value.trim()) { showToast("Décris ou dicte d'abord les travaux à réaliser.", "warning"); if (w) w.focus(); return; }
+      const raw = w.value;
+      const lw = raw.toLowerCase();
+      const g = id => document.getElementById(id);
+      const place = dictatedPlace(raw);
+      const clientCity = String(g('clientCity').value || '').trim().replace(/^\d{5}\s*/, '');
+      const known = g('siteSameAsClient').checked ? clientCity : String(g('siteAddress').value || '').trim();
+      let siteOther = !g('siteSameAsClient').checked, siteVal = g('siteAddress').value || '';
+      if (place && known && !siteNorm(known).includes(siteNorm(place)) && !siteNorm(place).includes(siteNorm(known))) { siteOther = true; siteVal = place; }
+      let when = g('nightSurchargeCheck').checked || /\b(dimanche|jour\s+f[ée]ri[ée]|de\s+nuit|en\s+pleine\s+nuit)\b/.test(lw) ? 'night' : (g('saturdaySurchargeCheck').checked || /\bsamedi\b/.test(lw) ? 'sat' : 'today');
+      const dateVal = g('step2InterventionDate').value;
+      const todayStr = todayLocal();
+      let customDate = when === 'today' && dateVal && dateVal !== todayStr;
+      const ST = { site: siteOther ? 'other' : 'same', siteVal, when: customDate ? 'date' : when, date: dateVal || todayStr, supply: g('supplyMode').value };
+      const est = (g('juliusLiveEstimateBadge') && !g('juliusLiveEstimateBadge').classList.contains('hidden')) ? g('juliusLiveEstimateBadge').textContent.trim() : '';
+      const ov = document.createElement('div'); ov.id = 'v3Wave'; ov.className = 'no-print';
+      const chip = (grp, val, label) => '<button type="button" data-g="' + grp + '" data-v="' + val + '" class="v3chip">' + label + '</button>';
+      const paint = () => {
+        ov.querySelectorAll('.v3chip').forEach(b => b.classList.toggle('on', ST[b.dataset.g] === b.dataset.v));
+        ov.querySelector('#v3wSite').style.display = ST.site === 'other' ? '' : 'none';
+        ov.querySelector('#v3wDate').style.display = ST.when === 'date' ? '' : 'none';
+      };
+      ov.innerHTML = '<div class="v3w-panel"><div class="v3w-head"><b>Dernières vérifications</b><span>Tout est pré-rempli : un tap pour valider</span></div>' +
+        '<div class="v3w-q"><div class="v3w-l">📍 Où est le chantier ?</div><div class="v3w-r">' + chip('site', 'same', '🏠 Chez le client' + (clientCity ? ' (' + jaEsc(clientCity) + ')' : '')) + chip('site', 'other', '📍 Ailleurs') + '</div><input id="v3wSite" placeholder="Adresse ou ville du chantier" value="' + jaEsc(siteVal) + '"></div>' +
+        '<div class="v3w-q"><div class="v3w-l">📅 Quand ?</div><div class="v3w-r">' + chip('when', 'today', 'Aujourd’hui') + chip('when', 'sat', 'Samedi +25 %') + chip('when', 'night', 'Nuit / dim. +50 %') + chip('when', 'date', 'Autre date') + '</div><input id="v3wDate" type="date" value="' + jaEsc(ST.date) + '"></div>' +
+        '<div class="v3w-q"><div class="v3w-l">🧰 Le matériel ?</div><div class="v3w-r">' + chip('supply', 'artisan_detail', 'Je fournis') + chip('supply', 'client_fournit', 'Le client fournit') + '</div></div>' +
+        '<div class="v3w-info">' + (est ? '💶 ' + jaEsc(est) + ' · ' : '') + 'Déplacement et TVA : calculés automatiquement (modifiables dans « Plus d’options »).</div>' +
+        '<button type="button" id="v3wGo" class="v3w-go">✅ Valider et faire le devis</button><button type="button" id="v3wCancel" class="v3w-cancel">Retour</button></div>';
+      document.body.appendChild(ov); paint();
+      ov.addEventListener('click', e => {
+        if (e.target === ov || e.target.id === 'v3wCancel') { ov.remove(); return; }
+        const b = e.target.closest('.v3chip'); if (b) { ST[b.dataset.g] = b.dataset.v; paint(); if (b.dataset.g === 'site' && b.dataset.v === 'other') ov.querySelector('#v3wSite').focus(); return; }
+        if (e.target.id !== 'v3wGo') return;
+        // applique les choix aux champs d'origine
+        const sv = ov.querySelector('#v3wSite').value.trim();
+        if (ST.site === 'other' && sv) { g('siteSameAsClient').checked = false; toggleSiteAddressField(); g('siteAddress').value = sv; const v2s = g('v2Site'); if (v2s) { v2s.value = sv; } MAPS_ZONE.manualKey = ''; MAPS_ZONE.resolvedKey = ''; }
+        else { g('siteSameAsClient').checked = true; toggleSiteAddressField(); }
+        if (typeof v2FillMini === 'function') v2FillMini();
+        const sat = g('saturdaySurchargeCheck'), nt = g('nightSurchargeCheck');
+        sat.checked = ST.when === 'sat'; nt.checked = ST.when === 'night';
+        g('step2InterventionDate').value = ST.when === 'sat' ? (new Date().getDay() === 6 ? todayStr : v3NextSaturday()) : (ST.when === 'date' ? (ov.querySelector('#v3wDate').value || todayStr) : todayStr);
+        g('supplyMode').value = ST.supply;
+        const pl = dictatedPlace(raw), kn = ST.site === 'other' ? sv : clientCity; if (pl && kn) SITE_ASKED[siteNorm(pl) + '|' + siteNorm(kn)] = 1;   // déjà validé : pas de 2e question
+        ov.remove();
+        generateStructuredQuote(mode);
+      });
+    }
+    function v3Simplify() {
+      v3Params();
+      // écran Chantier épuré : idées rapides, réglages et assistant-estimation passent dans « Plus d'options » ou dans la fenêtre de validation
+      try {
+        const more = document.getElementById('v2MoreBody');
+        const qt = document.getElementById('v2QuickTitle'); const qb = qt && qt.parentElement;
+        if (more && qb) { const wrap = document.createElement('div'); wrap.className = 'rounded-2xl border border-slate-200 p-3'; wrap.appendChild(qb); more.appendChild(wrap); }
+        const pm = document.getElementById('v3Params'); if (more && pm) more.insertBefore(pm, more.firstChild);
+        const jb = document.getElementById('juliusDetectedBadges'); const card = jb && jb.closest('div.rounded-2xl'); if (card) { card.style.display = 'none'; }
+        const sum = document.querySelector('#v2MoreOpts > summary'); if (sum) sum.innerHTML = '⚙️ Plus d\'options : réglages, date &amp; heure, photos assurance, idées rapides';
+      } catch (e) { console.warn('v3 épuré', e); }
+      const t1 = document.getElementById('tabStep1'); if (t1) t1.style.display = 'none';
+      const t2 = document.getElementById('tabStep2'), t3 = document.getElementById('tabStep3');
+      if (t2) t2.textContent = '1. Chantier'; if (t3) t3.textContent = '2. Devis / Facture';
+      document.querySelectorAll('span').forEach(sp => {
+        if (/^ÉTAPE 2 SUR 3 • DESCRIPTION DU CHANTIER$/.test(sp.textContent.trim())) sp.textContent = 'ÉTAPE 1 SUR 2 • DESCRIPTION DU CHANTIER';
+        if (/^ÉTAPE 1 SUR 3 • FICHE CLIENT$/.test(sp.textContent.trim())) sp.textContent = 'FICHE CLIENT COMPLÈTE';
+      });
+      const h = document.querySelector('#step1Section h1'); if (h) h.textContent = 'Fiche client';
+      const who = document.getElementById('v2Who');
+      if (who && !document.getElementById('v2Fiche')) {
+        const note = who.lastElementChild;
+        note.innerHTML = '<button type="button" id="v2Fiche" onclick="v2OpenFiche()" class="text-[12px] font-extrabold" style="color:#33555F;text-decoration:underline">✏️ Compléter la fiche client (e-mail, pro / particulier, SIREN…)</button>';
+      }
+    }
     function v3Install() {
       try {
         document.body.classList.add('v3');
@@ -6894,7 +7118,7 @@ function createOptionQuote(i) {
         const mic = document.getElementById('btnDictateWork');
         if (mic) { const sp = mic.querySelector('span'); if (sp) sp.innerHTML = v3Svg('mic', 'w-5 h-5'); }
         // dock du bouton principal
-        document.querySelectorAll('#step2Section button[onclick^="generateStructuredQuote"]').forEach(b => { if (b.parentElement) b.parentElement.classList.add('v3-dock'); });
+        document.querySelectorAll('#step2Section button[onclick^="generateStructuredQuote"]').forEach(b => { if (b.parentElement) b.parentElement.classList.add('v3-dock'); b.setAttribute('onclick', b.getAttribute('onclick').replace('generateStructuredQuote(', 'v3Go(')); });
         // bandeau du jour
         v3RenderToday();
         // barre du bas
@@ -6914,6 +7138,7 @@ function createOptionQuote(i) {
         const _gs3 = window.goToStep;
         window.goToStep = function (n) { const r = _gs3.apply(this, arguments); try { v3Mark(n); v3RenderToday(); } catch (e) {} return r; };
         v3Mark(2);
+        v3Simplify();
         document.addEventListener('click', e => { if (e.target.closest && e.target.closest('button') && navigator.vibrate) { try { navigator.vibrate(8); } catch (_) {} } }, true);
         const _st = window.showToast; if (_st) window.showToast = function (m, t) { try { if (navigator.vibrate && (t === 'success' || t === 'error')) navigator.vibrate(t === 'error' ? [30, 40, 30] : 18); } catch (_) {} return _st.apply(this, arguments); };
         setInterval(() => { try { v3RenderToday(); } catch (e) {} }, 60000);
