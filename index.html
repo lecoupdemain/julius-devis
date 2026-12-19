@@ -96,10 +96,10 @@
     .v3 #step2Section button[onclick="openExpressTreeDirect()"] { flex:1 1 auto; justify-content:center; }
 
     /* doc d'action en bas d'écran (Faire le devis) */
-    .v3 .v3-dock { position:sticky; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:30; margin:0 -.4rem; padding:.7rem .6rem; border-radius:24px; background:rgba(255,255,255,.82); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid rgba(51,85,95,.12) !important; box-shadow:0 16px 40px -14px rgba(24,44,50,.45); }
+    .v3 .v3-dock { position:relative; z-index:1; margin:.8rem -.4rem 0; padding:.5rem .5rem; border-radius:24px; background:rgba(255,255,255,.97); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid rgba(51,85,95,.12) !important; box-shadow:0 16px 40px -14px rgba(24,44,50,.45); }
     .v3 .v3-dock > button:first-child { display:none; }
-    .v3 .v3-dock > button:last-child { flex:1 1 100%; justify-content:center; font-size:1.08rem; padding:1rem 1.4rem; border-radius:20px; }
-    @media (min-width:1024px){ .v3 .v3-dock { bottom:12px; } .v3 .v3-dock > button:first-child { display:inline-flex; } .v3 .v3-dock > button:last-child { flex:0 0 auto; } }
+    .v3 .v3-dock > button:last-child { flex:1 1 100%; justify-content:center; font-size:1.05rem; padding:.85rem 1.2rem; border-radius:18px; }
+    @media (min-width:1024px){ .v3 .v3-dock { } .v3 .v3-dock > button:first-child { display:inline-flex; } .v3 .v3-dock > button:last-child { flex:0 0 auto; } }
 
     /* bandeau « aujourd'hui » */
     .v3 #v3Today { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
@@ -179,7 +179,6 @@
       .v3 #v2Quick button, .v3 #step2Section button.rounded-full, .v3 #step3Section button.rounded-full { min-height:2.9rem; font-size:.92rem; }
       .v3 header nav button { font-size:.9rem; padding:.55rem .4rem; }
       .v3 #workInput { font-size:1.1rem; min-height:11rem; }
-      .v3 .v3-dock { bottom:84px; }
     }
 
     /* ===== Assistant « Demande à Julius » ===== */
@@ -212,6 +211,10 @@
     #jaIn { flex:1; resize:none; max-height:7.5rem; min-height:2.9rem; border:1.5px solid #e4dfc6; border-radius:20px; padding:.7rem .95rem; font-size:1rem; background:#fcfbf5; outline:none; font-family:inherit; }
     #jaIn:focus { border-color:#33555F; box-shadow:0 0 0 4px rgba(51,85,95,.14); background:#fff; }
     #jaBar button { width:2.9rem; height:2.9rem; border-radius:50%; border:none; display:flex; align-items:center; justify-content:center; flex:0 0 auto; color:#fff; }
+    #jaCam { background:#e9e4c8; color:#33555F !important; }
+    #jaPrev { display:flex; align-items:center; gap:.6rem; padding:.5rem .9rem; background:#f6f1d8; border-top:1px solid #e4dfc6; font-size:.78rem; color:#44585f; font-weight:600; }
+    #jaPrev img { width:3.2rem; height:3.2rem; object-fit:cover; border-radius:12px; box-shadow:0 6px 14px -8px rgba(0,0,0,.5); }
+    #jaPrev button { margin-left:auto; width:1.9rem; height:1.9rem; border-radius:50%; border:none; background:#fff; color:#33555F; font-weight:800; }
     #jaMic { background:linear-gradient(135deg,#e5484d,#c92a2a); } #jaMic.rec { animation:pulseRing 1.3s infinite; }
     #jaSend { background:linear-gradient(135deg,#33555F,#4b7886); }
     #jaSend:disabled { opacity:.45; }
@@ -549,18 +552,18 @@
               </label>
               <input id="siteAddress" type="text" placeholder="Adresse complète du chantier (si différente)" oninput="onSiteAddressInput()" class="hidden w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand-600" />
             </div>
-            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 flex items-center">
+            <div class="grid grid-cols-2 gap-2 md:col-span-2"><div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 flex items-center">
               <label class="flex items-center gap-2.5 cursor-pointer text-sm font-semibold text-slate-700">
                 <input id="saturdaySurchargeCheck" type="checkbox" onchange="if(this.checked)document.getElementById('nightSurchargeCheck').checked=false;refreshJuliusWorkSuggestions()" class="w-4 h-4 accent-brand-700 rounded" />
-                <span>Intervention le samedi (+25% main-d'œuvre — CGV art. 4.3)</span>
+                <span title="CGV art. 4.3">Samedi <b class="text-slate-500 font-semibold">+25 %</b></span>
               </label>
             </div>
-            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 flex items-center">
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 flex items-center">
               <label class="flex items-center gap-2.5 cursor-pointer text-sm font-semibold text-slate-700">
                 <input id="nightSurchargeCheck" type="checkbox" onchange="if(this.checked)document.getElementById('saturdaySurchargeCheck').checked=false;refreshJuliusWorkSuggestions()" class="w-4 h-4 accent-brand-700 rounded" />
-                <span>Urgence nuit / dimanche / férié (+50% main-d'œuvre et déplacement — CGV art. 4.3)</span>
+                <span title="CGV art. 4.3 : main-d'œuvre et déplacement">Nuit / dim. / férié <b class="text-slate-500 font-semibold">+50 %</b></span>
               </label>
-            </div>
+            </div></div>
           </div>
 <div id="clarifyCard" class="rounded-2xl border border-brand-200 bg-brand-50/60 p-4 space-y-3">
   <div class="flex flex-wrap items-center justify-between gap-2">
@@ -6674,6 +6677,7 @@ function createOptionQuote(i) {
       mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
       chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
       spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>',
+      cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
       broom:'<path d="M14 4l6 6M12.5 8.5L5 16l3 3 7.5-7.5"/><path d="M3 21l3-2"/>'
     };
     function v3Svg(n, cls) { return '<svg class="' + (cls || 'w-4 h-4') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">' + V3_IC[n] + '</svg>'; }
@@ -6739,7 +6743,7 @@ function createOptionQuote(i) {
     function jaLoad() { try { JA.msgs = JSON.parse(localStorage.getItem(JA_KEY) || '[]').slice(-30); } catch (e) { JA.msgs = []; } }
     function jaSave() { try { localStorage.setItem(JA_KEY, JSON.stringify(JA.msgs.slice(-30))); } catch (e) {} }
     function jaChips() {
-      const c = ['Que dois-je relancer ?', 'Rédige un message de relance polie', 'Prix d’un remplacement chauffe-eau 200 L ?', 'Section de câble pour une plaque de cuisson ?', 'Quelle TVA pour une rénovation chez un particulier ?', 'Que dois-je écrire sur un devis pour être protégé ?'];
+      const c = ['📷 Analyser une photo', 'Que dois-je relancer ?', 'Rédige un message de relance polie', 'Prix d’un remplacement chauffe-eau 200 L ?', 'Section de câble pour une plaque de cuisson ?', 'Quelle TVA pour une rénovation chez un particulier ?', 'Que dois-je écrire sur un devis pour être protégé ?'];
       try { const cd = state.currentDoc; if (cd && cd.subject) c.unshift('Vérifie ce devis : ' + String(cd.subject).slice(0, 40)); } catch (e) {}
       return c;
     }
@@ -6769,15 +6773,17 @@ function createOptionQuote(i) {
         sh = document.createElement('div'); sh.id = 'jaSheet'; sh.className = 'no-print';
         sh.innerHTML = '<div class="ja-panel"><div class="ja-head"><div class="ja-av">J</div><div><b>Demande à Julius</b><small>Technique • normes • prix • clients</small></div><button type="button" class="ja-new" onclick="jaReset()">Nouvelle</button><button type="button" onclick="closeAssistant()" aria-label="Fermer">✕</button></div>' +
           '<div id="jaMsgs"></div><div id="jaChips">' + jaChips().map(c => '<button type="button" class="ja-chip" data-q="' + jaEsc(c) + '">' + jaEsc(c) + '</button>').join('') + '</div>' +
-          '<div id="jaBar"><textarea id="jaIn" rows="1" placeholder="Pose ta question…"></textarea><button type="button" id="jaMic" aria-label="Dicter">' + v3Svg('mic', 'w-5 h-5') + '</button><button type="button" id="jaSend" aria-label="Envoyer"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>';
+          '<div id="jaBar"><input type="file" id="jaFile" accept="image/*" capture="environment" style="display:none"><button type="button" id="jaCam" aria-label="Photo">' + v3Svg('cam', 'w-5 h-5') + '</button><textarea id="jaIn" rows="1" placeholder="Question ou photo…"></textarea><button type="button" id="jaMic" aria-label="Dicter">' + v3Svg('mic', 'w-5 h-5') + '</button><button type="button" id="jaSend" aria-label="Envoyer"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>';
         document.body.appendChild(sh);
         sh.addEventListener('click', e => { if (e.target === sh) closeAssistant(); });
-        sh.querySelector('#jaChips').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) jaAsk(b.dataset.q); });
+        sh.querySelector('#jaChips').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) { if (/^📷/.test(b.dataset.q)) sh.querySelector('#jaFile').click(); else jaAsk(b.dataset.q); } });
         const inp = sh.querySelector('#jaIn');
         inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 120) + 'px'; });
         inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); jaAsk(); } });
         sh.querySelector('#jaSend').onclick = () => jaAsk();
         sh.querySelector('#jaMic').onclick = jaMic;
+        sh.querySelector('#jaCam').onclick = () => sh.querySelector('#jaFile').click();
+        sh.querySelector('#jaFile').onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) jaPhoto(f); };
         jaLoad();
       }
       sh.classList.add('on'); document.body.style.overflow = 'hidden';
@@ -6805,21 +6811,54 @@ function createOptionQuote(i) {
       r.onerror = () => { JA.rec = null; btn.classList.remove('rec'); };
       try { r.start(); } catch (e) { JA.rec = null; btn.classList.remove('rec'); }
     }
+    function jaShrink(file) {   // photo -> JPEG 1280 px max (~150 Ko) : rapide en 5G, suffisant pour l'analyse
+      return new Promise((res, rej) => {
+        const fr = new FileReader();
+        fr.onerror = () => rej(new Error('lecture'));
+        fr.onload = () => {
+          const im = new Image();
+          im.onerror = () => rej(new Error('image'));
+          im.onload = () => {
+            const k = Math.min(1, 1280 / Math.max(im.width, im.height));
+            const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+            c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+            const url = c.toDataURL('image/jpeg', 0.72);
+            res({ mime: 'image/jpeg', data: url.split(',')[1], thumb: url });
+          };
+          im.src = fr.result;
+        };
+        fr.readAsDataURL(file);
+      });
+    }
+    async function jaPhoto(file) {
+      try {
+        const img = await jaShrink(file);
+        JA.pending = img;
+        const inp = document.getElementById('jaIn');
+        const bar = document.getElementById('jaBar');
+        let pv = document.getElementById('jaPrev'); if (!pv) { pv = document.createElement('div'); pv.id = 'jaPrev'; bar.parentNode.insertBefore(pv, bar); }
+        pv.innerHTML = '<img src="' + img.thumb + '" alt=""><span>Photo prête — ajoute une question (ou envoie directement)</span><button type="button" onclick="jaClearPhoto()" aria-label="Retirer">✕</button>';
+        inp.focus();
+      } catch (e) { showToast('Photo illisible : réessaie.', 'warning'); }
+    }
+    function jaClearPhoto() { JA.pending = null; const pv = document.getElementById('jaPrev'); if (pv) pv.remove(); }
     async function jaAsk(text) {
       const inp = document.getElementById('jaIn');
       const q = String(text != null ? text : (inp ? inp.value : '')).trim();
-      if (!q || JA.busy) return;
+      const photo = JA.pending || null;
+      if ((!q && !photo) || JA.busy) return;
       if (q.length > 1200) { showToast('Question trop longue (1200 caractères max).', 'warning'); return; }
       if (inp) { inp.value = ''; inp.style.height = 'auto'; }
       const hist = JA.msgs.slice(-8).map(m => ({ r: m.r, t: m.t }));
-      JA.msgs.push({ r: 'u', t: q }); JA.busy = true; jaRender();
-      const base = jaSearchBase(q, 5);
+      const qq = q || 'Analyse cette photo et conseille-moi.';
+      JA.msgs.push({ r: 'u', t: (photo ? '📷 ' : '') + qq }); JA.busy = true; jaClearPhoto(); jaRender();
+      const base = photo ? [] : jaSearchBase(q, 5);
       const url = (state.settings.googleBridgeUrl || '').trim();
       let ans = null;
       if (url && navigator.onLine !== false) {
-        const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 60000);
+        const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), photo ? 75000 : 60000);
         try {
-          const resp = await fetch(url, { method: 'POST', redirect: 'follow', signal: ctl.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ code: state.settings.appCode || '117980', action: 'ask_assistant', question: q, history: hist, context: jaContext(q) }) });
+          const resp = await fetch(url, { method: 'POST', redirect: 'follow', signal: ctl.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ code: state.settings.appCode || '117980', action: 'ask_assistant', question: qq, history: hist, context: jaContext(qq), image: photo ? { mime: photo.mime, data: photo.data } : undefined }) });
           const j = await resp.json();
           if (j && j.ok && j.answer) ans = { r: 'a', t: j.answer, devis: j.devis_text || '', fu: j.followups || [], base: base.length ? base : null };
           else if (j && j.error === 'cap') ans = { r: 'a', t: 'J’ai atteint la limite d’appels IA du jour. Voici déjà ce que j’ai dans ta base, et je reviens demain.', base };
