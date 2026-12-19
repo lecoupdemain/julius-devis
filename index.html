@@ -3102,6 +3102,15 @@ const dimLabel = dimMatch ? (dimMatch[1] === '1/4' ? ' 1/4 de tour' : ` ${dimMat
       const rawInput = document.getElementById('workInput').value.trim();
       const rawText = normalizeDictation(rawInput);
       if (!rawText) { showToast("Décris ou dicte d'abord les travaux à réaliser.", "warning"); document.getElementById('workInput').focus(); return; }
+      // Majoration détectée dans la dictée (CGV art. 4.3) : cochée automatiquement, décochable avant de relancer
+      try {
+        const cs = document.getElementById('saturdaySurchargeCheck'), cn = document.getElementById('nightSurchargeCheck');
+        const lw = rawText.toLowerCase();
+        if (cs && cn && !cs.checked && !cn.checked) {
+          if (/\b(dimanche|jour\s+f[ée]ri[ée]|de\s+nuit|en\s+pleine\s+nuit|urgence\s+(?:de\s+)?nuit)\b/.test(lw)) { cn.checked = true; showToast("Majoration nuit / dimanche / férié (+50 %) appliquée : détectée dans ta description. Décoche-la si ce n'est pas le cas.", "info"); }
+          else if (/\bsamedi\b/.test(lw)) { cs.checked = true; showToast("Majoration samedi (+25 %) appliquée : détectée dans ta description. Décoche-la si ce n'est pas le cas.", "info"); }
+        }
+      } catch (e) {}
       const lower = rawText.toLowerCase();
       const scope = checkScopeAndRcPro(lower);
       const info = detectWork(lower);
@@ -5532,8 +5541,21 @@ function createOptionQuote(i) {
 
     async function buildQuoteWithAi(text, opts) {
       opts = opts || {};
+      const t0 = Date.now();
+      let r = await buildQuoteWithAiOnce(text, opts);
+      // Échec passager (Google surchargé, réseau) : une seule 2e tentative automatique, sans repasser par le Mode secours
+      if (!r.result && r.retry && Date.now() - t0 < 40000) {
+        showToast("IA : " + r.msg + " — nouvelle tentative automatique…", "info");
+        await new Promise(res => setTimeout(res, 2500));
+        r = await buildQuoteWithAiOnce(text, opts);
+      }
+      if (!r.result && r.msg) showToast("IA : " + r.msg, "warning");
+      return r.result;
+    }
+
+    async function buildQuoteWithAiOnce(text, opts) {
       const url = (state.settings.googleBridgeUrl || '').trim();
-      if (!url) return null;
+      if (!url) return { result: null };
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 90000);
       try {
@@ -5542,17 +5564,16 @@ function createOptionQuote(i) {
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ code: state.settings.appCode || '117980', action: 'build_quote', text: String(text).slice(0, 1500), catalog: buildCatalogForAi(), noQuestions: !!opts.noQuestions, supplyMode: document.getElementById('supplyMode').value })
         });
-        if (!resp.ok) { showToast("IA : erreur HTTP " + resp.status, "warning"); return null; }
+        if (!resp.ok) return { result: null, msg: "erreur HTTP " + resp.status, retry: resp.status >= 500 || resp.status === 429 };
         const json = await resp.json();
         if (!json || !json.ok) {
-          showToast("IA : " + ((json && json.error) || 'réponse vide') + ((json && json.status) ? ' (' + json.status + ')' : ''), "warning");
-          return null;
+          const err = (json && json.error) || 'réponse vide';
+          return { result: null, msg: err + ((json && json.status) ? ' (' + json.status + ')' : ''), retry: !/^(cap|length|auth|code|bad)/i.test(String(err)) };
         }
-        if (!json.result || !Array.isArray(json.result.items) || !json.result.items.length) { showToast("IA : aucun poste renvoyé", "warning"); return null; }
-        return json.result;
+        if (!json.result || !Array.isArray(json.result.items) || !json.result.items.length) return { result: null, msg: "aucun poste renvoyé", retry: true };
+        return { result: json.result };
       } catch (e) {
-        showToast(e && e.name === 'AbortError' ? "IA : délai dépassé (90 s)" : "IA : pas de réponse du script Google", "warning");
-        return null;
+        return { result: null, msg: e && e.name === 'AbortError' ? "délai dépassé (90 s)" : "pas de réponse du script Google", retry: !(e && e.name === 'AbortError') };
       } finally { clearTimeout(timer); }
     }
 
