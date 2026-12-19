@@ -2812,7 +2812,7 @@ const dimLabel = dimMatch ? (dimMatch[1] === '1/4' ? ' 1/4 de tour' : ` ${dimMat
       document.querySelectorAll('button[onclick^="generateStructuredQuote"]').forEach(b => {
         if (busy) {
           b.dataset.idleHtml = b.innerHTML; b.disabled = true; b.classList.add('opacity-60', 'cursor-wait');
-          b.innerHTML = '<span>⏳ Julius réfléchit… (jusqu\'à 75 s)</span>';
+          b.innerHTML = '<span>⏳ Julius réfléchit… (jusqu\'à 90 s)</span>';
         } else if (b.dataset.idleHtml !== undefined) {
           b.innerHTML = b.dataset.idleHtml; delete b.dataset.idleHtml; b.disabled = false; b.classList.remove('opacity-60', 'cursor-wait');
         }
@@ -2868,6 +2868,18 @@ const dimLabel = dimMatch ? (dimMatch[1] === '1/4' ? ' 1/4 de tour' : ` ${dimMat
 let pendingOptions = [];
      let aiSummary = '';
      if (bridgeUrl) { try {
+        // Génération directe = même parcours que « Analyser le récit » : analyse courte d'abord (rapide), puis chiffrage sans questions.
+        // Un seul gros appel « chiffre + pose des questions » dépassait le délai et basculait en mode secours.
+        if (!state.understanding && !(state.aiHold && state.aiHold.key === rawText) && mode !== 'skip') {
+          await understandQuote();
+          const Uq = state.understanding;
+          if (Uq && Uq.questions && Uq.questions.length) {
+            const card = document.getElementById('clarifyCard');
+            if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            showToast(`Julius a ${Uq.questions.length} question${Uq.questions.length > 1 ? 's' : ''} rapide${Uq.questions.length > 1 ? 's' : ''} (facultatif).`, "info");
+            return;
+          }
+        }
         const hold = (state.aiHold && state.aiHold.key === rawText) ? state.aiHold : null;
         const answered = state.understanding ? (state.understanding.questions || []).filter(q => state.clarifyAnswers[q.id]) : [];
         const mayAsk = !state.understanding && !hold && mode !== 'skip';
@@ -4039,6 +4051,7 @@ function saveCurrentDocManual() {
     async function pushStateToGoogleCloud(silent = false) {
       const url = (state.settings.googleBridgeUrl || '').trim();
       if (!url) return false;
+      try { await pullStateFromGoogleCloud(true); } catch (e) {}   // fusion avant envoi : l'autre appareil n'est jamais écrasé
       const payloadData = {
         updatedAt: new Date().toISOString(),
         clients: state.clients,
@@ -4086,14 +4099,38 @@ function saveCurrentDocManual() {
 
         let changed = false;
 
+        // Le même client créé sur deux appareils a deux identifiants différents : on garde le plus petit des deux
+        // (même règle sur chaque appareil, donc ils convergent) et on re-pointe les dossiers vers lui.
+        const idMap = {};
+        const normC = c => String(c || '').toLowerCase().replace(/\s+/g, ' ').trim();
+        const sameClient = (a, b) => normC(a.name) && normC(a.name) === normC(b.name) &&
+          ((a.phone && b.phone && String(a.phone).replace(/\D/g, '') === String(b.phone).replace(/\D/g, '')) || (normC(a.city) && normC(a.city) === normC(b.city)));
+        const renameLocalClient = (from, to) => {
+          state.clients.forEach(c => { if (c.id === from) c.id = to; });
+          state.docs.forEach(d => { if (d.clientId === from) { d.clientId = to; d.updatedAt = new Date().toISOString(); } });
+          if (state.currentDoc && state.currentDoc.clientId === from) state.currentDoc.clientId = to;
+          if (state.selectedClientId === from) state.selectedClientId = to;
+        };
         if (Array.isArray(remote.clients)) {
           remote.clients.forEach(rc => {
-            const idx = state.clients.findIndex(lc => lc.id === rc.id);
+            if (!rc || !rc.id) return;
+            let idx = state.clients.findIndex(lc => lc.id === rc.id);
+            if (idx < 0) {
+              const dup = state.clients.findIndex(lc => sameClient(lc, rc));
+              if (dup >= 0) {
+                const lcId = state.clients[dup].id;
+                const canon = lcId < rc.id ? lcId : rc.id;
+                if (canon !== lcId) renameLocalClient(lcId, canon);
+                idMap[rc.id] = canon;
+                idx = state.clients.findIndex(lc => lc.id === canon);
+                changed = true;
+              }
+            }
             if (idx < 0) {
               state.clients.push(rc);
               changed = true;
             } else if ((rc.updatedAt || '') > (state.clients[idx].updatedAt || '')) {
-              state.clients[idx] = rc;
+              state.clients[idx] = Object.assign({}, rc, { id: state.clients[idx].id });
               changed = true;
             }
           });
@@ -4101,6 +4138,7 @@ function saveCurrentDocManual() {
 
         if (Array.isArray(remote.docs)) {
           remote.docs.forEach(rd => {
+            if (rd && rd.clientId && idMap[rd.clientId]) rd.clientId = idMap[rd.clientId];
             const idx = state.docs.findIndex(ld => ld.id === rd.id);
             if (idx < 0) {
               state.docs.push(rd);
@@ -5209,7 +5247,7 @@ function createOptionQuote(i) {
       const url = (state.settings.googleBridgeUrl || '').trim();
       if (!url) return null;
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 75000);
+      const timer = setTimeout(() => controller.abort(), 90000);
       try {
         const resp = await fetch(url, {
           method: 'POST', redirect: 'follow', signal: controller.signal,
@@ -5225,7 +5263,7 @@ function createOptionQuote(i) {
         if (!json.result || !Array.isArray(json.result.items) || !json.result.items.length) { showToast("IA : aucun poste renvoyé", "warning"); return null; }
         return json.result;
       } catch (e) {
-        showToast(e && e.name === 'AbortError' ? "IA : délai dépassé (75 s)" : "IA : pas de réponse du script Google", "warning");
+        showToast(e && e.name === 'AbortError' ? "IA : délai dépassé (90 s)" : "IA : pas de réponse du script Google", "warning");
         return null;
       } finally { clearTimeout(timer); }
     }
@@ -5395,7 +5433,9 @@ function createOptionQuote(i) {
       const d = state.docs.find(x => x.id === id);
       if (!d) return null;
       fn(gTrack(d), d);
+      d.updatedAt = new Date().toISOString();   // sinon l'autre appareil ne voit pas le changement (réponse, signature, paiement…)
       if (state.currentDoc && state.currentDoc.id === id) {
+        state.currentDoc.updatedAt = d.updatedAt;
         state.currentDoc.track = JSON.parse(JSON.stringify(d.track));
         state.currentDoc.acceptedManual = d.acceptedManual;
       }
@@ -5728,7 +5768,7 @@ function createOptionQuote(i) {
       </div>`;
       document.body.appendChild(m);
       const ta = m.querySelector('#gFicheNotes');
-      if (ta && c.id) ta.onblur = () => { const cl = state.clients.find(x => x.id === c.id); if (cl && (cl.notes || '') !== ta.value) { cl.notes = ta.value; safeSaveJson(STORAGE_KEYS.clients, state.clients); showToast('Note enregistrée.', 'success'); } };
+      if (ta && c.id) ta.onblur = () => { const cl = state.clients.find(x => x.id === c.id); if (cl && (cl.notes || '') !== ta.value) { cl.notes = ta.value; cl.updatedAt = new Date().toISOString(); safeSaveJson(STORAGE_KEYS.clients, state.clients); try { scheduleCloudSyncPush(); } catch (e) {} showToast('Note enregistrée.', 'success'); } };
     }
 
     // ---------- Fenêtre « Gestion » ----------
@@ -6197,6 +6237,16 @@ function createOptionQuote(i) {
       if (window.location.protocol === 'file:') document.getElementById('httpsWarningBanner').classList.remove('hidden');
       loadAllState();
       pullStateFromGoogleCloud(false);
+      // Mise à jour automatique : au retour sur l'appli et toutes les 90 s (Mac ⇄ tablette ⇄ téléphone)
+      const autoPull = async () => {
+        if (!(state.settings.googleBridgeUrl || '').trim() || state.generating) return;
+        const before = JSON.stringify([state.docs.length, state.clients.length]) + (state.docs[0] && state.docs[0].updatedAt);
+        await pullStateFromGoogleCloud(true);
+        const after = JSON.stringify([state.docs.length, state.clients.length]) + (state.docs[0] && state.docs[0].updatedAt);
+        if (before !== after) { try { renderClientsList(); } catch (e) {} try { updateHeaderBadges(); } catch (e) {} }
+      };
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) autoPull(); });
+      setInterval(autoPull, 90000);
       initSignaturePad();
       refreshJuliusClientTips();
       goToStep(1);
