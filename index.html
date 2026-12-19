@@ -5070,7 +5070,7 @@ async function understandQuote() {
   btn.textContent = 'Julius réfléchit…';
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 45000);
+  const timer = setTimeout(() => controller.abort(), 50000);
   try {
     const resp = await fetch(url, {
       method: 'POST',
@@ -5096,7 +5096,7 @@ async function understandQuote() {
   } catch (e) {
     clearUnderstanding();
     if (e && e.name === 'AbortError') {
-      showToast("Google Apps Script a mis plus de 25 s à répondre.", "warning");
+      showToast("L'analyse a dépassé 50 s (Google/Gemini est lent). Réessaie, ou génère directement.", "warning");
     } else {
       showToast("Julius n'a pas pu reformuler : génère directement, ça marche sans.", "info");
     }
