@@ -2618,6 +2618,7 @@ const PRICE_FAMILIES = [];
       { lot: "PLOMBERIE", kind: "service", rx: /(siphon|syphon|bonde|vidage)/i, title: "Remplacement siphon / bonde / vidage sanitaire", desc: "Démontage ancien siphon/bonde, pose équipement neuf avec joints et contrôle d'évacuation/étanchéité.", qty: 0.5, unit: "h", puType: "hourly", matKey: "siphon_pvc" },
       { lot: "PLOMBERIE", kind: "service", rx: /(d[ée]bouchage|canalisation\s+bouch[ée]e|siphon\s+bouch[ée]|wc\s+bouch[ée]|[ée]vier\s+bouch[ée]|douche\s+bouch[ée])/i, title: "Débouchage canalisation / siphon / sanitaire", desc: "Démontage/nettoyage ou dégorgement mécanique et contrôle d'écoulement.", qty: 1.5, unit: "h", puType: "hourly" },
       { lot: "PLOMBERIE", kind: "service", rx: /(fuite\s+d'eau|petite\s+fuite|suintement|joint\s+qui\s+fuit|raccord\s+qui\s+fuit)/i, title: "Recherche et colmatage fuite d'eau / remplacement joints", desc: "Mise hors eau, remplacement joint/raccord ou reprise d'étanchéité et essai en pression.", qty: 1.5, unit: "h", puType: "hourly" },
+      { lot: "PLOMBERIE", kind: "service", rx: /robinet\s+(?:ext[ée]rieur|de\s+jardin|d['’]ext[ée]rieur)|robinet.{0,25}jardin/i, title: "Remplacement robinet extérieur (purge hivernale, joints, étanchéité)", desc: "Coupure eau, dépose du robinet extérieur, pose du neuf avec clapet anti-retour et contrôle d'étanchéité.", qty: 1, unit: "h", puType: "hourly", matKey: "plb_robinet_ext" },
       { lot: "PLOMBERIE", kind: "service", rx: /(mitigeur|robinet|m[ée]langeur|douchette)/i, title: "Remplacement mitigeur / robinet / douchette", desc: "Coupure eau, dépose ancien équipement, pose neuf avec joints et contrôle étanchéité.", qty: 1.5, unit: "h", puType: "hourly" },
       { lot: "PLOMBERIE", kind: "service", rx: /([ée]vier|lavabo|vasque|lave-mains)/i, title: "Pose / remplacement évier, vasque ou lavabo", desc: "Dépose/pose de l'équipement sanitaire, raccordement évacuation et eau, essais.", qty: 2, unit: "h", puType: "hourly" },
       { lot: "ÉLECTRICITÉ", kind: "service", rx: /saign[ée]e|rebouch/i, title: "Saignée, pose de gaine ou de tuyau et rebouchage", desc: "Saignée dans le mur, passage de la gaine ou du tuyau, rebouchage et finition au plâtre ou à l'enduit.", qty: 1, unit: "h", puType: "hourly" },
@@ -2885,6 +2886,7 @@ const PRICE_FAMILIES = [];
           return;
         }
 
+        if (/(cylindre|barillet)/i.test(cLower) && !/(chang|remplac|pos[ée]|install|d[ée]pos|cass|bloqu)/i.test(cLower) && lines.some(l => /^Remplacement de \d+ cylindre/.test(l.title))) return;   // précision sur le même cylindre (« elle veut un cylindre sécurité… ») : pas une 2e ligne
         if (/(cylindre|barillet|serrure|verrou)/i.test(cLower) && !/(bo[îi]te\s+aux\s+lettres|batteuse|portail|portillon|porte\s+de\s+garage|porte\s+de\s+cave|coffre|connect[ée]e?|switchbot|nuki|\byale\b|3\s*points|trois\s*points|5\s*points|multipoint|cr[ée]mone)/i.test(cLower)) {
           const qtyMatch = cLower.match(/\b(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\s+(?:cylindres?|barillets?|serrures?|verrous?)\b/i);
           const cylCount = parseFrenchNumberWord(qtyMatch ? qtyMatch[1] : '') || 1;
