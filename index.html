@@ -2069,7 +2069,7 @@
               if (street) document.getElementById('clientStreet').value = street;
               if (city) document.getElementById('clientCity').value = city;
               autoSelectTravelZoneFromAddress(city, true);
-              refreshJuliusClientTips();
+              refreshJuliusClientTips(); try { v2FillMini(); } catch (er) {}
               showToast(`Adresse détectée : ${street}, ${city}`, "success");
             } else {
               showToast("Position trouvée mais adresse exacte introuvable.", "warning");
@@ -6668,7 +6668,7 @@ function createOptionQuote(i) {
     }
 
     const V2W = { mode: 'new' };
-    function v2PickClient(id) { try { selectSavedClient(id); } catch (er) {} goToStep(2); v2FillMini(); }
+    function v2PickClient(id) { V2W.open = false; try { selectSavedClient(id); } catch (er) {} goToStep(2); v2FillMini(); }
     function v2SetSite(other) {
       const sc = document.getElementById('siteSameAsClient'), se = document.getElementById('siteAddress'), vs = document.getElementById('v2Site');
       sc.checked = !other; toggleSiteAddressField(); vs.classList.toggle('hidden', !other);
@@ -6691,7 +6691,7 @@ function createOptionQuote(i) {
     function v2FillMini() {
       const g = id => (document.getElementById(id) || {}).value || '';
       const set = (id, v) => { const e = document.getElementById(id); if (e && e.value !== v) e.value = v; };
-      set('v2Name', g('clientName')); set('v2Phone', g('clientPhone'));
+      set('v2Name', g('clientName')); set('v2Phone', g('clientPhone')); set('v2Email', g('clientEmail'));
       set('v2Addr', [g('clientStreet'), g('clientCity')].filter(Boolean).join(', '));
       const dl = document.getElementById('v2ClientList'); if (dl) dl.innerHTML = (state.clients || []).slice(0, 80).map(c => `<option value="${gEsc(c.name)}"></option>`).join('');
       // affichage selon « client connu » / « nouveau client »
@@ -6699,13 +6699,15 @@ function createOptionQuote(i) {
       const picked = known && nm && (state.clients || []).some(c => (c.name || '').toLowerCase() === nm.toLowerCase());
       const q = id => document.getElementById(id);
       if (!q('v2Who')) return;
-      q('v2Phone').classList.toggle('hidden', known); q('v2Addr').classList.toggle('hidden', known);
+      q('v2Phone').classList.toggle('hidden', known); q('v2Email').classList.toggle('hidden', known); q('v2AddrRow').classList.toggle('hidden', known);
       q('v2Name').placeholder = known ? '🔎 Chercher un client (nom)' : '👤 Nom du client';
       q('v2KnownBox').classList.toggle('hidden', !known);
-      const all = (state.clients || []).slice().reverse(), term = nm.toLowerCase();
-      const list = term ? all.filter(c => ((c.name || '') + ' ' + (c.city || '')).toLowerCase().includes(term)).slice(0, 4) : all.slice(0, 3);
-      const row = c => `<button type="button" data-id="${gEsc(c.id)}" class="w-full text-left px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold text-slate-800 flex justify-between gap-2"><span class="truncate">${gEsc(c.name)}</span><span class="text-slate-400 font-semibold text-xs shrink-0">${gEsc(String(c.city || '').replace(/^\d{5}\s*/, ''))}</span></button>`;
-      q('v2Recent').innerHTML = picked ? '' : (all.length ? (term ? '' : '<div class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Derniers clients</div>') + (list.length ? list.map(row).join('') : '<span class="text-xs text-slate-500">Aucun client trouvé : choisis « Nouveau client ».</span>') + (!term && all.length > 3 ? `<div class="text-[11px] text-slate-400">+ ${all.length - 3} autres : tape un nom ci-dessus</div>` : '') : '<span class="text-xs text-slate-500">Aucun client enregistré pour l’instant : choisis « Nouveau client ».</span>');
+      const all = (state.clients || []).slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'fr', { sensitivity: 'base' })), term = nm.toLowerCase();
+      const list = term ? all.filter(c => ((c.name || '') + ' ' + (c.city || '')).toLowerCase().includes(term)) : all;
+      const row = c => `<button type="button" data-id="${gEsc(c.id)}" class="w-full text-left px-3 py-2.5 border-b border-slate-100 text-sm font-bold text-slate-800 flex justify-between gap-2"><span class="truncate">${gEsc(c.name)}</span><span class="text-slate-400 font-semibold text-xs shrink-0">${gEsc(String(c.city || '').replace(/^\d{5}\s*/, ''))}</span></button>`;
+      const showList = known && !picked && (V2W.open || term);
+      q('v2Recent').className = showList ? 'rounded-xl bg-white border border-slate-200 max-h-64 overflow-y-auto' : 'hidden';
+      q('v2Recent').innerHTML = showList ? (list.length ? list.map(row).join('') : '<div class="p-3 text-xs text-slate-500">Aucun client trouvé : choisis « Nouveau client ».</div>') : '';
       const rc = q('v2Recap'); rc.classList.toggle('hidden', !picked);
       if (picked) rc.innerHTML = `<b class="text-slate-900">${gEsc(nm)}</b> ${g('clientPhone') ? '· ' + gEsc(g('clientPhone')) : ''}<br>📍 ${gEsc([g('clientStreet'), g('clientCity')].filter(Boolean).join(', ') || 'adresse non renseignée')}`;
       const sc = q('siteSameAsClient'); q('v2Site').classList.toggle('hidden', sc.checked);
@@ -6721,23 +6723,29 @@ function createOptionQuote(i) {
       mini.innerHTML = `<div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-white border border-slate-200" id="v2Seg">
           <button type="button" data-m="known" class="v2seg rounded-xl py-2 text-xs font-extrabold">👤 Client connu</button>
           <button type="button" data-m="new" class="v2seg rounded-xl py-2 text-xs font-extrabold">➕ Nouveau client</button></div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><input id="v2Name" list="v2ClientList" placeholder="👤 Nom du client" class="${cls}" autocomplete="off"><datalist id="v2ClientList"></datalist>
-        <input id="v2Phone" type="tel" placeholder="📞 Téléphone" class="${cls}"><input id="v2Addr" placeholder="📍 Adresse du client (rue, code postal, ville)" class="${cls}"></div>
-        <div id="v2KnownBox" class="space-y-2"><div id="v2Recent" class="flex flex-col gap-1.5"></div><div id="v2Recap" class="hidden rounded-xl bg-white border border-slate-200 p-2.5 text-xs text-slate-700"></div></div>
+        <button type="button" onclick="openClientsModal()" class="w-full text-center text-xs font-extrabold py-1" style="color:#33555F">📒 Mon répertoire clients (voir, modifier, supprimer)</button>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><input id="v2Name" placeholder="👤 Nom du client" class="${cls}" autocomplete="off"><datalist id="v2ClientList"></datalist>
+        <input id="v2Phone" type="tel" placeholder="📞 Téléphone" class="${cls}"><input id="v2Email" type="email" inputmode="email" autocapitalize="off" placeholder="✉️ E-mail (pour envoyer le devis)" class="${cls}">
+        <div id="v2AddrRow" class="flex gap-2 sm:col-span-3"><input id="v2Addr" placeholder="📍 Adresse du client" class="${cls}"><button type="button" id="v2Gps" title="Utiliser ma position" class="shrink-0 rounded-xl px-3 text-xs font-extrabold text-white" style="background:linear-gradient(135deg,#33555F,#4b7886)">📍 Ma position</button></div></div>
+        <div id="v2KnownBox" class="space-y-2"><div id="v2Recent" class="hidden"></div><div id="v2Recap" class="hidden rounded-xl bg-white border border-slate-200 p-2.5 text-xs text-slate-700"></div></div>
         <div id="v2SiteBox" class="space-y-1.5"><div class="grid grid-cols-2 gap-1.5"><button type="button" data-s="same" class="v2site rounded-xl py-2 text-xs font-bold">🏠 Chantier chez le client</button><button type="button" data-s="other" class="v2site rounded-xl py-2 text-xs font-bold">📍 Chantier ailleurs</button></div>
         <input id="v2Site" placeholder="📍 Adresse du chantier (rue, code postal, ville)" class="${cls} hidden"></div>
-        <div class="text-[11px] text-slate-500">E-mail, SIREN, particulier ou pro : onglet « 1. Client », à compléter après.</div>`;
+        <div class="text-[11px] text-slate-500"></div>`;
       box.insertBefore(mini, box.firstChild);
       V2W.mode = (state.clients || []).length && !(document.getElementById('clientName').value || '').trim() ? 'known' : 'new';
       mini.querySelector('#v2Seg').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (b) v2SetMode(b.dataset.m); });
       mini.querySelector('#v2SiteBox').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (b) v2SetSite(b.dataset.s === 'other'); });
       mini.querySelector('#v2Recent').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) v2PickClient(b.dataset.id); });
+      document.getElementById('v2Name').addEventListener('focus', () => { V2W.open = true; try { v2FillMini(); } catch (er) {} });
+      document.getElementById('v2Name').addEventListener('blur', () => { setTimeout(() => { V2W.open = false; try { v2FillMini(); } catch (er) {} }, 250); });
       document.getElementById('v2Name').addEventListener('input', e => {
         const v = e.target.value; v2Fire('clientName', v); try { v2FillMini(); } catch (er) {}
         const c = (state.clients || []).find(x => (x.name || '').toLowerCase() === v.trim().toLowerCase());
         if (c && c.id) v2PickClient(c.id);
       });
       document.getElementById('v2Phone').addEventListener('input', e => v2Fire('clientPhone', e.target.value));
+      document.getElementById('v2Email').addEventListener('input', e => v2Fire('clientEmail', e.target.value.trim()));
+      document.getElementById('v2Gps').addEventListener('click', () => { try { fillAddressFromGPS(); } catch (er) {} });
       document.getElementById('v2Addr').addEventListener('input', e => {
         const a = e.target.value, m = a.match(/^(.*?)[,\s]*(\d{5})\s+(.+)$/);
         if (m) { v2Fire('clientStreet', m[1].trim()); v2Fire('clientCity', (m[2] + ' ' + m[3]).trim()); } else { v2Fire('clientStreet', a); v2Fire('clientCity', ''); }
