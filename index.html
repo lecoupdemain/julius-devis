@@ -620,7 +620,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
           <div id="cockpitEditToolbar" class="flex flex-wrap items-center gap-1.5">
             <button type="button" onclick="openLineModal(null)" class="bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-3 py-2 rounded-full shadow transition">+ Ligne</button>
-            <button type="button" onclick="openDiscountModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold px-3 py-2 rounded-full transition">🎁 Remise</button>
+            <button type="button" onclick="openDiscountModal()" class="text-xs font-extrabold px-3 py-2 rounded-full transition" style="background:#FFF4C2;border:1.5px solid #e0b800;color:#5c4a00">🎁 Remise / geste</button>
             <button type="button" onclick="saveCurrentDocManual()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-full transition">💾 Sauver</button>
           </div>
 
@@ -1782,6 +1782,10 @@
       }
       return null;
     }
+    function dictatedStreet(raw, place) {
+      const m = String(raw || '').match(/\b(\d{1,3}\s*(?:bis|ter)?\s*,?\s+(?:rue|avenue|av\.?|boulevard|bd|impasse|chemin|all[ée]e|route|place|quai|cours|passage|r[ée]sidence)\s+[^,.;\n]{2,40}?)(?=\s*(?:,|\.|;|\n|$|\s(?:samedi|dimanche|lundi|mardi|mercredi|jeudi|vendredi|dans|pour|il|elle|le|la|les)\b))/i);
+      return m ? (m[1].trim() + (place ? ', ' + place : '')) : place;
+    }
     function siteChoiceDialog(dictated, known) {
       return new Promise(resolve => {
         const ov = document.createElement('div'); ov.className = 'no-print';
@@ -2692,6 +2696,7 @@ const PRICE_FAMILIES = [];
       { lot: "PLOMBERIE", kind: "service", rx: /(tube\s+pvc|tron[cç]on\s+(?:d['’]\s*)?(?:[ée]vacuation|pvc)|\d+\s*m(?:[èe]tres?)?\s+(?:de\s+)?(?:tube\s+)?pvc)/i, title: "Remplacement de tronçon d'évacuation PVC", desc: "Dépose du tronçon existant, pose du tube et des raccords PVC collés, essai d'écoulement.", qty: 1.5, unit: "h", puType: "hourly" },
       { lot: "PLOMBERIE", kind: "service", rx: /(chasse\s+d'eau|m[ée]canisme\s+wc|flotteur|cuvette|wc|toilette)/i, title: "Réparation / remplacement mécanisme WC ou cuvette", desc: "Intervention sur chasse d'eau/flotteur/cuvette, réglage niveau et contrôle.", qty: 1.5, unit: "h", puType: "hourly" },
       { lot: "PLOMBERIE", kind: "service", rx: /(joint\s+silicone|silicone|refaire\s+les\s+joints)/i, title: "Réfection joints silicone sanitaires (douche / baignoire / évier)", desc: "Dépose ancien joint, nettoyage/dégraissage, pose cordon silicone sanitaire et lissage.", qty: 1, unit: "h", puType: "hourly" },
+      { lot: "PLOMBERIE", kind: "service", rx: /((v[ée]rifi|contr[ôo]l|diagnos|regard|voir)\w*.{0,40}(chauffe[- ]?eau|cumulus|ballon\s+d['’]eau))|((chauffe[- ]?eau|cumulus|ballon\s+d['’]eau).{0,40}(bruit|siffl|cogne|ronfl|claque|grince|chauffe\s+mal|ne\s+chauffe))/i, title: "Diagnostic chauffe-eau (bruit, chauffe mal)", desc: "Contrôle du chauffe-eau, du groupe de sécurité et de la résistance, avis sur la cause (entartrage, thermostat…). Détartrage ou remplacement éventuel : sur devis séparé.", qty: 1, unit: "h", puType: "hourly" },
       { lot: "PLOMBERIE", kind: "service", rx: /(chauffe-eau|chauffe\s+eau|cumulus|ballon\s+d'eau|groupe\s+de\s+s[ée]curit[ée]|d[ée]tartrage)/i, title: "Entretien / détartrage / groupe de sécurité chauffe-eau", desc: "Coupure, intervention sur chauffe-eau ou groupe de sécurité, remise en eau et essais.", qty: 2, unit: "h", puType: "hourly" },
       { lot: "PLOMBERIE", kind: "service", rx: /(lave-linge|lave-vaisselle|machine\s+[àa]\s+laver|raccordement\s+eau)/i, title: "Raccordement eau / évacuation lave-linge ou lave-vaisselle", desc: "Pose/raccordement robinet d'arrivée et évacuation, contrôle d'étanchéité.", qty: 1, unit: "h", puType: "hourly" },
       // --- CHAUFFAGE ---
@@ -6779,11 +6784,11 @@ function createOptionQuote(i) {
       const s3 = document.getElementById('step3Section'); if (!s3) return;
       const row = document.getElementById('cockpitEditToolbar').parentElement;
       const det = document.createElement('details'); det.id = 'v2Plus'; det.className = 'rounded-2xl border border-slate-200 bg-slate-50';
-      det.innerHTML = '<summary class="cursor-pointer select-none px-4 py-2.5 text-xs font-extrabold text-slate-700">⋯ Plus d\'actions : remise, sauvegarde, Drive, Agenda, photos…</summary><div id="v2PlusBody" class="p-3 flex flex-wrap items-center gap-1.5"></div>';
+      det.innerHTML = '<summary class="cursor-pointer select-none px-4 py-2.5 text-xs font-extrabold text-slate-700">⋯ Plus d\'actions : sauvegarde, Drive, Agenda, photos…</summary><div id="v2PlusBody" class="p-3 flex flex-wrap items-center gap-1.5"></div>';
       row.insertAdjacentElement('afterend', det);
       const pb = det.querySelector('#v2PlusBody');
       const pick = sel => s3.querySelector(sel);
-      ['button[onclick="openDiscountModal()"]', 'button[onclick="saveCurrentDocManual()"]', 'button[onclick="sendInterventionToGoogleCalendar()"]', '#btnSyncDriveNow', 'button[onclick="resetClientMessagePreview()"]', '#btnTestPdf'].forEach(sel => { const e = pick(sel); if (e) pb.appendChild(e); });
+      ['button[onclick="saveCurrentDocManual()"]', 'button[onclick="sendInterventionToGoogleCalendar()"]', '#btnSyncDriveNow', 'button[onclick="resetClientMessagePreview()"]', '#btnTestPdf'].forEach(sel => { const e = pick(sel); if (e) pb.appendChild(e); });
       [...s3.querySelectorAll('label')].filter(l => /📸/.test(l.textContent || '') && l.querySelector('input[type=file]')).forEach(l => pb.appendChild(l));
       const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'text-[11px] text-slate-500 underline ml-auto'; sw.textContent = 'Revenir à l\'interface complète'; sw.onclick = v2Switch; pb.appendChild(sw);
     }
@@ -7041,7 +7046,7 @@ function createOptionQuote(i) {
       const clientCity = String(g('clientCity').value || '').trim().replace(/^\d{5}\s*/, '');
       const known = g('siteSameAsClient').checked ? clientCity : String(g('siteAddress').value || '').trim();
       let siteOther = !g('siteSameAsClient').checked, siteVal = g('siteAddress').value || '';
-      if (place && known && !siteNorm(known).includes(siteNorm(place)) && !siteNorm(place).includes(siteNorm(known))) { siteOther = true; siteVal = place; }
+      if (place && known && !siteNorm(known).includes(siteNorm(place)) && !siteNorm(place).includes(siteNorm(known))) { siteOther = true; siteVal = dictatedStreet(raw, place); }
       let when = g('nightSurchargeCheck').checked || /\b(dimanche|jour\s+f[ée]ri[ée]|de\s+nuit|en\s+pleine\s+nuit)\b/.test(lw) ? 'night' : (g('saturdaySurchargeCheck').checked || /\bsamedi\b/.test(lw) ? 'sat' : 'today');
       const dateVal = g('step2InterventionDate').value;
       const todayStr = todayLocal();
