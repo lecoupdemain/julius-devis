@@ -44,6 +44,180 @@
     @keyframes pulseRing { 0% { box-shadow: 0 0 0 0 rgba(220,38,38,0.55); } 70% { box-shadow: 0 0 0 12px rgba(220,38,38,0); } 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); } }
     .mic-recording { animation: pulseRing 1.3s infinite; }
   </style>
+
+  <style id="v3css">
+    /* ===== Julius V3 : design (actif avec l'interface simplifiée : body.v3) ===== */
+    body.v3 { --ink:#052b2b; --teal:#0f6b66; --teal2:#12857c; --gold:#e2c04c; --line:#e3ece9;
+      background: radial-gradient(900px 480px at 8% -8%, #d9eeeb 0%, transparent 62%), radial-gradient(800px 420px at 100% 0%, #f7efcf 0%, transparent 58%), #f3f7f6; letter-spacing:-.005em; }
+    .v3 header { background: linear-gradient(180deg, rgba(5,43,43,.97), rgba(8,58,57,.94)); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom:1px solid rgba(255,255,255,.07); box-shadow:0 10px 34px -12px rgba(5,43,43,.55); }
+    .v3 header .max-w-5xl { flex-wrap: nowrap; padding-top:.55rem; padding-bottom:.55rem; }
+    .v3 header nav { background: rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.09); }
+    .v3 header nav button { padding:.42rem .95rem; letter-spacing:.01em; }
+    .v3 header nav button[id^=tabStep].bg-white { box-shadow:0 4px 14px -4px rgba(0,0,0,.35); color:var(--ink); }
+    .v3 header > div > div:first-child > button:first-child { border-color:var(--gold); box-shadow:0 0 0 4px rgba(226,192,76,.18); }
+    .v3 .v3-hdr-actions { display:none; }
+    @media (min-width:1024px){ .v3 .v3-hdr-actions { display:flex; } }
+    .v3 .v3-brand { display:none; }
+    @media (min-width:640px){ .v3 .v3-brand { display:block; color:#fff; font-weight:800; font-size:1.05rem; letter-spacing:-.02em; line-height:1; } .v3 .v3-brand small{display:block;font-size:.62rem;font-weight:600;color:var(--gold);letter-spacing:.14em;text-transform:uppercase;margin-top:3px} }
+
+    /* cartes */
+    .v3 main section > div.bg-white.rounded-3xl, .v3 section > div > .rounded-3xl.bg-white { border:1px solid rgba(255,255,255,.7); border-radius:30px; box-shadow:0 1px 2px rgba(15,60,60,.05), 0 22px 50px -22px rgba(8,58,57,.30); overflow:hidden; }
+    .v3 section > div > div.bg-brand-700 { background: radial-gradient(420px 160px at 92% -20%, rgba(226,192,76,.34), transparent 70%), linear-gradient(135deg,#073d3b 0%,#0e625d 58%,#12857c 100%); border-bottom:none; padding-top:1.15rem; padding-bottom:1.15rem; }
+    .v3 section > div > div.bg-brand-700 h1, .v3 section > div > div.bg-brand-700 h2 { font-size:1.5rem; letter-spacing:-.03em; }
+    .v3 section > div > div.bg-brand-700 .bg-gold-400 { background:rgba(226,192,76,.16); color:var(--gold); border:1px solid rgba(226,192,76,.45); font-size:.62rem; letter-spacing:.16em; }
+    @media (max-width:639px){ .v3 section > div > div.bg-brand-700 p { display:none; } .v3 section > div > div.bg-brand-700 h1, .v3 section > div > div.bg-brand-700 h2 { font-size:1.3rem; } }
+
+    /* champs */
+    .v3 #step1Section input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]), .v3 #step1Section select, .v3 #step1Section textarea,
+    .v3 #step2Section input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]), .v3 #step2Section select, .v3 #step2Section textarea,
+    .v3 .fixed.inset-0 input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]), .v3 .fixed.inset-0 select, .v3 .fixed.inset-0 textarea, .v3 #clientMessagePreview
+    { border-radius:16px; border:1.5px solid var(--line); background:#f8fbfa; transition:border-color .15s, box-shadow .15s, background .15s; }
+    .v3 #step1Section input:focus, .v3 #step2Section input:focus, .v3 #step2Section textarea:focus, .v3 #step1Section select:focus, .v3 #step2Section select:focus,
+    .v3 .fixed.inset-0 input:focus, .v3 .fixed.inset-0 select:focus, .v3 .fixed.inset-0 textarea:focus, .v3 #clientMessagePreview:focus
+    { border-color:var(--teal); background:#fff; box-shadow:0 0 0 4px rgba(15,107,102,.14); outline:none; }
+    .v3 #workInput { font-size:1.02rem; line-height:1.5; min-height:8.5rem; }
+    .v3 #step2Section label.block { color:#52706c; letter-spacing:.1em; font-size:.66rem; }
+
+    /* boutons */
+    .v3 button { -webkit-tap-highlight-color:transparent; }
+    .v3 button.bg-brand-700 { background:linear-gradient(135deg,#0e625d,#12857c); box-shadow:0 10px 22px -10px rgba(15,107,102,.75); transition:transform .12s, box-shadow .12s, filter .12s; }
+    .v3 button.bg-brand-700:hover { filter:brightness(1.08); } .v3 button.bg-brand-700:active { transform:scale(.97); }
+    .v3 button.bg-gold-400 { background:linear-gradient(135deg,#f3dc84,#e2c04c); color:#3b2f06; box-shadow:0 8px 20px -10px rgba(201,162,39,.9); }
+    .v3 button.bg-red-600 { background:linear-gradient(135deg,#e5484d,#c92a2a); box-shadow:0 10px 24px -10px rgba(220,38,38,.8); }
+    .v3 button.bg-emerald-600 { background:linear-gradient(135deg,#10b981,#059669); box-shadow:0 10px 22px -12px rgba(5,150,105,.9); }
+    .v3 button.bg-blue-600 { background:linear-gradient(135deg,#3b82f6,#2563eb); box-shadow:0 10px 22px -12px rgba(37,99,235,.9); }
+    .v3 button.bg-slate-100, .v3 button.bg-white { border:1px solid var(--line); }
+    .v3 #btnDictateWork { flex:1 1 100%; justify-content:center; font-size:1.02rem; padding:1rem 1.2rem; border-radius:22px; position:relative; }
+    .v3 #btnDictateWork svg { width:1.35rem; height:1.35rem; }
+    .v3 #btnDictateWork::after { content:''; position:absolute; inset:-5px; border-radius:26px; border:2px solid rgba(220,38,38,.28); animation:v3halo 2.4s ease-out infinite; pointer-events:none; }
+    .v3 #btnDictateWork.mic-recording::after { display:none; }
+    @keyframes v3halo { 0%{ transform:scale(.97); opacity:.9 } 100%{ transform:scale(1.06); opacity:0 } }
+    .v3 #step2Section button[onclick="openExpressTreeDirect()"] { flex:1 1 auto; justify-content:center; }
+
+    /* doc d'action en bas d'écran (Faire le devis) */
+    .v3 .v3-dock { position:sticky; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:30; margin:0 -.4rem; padding:.7rem .6rem; border-radius:24px; background:rgba(255,255,255,.82); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid rgba(15,107,102,.12) !important; box-shadow:0 16px 40px -14px rgba(5,43,43,.45); }
+    .v3 .v3-dock > button:first-child { display:none; }
+    .v3 .v3-dock > button:last-child { flex:1 1 100%; justify-content:center; font-size:1.08rem; padding:1rem 1.4rem; border-radius:20px; }
+    @media (min-width:1024px){ .v3 .v3-dock { bottom:12px; } .v3 .v3-dock > button:first-child { display:inline-flex; } .v3 .v3-dock > button:last-child { flex:0 0 auto; } }
+
+    /* bandeau « aujourd'hui » */
+    .v3 #v3Today { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
+    .v3 #v3Today .v3-hello { font-weight:800; color:var(--ink); font-size:1.05rem; letter-spacing:-.02em; flex:1 1 100%; }
+    .v3 #v3Today .v3-hello small { display:block; font-weight:600; color:#6b8a86; font-size:.72rem; text-transform:capitalize; letter-spacing:0; margin-top:2px; }
+    .v3 #v3Today button { font-size:.72rem; font-weight:800; padding:.45rem .8rem; border-radius:999px; background:#fff; border:1px solid var(--line); color:var(--ink); box-shadow:0 6px 16px -10px rgba(5,43,43,.5); }
+    .v3 #v3Today button.hot { background:#fff1f1; border-color:#f4c2c2; color:#b42318; }
+
+    /* barre de navigation du bas */
+    #v3Nav { display:none; }
+    .v3 #v3Nav { display:grid; grid-template-columns:repeat(5,1fr); position:fixed; left:0; right:0; bottom:0; z-index:45; padding:.35rem .4rem calc(.45rem + env(safe-area-inset-bottom)); background:rgba(255,255,255,.9); backdrop-filter:blur(18px) saturate(1.4); -webkit-backdrop-filter:blur(18px) saturate(1.4); border-top:1px solid rgba(15,107,102,.12); box-shadow:0 -14px 40px -18px rgba(5,43,43,.35); }
+    .v3 #v3Nav button { display:flex; flex-direction:column; align-items:center; gap:3px; padding:.4rem .1rem; border:none; background:none; color:#6b8a86; font-size:.64rem; font-weight:700; letter-spacing:.01em; position:relative; border-radius:14px; }
+    .v3 #v3Nav button svg { width:1.45rem; height:1.45rem; stroke-width:1.9; }
+    .v3 #v3Nav button:active { background:rgba(15,107,102,.08); }
+    .v3 #v3Nav button.on { color:var(--teal); }
+    .v3 #v3Nav .fab span.ic { width:3.5rem; height:3.5rem; margin-top:-1.6rem; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; background:linear-gradient(135deg,#0e625d,#12857c); border:3px solid #fff; box-shadow:0 14px 28px -8px rgba(15,107,102,.8), 0 0 0 1px rgba(226,192,76,.9); }
+    .v3 #v3Nav .fab svg { width:1.7rem; height:1.7rem; stroke-width:2.2; }
+    .v3 #v3Nav .fab { color:var(--ink); }
+    .v3 #v3Nav .bd { position:absolute; top:2px; left:calc(50% + 6px); min-width:17px; height:17px; padding:0 4px; border-radius:99px; background:#e5484d; color:#fff; font-size:.6rem; font-weight:800; display:flex; align-items:center; justify-content:center; border:2px solid #fff; }
+    @media (min-width:1024px){ .v3 #v3Nav { display:none; } }
+    @media (max-width:1023px){ .v3 main { padding-bottom:8.5rem; } }
+
+    /* fenêtres : feuille qui monte du bas sur mobile */
+    .v3 .fixed.inset-0[class*="bg-slate-900"] { background:rgba(5,28,28,.55); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+    @media (max-width:639px){
+      .v3 .fixed.inset-0.items-center { align-items:flex-end; padding:0; }
+      .v3 .fixed.inset-0 > div:first-child { width:100%; max-width:none; border-radius:30px 30px 0 0 !important; max-height:93vh; animation:v3sheet .32s cubic-bezier(.2,.85,.25,1); }
+    }
+    @keyframes v3sheet { from { transform:translateY(40px); opacity:0 } to { transform:none; opacity:1 } }
+
+    /* notifications */
+    .v3 #toastContainer { bottom:auto; top:calc(.7rem + env(safe-area-inset-top)); }
+    .v3 #toastContainer > div { border-radius:20px; border:1px solid rgba(255,255,255,.14); backdrop-filter:blur(12px); box-shadow:0 18px 40px -14px rgba(5,43,43,.6); animation:v3toast .28s cubic-bezier(.2,.9,.3,1.2); }
+    .v3 #toastContainer > div.bg-brand-800 { background:rgba(5,43,43,.94); }
+    @keyframes v3toast { from { transform:translateY(-14px) scale(.96); opacity:0 } to { transform:none; opacity:1 } }
+
+    /* détails repliables */
+    .v3 details#v2MoreOpts, .v3 details#v2Plus { border-radius:22px; background:rgba(255,255,255,.7); border:1px dashed #c9dcd8; }
+    .v3 details > summary { list-style:none; } .v3 details > summary::-webkit-details-marker { display:none; }
+    .v3 details > summary::after { content:'＋'; float:right; color:var(--teal); font-weight:800; } .v3 details[open] > summary::after { content:'−'; }
+
+    /* en-tête compact : sur mobile/tablette, les raccourcis passent dans la barre du bas */
+    @media (max-width:1023px){
+      .v3 header .max-w-5xl { justify-content:center; padding-top:calc(.5rem + env(safe-area-inset-top)); }
+      .v3 header .max-w-5xl > div:last-child { display:none; }
+      .v3 header .max-w-5xl > div:first-child { flex-wrap:nowrap; width:100%; justify-content:space-between; }
+      .v3 header nav { flex:1 1 auto; justify-content:space-between; max-width:30rem; margin-left:auto; }
+      .v3 header nav button { flex:1; white-space:nowrap; padding:.45rem .3rem; font-size:.72rem; text-align:center; }
+      .v3 header .v3-brand { display:none; }
+    }
+
+    /* Gestion : onglets en pastilles défilantes */
+    .v3 #gTabs { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; gap:.4rem; padding:.7rem .8rem; background:#eef4f2; border:none; }
+    .v3 #gTabs::-webkit-scrollbar { display:none; }
+    .v3 #gTabs button { border-radius:999px !important; border:1px solid var(--line) !important; background:#fff; white-space:nowrap; flex:0 0 auto; padding:.5rem .95rem; font-weight:700; color:#46635f; }
+    .v3 #gTabs button.font-extrabold { background:linear-gradient(135deg,#0e625d,#12857c) !important; color:#fff !important; border-color:transparent !important; box-shadow:0 8px 18px -8px rgba(15,107,102,.8); }
+    .v3 #gBody { background:#f5f9f8; }
+    /* étape 1 : raccourcis en une rangée défilante */
+    .v3 #step1Section button[onclick*="toggleSpeech"], .v3 #step1Section button[onclick*="Gps"], .v3 #step1Section button[onclick*="GPS"] { box-shadow:0 8px 18px -10px rgba(5,43,43,.6); }
+    /* étape 3 : actions du document */
+    @media (max-width:639px){
+      .v3 #step3Section button[onclick*="Facture"], .v3 #step3Section #btnSendWa, .v3 #step3Section #btnSendMail { width:100%; justify-content:center; }
+    }
+    .v3 #step3Section > div > div.bg-white, .v3 #step3Section .rounded-3xl { border-radius:28px; }
+    .v3 button:active { transition:transform .08s; }
+    .v3 ::selection { background:rgba(226,192,76,.45); }
+    .v3 * { scrollbar-width:thin; scrollbar-color:#b9cfca transparent; }
+    @media (prefers-reduced-motion:reduce){ .v3 *, .v3 *::after { animation:none !important; transition:none !important; } }
+
+    /* tablette (Galaxy Tab) : cibles tactiles plus grandes, barre du bas flottante */
+    @media (min-width:640px) and (max-width:1023px){
+      .v3 #v3Nav { left:50%; right:auto; transform:translateX(-50%); width:min(600px,94vw); bottom:12px; border-radius:30px; border:1px solid rgba(15,107,102,.14); padding-bottom:.45rem; box-shadow:0 20px 50px -16px rgba(5,43,43,.55); }
+      .v3 #v3Nav button { font-size:.72rem; }
+      .v3 main { font-size:1.04rem; }
+      .v3 #step2Section input, .v3 #step1Section input, .v3 #step1Section select, .v3 #step2Section select { font-size:1rem; padding-top:.8rem; padding-bottom:.8rem; }
+      .v3 #v2Quick button, .v3 #step2Section button.rounded-full, .v3 #step3Section button.rounded-full { min-height:2.9rem; font-size:.92rem; }
+      .v3 header nav button { font-size:.9rem; padding:.55rem .4rem; }
+      .v3 #workInput { font-size:1.1rem; min-height:11rem; }
+      .v3 .v3-dock { bottom:84px; }
+    }
+
+    /* ===== Assistant « Demande à Julius » ===== */
+    #jaSheet { position:fixed; inset:0; z-index:65; display:none; align-items:flex-end; justify-content:center; background:rgba(5,28,28,.55); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+    #jaSheet.on { display:flex; }
+    #jaSheet .ja-panel { width:100%; max-width:720px; height:min(92vh,860px); background:#f5f9f8; border-radius:30px 30px 0 0; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 -20px 60px -20px rgba(0,0,0,.5); animation:v3sheet .32s cubic-bezier(.2,.85,.25,1); }
+    @media (min-width:900px){ #jaSheet { align-items:center; } #jaSheet .ja-panel { border-radius:30px; height:min(86vh,820px); } }
+    #jaSheet .ja-head { background:radial-gradient(420px 140px at 95% -30%, rgba(226,192,76,.35), transparent 70%), linear-gradient(135deg,#073d3b,#0e625d 60%,#12857c); color:#fff; padding:1rem 1.1rem; display:flex; align-items:center; gap:.7rem; }
+    #jaSheet .ja-av { width:2.6rem; height:2.6rem; border-radius:50%; background:#fff; color:#0e625d; font-weight:900; font-size:1.2rem; display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 3px rgba(226,192,76,.8); flex:0 0 auto; }
+    #jaSheet .ja-head b { font-size:1.05rem; letter-spacing:-.02em; display:block; line-height:1.1; }
+    #jaSheet .ja-head small { color:#cfe9e5; font-size:.72rem; }
+    #jaSheet .ja-head button { margin-left:auto; width:2.4rem; height:2.4rem; border-radius:50%; background:rgba(255,255,255,.14); color:#fff; font-size:1.1rem; font-weight:800; border:none; flex:0 0 auto; }
+    #jaSheet .ja-head button.ja-new { margin-left:auto; width:auto; padding:0 .8rem; font-size:.72rem; border-radius:999px; }
+    #jaSheet .ja-head button.ja-new + button { margin-left:.4rem; }
+    #jaMsgs { flex:1; overflow-y:auto; padding:1rem .9rem 1.2rem; display:flex; flex-direction:column; gap:.7rem; scroll-behavior:smooth; -webkit-overflow-scrolling:touch; }
+    .ja-b { max-width:88%; padding:.7rem .9rem; border-radius:20px; font-size:.95rem; line-height:1.5; word-wrap:break-word; animation:v3toast .25s ease-out; }
+    .ja-b.u { align-self:flex-end; background:linear-gradient(135deg,#0e625d,#12857c); color:#fff; border-bottom-right-radius:6px; }
+    .ja-b.a { align-self:flex-start; background:#fff; color:#0b2f2e; border:1px solid #e3ece9; border-bottom-left-radius:6px; box-shadow:0 8px 20px -14px rgba(5,43,43,.5); }
+    .ja-b.a ul { margin:.3rem 0 .1rem 1.1rem; list-style:disc; } .ja-b.a li { margin:.12rem 0; }
+    .ja-b .ja-acts { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.6rem; }
+    .ja-b .ja-acts button, .ja-chip { font-size:.78rem; font-weight:700; padding:.45rem .8rem; border-radius:999px; border:1px solid #cfe0dc; background:#f1f8f6; color:#0e625d; }
+    .ja-b .ja-acts button.go { background:linear-gradient(135deg,#f3dc84,#e2c04c); border-color:transparent; color:#3b2f06; }
+    .ja-base { margin-top:.6rem; border-top:1px dashed #d6e4e0; padding-top:.5rem; font-size:.8rem; color:#3c5a56; }
+    .ja-base div { display:flex; justify-content:space-between; gap:.6rem; padding:.18rem 0; } .ja-base b { white-space:nowrap; color:#0e625d; }
+    .ja-typing { display:inline-flex; gap:4px; } .ja-typing i { width:7px; height:7px; border-radius:50%; background:#12857c; opacity:.35; animation:jaDot 1.1s infinite; } .ja-typing i:nth-child(2){animation-delay:.18s} .ja-typing i:nth-child(3){animation-delay:.36s}
+    @keyframes jaDot { 0%,80%,100%{ transform:translateY(0); opacity:.3 } 40%{ transform:translateY(-4px); opacity:1 } }
+    #jaChips { display:flex; gap:.45rem; overflow-x:auto; padding:.2rem .9rem .5rem; scrollbar-width:none; } #jaChips::-webkit-scrollbar{display:none}
+    .ja-chip { white-space:nowrap; flex:0 0 auto; }
+    #jaBar { display:flex; align-items:flex-end; gap:.5rem; padding:.6rem .8rem calc(.7rem + env(safe-area-inset-bottom)); background:#fff; border-top:1px solid #e3ece9; }
+    #jaIn { flex:1; resize:none; max-height:7.5rem; min-height:2.9rem; border:1.5px solid #e3ece9; border-radius:20px; padding:.7rem .95rem; font-size:1rem; background:#f8fbfa; outline:none; font-family:inherit; }
+    #jaIn:focus { border-color:#0f6b66; box-shadow:0 0 0 4px rgba(15,107,102,.14); background:#fff; }
+    #jaBar button { width:2.9rem; height:2.9rem; border-radius:50%; border:none; display:flex; align-items:center; justify-content:center; flex:0 0 auto; color:#fff; }
+    #jaMic { background:linear-gradient(135deg,#e5484d,#c92a2a); } #jaMic.rec { animation:pulseRing 1.3s infinite; }
+    #jaSend { background:linear-gradient(135deg,#0e625d,#12857c); }
+    #jaSend:disabled { opacity:.45; }
+    #v3Ask { display:flex; align-items:center; gap:.35rem; background:linear-gradient(135deg,#f3dc84,#e2c04c); color:#3b2f06; border:none; border-radius:999px; font-weight:800; font-size:.8rem; padding:.5rem .85rem; box-shadow:0 8px 20px -8px rgba(226,192,76,.9); flex:0 0 auto; }
+    @media (max-width:420px){ #v3Ask span { display:none; } #v3Ask { padding:.55rem; } }
+    .v3 #v2Quick button { border:1px solid var(--line); background:#fff; border-radius:999px; box-shadow:0 4px 12px -8px rgba(5,43,43,.5); }
+    .v3 #clarifyCard { border-radius:24px; background:linear-gradient(135deg,#eef9f7,#fbf6e3); border-color:#cfe5e1; }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -2299,6 +2473,72 @@ const PRICE_FAMILIES = [];
   }));
 })();
 
+/* ===== Extension de base v3 : tableau, éclairage, sols, volets, sanitaire, finitions (prix moyens à confirmer) ===== */
+(function () {
+  const add = (key, lot, title, desc, unit, cost) => {
+    if (BACKGROUND_PRICE_DB[key]) return;
+    BACKGROUND_PRICE_DB[key] = { lot, sub: 'Fournitures & matériel', kind: 'material', title, desc, qty: 1, unit, cost, confirmed: false };
+  };
+    add("disj_10a","ÉLECTRICITÉ","Disjoncteur modulaire 10 A courbe C (éclairage)","Disjoncteur divisionnaire 1P+N 10 A, à peigner dans le tableau.","u",7.5);
+    add("disj_16a","ÉLECTRICITÉ","Disjoncteur modulaire 16 A courbe C (prises)","Disjoncteur divisionnaire 1P+N 16 A.","u",8);
+    add("disj_20a","ÉLECTRICITÉ","Disjoncteur modulaire 20 A courbe C (prises 2,5 mm²)","Disjoncteur divisionnaire 1P+N 20 A.","u",8.5);
+    add("disj_32a","ÉLECTRICITÉ","Disjoncteur modulaire 32 A courbe C (plaque, four, 6 mm²)","Disjoncteur divisionnaire 1P+N 32 A.","u",11);
+    add("diff_40a_a","ÉLECTRICITÉ","Interrupteur différentiel 40 A 30 mA type A","Différentiel 2P 40 A 30 mA type A, obligatoire pour plaque de cuisson et lave-linge.","u",42);
+    add("diff_63a_ac","ÉLECTRICITÉ","Interrupteur différentiel 63 A 30 mA type AC","Différentiel 2P 63 A 30 mA type AC.","u",30);
+    add("parafoudre","ÉLECTRICITÉ","Parafoudre modulaire type 2 monophasé","Parafoudre à cartouche débrochable, 1P+N.","u",75);
+    add("tableau_13m","ÉLECTRICITÉ","Coffret / tableau électrique 3 rangées 13 modules (nu)","Coffret en saillie ou encastré avec bornier de terre, à équiper.","u",65);
+    add("daaf","ÉLECTRICITÉ","Détecteur autonome avertisseur de fumée (DAAF) NF","DAAF à pile lithium 10 ans, norme NF EN 14604, fixation avec scotch/vis.","u",15);
+    add("spot_led","ÉLECTRICITÉ","Spot LED encastrable extra-plat 230 V (kit transformateur inclus)","Spot LED blanc chaud/neutre, orientable ou fixe, avec ressorts de maintien.","u",9);
+    add("prise_rj45","ÉLECTRICITÉ","Prise RJ45 cat.6 + plaque de finition","Prise réseau Ethernet blindée avec plaque, raccordement dans boîte d'encastrement.","u",14);
+    add("prise_tv","ÉLECTRICITÉ","Prise TV/FM/SAT + plaque de finition","Prise coaxiale avec plaque assortie.","u",11);
+    add("telerupteur","ÉLECTRICITÉ","Télérupteur modulaire 16 A (commande multi-points)","Télérupteur pour tableau, commande de plusieurs poussoirs.","u",18);
+    add("minuterie","ÉLECTRICITÉ","Minuterie modulaire 16 A (escalier, cave)","Minuterie réglable pour tableau.","u",20);
+    add("horloge_cc","ÉLECTRICITÉ","Contacteur jour/nuit 20 A (chauffe-eau heures creuses)","Contacteur modulaire avec commutateur Auto/Marche forcée.","u",32);
+    add("detect_mouv","ÉLECTRICITÉ","Détecteur de mouvement extérieur LED 180° 230 V","Projecteur ou détecteur IP44 avec réglage de portée et temporisation.","u",24);
+    add("proj_led_ext","ÉLECTRICITÉ","Projecteur LED extérieur 20 W IP65","Projecteur plat aluminium IP65, blanc neutre.","u",22);
+    add("fil_terre","ÉLECTRICITÉ","Fil de terre vert/jaune 6 mm² (liaison équipotentielle)","Conducteur H07V-R 6 mm², avec cosses et colliers de terre.","ml",1.9);
+    add("collier_terre","ÉLECTRICITÉ","Collier de terre pour canalisation Ø15 à Ø50","Collier de mise à la terre laiton avec cosse.","u",5);
+    add("bornier_wago","ÉLECTRICITÉ","Lot de bornes de connexion automatiques (type Wago) x 20","Bornes 2, 3 et 5 entrées pour raccordement sûr.","f",12);
+    add("sol_parquet_contre","SOLS","Parquet contrecollé chêne 14 mm (lames clipsables)","Fourniture de parquet contrecollé, pose flottante ou collée, hors plinthes.","m²",34);
+    add("sol_stratifie","SOLS","Sol stratifié 8 mm AC4 (lames clipsables)","Stratifié usage résidentiel intensif, pose flottante.","m²",14);
+    add("sol_vinyle_clip","SOLS","Sol vinyle rigide clipsable (LVT) 5 mm avec sous-couche intégrée","Lames vinyle rigide SPC, pose flottante, compatible pièces humides.","m²",24);
+    add("sol_souscouche","SOLS","Sous-couche acoustique / isolante pour sol flottant","Mousse ou fibre de bois 2 à 3 mm avec pare-vapeur adhésif.","m²",2.6);
+    add("sol_seuil","SOLS","Barre de seuil / profil de transition (aluminium ou bois)","Barre de seuil à visser ou à coller, longueur 90 cm.","u",11);
+    add("sol_plinthe_mdf","SOLS","Plinthe MDF prépeinte blanche 10 cm","Plinthe 2,4 m à coller ou clouer, à peindre ou à poser telle quelle.","ml",3.4);
+    add("sol_colle_parquet","SOLS","Colle parquet / sol souple (seau 15 kg)","Colle polyuréthane ou acrylique selon support.","f",85);
+    add("sol_ragreage","SOLS","Ragréage autolissant (sac 25 kg, environ 5 m² à 3 mm)","Ragréage fibré avec primaire d'accrochage.","f",38);
+    add("sol_cale","SOLS","Kit de finition sol : cales d'expansion, joints, vis (lot)","Consommables de pose pour sol flottant.","f",9);
+    add("volet_moteur","VOLETS","Moteur de volet roulant filaire Ø45 (avec fin de course)","Moteur tubulaire 10 Nm, avec accessoires de fixation.","u",95);
+    add("volet_moteur_radio","VOLETS","Moteur de volet roulant radio Ø45 (type Somfy Oximo RTS)","Moteur radio avec fin de course électronique et télécommande.","u",190);
+    add("volet_sangle","VOLETS","Sangle de volet roulant + enrouleur et embout","Sangle largeur 22 mm avec attache et enrouleur encastré.","u",16);
+    add("volet_lame_pvc","VOLETS","Lames PVC de volet roulant (jeu complet à la hauteur)","Lames PVC emboîtables avec embouts, au mètre linéaire de tablier.","m²",24);
+    add("volet_manivelle","VOLETS","Treuil + manivelle de volet roulant avec rotule","Commande manuelle à rotule, longueur 1,5 m.","u",38);
+    add("volet_axe","VOLETS","Tube octogonal de volet roulant 40 mm","Tube acier galvanisé avec cales.","ml",8);
+    add("plb_siphon_sol","PLOMBERIE","Siphon de sol / caniveau inox pour douche à l'italienne","Siphon de sol avec grille inox, sortie Ø40/50.","u",48);
+    add("plb_bonde_douche","PLOMBERIE","Bonde de receveur de douche Ø90 avec siphon","Bonde extra-plate avec grille inox.","u",22);
+    add("plb_robinet_ext","PLOMBERIE","Robinet extérieur 1/2\" avec purge hivernale","Robinet de jardin laiton avec purge et clapet anti-retour.","u",19);
+    add("plb_robinet_lm","PLOMBERIE","Robinet d'arrêt machine à laver 1/2\" avec nez cannelé","Robinet quart de tour avec raccord et collier.","u",8.5);
+    add("plb_pompe_relevage","PLOMBERIE","Pompe de relevage eaux usées (WC broyeur compris)","Mini-station de relevage avec clapet anti-retour.","u",260);
+    add("plb_antiretour","PLOMBERIE","Clapet anti-retour laiton 3/4\"","Clapet à battant ou à ressort, compatible eau potable.","u",9);
+    add("plb_joint_fibre","PLOMBERIE","Joints plats fibre assortis (sachet)","Jeu de joints d'étanchéité pour raccords et robinetterie.","f",6);
+    add("plb_chasse_wc","PLOMBERIE","Réservoir de chasse WC alimentation latérale + mécanisme","Réservoir porcelaine avec mécanisme double touche.","u",65);
+    add("plb_wc_pose","PLOMBERIE","WC à poser sortie horizontale avec abattant","Cuvette porcelaine sortie horizontale, abattant frein de chute.","u",130);
+    add("plb_detartrant","PLOMBERIE","Produit de désembouage / détartrage chaudière-radiateur (5 L)","Réactif de nettoyage, rinçage compris.","f",32);
+    add("mnt_cheville_molly","MONTAGE & FINITIONS","Chevilles à expansion ou à bascule + vis (lot de 50)","Fixations pour placo, brique creuse ou béton.","f",12);
+    add("mnt_silicone","MONTAGE & FINITIONS","Cartouche silicone sanitaire anti-moisissures 310 ml","Joint de finition silicone neutre, blanc ou translucide.","u",7.5);
+    add("mnt_mousse_pu","MONTAGE & FINITIONS","Mousse polyuréthane expansive (bombe 750 ml)","Calage et étanchéité de dormants ou de traversées.","u",9);
+    add("mnt_enduit","MONTAGE & FINITIONS","Enduit de rebouchage + toile (petits raccords)","Enduit poudre prêt à l'emploi pour reprise de saignées et trous.","f",14);
+    add("mnt_peinture","MONTAGE & FINITIONS","Peinture de finition murs/plafonds (pot 2,5 L blanc)","Peinture acrylique mate pour raccords après intervention.","u",26);
+    add("mnt_visserie","MONTAGE & FINITIONS","Visserie, chevilles et petites fournitures de pose (forfait)","Forfait petites fournitures inclus dans la pose.","f",8);
+    add("ser_cyl_a2p","SERRURERIE","Cylindre de sécurité européen 30x30 (3 clés, anti-crochetage)","Cylindre à profil européen avec carte de propriété.","u",39);
+    add("ser_judas","SERRURERIE","Judas optique grand angle porte d'entrée","Judas laiton avec cache intérieur.","u",14);
+    add("ser_entrebailleur","SERRURERIE","Entrebâilleur de sécurité porte d'entrée","Chaîne ou barre avec butée.","u",18);
+    add("ser_boite_lettres","SERRURERIE","Boîte aux lettres normalisée NF (format courrier)","Boîte extérieure ou encastrée avec 2 clés, norme La Poste.","u",36);
+    add("ser_ferme_porte","SERRURERIE","Ferme-porte à bras compas (réglable, force 2 à 4)","Ferme-porte aluminium avec bras et fixation.","u",42);
+    add("ser_gache_elec","SERRURERIE","Gâche électrique 12 V (portail/portillon, à émission ou rupture)","Gâche réglable avec cordon.","u",26);
+})();
+
+
     function addBackgroundItemToDoc(key) {
       const item = BACKGROUND_PRICE_DB[key];
       if (!item || !state.currentDoc || state.currentDoc.locked) return;
@@ -3008,6 +3248,7 @@ pendingOptions,
       const zeroLines = lines.filter(l => l.kind !== 'travel' && !(Number(l.puHt) > 0));
       if (zeroLines.length) showToast(`Attention : ${zeroLines.length} ligne(s) à 0 € à compléter (${zeroLines.slice(0, 2).map(l => l.title.slice(0, 32)).join(' ; ')}).`, "warning");
       showToast(aiSummary ? ("Devis généré. " + aiSummary.replace(/^Voilà ce que j'ai compris\s*:\s*/i, "Compris : ").slice(0, 200)) : "Devis généré !", "success");
+      setTimeout(() => { try { gLintToast(state.currentDoc); } catch (e) {} }, 3200);
     }
 
    function parseFrenchNumberWord(text) {
@@ -4069,7 +4310,9 @@ function saveCurrentDocManual() {
         updatedAt: new Date().toISOString(),
         clients: state.clients,
         docs: state.docs,
-        counters: state.counters
+        counters: state.counters,
+        prices: state.prices,
+        deleted: state.deleted
       };
       try {
         await fetch(url, {
@@ -4114,6 +4357,15 @@ function saveCurrentDocManual() {
 
         // Le même client créé sur deux appareils a deux identifiants différents : on garde le plus petit des deux
         // (même règle sur chaque appareil, donc ils convergent) et on re-pointe les dossiers vers lui.
+        // Suppressions faites sur l'autre appareil : on les applique ici aussi (jamais sur un document verrouillé = émis).
+        if (remote.deleted && typeof remote.deleted === 'object') {
+          ['docs', 'clients'].forEach(k => Object.keys(remote.deleted[k] || {}).forEach(id => { if (!state.deleted[k][id]) { state.deleted[k][id] = remote.deleted[k][id]; changed = true; } }));
+          safeSaveJson(DELETED_KEY, state.deleted);
+        }
+        const nb0 = state.docs.length + state.clients.length;
+        state.docs = state.docs.filter(d => d.locked || !state.deleted.docs[d.id]);
+        state.clients = state.clients.filter(c => !state.deleted.clients[c.id]);
+        if (state.docs.length + state.clients.length !== nb0) changed = true;
         const idMap = {};
         const normC = c => String(c || '').toLowerCase().replace(/\s+/g, ' ').trim();
         const sameClient = (a, b) => normC(a.name) && normC(a.name) === normC(b.name) &&
@@ -4126,7 +4378,7 @@ function saveCurrentDocManual() {
         };
         if (Array.isArray(remote.clients)) {
           remote.clients.forEach(rc => {
-            if (!rc || !rc.id) return;
+            if (!rc || !rc.id || state.deleted.clients[rc.id]) return;
             let idx = state.clients.findIndex(lc => lc.id === rc.id);
             if (idx < 0) {
               const dup = state.clients.findIndex(lc => sameClient(lc, rc));
@@ -4151,6 +4403,7 @@ function saveCurrentDocManual() {
 
         if (Array.isArray(remote.docs)) {
           remote.docs.forEach(rd => {
+            if (rd && state.deleted.docs[rd.id] && !rd.locked) return;
             if (rd && rd.clientId && idMap[rd.clientId]) rd.clientId = idMap[rd.clientId];
             const idx = state.docs.findIndex(ld => ld.id === rd.id);
             if (idx < 0) {
@@ -4164,6 +4417,11 @@ function saveCurrentDocManual() {
           state.docs.sort((a, b) => (b.updatedAt || b.date || '').localeCompare(a.updatedAt || a.date || ''));
         }
 
+        if (remote.prices && typeof remote.prices === 'object') {   // « Mes prix » : le plus récent gagne
+          let pc = false;
+          Object.keys(remote.prices).forEach(k => { const r = remote.prices[k], l = state.prices[k]; if (r && isFinite(r.cost) && (!l || (r.at || '') > (l.at || ''))) { state.prices[k] = r; pc = true; } });
+          if (pc) { applyPriceOverrides(); safeSaveJson(PRICES_KEY, state.prices); }
+        }
         if (remote.counters) {
           ['quote', 'invoice', 'acompte', 'credit'].forEach(k => {
             const rMap = remote.counters[k] || {};
@@ -4251,7 +4509,7 @@ function saveCurrentDocManual() {
 
     function deleteSavedClient(id) {
       if (state.pendingDeleteClientId !== id) { state.pendingDeleteClientId = id; renderClientsList(); return; }
-      state.clients = state.clients.filter(c => c.id !== id); state.pendingDeleteClientId = null;
+      state.clients = state.clients.filter(c => c.id !== id); state.pendingDeleteClientId = null; markDeleted('clients', id);
       safeSaveJson(STORAGE_KEYS.clients, state.clients); updateHeaderBadges(); renderClientsList();
     }
 
@@ -4785,7 +5043,7 @@ return `
       const target = state.docs.find(d => d.id === id);
       if (!target || target.locked) return;
       if (state.pendingDeleteDocId !== id) { state.pendingDeleteDocId = id; renderDocsList(); return; }
-      state.docs = state.docs.filter(d => d.id !== id); state.pendingDeleteDocId = null;
+      state.docs = state.docs.filter(d => d.id !== id); state.pendingDeleteDocId = null; markDeleted('docs', id);
       safeSaveJson(STORAGE_KEYS.docs, state.docs); updateHeaderBadges(); renderDocsList();
     }
 
@@ -4796,7 +5054,10 @@ return `
         btn.textContent = "⚠️ Cliquer à nouveau pour supprimer les brouillons/devis";
         return;
       }
+      state.docs.filter(d => !d.locked).forEach(d => { state.deleted.docs[d.id] = new Date().toISOString(); });
+      safeSaveJson(DELETED_KEY, state.deleted);
       state.docs = state.docs.filter(d => d.locked);
+      try { scheduleCloudSyncPush(); } catch (e) {}
       state.pendingCleanTestDocs = false;
       btn.textContent = "🧹 Nettoyer brouillons/devis test";
       safeSaveJson(STORAGE_KEYS.docs, state.docs);
@@ -5842,17 +6103,17 @@ function createOptionQuote(i) {
       }
       m.classList.remove('hidden');
       gRefresh();
-      if (G.tab === 'agenda' && G.events === null) gLoadAgenda();
+      if ((G.tab === 'agenda' || G.tab === 'today') && G.events === null) gLoadAgenda();
     }
     function gClose() { const m = document.getElementById('gestionModal'); if (m) m.classList.add('hidden'); }
-    function gSetTab(t) { G.tab = t; gRefresh(); if (t === 'agenda' && G.events === null) gLoadAgenda(); }
+    function gSetTab(t) { G.tab = t; gRefresh(); if ((t === 'agenda' || t === 'today') && G.events === null) gLoadAgenda(); }
     function gRefresh() {
       const m = document.getElementById('gestionModal');
       if (m && !m.classList.contains('hidden')) {
-        const tabs = [['suivi', '📋 Suivi'], ['clients', '👤 Clients'], ['compta', '📊 Compta'], ['agenda', '📅 Agenda']];
+        const tabs = v2On() ? [['today', '☀️ Aujourd\'hui'], ['suivi', '📋 Dossiers'], ['clients', '👤 Clients'], ['chantier', '🧰 Chantier'], ['compta', '📊 Compta'], ['prix', '💶 Mes prix']] : [['suivi', '📋 Suivi'], ['clients', '👤 Clients'], ['chantier', '🧰 Chantier'], ['prix', '💶 Mes prix'], ['compta', '📊 Compta'], ['agenda', '📅 Agenda']];
         m.querySelector('#gTabs').innerHTML = tabs.map(([k, l]) => `<button type="button" onclick="gSetTab('${k}')" class="px-3.5 py-2 rounded-t-2xl text-xs sm:text-sm ${G.tab === k ? 'font-extrabold bg-white text-brand-900 border-t border-x border-slate-200' : 'font-semibold text-slate-600 hover:text-brand-900'}">${l}</button>`).join('');
         const body = m.querySelector('#gBody');
-        try { body.innerHTML = G.tab === 'suivi' ? gRenderSuivi() : G.tab === 'clients' ? gRenderClients() : G.tab === 'compta' ? gRenderCompta() : gRenderAgenda(); }
+        try { body.innerHTML = G.tab === 'today' ? gRenderToday() : G.tab === 'suivi' ? gRenderSuivi() : G.tab === 'clients' ? gRenderClients() : G.tab === 'compta' ? gRenderCompta() : G.tab === 'chantier' ? gRenderChantier() : G.tab === 'prix' ? gRenderPrix() : gRenderAgenda(); }
         catch (e) { body.innerHTML = `<div class="text-sm text-red-700 p-4">Erreur d'affichage : ${gEsc(e && e.message)}</div>`; }
       }
       const fm = document.getElementById('gFicheModal');
@@ -6122,6 +6383,501 @@ function createOptionQuote(i) {
     }
 
     // ---------- Bouton d'accès ----------
+
+    // ======================================================================
+    // Outils chantier : « Mes prix », liste de courses + marge, contrôle du devis
+    // ======================================================================
+    const PRICES_KEY = 'julius_prices_v1';
+    state.prices = {};
+    // Suppressions : on garde une « pierre tombale » pour que l'autre appareil supprime aussi, au lieu de re-créer l'élément.
+    const DELETED_KEY = 'julius_deleted_v1';
+    state.deleted = { docs: {}, clients: {} };
+    function markDeleted(kind, id) { state.deleted[kind][id] = new Date().toISOString(); safeSaveJson(DELETED_KEY, state.deleted); try { scheduleCloudSyncPush(); } catch (e) {} }
+    function loadPrices() {
+      state.prices = safeLoadJson(PRICES_KEY, {}) || {}; applyPriceOverrides();
+      const dl = safeLoadJson(DELETED_KEY, null); if (dl && dl.docs && dl.clients) state.deleted = dl;
+    }
+    function applyPriceOverrides() {
+      Object.keys(state.prices || {}).forEach(k => {
+        const o = state.prices[k], bg = BACKGROUND_PRICE_DB[k];
+        if (bg && o && isFinite(o.cost)) { bg.cost = round2(o.cost); bg.confirmed = true; }
+      });
+    }
+    function savePrices() { safeSaveJson(PRICES_KEY, state.prices); try { scheduleCloudSyncPush(); } catch (e) {} }
+
+    function gPriceStats() {
+      const all = Object.entries(BACKGROUND_PRICE_DB).filter(([, v]) => isFinite(v.cost));
+      return { total: all.length, ok: all.filter(([, v]) => v.confirmed).length };
+    }
+    function gRenderPrix() {
+      const margin = parseFloat(state.settings.defaultMargin) || 20;
+      const st = gPriceStats();
+      const f = G.pf || 'todo', q = (G.pq || '').toLowerCase().trim();
+      let rows = Object.entries(BACKGROUND_PRICE_DB).filter(([, v]) => isFinite(v.cost));
+      if (f === 'todo') rows = rows.filter(([, v]) => !v.confirmed); else if (f === 'ok') rows = rows.filter(([, v]) => v.confirmed);
+      if (q) rows = rows.filter(([k, v]) => (k + ' ' + v.title + ' ' + v.lot).toLowerCase().includes(q));
+      const shown = rows.slice(0, G.pmax || 40);
+      const chip = (k, l) => `<button type="button" onclick="G.pf='${k}';G.pmax=40;gRefresh()" class="px-3 py-1.5 rounded-xl text-xs font-bold ${f === k ? 'bg-brand-700 text-white' : 'bg-white border border-slate-300 text-slate-700'}">${l}</button>`;
+      return `<div class="space-y-3">
+        <div class="bg-white border border-slate-200 rounded-2xl p-3"><div class="text-sm font-extrabold text-slate-800">💶 Mes prix d'achat : ${st.ok} confirmés sur ${st.total}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Saisis ton vrai prix d'achat HT (fournisseur). Le prix de vente se calcule avec ta marge de ${margin} %. Un prix confirmé retire le badge orange sur les prochains devis. Synchronisé sur tous tes appareils.</div>
+          <div class="w-full h-2 bg-slate-100 rounded-full mt-2 overflow-hidden"><div class="h-2 bg-emerald-500" style="width:${st.total ? Math.round(100 * st.ok / st.total) : 0}%"></div></div></div>
+        <div class="flex flex-wrap gap-1.5 items-center">${chip('todo', 'À confirmer')}${chip('ok', 'Confirmés')}${chip('all', 'Tous')}
+          <input id="gPq" type="search" value="${gEsc(G.pq || '')}" placeholder="Chercher (vanne, PVC, Grohe…)" oninput="G.pq=this.value;G.pmax=40;gPrixSearch()" class="flex-1 min-w-[160px] border border-slate-300 rounded-xl px-3 py-1.5 text-xs"></div>
+        <div id="gPrixRows" class="space-y-1.5">${gPrixRowsHtml(shown, margin)}</div>
+        ${rows.length > shown.length ? `<button type="button" onclick="G.pmax=(G.pmax||40)+60;gRefresh()" class="w-full py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700">Afficher plus (${rows.length - shown.length} restants)</button>` : ''}
+      </div>`;
+    }
+    function gPrixRowsHtml(rows, margin) {
+      if (!rows.length) return '<div class="text-xs text-slate-500 p-3">Rien dans cette liste.</div>';
+      return rows.map(([k, v]) => `<div class="bg-white border ${v.confirmed ? 'border-emerald-200' : 'border-amber-200'} rounded-xl p-2.5 flex flex-wrap items-center gap-2">
+        <div class="flex-1 min-w-[180px]"><div class="text-xs font-bold text-slate-800">${gEsc(v.title)}</div><div class="text-[10px] text-slate-500">${gEsc(v.lot)} · ${gEsc(v.unit)}${v.confirmed ? ' · ✅ confirmé' : ' · ⚠️ estimé'}</div></div>
+        <label class="text-[10px] text-slate-500">Achat HT<input id="gp_${k}" type="number" step="0.01" min="0" value="${v.cost}" oninput="gPrixPreview('${k}')" class="block w-24 border border-slate-300 rounded-lg px-2 py-1 text-xs text-right font-bold"></label>
+        <div class="text-[10px] text-slate-500 w-20 text-right">Vente HT<div id="gpv_${k}" class="text-xs font-bold text-slate-800">${fmtNum(round2(v.cost * (1 + margin / 100)))} €</div></div>
+        <button type="button" onclick="gPrixSave('${k}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">✔ ${v.confirmed ? 'Mettre à jour' : 'Confirmer'}</button></div>`).join('');
+    }
+    function fmtNum(n) { return (Math.round(n * 100) / 100).toFixed(2).replace('.', ','); }
+    function gPrixSearch() {
+      const margin = parseFloat(state.settings.defaultMargin) || 20, f = G.pf || 'todo', q = (G.pq || '').toLowerCase().trim();
+      let rows = Object.entries(BACKGROUND_PRICE_DB).filter(([, v]) => isFinite(v.cost));
+      if (f === 'todo') rows = rows.filter(([, v]) => !v.confirmed); else if (f === 'ok') rows = rows.filter(([, v]) => v.confirmed);
+      if (q) rows = rows.filter(([k, v]) => (k + ' ' + v.title + ' ' + v.lot).toLowerCase().includes(q));
+      const box = document.getElementById('gPrixRows'); if (box) box.innerHTML = gPrixRowsHtml(rows.slice(0, G.pmax || 40), margin);
+    }
+    function gPrixPreview(k) {
+      const margin = parseFloat(state.settings.defaultMargin) || 20, el = document.getElementById('gp_' + k), out = document.getElementById('gpv_' + k);
+      const v = parseFloat(String(el && el.value).replace(',', '.'));
+      if (out) out.textContent = isFinite(v) ? fmtNum(v * (1 + margin / 100)) + ' €' : '—';
+    }
+    function gPrixSave(k) {
+      const el = document.getElementById('gp_' + k), bg = BACKGROUND_PRICE_DB[k];
+      const v = parseFloat(String(el && el.value).replace(',', '.'));
+      if (!bg || !isFinite(v) || v < 0) { showToast('Prix invalide.', 'error'); return; }
+      state.prices[k] = { cost: round2(v), at: new Date().toISOString() };
+      applyPriceOverrides(); savePrices();
+      showToast('Prix confirmé : ' + bg.title + ' → ' + fmtNum(v) + ' € HT', 'success');
+      gRefresh();
+    }
+
+    // ---------- Contrôle du devis ----------
+    function quoteLint(d) {
+      const out = [], L = (d && d.lines) || [], work = L.filter(l => l.kind !== 'travel');
+      const add = (lvl, msg) => out.push({ lvl, msg });
+      if (!work.length) { add('high', 'Le devis est vide.'); return out; }
+      work.filter(l => !(l.puHt > 0)).forEach(l => add('high', `Ligne à 0 € : « ${l.title} » : renseigne le prix.`));
+      const seen = {};
+      work.forEach(l => { const k = [l.kind, l.room || '', l.title, l.puHt].join('|'); if (seen[k]) add('high', `Ligne en double : « ${l.title} »${l.room ? ' (' + l.room + ')' : ''}.`); seen[k] = 1; });
+      const rooms = {};
+      work.forEach(l => { const r = l.room || ''; (rooms[r] = rooms[r] || []).push(l); });
+      Object.keys(rooms).forEach(r => {
+        const t = rooms[r].map(l => l.title).join(' ');
+        if (/encastr/i.test(t) && /goulotte|moulure/i.test(t)) add('high', `${r || 'Devis'} : encastré ET goulotte dans la même pièce : choisis un mode.`);
+      });
+      if (!L.some(l => l.kind === 'travel')) add('warn', 'Aucun forfait de déplacement.');
+      if (!(d.siteAddress || d.clientAddress)) add('high', 'Adresse du chantier manquante (zone de déplacement impossible à vérifier).');
+      if (!d.clientPhone && !d.clientEmail) add('warn', 'Ni téléphone ni e-mail du client : impossible de relancer.');
+      if (!String(d.subject || '').trim()) add('warn', 'Objet du devis vide.');
+      const unc = work.filter(l => l.priceUnconfirmed).length;
+      if (unc) add('info', `${unc} prix à confirmer (onglet « Mes prix ») : la facture sera bloquée tant qu'ils ne le sont pas.`);
+      work.filter(l => l.kind === 'service' && l.unit === 'h' && l.qty > 8).forEach(l => add('warn', `« ${l.title} » : ${l.qty} h, vérifie la durée.`));
+      const dt = d.startDate || d.date, wd = dt ? new Date(dt + 'T12:00:00').getDay() : -1;
+      if ((wd === 0 || wd === 6) && !L.some(l => /majoration/i.test(l.title))) add('info', 'Intervention un week-end : la majoration de 25 % n\'est pas appliquée.');
+      return out;
+    }
+    function gLintHtml(d) {
+      const r = quoteLint(d), col = { high: 'bg-red-50 border-red-200 text-red-800', warn: 'bg-amber-50 border-amber-200 text-amber-900', info: 'bg-sky-50 border-sky-200 text-sky-900' }, ic = { high: '⛔', warn: '⚠️', info: 'ℹ️' };
+      if (!r.length) return '<div class="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-3 text-xs font-bold">✅ Contrôle du devis : rien à signaler.</div>';
+      return r.map(x => `<div class="${col[x.lvl]} border rounded-xl p-2.5 text-xs">${ic[x.lvl]} ${gEsc(x.msg)}</div>`).join('');
+    }
+    function gLintToast(d) {
+      try {
+        const r = quoteLint(d).filter(x => x.lvl === 'high');
+        if (r.length) showToast(`⛔ ${r.length} point${r.length > 1 ? 's' : ''} à corriger avant d'envoyer : ${r[0].msg}${r.length > 1 ? ' (+ ' + (r.length - 1) + ' autre' + (r.length > 2 ? 's' : '') + ', voir 📈 Gestion → 🧰 Chantier)' : ''}`, 'error');
+      } catch (e) {}
+    }
+
+    // ---------- Liste de courses + marge ----------
+    function gShopData(d) {
+      const mat = ((d && d.lines) || []).filter(l => l.kind === 'material');
+      const byRoom = {}; let achat = 0, vente = 0;
+      mat.forEach(l => {
+        const r = l.room || 'Divers', q = Number(l.qty) || 0;
+        const c = (l.costHt != null ? l.costHt : l.puHt / (1 + (parseFloat(state.settings.defaultMargin) || 20) / 100)) * q, v = l.puHt * q;
+        achat += c; vente += v; (byRoom[r] = byRoom[r] || []).push({ l, q, c });
+      });
+      const hours = ((d && d.lines) || []).filter(l => l.kind === 'service' && l.unit === 'h').reduce((a, l) => a + (Number(l.qty) || 0), 0);
+      return { byRoom, achat: round2(achat), vente: round2(vente), hours: round2(hours) };
+    }
+    function gShopText(d) {
+      const S = gShopData(d), t = [`Liste de courses${d.clientName ? ' : ' + d.clientName : ''}${d.number ? ' (' + d.number + ')' : ''}`];
+      Object.keys(S.byRoom).forEach(r => { t.push('', r.toUpperCase()); S.byRoom[r].forEach(x => t.push(`• ${x.q} ${x.l.unit === 'u' ? '×' : x.l.unit} ${x.l.title}`)); });
+      t.push('', `Achat estimé : ${fmtNum(S.achat)} € HT`);
+      return t.join('\n');
+    }
+    function gShopCopy(id) { const d = state.docs.find(x => x.id === id) || state.currentDoc; if (d) showToast(copyTextSafe(gShopText(d)) ? 'Liste copiée.' : 'Copie impossible.', 'success'); }
+    function gShopWa(id) { const d = state.docs.find(x => x.id === id) || state.currentDoc; if (d) window.open('https://wa.me/?text=' + encodeURIComponent(gShopText(d)), '_blank'); }
+    function gRenderChantier() {
+      const docs = state.docs.filter(d => d.type === 'DEVIS' || d.type === 'FACTURE');
+      if (state.currentDoc && !docs.some(d => d.id === state.currentDoc.id) && (state.currentDoc.lines || []).length) docs.unshift(state.currentDoc);
+      if (!docs.length) return '<div class="text-sm text-slate-500 p-4">Aucun devis pour l\'instant.</div>';
+      if (!G.cid || !docs.some(d => d.id === G.cid)) G.cid = (state.currentDoc && docs.some(d => d.id === state.currentDoc.id)) ? state.currentDoc.id : docs[0].id;
+      const d = docs.find(x => x.id === G.cid), S = gShopData(d), T = computeDocTotals(d);
+      const sel = `<select onchange="G.cid=this.value;gRefresh()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold bg-white">${docs.map(x => `<option value="${gEsc(x.id)}" ${x.id === G.cid ? 'selected' : ''}>${gEsc((x.number || 'Brouillon') + ' : ' + (x.clientName || 'sans client'))}</option>`).join('')}</select>`;
+      const rooms = Object.keys(S.byRoom).map(r => `<div class="bg-white border border-slate-200 rounded-xl p-2.5"><div class="text-[11px] font-extrabold uppercase text-brand-800">${gEsc(r)}</div>${S.byRoom[r].map(x => `<div class="flex justify-between gap-2 text-xs py-0.5"><span>${x.q} ${x.l.unit === 'u' ? '×' : gEsc(x.l.unit)} ${gEsc(x.l.title)}${x.l.priceUnconfirmed ? ' ⚠️' : ''}</span><span class="text-slate-500 shrink-0">${fmtNum(x.c)} €</span></div>`).join('')}</div>`).join('') || '<div class="text-xs text-slate-500">Pas de fourniture dans ce devis.</div>';
+      const marge = round2(S.vente - S.achat);
+      return `<div class="space-y-3">${sel}
+        <div class="space-y-1.5"><div class="text-sm font-extrabold text-slate-800">🔎 Contrôle du devis</div>${gLintHtml(d)}</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="bg-white border rounded-xl p-2.5"><div class="text-[10px] text-slate-500">Total HT</div><div class="text-sm font-extrabold">${fmtNum(T.totalHt)} €</div></div>
+          <div class="bg-white border rounded-xl p-2.5"><div class="text-[10px] text-slate-500">Matériel : achat</div><div class="text-sm font-extrabold">${fmtNum(S.achat)} €</div></div>
+          <div class="bg-white border rounded-xl p-2.5"><div class="text-[10px] text-slate-500">Marge sur matériel</div><div class="text-sm font-extrabold text-emerald-700">${fmtNum(marge)} €</div></div>
+          <div class="bg-white border rounded-xl p-2.5"><div class="text-[10px] text-slate-500">Temps prévu</div><div class="text-sm font-extrabold">${fmtNum(S.hours).replace(',00', '')} h</div></div></div>
+        <div class="text-sm font-extrabold text-slate-800">🛒 Liste de courses</div>${rooms}
+        <div class="flex gap-2"><button type="button" onclick="gShopCopy('${gEsc(d.id)}')" class="flex-1 py-2.5 rounded-xl bg-brand-700 text-white text-xs font-extrabold">📋 Copier la liste</button><button type="button" onclick="gShopWa('${gEsc(d.id)}')" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">💬 Envoyer sur WhatsApp</button></div></div>`;
+    }
+
+
+    // ======================================================================
+    // V2 : interface simplifiée (réglage « simpleUi », activé par défaut ; retour à l'interface complète en 1 clic)
+    // Principe : on ne supprime rien. On regroupe et on replie. Tous les boutons, ids et calculs d'origine restent en place.
+    // ======================================================================
+    function v2On() { return state.settings.simpleUi !== false; }
+    function v2Switch() { state.settings.simpleUi = !v2On(); safeSaveJson(STORAGE_KEYS.settings, state.settings); location.reload(); }
+    function v2Frequent() {
+      const n = {};
+      (state.docs || []).forEach(d => (d.lines || []).forEach(l => {
+        if (l.kind !== 'service' || /d[ée]placement|majoration|arriv[ée]e|forfait/i.test(l.title)) return;
+        const t = String(l.title || '').replace(/\s*\([^)]*\)\s*$/, '').trim(); if (t.length < 6) return; n[t] = (n[t] || 0) + 1;
+      }));
+      return Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 6).map(x => x[0]);
+    }
+    function v2RenderQuick() {
+      const box = document.getElementById('v2Quick'); if (!box) return;
+      const fixed = ['remplacement mitigeur cuisine avec douchette Grohe', 'remplacement évier de cuisine', 'remplacement cylindre débrayable Abus D66', 'détartrage chauffe-eau, nettoyage et remise en service', 'dépose ancien sol et pose parquet flottant 20 m² avec plinthes'];
+      const list = v2Frequent(), items = list.length >= 3 ? list : fixed;
+      document.getElementById('v2QuickTitle').textContent = list.length >= 3 ? 'Tes prestations les plus fréquentes (1 tap) :' : 'Ajouts rapides (1 tap) :';
+      box.innerHTML = '';
+      items.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'text-xs bg-slate-100 hover:bg-brand-100 hover:text-brand-900 text-slate-700 px-3 py-1.5 rounded-full font-medium transition'; b.textContent = '+ ' + t.replace(/^(\p{L})/u, c => c.toUpperCase()).slice(0, 48); b.onclick = () => appendQuickWork(t.charAt(0).toLowerCase() + t.slice(1)); box.appendChild(b); });
+    }
+    function v2FillMini() {
+      const g = id => (document.getElementById(id) || {}).value || '';
+      const set = (id, v) => { const e = document.getElementById(id); if (e && e.value !== v) e.value = v; };
+      set('v2Name', g('clientName')); set('v2Phone', g('clientPhone'));
+      set('v2Addr', [g('clientStreet'), g('clientCity')].filter(Boolean).join(', '));
+      const dl = document.getElementById('v2ClientList'); if (dl) dl.innerHTML = (state.clients || []).slice(0, 80).map(c => `<option value="${gEsc(c.name)}"></option>`).join('');
+    }
+    function v2Fire(id, v) { const e = document.getElementById(id); if (!e) return; e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }
+    function v2Step2() {
+      const s2 = document.getElementById('step2Section'), box = s2.querySelector('div.space-y-5'); if (!box) return;
+      // 1) « Qui ? » : nom, téléphone, adresse du chantier, directement sur l'écran de départ
+      const mini = document.createElement('div');
+      mini.className = 'rounded-2xl border border-slate-200 bg-slate-50 p-3 grid grid-cols-1 sm:grid-cols-3 gap-2';
+      const cls = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-600';
+      mini.innerHTML = `<input id="v2Name" list="v2ClientList" placeholder="👤 Client (nom)" class="${cls}" autocomplete="off"><datalist id="v2ClientList"></datalist>
+        <input id="v2Phone" type="tel" placeholder="📞 Téléphone" class="${cls}"><input id="v2Addr" placeholder="📍 Adresse du chantier (rue, code postal, ville)" class="${cls}">
+        <div class="sm:col-span-3 text-[11px] text-slate-500">Le reste (e-mail, SIREN, particulier ou pro) se règle dans l'onglet « 1. Client » : tu peux le faire après.</div>`;
+      box.insertBefore(mini, box.firstChild);
+      document.getElementById('v2Name').addEventListener('input', e => {
+        const v = e.target.value; v2Fire('clientName', v);
+        const c = (state.clients || []).find(x => (x.name || '').toLowerCase() === v.trim().toLowerCase());
+        if (c && c.id) { const keep = state.step; try { selectSavedClient(c.id); } catch (er) {} goToStep(2); v2FillMini(); }
+      });
+      document.getElementById('v2Phone').addEventListener('input', e => v2Fire('clientPhone', e.target.value));
+      document.getElementById('v2Addr').addEventListener('input', e => {
+        const a = e.target.value, m = a.match(/^(.*?)[,\s]*(\d{5})\s+(.+)$/);
+        if (m) { v2Fire('clientStreet', m[1].trim()); v2Fire('clientCity', (m[2] + ' ' + m[3]).trim()); } else { v2Fire('clientStreet', a); v2Fire('clientCity', ''); }
+      });
+      // 2) Ajouts rapides : sous la zone de texte, adaptés à tes devis
+      const quick = [...box.children].find(c => /Ajouts rapides/.test(c.textContent || '') && c.querySelector('button'));
+      const ta = document.getElementById('workInput').parentElement;
+      if (quick) {
+        quick.querySelector('div').id = 'v2QuickTitle'; const inner = quick.querySelectorAll('div')[1]; inner.id = 'v2Quick';
+        ta.insertAdjacentElement('afterend', quick);
+      }
+      // 3) Options (date, assurance, photos) repliées
+      const dateBlk = document.getElementById('step2InterventionDate').closest('div.rounded-2xl'), ins = document.getElementById('insurancePhotoCard');
+      const det = document.createElement('details'); det.id = 'v2MoreOpts'; det.className = 'rounded-2xl border border-slate-200 bg-white';
+      det.innerHTML = '<summary class="cursor-pointer select-none px-4 py-3 text-xs font-extrabold text-slate-700">⚙️ Plus d\'options : date du chantier, assurance &amp; photos</summary><div class="p-3 space-y-3" id="v2MoreBody"></div>';
+      (quick || ta).insertAdjacentElement('afterend', det);
+      const body = det.querySelector('#v2MoreBody'); if (dateBlk) body.appendChild(dateBlk); if (ins) body.appendChild(ins);
+      const tag = document.getElementById('insuranceAutoTag');
+      if (tag) new MutationObserver(() => { if (!tag.classList.contains('hidden')) det.open = true; }).observe(tag, { attributes: true, attributeFilter: ['class'] });
+      // 4) Un seul bouton pour générer : « Analyser » disparaît, les questions n'apparaissent que si elles servent
+      const bu = document.getElementById('btnUnderstand'), card = document.getElementById('clarifyCard'), cb = document.getElementById('clarifyBody');
+      if (bu) bu.style.display = 'none';
+      if (card && cb) { const upd = () => { card.style.display = cb.classList.contains('hidden') ? 'none' : ''; }; upd(); new MutationObserver(upd).observe(cb, { attributes: true, attributeFilter: ['class'] }); }
+      const gen = [...s2.querySelectorAll('button')].find(b => /generateStructuredQuote/.test(b.getAttribute('onclick') || ''));
+      if (gen) { const sp = gen.querySelector('span'); if (sp) sp.textContent = '⚡ Faire le devis'; }
+      v2RenderQuick(); v2FillMini();
+    }
+    function v2Step3() {
+      const s3 = document.getElementById('step3Section'); if (!s3) return;
+      const row = document.getElementById('cockpitEditToolbar').parentElement;
+      const det = document.createElement('details'); det.id = 'v2Plus'; det.className = 'rounded-2xl border border-slate-200 bg-slate-50';
+      det.innerHTML = '<summary class="cursor-pointer select-none px-4 py-2.5 text-xs font-extrabold text-slate-700">⋯ Plus d\'actions : remise, sauvegarde, Drive, Agenda, photos…</summary><div id="v2PlusBody" class="p-3 flex flex-wrap items-center gap-1.5"></div>';
+      row.insertAdjacentElement('afterend', det);
+      const pb = det.querySelector('#v2PlusBody');
+      const pick = sel => s3.querySelector(sel);
+      ['button[onclick="openDiscountModal()"]', 'button[onclick="saveCurrentDocManual()"]', 'button[onclick="sendInterventionToGoogleCalendar()"]', '#btnSyncDriveNow', 'button[onclick="resetClientMessagePreview()"]', '#btnTestPdf'].forEach(sel => { const e = pick(sel); if (e) pb.appendChild(e); });
+      [...s3.querySelectorAll('label')].filter(l => /📸/.test(l.textContent || '') && l.querySelector('input[type=file]')).forEach(l => pb.appendChild(l));
+      const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'text-[11px] text-slate-500 underline ml-auto'; sw.textContent = 'Revenir à l\'interface complète'; sw.onclick = v2Switch; pb.appendChild(sw);
+    }
+
+    /* ===== V3 : habillage (icônes SVG, navigation du bas, bandeau du jour) ===== */
+    const V3_IC = {
+      home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+      plus:'<path d="M12 5v14M5 12h14"/>',
+      folder:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>',
+      users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3.2 3.2 0 010 5.6M18 14.3c1.8.8 3 2.6 3 4.7"/>',
+      today:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 15l2.2 2.2 4.3-4.4"/>',
+      gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
+      bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>',
+      mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
+      chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+      spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>',
+      broom:'<path d="M14 4l6 6M12.5 8.5L5 16l3 3 7.5-7.5"/><path d="M3 21l3-2"/>'
+    };
+    function v3Svg(n, cls) { return '<svg class="' + (cls || 'w-4 h-4') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">' + V3_IC[n] + '</svg>'; }
+
+    /* ===== Assistant « Demande à Julius » ===== */
+    const JA_KEY = 'julius_assist_v1';
+    const JA_STOP = new Set('les des une pour avec dans que qui quoi est sont mon ton mes tes ses aux sur par pas plus comment combien quel quelle quels quelles faut faire dois fait peux puis chez cette cet ces votre notre leur leurs entre vers sous sans avoir etre fais donne moi toi tout tous tres bien aussi mais ainsi alors ou ni car donc or il elle ils elles nous vous je tu on se sa son de du la le un et en au a y d l'.split(' '));
+    const jaNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    function jaEsc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+    function jaFmt(t) {
+      const lines = jaEsc(t).split(/\n/); let out = '', inUl = false;
+      lines.forEach(l => {
+        const m = l.match(/^\s*[-•*]\s+(.*)/);
+        if (m) { if (!inUl) { out += '<ul>'; inUl = true; } out += '<li>' + m[1] + '</li>'; }
+        else { if (inUl) { out += '</ul>'; inUl = false; } out += l.trim() ? l + '<br>' : '<br>'; }
+      });
+      if (inUl) out += '</ul>';
+      return out.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(<br>)+$/, '');
+    }
+    function jaCut(t) { t = String(t).replace(/\s+/g, ' '); if (t.length <= 80) return t; const c = t.slice(0, 80); return c.replace(/[\s,(]+\S*$/, '') + '…'; }
+    function jaSearchBase(q, max) {
+      const toks = [...new Set(jaNorm(q).replace(/[^a-z0-9/"]+/g, ' ').split(' ').filter(w => w.length >= 3 && !JA_STOP.has(w)))];
+      if (!toks.length) return [];
+      const hr = parseFloat(state.settings.hourlyRate) || 60, mg = parseFloat(state.settings.defaultMargin) || 20;
+      const res = [];
+      const score = (txt) => { const n = jaNorm(txt); let sc = 0; toks.forEach(t => { if (n.includes(t)) sc += t.length > 4 ? 2 : 1; }); return sc; };
+      try {
+        Object.entries(BACKGROUND_PRICE_DB).forEach(([k, it]) => {
+          const sc = score(it.title + ' ' + (it.desc || '')); if (sc < 2) return;
+          const pu = it.kind === 'material' ? Math.round(it.cost * (1 + mg / 100) * 100) / 100 : Number(it.pu) || 0;
+          res.push({ sc: sc + (it.confirmed === false ? 0 : 0.5), t: jaCut(it.title), p: pu, u: it.unit || 'u', est: it.confirmed === false, k: 'mat' });
+        });
+        HOUSE_CATALOG.forEach(it => {
+          if (it.kind !== 'service') return;
+          const sc = score(it.title + ' ' + (it.desc || '')); if (sc < 2) return;
+          res.push({ sc, t: jaCut(it.title), p: Math.round((Number(it.qty) || 1) * hr * 100) / 100, u: (Number(it.qty) || 1) + ' h', est: false, k: 'mo' });
+        });
+      } catch (e) {}
+      res.sort((a, b) => b.sc - a.sc); const top = res.length ? res[0].sc : 0;
+      return res.filter(r => r.sc >= top * 0.6).slice(0, max || 6);
+    }
+    function jaContext(q) {
+      const L = [];
+      L.push('Taux horaire ' + (state.settings.hourlyRate || 60) + ' € HT ; marge matériel ' + (state.settings.defaultMargin || 20) + ' % ; zones de déplacement : ≤20 km 50 €, 21–35 km 60 €, 36–55 km 95 €, 56–75 km 140 €.');
+      L.push('Date : ' + new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '.');
+      try {
+        const docs = state.docs.filter(d => d.type !== 'AVOIR');
+        const rows = docs.map(d => { let st = {}; try { st = gState(d); } catch (e) {} let ht = 0; try { ht = computeDocTotals(d).totalHt; } catch (e) {} return { d, st, ht }; });
+        const open = rows.filter(r => r.d.type === 'DEVIS' && !['closed', 'refused'].includes(r.st.code)).slice(-14);
+        if (open.length) L.push('Devis en cours : ' + open.map(r => (r.d.number || '?') + ' ' + (r.d.clientName || '?') + ' ' + Math.round(r.ht) + ' € HT (' + String(r.st.label || '').replace(/[^\p{L}\p{N} ·,’'\-éèêà]/gu, '').trim() + ')').join(' ; ') + '.');
+        const rem = rows.filter(r => r.st.remind);
+        if (rem.length) L.push('À relancer : ' + rem.map(r => (r.d.number || '') + ' ' + (r.d.clientName || '')).join(', ') + '.');
+        const unpaid = rows.filter(r => r.d.type === 'FACTURE' && r.st.code !== 'paid' && r.st.code !== 'closed').slice(-8);
+        if (unpaid.length) L.push('Factures non soldées : ' + unpaid.map(r => (r.d.number || '') + ' ' + (r.d.clientName || '') + ' ' + Math.round(r.ht) + ' € HT').join(' ; ') + '.');
+        L.push('Clients enregistrés : ' + (state.clients || []).length + ' ; documents : ' + docs.length + '.');
+      } catch (e) {}
+      try { const cd = state.currentDoc; if (cd && cd.lines && cd.lines.length) L.push('Devis ouvert à l’écran : ' + (cd.clientName || '?') + ' — ' + (cd.subject || '') + ' (' + cd.lines.length + ' lignes).'); } catch (e) {}
+      const hits = jaSearchBase(q, 8);
+      if (hits.length) L.push('Prix de sa base (vente HT avec marge ; « est. » = prix moyen à confirmer) : ' + hits.map(h => h.t + ' = ' + h.p + ' €/' + h.u + (h.est ? ' est.' : '')).join(' | '));
+      return L.join('\n');
+    }
+    const JA = { msgs: [], busy: false, rec: null };
+    function jaLoad() { try { JA.msgs = JSON.parse(localStorage.getItem(JA_KEY) || '[]').slice(-30); } catch (e) { JA.msgs = []; } }
+    function jaSave() { try { localStorage.setItem(JA_KEY, JSON.stringify(JA.msgs.slice(-30))); } catch (e) {} }
+    function jaChips() {
+      const c = ['Que dois-je relancer ?', 'Rédige un message de relance polie', 'Prix d’un remplacement chauffe-eau 200 L ?', 'Section de câble pour une plaque de cuisson ?', 'Quelle TVA pour une rénovation chez un particulier ?', 'Que dois-je écrire sur un devis pour être protégé ?'];
+      try { const cd = state.currentDoc; if (cd && cd.subject) c.unshift('Vérifie ce devis : ' + String(cd.subject).slice(0, 40)); } catch (e) {}
+      return c;
+    }
+    function jaRender() {
+      const box = document.getElementById('jaMsgs'); if (!box) return;
+      if (!JA.msgs.length) {
+        box.innerHTML = '<div class="ja-b a">Salut, je suis Julius 👷 Pose-moi n’importe quelle question de chantier : technique, norme, prix, TVA, assurance, relance client… Tu peux dicter avec le micro. Je connais tes devis en cours et ta base de prix.</div>';
+      } else {
+        box.innerHTML = JA.msgs.map((m, i) => {
+          if (m.r === 'u') return '<div class="ja-b u">' + jaEsc(m.t).replace(/\n/g, '<br>') + '</div>';
+          let h = '<div class="ja-b a">' + jaFmt(m.t);
+          if (m.base && m.base.length) h += '<div class="ja-base"><div style="font-weight:800;color:#0b2f2e">Dans ta base :</div>' + m.base.map(b => '<div><span>' + jaEsc(b.t) + (b.est ? ' <i>(est.)</i>' : '') + '</span><b>' + String(b.p).replace('.', ',') + ' € / ' + jaEsc(b.u) + '</b></div>').join('') + '</div>';
+          const acts = [];
+          if (m.devis) acts.push('<button type="button" class="go" onclick="jaToQuote(' + i + ')">⚡ En faire un devis</button>');
+          acts.push('<button type="button" onclick="jaCopy(' + i + ')">Copier</button>');
+          (m.fu || []).forEach((f, j) => acts.push('<button type="button" onclick="jaAsk(' + JSON.stringify(f).replace(/"/g, '&quot;') + ')">' + jaEsc(f) + '</button>'));
+          return h + '<div class="ja-acts">' + acts.join('') + '</div></div>';
+        }).join('');
+      }
+      if (JA.busy) box.insertAdjacentHTML('beforeend', '<div class="ja-b a" id="jaTyping"><span class="ja-typing"><i></i><i></i><i></i></span></div>');
+      box.scrollTop = box.scrollHeight;
+      const ch = document.getElementById('jaChips'); if (ch) ch.style.display = JA.msgs.length > 2 ? 'none' : 'flex';
+    }
+    function openAssistant(prefill) {
+      let sh = document.getElementById('jaSheet');
+      if (!sh) {
+        sh = document.createElement('div'); sh.id = 'jaSheet'; sh.className = 'no-print';
+        sh.innerHTML = '<div class="ja-panel"><div class="ja-head"><div class="ja-av">J</div><div><b>Demande à Julius</b><small>Technique • normes • prix • clients</small></div><button type="button" class="ja-new" onclick="jaReset()">Nouvelle</button><button type="button" onclick="closeAssistant()" aria-label="Fermer">✕</button></div>' +
+          '<div id="jaMsgs"></div><div id="jaChips">' + jaChips().map(c => '<button type="button" class="ja-chip" data-q="' + jaEsc(c) + '">' + jaEsc(c) + '</button>').join('') + '</div>' +
+          '<div id="jaBar"><textarea id="jaIn" rows="1" placeholder="Pose ta question…"></textarea><button type="button" id="jaMic" aria-label="Dicter">' + v3Svg('mic', 'w-5 h-5') + '</button><button type="button" id="jaSend" aria-label="Envoyer"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>';
+        document.body.appendChild(sh);
+        sh.addEventListener('click', e => { if (e.target === sh) closeAssistant(); });
+        sh.querySelector('#jaChips').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) jaAsk(b.dataset.q); });
+        const inp = sh.querySelector('#jaIn');
+        inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 120) + 'px'; });
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); jaAsk(); } });
+        sh.querySelector('#jaSend').onclick = () => jaAsk();
+        sh.querySelector('#jaMic').onclick = jaMic;
+        jaLoad();
+      }
+      sh.classList.add('on'); document.body.style.overflow = 'hidden';
+      jaRender();
+      if (prefill) jaAsk(prefill); else setTimeout(() => { try { document.getElementById('jaIn').focus({ preventScroll: true }); } catch (e) {} }, 350);
+    }
+    function closeAssistant() { const sh = document.getElementById('jaSheet'); if (sh) sh.classList.remove('on'); document.body.style.overflow = ''; try { if (JA.rec) JA.rec.stop(); } catch (e) {} }
+    function jaReset() { JA.msgs = []; jaSave(); jaRender(); const c = document.getElementById('jaChips'); if (c) c.style.display = 'flex'; }
+    function jaCopy(i) { const m = JA.msgs[i]; if (!m) return; try { navigator.clipboard.writeText(m.t); showToast('Réponse copiée.', 'success'); } catch (e) { showToast('Copie impossible ici.', 'warning'); } }
+    function jaToQuote(i) {
+      const m = JA.msgs[i]; if (!m || !m.devis) return;
+      closeAssistant(); goToStep(2);
+      const w = document.getElementById('workInput'); if (w) { w.value = m.devis; w.dispatchEvent(new Event('input', { bubbles: true })); w.focus(); }
+      showToast('Description reprise : complète le client puis « Faire le devis ».', 'success');
+    }
+    function jaMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition; const inp = document.getElementById('jaIn'); const btn = document.getElementById('jaMic');
+      if (JA.rec) { try { JA.rec.stop(); } catch (e) {} return; }
+      if (!SR) { inp.focus(); showToast('Dictée non disponible ici : utilise le micro 🎤 du clavier.', 'info'); return; }
+      const r = new SR(); r.lang = 'fr-FR'; r.interimResults = true; r.continuous = false; JA.rec = r;
+      const base = inp.value ? inp.value + ' ' : '';
+      btn.classList.add('rec');
+      r.onresult = ev => { let t = ''; for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; inp.value = base + t; inp.dispatchEvent(new Event('input')); };
+      r.onend = () => { JA.rec = null; btn.classList.remove('rec'); if (inp.value.trim().length > 3) jaAsk(); };
+      r.onerror = () => { JA.rec = null; btn.classList.remove('rec'); };
+      try { r.start(); } catch (e) { JA.rec = null; btn.classList.remove('rec'); }
+    }
+    async function jaAsk(text) {
+      const inp = document.getElementById('jaIn');
+      const q = String(text != null ? text : (inp ? inp.value : '')).trim();
+      if (!q || JA.busy) return;
+      if (q.length > 1200) { showToast('Question trop longue (1200 caractères max).', 'warning'); return; }
+      if (inp) { inp.value = ''; inp.style.height = 'auto'; }
+      const hist = JA.msgs.slice(-8).map(m => ({ r: m.r, t: m.t }));
+      JA.msgs.push({ r: 'u', t: q }); JA.busy = true; jaRender();
+      const base = jaSearchBase(q, 5);
+      const url = (state.settings.googleBridgeUrl || '').trim();
+      let ans = null;
+      if (url && navigator.onLine !== false) {
+        const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 60000);
+        try {
+          const resp = await fetch(url, { method: 'POST', redirect: 'follow', signal: ctl.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ code: state.settings.appCode || '117980', action: 'ask_assistant', question: q, history: hist, context: jaContext(q) }) });
+          const j = await resp.json();
+          if (j && j.ok && j.answer) ans = { r: 'a', t: j.answer, devis: j.devis_text || '', fu: j.followups || [], base: base.length ? base : null };
+          else if (j && j.error === 'cap') ans = { r: 'a', t: 'J’ai atteint la limite d’appels IA du jour. Voici déjà ce que j’ai dans ta base, et je reviens demain.', base };
+        } catch (e) { /* secours ci-dessous */ } finally { clearTimeout(tm); }
+      }
+      if (!ans) {
+        ans = base.length
+          ? { r: 'a', t: 'Je n’arrive pas à joindre l’IA pour l’instant (réseau ou Google surchargé). Voici ce que j’ai trouvé dans ta base pour « ' + q.slice(0, 60) + ' ». Réessaie dans un instant pour une vraie réponse.', base }
+          : { r: 'a', t: 'Je n’arrive pas à joindre l’IA pour l’instant (réseau ou Google surchargé), et rien dans ta base ne correspond. Réessaie dans un instant.' };
+      }
+      JA.busy = false; JA.msgs.push(ans); jaSave(); jaRender();
+    }
+    function v3Install() {
+      try {
+        document.body.classList.add('v3');
+        const hdr = document.querySelector('header');
+        // icônes d'en-tête (les emoji deviennent des icônes vectorielles)
+        const setIc = (sel, ic, cls) => { const el = hdr.querySelector(sel); if (el) el.innerHTML = v3Svg(ic, cls || 'w-[18px] h-[18px]'); };
+        hdr.querySelectorAll('button').forEach(b => {
+          const oc = b.getAttribute('onclick') || '';
+          const first = b.querySelector('span');
+          if (oc.includes('openExpressTreeDirect') && first) first.innerHTML = v3Svg('bolt', 'w-4 h-4');
+          else if (oc.includes('openClientsModal') && first) first.innerHTML = v3Svg('users', 'w-[18px] h-[18px]');
+          else if (oc.includes('openDocsModal') && first) first.innerHTML = v3Svg('folder', 'w-[18px] h-[18px]');
+          else if (oc.includes('openGestion')) { const sp = b.querySelector('span'); if (sp && !sp.id) sp.innerHTML = v3Svg('chart', 'w-[18px] h-[18px]'); else if (!b.querySelector('svg')) b.insertAdjacentHTML('afterbegin', v3Svg('chart', 'w-[18px] h-[18px]')); }
+          else if (oc.includes('openSettingsModal')) { const dot = b.querySelector('#driveConnectedDot'); b.innerHTML = v3Svg('gear', 'w-[18px] h-[18px]'); if (dot) b.appendChild(dot); }
+        });
+        { const grp = hdr.querySelector('.flex.items-center.gap-2'); if (grp && !document.getElementById('v3Ask')) { const a = document.createElement('button'); a.type = 'button'; a.id = 'v3Ask'; a.setAttribute('onclick', 'openAssistant()'); a.innerHTML = v3Svg('spark', 'w-4 h-4') + '<span>Demande à Julius</span>'; hdr.querySelector('.max-w-5xl > div:first-child').appendChild(a); } }
+        // marque (écrans larges)
+        const row = hdr.querySelector('.flex.items-center.gap-2');
+        if (row && !document.getElementById('v3Brand')) { const lg = row.querySelector('button'); lg.insertAdjacentHTML('afterend', '<div id="v3Brand" class="v3-brand">Julius<small>Le Coup de Main</small></div>'); }
+        // micro + vider
+        const mic = document.getElementById('btnDictateWork');
+        if (mic) { const sp = mic.querySelector('span'); if (sp) sp.innerHTML = v3Svg('mic', 'w-5 h-5'); }
+        // dock du bouton principal
+        document.querySelectorAll('#step2Section button[onclick^="generateStructuredQuote"]').forEach(b => { if (b.parentElement) b.parentElement.classList.add('v3-dock'); });
+        // bandeau du jour
+        v3RenderToday();
+        // barre du bas
+        if (!document.getElementById('v3Nav')) {
+          const nav = document.createElement('nav'); nav.id = 'v3Nav'; nav.className = 'no-print';
+          const mk = (ic, lb, act, cls, id) => '<button type="button" data-act="' + act + '" class="' + (cls || '') + '"' + (id ? ' id="' + id + '"' : '') + '>' + (cls === 'fab' ? '<span class="ic">' + v3Svg(ic) + '</span>' : v3Svg(ic)) + '<span>' + lb + '</span></button>';
+          nav.innerHTML = mk('today', 'Aujourd’hui', 'today', '', 'v3nToday') + mk('folder', 'Dossiers', 'docs', '', 'v3nDocs') + mk('plus', 'Nouveau', 'new', 'fab', 'v3nNew') + mk('users', 'Clients', 'clients', '', 'v3nClients') + mk('gear', 'Réglages', 'settings', '', 'v3nSet');
+          nav.addEventListener('click', e => {
+            const b = e.target.closest('button'); if (!b) return; const a = b.dataset.act;
+            try {
+              if (a === 'today') openGestion('today'); else if (a === 'docs') openDocsModal(); else if (a === 'clients') openClientsModal(); else if (a === 'settings') openSettingsModal();
+              else if (a === 'new') { goToStep(2); window.scrollTo({ top: 0, behavior: 'smooth' }); const w = document.getElementById('workInput'); if (w) setTimeout(() => w.focus({ preventScroll: true }), 300); }
+            } catch (err) { console.warn(err); }
+          });
+          document.body.appendChild(nav);
+        }
+        const _gs3 = window.goToStep;
+        window.goToStep = function (n) { const r = _gs3.apply(this, arguments); try { v3Mark(n); v3RenderToday(); } catch (e) {} return r; };
+        v3Mark(2);
+        document.addEventListener('click', e => { if (e.target.closest && e.target.closest('button') && navigator.vibrate) { try { navigator.vibrate(8); } catch (_) {} } }, true);
+        const _st = window.showToast; if (_st) window.showToast = function (m, t) { try { if (navigator.vibrate && (t === 'success' || t === 'error')) navigator.vibrate(t === 'error' ? [30, 40, 30] : 18); } catch (_) {} return _st.apply(this, arguments); };
+        setInterval(() => { try { v3RenderToday(); } catch (e) {} }, 60000);
+      } catch (e) { console.warn('v3', e); }
+    }
+    function v3Mark(n) { const nb = document.getElementById('v3nNew'); if (nb) nb.classList.toggle('on', true); }
+    function v3RenderToday() {
+      const card = document.querySelector('#step2Section > div > div.bg-brand-700'); if (!card) return;
+      let el = document.getElementById('v3Today');
+      if (!el) { el = document.createElement('div'); el.id = 'v3Today'; el.className = 'px-4 sm:px-6 pt-4'; card.insertAdjacentElement('afterend', el); }
+      const h = new Date().getHours(); const hello = h < 5 ? 'Bonsoir' : h < 18 ? 'Bonjour' : 'Bonsoir';
+      const rows = state.docs.filter(d => d.type !== 'AVOIR').map(d => ({ d, st: gState(d) }));
+      const relances = rows.filter(x => x.st.remind).length;
+      const drafts = state.docs.filter(d => d.type === 'DEVIS' && !d.locked && !d.isSigned).length;
+      const date = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+      el.innerHTML = '<div class="v3-hello">' + hello + ' 👋<small>' + date + '</small></div>' +
+        (relances ? '<button type="button" class="hot" onclick="openGestion(\'today\')">🔔 ' + relances + ' à relancer</button>' : '') +
+        (drafts ? '<button type="button" onclick="openDocsModal()">📝 ' + drafts + ' devis en cours</button>' : '') +
+        (!relances && !drafts ? '<span class="text-xs text-slate-500 font-semibold">Tout est à jour. Prêt pour un nouveau chantier&nbsp;?</span>' : '');
+      const bd = document.getElementById('v3nToday'); if (bd) { bd.querySelector('.bd')?.remove(); if (relances) bd.insertAdjacentHTML('beforeend', '<i class="bd" style="font-style:normal">' + relances + '</i>'); }
+    }
+    function v2Install() {
+      if (!v2On()) {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = '✨ Interface simplifiée'; b.onclick = v2Switch;
+        b.className = 'no-print fixed bottom-3 right-3 z-40 text-[11px] font-bold bg-brand-700 text-white px-3 py-2 rounded-full shadow-lg opacity-80'; document.body.appendChild(b); return;
+      }
+      G.tab = 'today';
+      v2Step2(); v2Step3();
+      const _gen = window.generateStructuredQuote;
+      window.generateStructuredQuote = function () { try { saveClientIfNeeded(); } catch (e) {} return _gen.apply(this, arguments); };
+      const _gs = window.goToStep;
+      window.goToStep = function (n) { const r = _gs.apply(this, arguments); if (n === 2) { try { v2RenderQuick(); v2FillMini(); } catch (e) {} } return r; };
+      goToStep(2);
+      v3Install();
+    }
+    function gRenderToday() {
+      const rows = state.docs.filter(d => d.type !== 'AVOIR').map(d => ({ d, st: gState(d) })).filter(x => x.st.remind);
+      const block = rows.length
+        ? `<div class="rounded-2xl border border-red-200 bg-red-50/60 p-3 space-y-2"><div class="text-xs font-extrabold text-red-800">🔔 À relancer (${rows.length})</div>${rows.map(x => `<div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-red-100 rounded-xl p-2.5"><div class="text-xs"><b>${gEsc(x.d.clientName || 'Sans nom')}</b> · ${gEsc(x.d.number || 'Brouillon')}<div class="text-[11px] text-slate-500">${gEsc(x.st.label)}</div></div><button type="button" onclick="gOpenMsg('${gEsc(x.d.id)}','relance')" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold">🔔 Relancer</button></div>`).join('')}</div>`
+        : '<div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-bold text-emerald-800">✅ Rien à relancer aujourd\'hui.</div>';
+      return `<div class="space-y-4">${block}${gRenderAgenda()}</div>`;
+    }
     function gInstallEntry() {
       const ref = document.querySelector('button[onclick="openDocsModal()"]');
       if (!ref || document.getElementById('btnGestionHeader')) return;
@@ -6291,6 +7047,7 @@ function createOptionQuote(i) {
     window.addEventListener('DOMContentLoaded', () => {
       if (window.location.protocol === 'file:') document.getElementById('httpsWarningBanner').classList.remove('hidden');
       loadAllState();
+      loadPrices();
       pullStateFromGoogleCloud(false);
       // Mise à jour automatique : au retour sur l'appli et toutes les 90 s (Mac ⇄ tablette ⇄ téléphone)
       const autoPull = async () => {
@@ -6305,6 +7062,7 @@ function createOptionQuote(i) {
       initSignaturePad();
       refreshJuliusClientTips();
       goToStep(1);
+      try { v2Install(); } catch (e) { console.warn('V2', e); }
     });
     window.addEventListener('resize', () => { if (state.step === 3) resizeSignatureCanvas(); });
   </script>
