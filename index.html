@@ -2232,6 +2232,10 @@ const BACKGROUND_PRICE_DB = {
   thermostat_programmable: { lot: "CHAUFFAGE", sub: "Fournitures & matériel", kind: "material", title: "Thermostat d\'ambiance programmable sans fil", desc: "Thermostat programmable avec récepteur radio, piles et fixations.", qty: 1, unit: "u", cost: 70.00, confirmed: false },
   prise_2pt_encastree: { lot: "ÉLECTRICITÉ", sub: "Fournitures & matériel", kind: "material", title: "Prise de courant 2P+T encastrée avec plaque de finition", desc: "Prise 16 A complète avec plaque (type Legrand Dooxie / Céliane).", qty: 1, unit: "u", cost: 7.00, confirmed: false },
   interrupteur_va_et_vient: { lot: "ÉLECTRICITÉ", sub: "Fournitures & matériel", kind: "material", title: "Interrupteur va-et-vient encastré avec plaque de finition", desc: "Interrupteur va-et-vient complet avec plaque (type Legrand Dooxie / Céliane).", qty: 1, unit: "u", cost: 8.00, confirmed: false },
+  prise_2pt_saillie: { lot: "ÉLECTRICITÉ", sub: "Fournitures & matériel", kind: "material", title: "Prise de courant 2P+T en saillie (apparent) avec plaque", desc: "Prise 16 A en saillie pour goulotte ou pose apparente, boîtier et plaque inclus (type Legrand Oteo).", qty: 1, unit: "u", cost: 6.50, confirmed: false },
+  va_et_vient_saillie: { lot: "ÉLECTRICITÉ", sub: "Fournitures & matériel", kind: "material", title: "Interrupteur va-et-vient en saillie (apparent) avec plaque", desc: "Interrupteur va-et-vient en saillie pour goulotte ou pose apparente, boîtier inclus (type Legrand Oteo).", qty: 1, unit: "u", cost: 7.50, confirmed: false },
+  goulotte_pvc: { lot: "ÉLECTRICITÉ", sub: "Fournitures & matériel", kind: "material", title: "Goulotte / moulure PVC avec accessoires (au mètre)", desc: "Goulotte PVC avec cache, angles et embouts, pour cheminement apparent des câbles.", qty: 1, unit: "ml", cost: 3.00, confirmed: false },
+  boite_encastrement: { lot: "ÉLECTRICITÉ", sub: "Fournitures & matériel", kind: "material", title: "Boîte d'encastrement pour appareillage", desc: "Boîte d'encastrement pour prise ou interrupteur, scellement et finitions.", qty: 1, unit: "u", cost: 1.20, confirmed: false },
   spot_led: { lot: "ÉLECTRICITÉ", sub: "Fournitures & matériel", kind: "material", title: "Spot LED encastrable avec transformateur", desc: "Spot LED encastrable de plafond, blanc neutre, avec bloc d\'alimentation.", qty: 1, unit: "u", cost: 6.00, confirmed: false },
   vmc_kit: { lot: "ÉLECTRICITÉ", sub: "Fournitures & matériel", kind: "material", title: "Kit VMC simple flux autoréglable avec bouches et gaines", desc: "Groupe, bouches d\'extraction, gaines et accessoires de pose (type Aldes EasyHome Compact).", qty: 1, unit: "u", cost: 125.00, confirmed: false },
   groupe_vmc: { lot: "ÉLECTRICITÉ", sub: "Fournitures & matériel", kind: "material", title: "Groupe d\'extraction VMC simple flux autoréglable", desc: "Caisson d\'extraction seul, sans bouches ni gaines (prix à confirmer).", qty: 1, unit: "u", cost: 95.00, confirmed: false },
@@ -2283,6 +2287,12 @@ const PRICE_FAMILIES = [];
   L('PLOMBERIE', 'pvc_manchon', 'PVC évacuation : manchon', 'Manchon PVC évacuation, collé.', 'u', sz(pv, [0.7, 0.9, 1.2, 2.4, 3.2, 3.8, 8]));
   L('PLOMBERIE', 'pvc_te', 'PVC évacuation : té 87°30', 'Té 87°30 PVC évacuation, collé.', 'u', sz(pv, [1.8, 2.3, 3.2, 6, 8.5, 9.5, 19]));
   L('PLOMBERIE', 'pvc_culotte', 'PVC évacuation : culotte 45°', 'Culotte simple 45° PVC évacuation, collée.', 'u', sz(pv, [2.5, 3.2, 4.2, 8, 11, 12.5, 26]));
+  const gn = [['16', 'Ø16'], ['20', 'Ø20'], ['25', 'Ø25']];
+  L('ÉLECTRICITÉ', 'elec_gaine_icta', 'Gaine ICTA (encastré) pour câbles électriques', 'Gaine ICTA annelée, au mètre, pour passage de câbles encastrés.', 'ml', sz(gn, [0.45, 0.6, 0.9]));
+  L('ÉLECTRICITÉ', 'elec_cable', 'Câble électrique rigide (au mètre)', 'Câble U1000 R2V ou H07 rigide, au mètre.', 'ml', [['15', '3G1,5 mm²', 0.85], ['25', '3G2,5 mm²', 1.3], ['6', '3G6 mm²', 3.4]]);
+  L('PLOMBERIE', 'per_gaine', 'Gaine annelée de protection pour tube (encastré)', 'Gaine annelée de protection pour tube PER ou multicouche encastré, au mètre.', 'ml', sz(gn, [0.5, 0.6, 0.9]));
+  L('PLOMBERIE', 'fixation_tuyau', 'Colliers et fixations de tuyauterie apparente (au mètre)', 'Colliers isophoniques et fixations pour tuyauterie apparente, au mètre.', 'ml', [['ml', '', 0.8]]);
+  L('PLOMBERIE', 'cache_tuyau', 'Cache-tuyaux / moulure de finition apparente (au mètre)', 'Moulure ou cache-tuyaux de finition pour tuyauterie apparente, au mètre.', 'ml', [['ml', '', 3.5]]);
   L('PLOMBERIE', 'patte_murale', 'Patte murale (platine) femelle', 'Patte murale à visser, taraudée femelle, pour alimentation robinet ou machine.', 'u', [['12', '1/2" (15x21)', 3.5], ['34', '3/4" (20x27)', 4.5]]);
   PRICE_FAMILIES.forEach(f => f.sizes.forEach(([k, sl, cost]) => {
     BACKGROUND_PRICE_DB[f.prefix + '_' + k] = { lot: f.lot, sub: 'Fournitures & matériel', kind: 'material', title: f.label + ' ' + sl, desc: f.desc, qty: 1, unit: f.unit, cost, confirmed: false, fam: f.prefix };
@@ -2362,6 +2372,7 @@ const PRICE_FAMILIES = [];
       { lot: "PLOMBERIE", kind: "service", rx: /(fuite\s+d'eau|petite\s+fuite|suintement|joint\s+qui\s+fuit|raccord\s+qui\s+fuit)/i, title: "Recherche et colmatage fuite d'eau / remplacement joints", desc: "Mise hors eau, remplacement joint/raccord ou reprise d'étanchéité et essai en pression.", qty: 1.5, unit: "h", puType: "hourly" },
       { lot: "PLOMBERIE", kind: "service", rx: /(mitigeur|robinet|m[ée]langeur|douchette)/i, title: "Remplacement mitigeur / robinet / douchette", desc: "Coupure eau, dépose ancien équipement, pose neuf avec joints et contrôle étanchéité.", qty: 1.5, unit: "h", puType: "hourly" },
       { lot: "PLOMBERIE", kind: "service", rx: /([ée]vier|lavabo|vasque|lave-mains)/i, title: "Pose / remplacement évier, vasque ou lavabo", desc: "Dépose/pose de l'équipement sanitaire, raccordement évacuation et eau, essais.", qty: 2, unit: "h", puType: "hourly" },
+      { lot: "ÉLECTRICITÉ", kind: "service", rx: /saign[ée]e|rebouch/i, title: "Saignée, pose de gaine ou de tuyau et rebouchage", desc: "Saignée dans le mur, passage de la gaine ou du tuyau, rebouchage et finition au plâtre ou à l'enduit.", qty: 1, unit: "h", puType: "hourly" },
       { lot: "PLOMBERIE", kind: "service", rx: /abattant/i, title: "Remplacement d'un abattant WC", desc: "Dépose de l'ancien abattant, pose du neuf avec fixations et réglage.", qty: 0.5, unit: "h", puType: "hourly" },
       { lot: "PLOMBERIE", kind: "service", rx: /(tube\s+pvc|tron[cç]on\s+(?:d['’]\s*)?(?:[ée]vacuation|pvc)|\d+\s*m(?:[èe]tres?)?\s+(?:de\s+)?(?:tube\s+)?pvc)/i, title: "Remplacement de tronçon d'évacuation PVC", desc: "Dépose du tronçon existant, pose du tube et des raccords PVC collés, essai d'écoulement.", qty: 1.5, unit: "h", puType: "hourly" },
       { lot: "PLOMBERIE", kind: "service", rx: /(chasse\s+d'eau|m[ée]canisme\s+wc|flotteur|cuvette|wc|toilette)/i, title: "Réparation / remplacement mécanisme WC ou cuvette", desc: "Intervention sur chasse d'eau/flotteur/cuvette, réglage niveau et contrôle.", qty: 1.5, unit: "h", puType: "hourly" },
@@ -5372,9 +5383,13 @@ function createOptionQuote(i) {
     // `only` : ne garde que les questions concernées (principal = hors options ; devis option = liées à l'option)
     function annotateLinesWithClarifications(lines, only) {
       const U = state.understanding;
-      if (!U || !U.questions || !U.questions.length) return;
       const cand = lines.filter(l => l.kind !== 'travel');
       if (!cand.length) return;
+      if (!U || !U.questions || !U.questions.length) {   // aucune question posée : l'hypothèse d'encastrement est quand même écrite
+        const l0 = cand.find(l => /prise|interrupteur|va-et-vient/i.test(l.title) && l.kind === 'material' && /encastr/i.test(l.title));
+        if (l0 && !/hypoth[eè]se/i.test(l0.desc || '')) l0.desc = ((l0.desc || '') + ' Hypothèse retenue : pose encastrée (à confirmer sur place).').trim();
+        return;
+      }
       const stop = /^(fourniture|installation|remplacement|prestation|travaux|intervention|changement|préparation|raccordement|contrôle|essais|réglage|dépose)$/;
       const stems = t => new Set((String(t || '').toLowerCase().match(/[a-zà-ÿ]{5,}/g) || []).filter(x => !stop.test(x)).map(x => x.slice(0, 6)));
       const plan = new Map();
@@ -5392,11 +5407,50 @@ function createOptionQuote(i) {
         .find(a => /apparent|goulotte|moulure|saillie|encastr|saign/i.test(a));
       if (qa) {
         const app = /apparent|goulotte|moulure|saillie/i.test(qa) && !/^\s*encastr/i.test(qa);
-        cand.filter(l => /prise|interrupteur|va-et-vient|appareillage|luminaire|spot/i.test(l.title) || /encastr|saillie|apparent/i.test(l.title)).forEach(l => {
-          const f = t => String(t || '').replace(app ? /encastr[ée]e?s?/gi : /(en saillie|en apparent|apparente?s?)(?! \()/gi, app ? 'en saillie (apparent)' : 'encastré');
-          l.title = f(l.title); l.desc = f(l.desc);
+        const mg = parseFloat(state.settings.defaultMargin) || 20, tv = getDefaultTvaRate();
+        const swap = (l, key) => {   // remplace la ligne par la référence du catalogue (vrai prix, vraie désignation), en gardant quantité et pièce
+          const bg = BACKGROUND_PRICE_DB[key]; if (!bg) return;
+          const n = makeLine(bg.lot, bg.sub, 'material', bg.title, bg.desc, l.qty, bg.unit, round2(bg.cost * (1 + mg / 100)), tv, bg.cost, mg, !bg.confirmed);
+          Object.assign(l, n); if (l.room === undefined) delete l.room;
+        };
+        const room = l => l.room;
+        cand.filter(l => l.kind === 'material').forEach(l => {
+          if (app && /prise de courant/i.test(l.title) && /encastr/i.test(l.title)) { const r = room(l); swap(l, 'prise_2pt_saillie'); if (r) l.room = r; }
+          else if (app && /va-et-vient/i.test(l.title) && /encastr/i.test(l.title)) { const r = room(l); swap(l, 'va_et_vient_saillie'); if (r) l.room = r; }
+          else if (!app && /prise de courant/i.test(l.title) && /saillie|apparent/i.test(l.title)) { const r = room(l); swap(l, 'prise_2pt_encastree'); if (r) l.room = r; }
+          else if (!app && /va-et-vient/i.test(l.title) && /saillie|apparent/i.test(l.title)) { const r = room(l); swap(l, 'interrupteur_va_et_vient'); if (r) l.room = r; }
         });
+        const pts = cand.filter(l => l.kind === 'material' && /prise de courant|va-et-vient/i.test(l.title));
+        if (app && pts.length && !cand.some(l => /goulotte|moulure/i.test(l.title))) {   // pose apparente : la goulotte fait partie de la fourniture
+          const byRoom = {};
+          pts.forEach(l => { const k = l.room || ''; byRoom[k] = (byRoom[k] || 0) + (Number(l.qty) || 1); });
+          Object.keys(byRoom).forEach(k => {
+            const bg = BACKGROUND_PRICE_DB.goulotte_pvc, ml = Math.max(2, byRoom[k] * 2);   // ~2 ml par point, à ajuster sur place
+            const g = makeLine(bg.lot, bg.sub, 'material', bg.title, bg.desc + ' Métrage estimé : à ajuster sur place.', ml, bg.unit, round2(bg.cost * (1 + mg / 100)), tv, bg.cost, mg, true);
+            if (k) g.room = k;
+            lines.push(g);
+          });
+        }
+        if (!app && pts.length && !cand.some(l => /bo[iî]te d'encastrement/i.test(l.title))) {
+          const bg = BACKGROUND_PRICE_DB.boite_encastrement, tot = pts.reduce((a, l) => a + (Number(l.qty) || 1), 0);
+          const g = makeLine(bg.lot, bg.sub, 'material', bg.title, bg.desc, tot, bg.unit, round2(bg.cost * (1 + mg / 100)), tv, bg.cost, mg, true);
+          if (pts[0].room) g.room = pts[0].room;
+          lines.push(g);
+        }
       }
+      // Tuyaux et gaines : même logique. Le mode choisi (encastré / apparent) retire les fournitures du mode opposé.
+      const rxMode = /apparent|goulotte|moulure|saillie|encastr|saign|gain/i;
+      const catOf = q => { const lab = q.label + ' ' + (q.choices || []).join(' '); return (/tuyau|canalisation|alimentation|cuivre|\bper\b|multicouche|[ée]vacuation|plomb/i.test(lab) && !/prise|interrupteur|c[âa]ble|gaine icta|[ée]lectri|goulotte|va-et-vient/i.test(lab)) ? 'plomb' : 'elec'; };
+      const modeFor = cat => U.questions.filter(q => (!only || only(q)) && catOf(q) === cat).map(q => String(state.clarifyAnswers[q.id] || '')).find(a => rxMode.test(a)) || '';
+      const reconcile = (answer, rxEnc, rxApp, label, lotRx) => {
+        if (!answer) return;
+        const app = /apparent|goulotte|moulure|saillie/i.test(answer) && !/^\s*encastr/i.test(answer);
+        const drop = app ? rxEnc : rxApp; let n = 0;
+        for (let i = lines.length - 1; i >= 0; i--) if (lines[i].kind !== 'travel' && lotRx.test(lines[i].lot || '') && drop.test(lines[i].title)) { lines.splice(i, 1); n++; }
+        if (n) showToast(label + ' : ' + (app ? 'pose apparente' : 'pose encastrée') + ' choisie, ' + n + ' ligne' + (n > 1 ? 's' : '') + ' du mode opposé retirée' + (n > 1 ? 's' : '') + '.', 'info');
+      };
+      reconcile(modeFor('elec'), /gaine\s+(icta|irl)|bo[iî]te d'encastrement|saign[ée]e|rebouchage/i, /goulotte|moulure/i, 'Électricité', /lectri/i);
+      reconcile(modeFor('plomb'), /gaine annel|saign[ée]e|rebouchage/i, /cache[- ]tuyau|colliers et fixations|moulure de finition/i, 'Plomberie', /plomb/i);
       if (!qa) {   // question encastré/apparent restée sans réponse : on l'écrit au lieu de laisser l'hypothèse implicite
         const ln = cand.find(l => /prise|interrupteur|va-et-vient/i.test(l.title) && l.kind === 'material' && /encastr|saillie|apparent/i.test(l.title));
         if (ln && !/hypoth[eè]se/i.test(ln.desc || '')) ln.desc = ((ln.desc || '') + ' Hypothèse retenue : pose ' + (/apparent|saillie/i.test(ln.title) ? 'en apparent' : 'encastrée') + ' (à confirmer sur place).').trim();
