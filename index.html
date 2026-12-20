@@ -7548,6 +7548,10 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
       body.cds-print .cds-rep { border:0 !important; border-radius:0 !important; padding:0 !important; max-width:none !important; }
       body.cds-print .cds-rep, body.cds-print .cds-rep * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     }
+
+    .cds-abs { display:block; width:100%; margin-top:.4rem; border:1.5px dashed #9AA9AD; background:#fff; border-radius:16px; padding:.55rem; font:inherit; font-size:.8rem; font-weight:650; color:#52656C; cursor:pointer; min-height:44px; }
+    .cds-abs.on { background:#EFEAD9; border:1.5px solid #6B7D83; color:#14262C; }
+    .cds-pt.s-absent { border-color:#D3DDDE; background:#FAF8F2; }
 </style>
 <script id="cdsjs">
 
@@ -7560,6 +7564,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     surveiller:{ lb: 'À surveiller',  ic: '👀', col: '#8a6500', bg: '#FFF2D0', pts: 65,  rk: 1 },
     corriger:  { lb: 'À corriger',    ic: '🔧', col: '#b4540f', bg: '#FFEADC', pts: 30,  rk: 2 },
     urgent:    { lb: 'Urgent',        ic: '🚨', col: '#B42318', bg: '#FDE4E1', pts: 0,   rk: 3 },
+    absent:    { lb: 'Pas équipé',     ic: '➖', col: '#6B7D83', bg: '#EFEAD9', pts: null, rk: -1 },
     nc:        { lb: 'Non contrôlé',  ic: '—',  col: '#6B7D83', bg: '#EFEAD9', pts: null, rk: -1 }
   };
   const DOMAINS = [
@@ -7726,13 +7731,13 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     return out;
   }
   function score(v) {
-    const per = {}; let sum = 0, n = 0, counts = { ok: 0, surveiller: 0, corriger: 0, urgent: 0, nc: 0 };
+    const per = {}; let sum = 0, n = 0, counts = { ok: 0, surveiller: 0, corriger: 0, urgent: 0, absent: 0, nc: 0 };
     itemsOf(v).forEach(x => {
       const s = (x.it && x.it.st) || 'nc'; counts[s]++;
-      per[x.dom] = per[x.dom] || { sum: 0, n: 0, tot: 0 }; per[x.dom].tot++;
+      per[x.dom] = per[x.dom] || { sum: 0, n: 0, tot: 0, d: 0 }; per[x.dom].tot++; if (s !== 'nc') per[x.dom].d++;
       if (ST[s].pts != null) { per[x.dom].sum += ST[s].pts; per[x.dom].n++; sum += ST[s].pts; n++; }
     });
-    const dom = {}; Object.keys(per).forEach(k => { dom[k] = { score: per[k].n ? Math.round(per[k].sum / per[k].n) : null, done: per[k].n, tot: per[k].tot }; });
+    const dom = {}; Object.keys(per).forEach(k => { dom[k] = { score: per[k].n ? Math.round(per[k].sum / per[k].n) : null, done: per[k].d, tot: per[k].tot }; });
     return { global: n ? Math.round(sum / n) : null, dom, counts, checked: n };
   }
   function grade(s) { return s == null ? ['—', '#6B7D83'] : s >= 85 ? ['Excellent état', '#3B7764'] : s >= 70 ? ['Bon état général', '#3B7764'] : s >= 50 ? ['À suivre de près', '#C9A24B'] : ['À traiter rapidement', '#D64B3C']; }
@@ -7741,8 +7746,9 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     const c = score(v).counts; const m = c.urgent ? 1 : c.corriger ? 3 : c.surveiller ? 6 : 12;
     const d = new Date((v.date || today()) + 'T12:00:00'); d.setMonth(d.getMonth() + m); return { months: m, iso: d.toISOString().slice(0, 10) };
   }
+  const REQ = { e6: 'un détecteur de fumée (DAAF)', b4: 'un détecteur de monoxyde de carbone', k11: 'l’éclairage de sécurité (BAES)' };
   function findings(v) {
-    return itemsOf(v).filter(x => x.it && ['urgent', 'corriger', 'surveiller'].includes(x.it.st)).sort((a, b) => ST[b.it.st].rk - ST[a.it.st].rk);
+    return itemsOf(v).filter(x => x.it && (['urgent', 'corriger', 'surveiller'].includes(x.it.st) || (x.it.st === 'absent' && REQ[x.id]))).sort((a, b) => ST[b.it.st].rk - ST[a.it.st].rk);
   }
   function lastClosed(h, exceptId) { const vs = h.visits.filter(v => v.closed && v.id !== exceptId).sort((a, b) => a.date < b.date ? -1 : 1); return vs[vs.length - 1] || null; }
   function ringSvg(sc, col) {
@@ -7868,12 +7874,13 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
       const it = (v.items || {})[p.id] || {}; const s = it.st || 'nc'; const prev = lc && lc.items && lc.items[p.id] && lc.items[p.id].st;
       return '<div class="cds-pt s-' + s + '" id="pt_' + p.id + '"><div class="lb">' + esc(p.lb) + '</div>' + (p.hn ? '<div class="hn">' + esc(p.hn) + '</div>' : '') +
         (prev && prev !== 'nc' ? '<div class="cds-last">Dernier contrôle : ' + ST[prev].ic + ' ' + ST[prev].lb + (lc.items[p.id].note ? ' — ' + esc(lc.items[p.id].note.slice(0, 80)) : '') + '</div>' : '') +
-        '<div class="cds-st">' + ['ok', 'surveiller', 'corriger', 'urgent'].map(k => '<button type="button" class="' + k + (s === k ? ' on' : '') + '" onclick="CDS.setSt(\'' + p.id + '\',\'' + k + '\')"><span>' + ST[k].ic + '</span>' + ST[k].lb + '</button>').join('') + '</div>' +
+        '<div class="cds-st">' + ['ok', 'surveiller', 'corriger', 'urgent'].map(k => '<button type="button" class="' + k + (s === k ? ' on' : '') + '" onclick="CDS.setSt(\'' + p.id + '\',\'' + k + '\')"><span>' + ST[k].ic + '</span>' + ST[k].lb + '</button>').join('') + '</div><button type="button" class="cds-abs' + (s === 'absent' ? ' on' : '') + '" onclick="CDS.setSt(\'' + p.id + '\',\'absent\')">➖ Pas équipé / n’existe pas ici</button>' +
         (s !== 'nc' ? ptDetail(p, it, s) : '<div class="cds-photos">' + addBtn(p.id) + '</div>') + '</div>';
     }).join('');
   }
   function addBtn(pid) { return '<button class="cds-add" type="button" onclick="CDS.pickPhoto(\'' + pid + '\')"><div><span>📷</span>Photo</div></button>'; }
   function ptDetail(p, it, s) {
+    if (s === 'absent') return '<textarea class="cds-ta" style="margin-top:.65rem;min-height:48px" placeholder="Précision (ex. à installer ?)" oninput="CDS.setF(\'' + p.id + '\',\'note\',this.value)">' + esc(it.note || '') + '</textarea>' + (REQ[p.id] ? '<div class="cds-muted" style="margin-top:.35rem">⚠️ Absent mais conseillé : il apparaîtra dans les points à traiter.</div>' : '');
     const ph = (it.photos || []).map((x, i) => '<div class="cds-ph" onclick="CDS.annotate(\'' + p.id + '\',' + i + ')"><img src="' + esc(CDS.ph[x.id] || '') + '" alt="">' + ((x.shapes || []).length ? '<b>✏️ ' + x.shapes.length + '</b>' : '') + '</div>').join('');
     const ai = it.ai ? '<div class="cds-ai"><b>🤖 Julius a vu :</b> ' + esc(it.ai.constat || '') + (it.ai.conseil ? '<br><b>Conseil :</b> ' + esc(it.ai.conseil) : '') + (it.ai.etat && it.ai.etat !== s && it.ai.etat !== 'nc' ? '<br><button class="cds-btn sm o" style="margin-top:.4rem" onclick="CDS.setSt(\'' + p.id + '\',\'' + it.ai.etat + '\')">Passer en ' + ST[it.ai.etat].ic + ' ' + ST[it.ai.etat].lb + '</button>' : '') + '</div>' : '';
     const work = (s === 'corriger' || s === 'urgent') ? '<label class="cds-lbl">Travaux à prévoir (pour le devis)</label><input class="cds-input" value="' + esc(it.travaux || '') + '" placeholder="Ex. remplacer le groupe de sécurité" oninput="CDS.setF(\'' + p.id + '\',\'travaux\',this.value)">' : '';
@@ -8041,10 +8048,12 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     });
     let fixed = '';
     if (prev) { const arr = itemsOf(v).filter(x => { const a = (prev.items || {})[x.id]; return a && ['corriger', 'urgent'].includes(a.st) && x.it && x.it.st === 'ok'; }); if (arr.length) fixed = '<div class="blk"><h2>Corrigé depuis le dernier contrôle 👏</h2><ul style="margin:0;padding-left:18px">' + arr.map(x => '<li>' + esc(x.lb) + '</li>').join('') + '</ul></div>'; }
+    const abList = itemsOf(v).filter(x => x.it && x.it.st === 'absent' && !REQ[x.id]);
+    const abs = abList.length ? '<div class="blk"><h2>Non équipé / sans objet (' + abList.length + ')</h2><div style="columns:2;column-gap:18px;font-size:11.5px;color:#52656C">' + abList.map(x => '<div>➖ ' + esc(x.lb) + '</div>').join('') + '</div></div>' : '';
     const okList = itemsOf(v).filter(x => x.it && x.it.st === 'ok');
     const oks = okList.length ? '<div class="blk"><h2>Points conformes (' + okList.length + ')</h2><div style="columns:2;column-gap:18px;font-size:11.5px">' + okList.map(x => '<div>✅ ' + esc(x.lb) + '</div>').join('') + '</div></div>' : '';
     const foot = '<div class="foot"><b>Important :</b> ce carnet est un contrôle visuel non destructif réalisé le ' + fdate(v.date) + '. Il ne remplace ni un diagnostic réglementaire (électricité, gaz, amiante, plomb, DPE), ni une expertise. Les travaux recommandés font l’objet d’un devis séparé. ' + esc(co.companyBaseName || 'Le Coup de Main Services') + ' ' + esc(co.legalForm || '') + ' — ' + esc(co.capitalRcs || '') + '.</div>';
-    return '<div class="cds-rep" id="cdsRepDoc">' + head + sum + dt + fnd + fixed + oks + foot + '</div>';
+    return '<div class="cds-rep" id="cdsRepDoc">' + head + sum + dt + fnd + fixed + oks + abs + foot + '</div>';
   }
   function vReportWrap(h, v) { return '<div id="cdsRepHost"><div class="cds-card">Préparation du rapport…</div></div>'; }
   A.openReport = async vid => {
@@ -8072,8 +8081,8 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
   };
   function workText(h, vid) {
     const v = h.visits.find(x => x.id === vid); if (!v) return '';
-    const arr = findings(v).filter(x => ['urgent', 'corriger'].includes(x.it.st));
-    const list = arr.map(x => (x.it.travaux || (x.lb + (x.it.note ? ' : ' + x.it.note : ''))).replace(/\s+/g, ' ').trim().replace(/[.;]+$/, ''));
+    const arr = findings(v).filter(x => ['urgent', 'corriger'].includes(x.it.st) || x.it.st === 'absent');
+    const list = arr.map(x => x.it.st === 'absent' ? 'fournir et installer ' + REQ[x.id] : (x.it.travaux || (x.lb + (x.it.note ? ' : ' + x.it.note : ''))).replace(/\s+/g, ' ').trim().replace(/[.;]+$/, ''));
     return list.length ? 'Travaux issus du carnet de santé' + (h.address ? ' (' + h.address + ')' : '') + ' : ' + list.join(' ; ') + '.' : '';
   }
   A.toQuote = vid => { const h = home(); if (!h) return; const t = workText(h, vid); if (!t) return toast('Rien à corriger dans ce contrôle.', 'info'); toDevis(h, t); };
