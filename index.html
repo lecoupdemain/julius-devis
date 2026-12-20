@@ -2733,7 +2733,7 @@ const PRICE_FAMILIES = [];
       { lot: "PLOMBERIE", kind: "service", rx: /(chasse\s+d'eau|m[ée]canisme\s+wc|flotteur|cuvette|wc|toilette)/i, title: "Réparation / remplacement mécanisme WC ou cuvette", desc: "Intervention sur chasse d'eau/flotteur/cuvette, réglage niveau et contrôle.", qty: 1.5, unit: "h", puType: "hourly" },
       { lot: "PLOMBERIE", kind: "service", rx: /(joint\s+silicone|silicone|refaire\s+les\s+joints)/i, title: "Réfection joints silicone sanitaires (douche / baignoire / évier)", desc: "Dépose ancien joint, nettoyage/dégraissage, pose cordon silicone sanitaire et lissage.", qty: 1, unit: "h", puType: "hourly" },
       { lot: "PLOMBERIE", kind: "service", rx: /((v[ée]rifi|contr[ôo]l|diagnos|regard|voir)\w*.{0,40}(chauffe[- ]?eau|cumulus|ballon\s+d['’]eau))|((chauffe[- ]?eau|cumulus|ballon\s+d['’]eau).{0,40}(bruit|siffl|cogne|ronfl|claque|grince|chauffe\s+mal|ne\s+chauffe))/i, title: "Diagnostic chauffe-eau (bruit, chauffe mal)", desc: "Contrôle du chauffe-eau, du groupe de sécurité et de la résistance, avis sur la cause (entartrage, thermostat…). Détartrage ou remplacement éventuel : sur devis séparé.", qty: 1, unit: "h", puType: "hourly" },
-      { lot: "PLOMBERIE", kind: "service", rx: /(chauffe-eau|chauffe\s+eau|cumulus|ballon\s+d'eau|groupe\s+de\s+s[ée]curit[ée]|d[ée]tartrage)/i, title: "Entretien / détartrage / groupe de sécurité chauffe-eau", desc: "Coupure, intervention sur chauffe-eau ou groupe de sécurité, remise en eau et essais.", qty: 2, unit: "h", puType: "hourly" },
+      { lot: "PLOMBERIE", kind: "service", rx: /(chauffe-eau|chauffe\s+eau|cumulus|ballon\s+d'eau|groupe\s+de\s+s[ée]curit[ée]|d[ée]tartrage(?!\s+(?:de\s+)?(?:la\s+|le\s+)?(?:descente|cuvette|wc|chasse)))/i, title: "Entretien / détartrage / groupe de sécurité chauffe-eau", desc: "Coupure, intervention sur chauffe-eau ou groupe de sécurité, remise en eau et essais.", qty: 2, unit: "h", puType: "hourly" },
       { lot: "PLOMBERIE", kind: "service", rx: /(lave-linge|lave-vaisselle|machine\s+[àa]\s+laver|raccordement\s+eau)/i, title: "Raccordement eau / évacuation lave-linge ou lave-vaisselle", desc: "Pose/raccordement robinet d'arrivée et évacuation, contrôle d'étanchéité.", qty: 1, unit: "h", puType: "hourly" },
       // --- CHAUFFAGE ---
       { lot: "CHAUFFAGE", kind: "service", rx: /(purge|purger\s+les\s+radiateurs|pression\s+chaudi[è]re|1[.,]5\s*bar)/i, title: "Purge des radiateurs et mise en pression circuit chauffage", desc: "Purge d'air des émetteurs, appoint d'eau à la pression nominale et contrôle.", qty: 1, unit: "h", puType: "hourly" },
@@ -3115,12 +3115,26 @@ const PRICE_FAMILIES = [];
           return;
         }
 
+    // [MARQUE_DETARTRAGE_WC : fait partie de l'intervention sur la chasse d'eau]
+        if (/d[ée]tartrage/i.test(cLower) && /(descente|cuvette|wc|toilette|chasse)/i.test(cLower) && /(chasse\s+d'eau|m[ée]canisme\s+wc|wc|toilette)/i.test(String(rawText || '').toLowerCase()) && lines.some(l => /m[ée]canisme WC|cuvette/i.test(l.title))) return;
+    // [MARQUE_PREPARATION_PEINTURE : enduit / rebouchage au m² avant peinture]
+        if (/(enduit|rebouch|pr[ée]paration)/i.test(cLower) && /(peintur|repeind)/i.test(cLower) && /\d\s*(?:m²|m2)/i.test(cLower) && !/(plafonds?)/i.test(cLower)) {
+          const mm = cLower.match(/(\d+(?:[.,]\d+)?)\s*(?:m²|m2)/i); const S = Math.round(parseFloat(mm[1].replace(',', '.')) * 10) / 10;
+          lines.push(makeLine('PEINTURE', "Main-d'œuvre", 'service', `Enduit et préparation des murs avant peinture — ${S} m²${pieceLabel}`, 'Rebouchage des trous et fissures, enduit de lissage, ponçage et dépoussiérage du support.', roundHoursCGV(S / 6), 'h', hr, defaultTva));
+          for (let k = lines.length - 2; k >= 0; k--) { if (/^Rebouchage, enduit et retouche|^Enduit de rebouchage \+ toile/.test(lines[k].title)) lines.splice(k, 1); }
+          if (supplyMode === 'artisan_detail') addBgMaterial('mnt_enduit', Math.max(1, Math.ceil(S / 12)));
+          return;
+        }
+
     // [MARQUE_PEINTURE : murs en satin, plafonds en mat, au m²]
         if ((/(peintur|repeind|repeint)/i.test(cLower) || (/\b(?:plafonds?|murs?)\b/i.test(cLower) && /\d\s*(?:m²|m2)/i.test(cLower)))
             && !/(fa[cç]ade|ext[ée]rieur)/i.test(cLower)
             && !/(pr[ée]paration|rebouch|enduit|papier\s+peint|d[ée]pose\s+(?:de\s+)?papier)/i.test(cLower)
             && !(/(retouche|raccord)/i.test(cLower) && !/\d\s*(?:m²|m2)/i.test(cLower))) {
-          const nums = [...cLower.matchAll(/(\d+(?:[.,]\d+)?)\s*(?:m²|m2|m\s*carr)/gi)].map(m => ({ v: parseFloat(m[1].replace(',', '.')), i: m.index }));
+          const nums0 = [...cLower.matchAll(/(\d+(?:[.,]\d+)?)\s*(?:m²|m2|m\s*carr)/gi)].map(m => ({ v: parseFloat(m[1].replace(',', '.')), i: m.index }));
+          const gNums = [...String(rawText || '').toLowerCase().matchAll(/(\d+(?:[.,]\d+)?)\s*(?:m²|m2|m\s*carr)/gi)].map(m => parseFloat(m[1].replace(',', '.')));
+          const gUniq = [...new Set(gNums)];
+          const nums = nums0.length ? nums0 : (gUniq.length === 1 ? [{ v: gUniq[0], i: 0 }] : []);
           const near = kw => { const k = cLower.search(kw); if (k < 0 || !nums.length) return null; return nums.reduce((a, b) => Math.abs(b.i - k) < Math.abs(a.i - k) ? b : a).v; };
           const hasB = /(boiseries?|huisseries?|laque|radiateurs?)/i.test(cLower) && /(peintur|repeind|repeint|laque)/i.test(cLower);
           const hasP = /plafonds?/i.test(cLower), hasM = /\b(?:murs?|cloisons?)\b/i.test(cLower) || (!hasP && !hasB);
@@ -3434,7 +3448,7 @@ pendingOptions,
       const isLavaboVasque = /(lavabo|vasque|meuble\s+vasque|lave-mains)/i.test(lower);
       const isRobinetSdb = /(robinet|mitigeur|mélangeur|melangeur)/i.test(lower) && !isMitigeurCuisine;
       const isWc = /(wc|toilette|chasse\s+d'eau|cuvette|flotteur|mécanisme\s+wc|bâti-support)/i.test(lower);
-      const isChauffeEau = /(chauffe-eau|chauffe\s+eau|ballon\s+d'eau|cumulus|groupe\s+de\s+sécurité|détartrage|detartrage)/i.test(lower);
+      const isChauffeEau = /(chauffe-eau|chauffe\s+eau|ballon\s+d'eau|cumulus|groupe\s+de\s+sécurité)/i.test(lower) || (/(détartrage|detartrage)/i.test(lower) && !isWc);
       const isNourriceVanne = /(nourrice|collecteur|vanne\s+d'arrêt|vanne\s+d'arret|robinet\s+d'arrêt|réducteur\s+de\s+pression)/i.test(lower);
       const isPlomberie = isDoucheSdb || isBaignoireAngle || isJointSilicone || isEvierCuisine || isMitigeurCuisine || isLavaboVasque || isRobinetSdb || isWc || isChauffeEau || isNourriceVanne || /(robinet|mitigeur|plomberie|sanitaire|fuite|siphon)/i.test(lower);
       const isMenuiserie = /(raboter|rabotage|porte\s+qui\s+frotte|dégonder|r[ée]glage\s+(?:de\s+)?(?:fen[êe]tre|porte|baie|ouvrant|ch[âa]ssis)|fen[êe]tre\s+coulissante|porte[- ]fen[êe]tre|baie\s+vitr[ée]e|oscillo[- ]battant|entreb[âa]ill|entrebay|gond|gonds|paumelle|graissage|graisser|[ée]tanch[ée]it[ée]\s+(?:fen[êe]tre|porte|air|ouvrant)|courant\s+d'air|compression\s+des\s+galets)/i.test(lower);
@@ -5442,6 +5456,7 @@ const DICTATION_FIXES = [
 function normalizeDictation(t) {
   let s = String(t || '');
   DICTATION_FIXES.forEach(([rx, to]) => { s = s.replace(rx, to); });
+  s = s.replace(/\bchasse[\s-]*(?:seau|so|sot|deau|d['’]?\s*o)\b/gi, "chasse d'eau").replace(/\bd[ée]centes?\b/gi, 'descente').replace(/\bd[ée]s\s*abonn[ée]s?\b|\bd[ée]sabonn[ée]s?\b/gi, 'des abonnés');
   return s.replace(/\s{2,}/g, ' ').trim();
 }
 
