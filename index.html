@@ -2638,6 +2638,10 @@ const PRICE_FAMILIES = [];
     add("mnt_mousse_pu","MONTAGE & FINITIONS","Mousse polyuréthane expansive (bombe 750 ml)","Calage et étanchéité de dormants ou de traversées.","u",9);
     add("mnt_enduit","MONTAGE & FINITIONS","Enduit de rebouchage + toile (petits raccords)","Enduit poudre prêt à l'emploi pour reprise de saignées et trous.","f",14);
     add("mnt_peinture","MONTAGE & FINITIONS","Peinture de finition murs/plafonds (pot 2,5 L blanc)","Peinture acrylique mate pour raccords après intervention.","u",26);
+    add("pt_satin_mur","PEINTURE","Peinture pro blanc satin murs (Tollens Pro+ 10 L, 2 couches, pertes incluses)","Peinture acrylique professionnelle satinée, lessivable, comptée au m² peint (1 pot de 10 L ≈ 50 m² en 2 couches).","m²",3.1);
+    add("pt_plafond_mat","PEINTURE","Peinture pro blanc mat plafonds (Tollens Pro+ 10 L, 2 couches, pertes incluses)","Peinture acrylique professionnelle mate, comptée au m² peint (1 pot de 10 L ≈ 50 m² en 2 couches).","m²",2.55);
+    add("pt_laque","PEINTURE","Peinture pro blanc satin multi-supports boiseries et radiateurs (pot 3 L)","Peinture acrylique pro bicouche multi-supports pour portes, huisseries et radiateurs.","u",71);
+    add("pt_protection","PEINTURE","Protection de chantier (bâches, ruban de masquage, papier)","Protection des sols, plinthes et huisseries avant peinture.","f",12);
     add("mnt_visserie","MONTAGE & FINITIONS","Visserie, chevilles et petites fournitures de pose (forfait)","Forfait petites fournitures inclus dans la pose.","f",8);
     add("ser_cyl_a2p","SERRURERIE","Cylindre de sécurité européen 30x30 (3 clés, anti-crochetage)","Cylindre à profil européen avec carte de propriété.","u",39);
     add("ser_judas","SERRURERIE","Judas optique grand angle porte d'entrée","Judas laiton avec cache intérieur.","u",14);
@@ -2748,7 +2752,8 @@ const PRICE_FAMILIES = [];
       { lot: "SOLS", kind: "service", rx: /(parquet|stratifi[ée]|lame\s+pvc|vinyle|sous-couche|plinthe|barre\s+de\s+seuil)/i, title: "Pose de sol / plinthes / barres de seuil", desc: "Préparation, pose soignée des revêtements/plinthes/seuils et finitions.", qty: 2, unit: "h", puType: "hourly" },
       { lot: "MONTAGE & FINITIONS", kind: "service", rx: /(tringle|rideau|miroir|cadre|tableau|[ée]tag[è]re|pat[è]re|porte-serviette|porte-manteau|tv|support\s+tv)/i, title: "Perçage et fixation murale (tringle, étagère, miroir, TV, accessoires)", desc: "Repérage support, chevillage adapté, fixation de niveau et finitions.", qty: 1, unit: "h", puType: "hourly" },
       { lot: "MONTAGE & FINITIONS", kind: "service", rx: /(meuble|ikea|placard|dressing|tiroir|charni[è]re\s+de\s+meuble|porte\s+de\s+placard)/i, title: "Montage ou réglage de meuble / porte de placard", desc: "Assemblage ou réglage des charnières/glissières et contrôle de stabilité.", qty: 1.5, unit: "h", puType: "hourly" },
-      { lot: "MONTAGE & FINITIONS", kind: "service", rx: /(rebouchage|trou\s+dans\s+le\s+mur|enduit|retouche\s+peinture|peinture)/i, title: "Rebouchage, enduit et retouche de finition murale", desc: "Préparation du support, rebouchage/enduit, ponçage léger et finition.", qty: 1.5, unit: "h", puType: "hourly" },
+      { lot: "PEINTURE", kind: "service", rx: /((peintur|laque|repeind|repeint)\w*[^.;]{0,40}(boiseries?|huisseries?|portes?|radiateurs?)|boiseries?|huisseries?)/i, title: "Peinture blanche des boiseries, portes et radiateurs (2 couches)", desc: "Ponçage léger, impression et 2 couches de peinture blanche satinée multi-supports.", qty: 2, unit: "h", puType: "hourly", matKey: "pt_laque" },
+      { lot: "MONTAGE & FINITIONS", kind: "service", rx: /(rebouchage|trou\s+dans\s+le\s+mur|enduit|retouche\s+peinture|peinture)/i, title: "Rebouchage, enduit et retouche de finition murale", desc: "Préparation du support, rebouchage/enduit, ponçage léger et finition.", qty: 1.5, unit: "h", puType: "hourly", matKey: "mnt_enduit" },
       { lot: "CHANTIER", kind: "service", rx: /(nettoyage|d[ée]barras|évacuation|d[ée]chetterie|protection\s+des\s+sols)/i, title: "Protection, nettoyage ou évacuation en déchetterie", desc: "Protection des zones, nettoyage ou tri/évacuation des déchets.", qty: 1, unit: "f", fixedPu: 55.00 }
     ];
 
@@ -3107,6 +3112,28 @@ const PRICE_FAMILIES = [];
               defaultTva
             ));
           }
+          return;
+        }
+
+    // [MARQUE_PEINTURE : murs en satin, plafonds en mat, au m²]
+        if ((/(peintur|repeind|repeint)/i.test(cLower) || (/\b(?:plafonds?|murs?)\b/i.test(cLower) && /\d\s*(?:m²|m2)/i.test(cLower)))
+            && !/(fa[cç]ade|ext[ée]rieur)/i.test(cLower)
+            && !/(pr[ée]paration|rebouch|enduit|papier\s+peint|d[ée]pose\s+(?:de\s+)?papier)/i.test(cLower)
+            && !(/(retouche|raccord)/i.test(cLower) && !/\d\s*(?:m²|m2)/i.test(cLower))) {
+          const nums = [...cLower.matchAll(/(\d+(?:[.,]\d+)?)\s*(?:m²|m2|m\s*carr)/gi)].map(m => ({ v: parseFloat(m[1].replace(',', '.')), i: m.index }));
+          const near = kw => { const k = cLower.search(kw); if (k < 0 || !nums.length) return null; return nums.reduce((a, b) => Math.abs(b.i - k) < Math.abs(a.i - k) ? b : a).v; };
+          const hasB = /(boiseries?|huisseries?|laque|radiateurs?)/i.test(cLower) && /(peintur|repeind|repeint|laque)/i.test(cLower);
+          const hasP = /plafonds?/i.test(cLower), hasM = /\b(?:murs?|cloisons?)\b/i.test(cLower) || (!hasP && !hasB);
+          const jobs = [];
+          if (hasB) { lines.push(makeLine('PEINTURE', "Main-d'œuvre", 'service', `Peinture blanche des boiseries, portes et radiateurs (2 couches)${pieceLabel}`, 'Ponçage léger, impression et 2 couches de peinture blanche satinée multi-supports.', 2, 'h', hr, defaultTva)); if (supplyMode === 'artisan_detail') addBgMaterial('pt_laque', 1); }
+          if (hasM) { const v = near(/\b(?:murs?|cloisons?)\b/i); jobs.push({ S: v || (nums[0] && nums[0].v) || 20, est: !(v || nums.length), t: 'Peinture blanche satinée des murs', rate: 8, key: 'pt_satin_mur', d: 'Protection, 2 couches de peinture professionnelle blanc satin, finitions et nettoyage.' }); }
+          if (hasP) { const v = near(/plafonds?/i); jobs.push({ S: v || (nums[0] && nums[0].v) || 15, est: !(v || nums.length), t: 'Peinture blanche mate des plafonds', rate: 6, key: 'pt_plafond_mat', d: 'Protection, 2 couches de peinture professionnelle blanc mat, finitions et nettoyage.' }); }
+          jobs.forEach(j => {
+            const S = Math.round(j.S * 10) / 10;
+            lines.push(makeLine('PEINTURE', "Main-d'œuvre", 'service', `${j.t} — ${S} m² (2 couches)${j.est ? ' (surface à confirmer)' : ''}${pieceLabel}`, j.d, roundHoursCGV(S / j.rate), 'h', hr, defaultTva));
+            if (supplyMode === 'artisan_detail') addBgMaterial(j.key, S);
+          });
+          if (supplyMode === 'artisan_detail' && (jobs.length || hasB) && !lines.some(l => /^Protection de chantier/.test(l.title))) addBgMaterial('pt_protection', 1);
           return;
         }
 
@@ -7825,7 +7852,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
       else if (view === 'home') { const h = home(); if (!h) { CDS.view = 'list'; return render(); } title = h.clientName; sub = h.address || 'Carnet de santé'; html = vHome(h); }
       else if (view === 'visit') { const h = home(), v = visit(h); if (!v) { CDS.view = 'home'; return render(); } title = 'Contrôle du ' + fdate(v.date); sub = h.clientName; html = vVisit(h, v); dock.innerHTML = '<div class="cds-dock"><button class="cds-btn g" onclick="CDS.finish()">✅ Terminer et voir le rapport</button></div>'; }
       else if (view === 'domain') { const h = home(), v = visit(h); const d = v ? domsFor(v).find(x => x.id === CDS.dom) : null; if (!v || !d) { CDS.view = 'visit'; return render(); } title = d.ic + ' ' + d.nm; sub = h.clientName; html = vDomain(h, v, d); dock.innerHTML = '<div class="cds-dock"><button class="cds-btn o" onclick="CDS.addPoint()">＋ Ajouter un point</button><button class="cds-btn g" onclick="CDS.nextDomain()">Suivant →</button></div>'; }
-      else if (view === 'report') { const h = home(), v = visit(h); if (!v) { CDS.view = 'home'; return render(); } title = 'Rapport'; sub = h.clientName; html = vReportWrap(h, v); dock.innerHTML = '<div class="cds-dock cds-noprint"><button class="cds-btn o" onclick="CDS.print()">🖨️ Imprimer</button><button class="cds-btn g" onclick="CDS.pdf()">📄 PDF / Envoyer</button></div>'; }
+      else if (view === 'report') { const h = home(), v = visit(h); if (!v) { CDS.view = 'home'; return render(); } title = 'Rapport'; sub = h.clientName; html = vReportWrap(h, v); dock.innerHTML = '<div class="cds-dock cds-noprint"><button class="cds-btn o" onclick="CDS.print()">🖨️ Imprimer</button><button class="cds-btn g" onclick="CDS.pdf()">📤 PDF + message</button></div>'; }
     } catch (e) { console.warn('cds render', e); html = '<div class="cds-card">Erreur d’affichage : ' + esc(e.message) + '</div>'; }
     t.innerHTML = esc(title) + '<small>' + esc(sub) + '</small>';
     body.innerHTML = html; if (view !== 'domain') body.scrollTop = 0;
@@ -7898,7 +7925,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
         (s !== 'nc' ? ptDetail(p, it, s) : '<div class="cds-photos">' + addBtn(p.id) + '</div>') + '</div>';
     }).join('');
   }
-  function addBtn(pid) { return '<button class="cds-add" type="button" onclick="CDS.pickPhoto(\'' + pid + '\')"><div><span>📷</span>Photo</div></button>'; }
+  function addBtn(pid) { return '<button class="cds-add" type="button" onclick="CDS.pickPhoto(\'' + pid + '\')"><div><span>📷</span>Photo</div></button><button class="cds-add" type="button" style="width:56px;border-style:solid;border-color:#D3DDDE;color:#52656C" onclick="CDS.pickPhoto(\'' + pid + '\',false)"><div><span style="font-size:1.1rem">🖼️</span>Galerie</div></button>'; }
   function ptDetail(p, it, s) {
     if (s === 'absent') return '<textarea class="cds-ta" style="margin-top:.65rem;min-height:48px" placeholder="Précision (ex. à installer ?)" oninput="CDS.setF(\'' + p.id + '\',\'note\',this.value)">' + esc(it.note || '') + '</textarea>' + (REQ[p.id] ? '<div class="cds-muted" style="margin-top:.35rem">⚠️ Absent mais conseillé : il apparaîtra dans les points à traiter.</div>' : '');
     const ph = (it.photos || []).map((x, i) => '<div class="cds-ph" onclick="CDS.annotate(\'' + p.id + '\',' + i + ')"><img src="' + esc(CDS.ph[x.id] || '') + '" alt="">' + ((x.shapes || []).length ? '<b>✏️ ' + x.shapes.length + '</b>' : '') + '</div>').join('');
@@ -7944,8 +7971,15 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
   A.setSt = (pid, st) => { const it = item(pid); if (!it) return; it.st = it.st === st ? 'nc' : st; saveSoon(); const y = window.scrollY; const bd = $('cdsBody'); const top = bd.scrollTop; render(); bd.scrollTop = top; };
   A.setF = (pid, k, val) => { const it = item(pid); if (it) { it[k] = val; saveSoon(); } };
   A.addPoint = () => { const v = visit(); const lb = prompt('Nouveau point à contrôler (ex. « Pompe de relevage ») :'); if (!lb || !lb.trim()) return; v.extra = v.extra || []; v.extra.push({ id: uid('x'), dom: CDS.dom, lb: lb.trim().slice(0, 80) }); save(); render(); };
-  A.pickPhoto = pid => {
-    let inp = $('cdsFile'); if (!inp) { inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'cdsFile'; inp.style.display = 'none'; document.body.appendChild(inp); }
+  function fileIn(live) {
+    let inp = $('cdsFile'); if (inp) inp.remove();
+    inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'cdsFile'; inp.style.display = 'none';
+    if (live) inp.setAttribute('capture', 'environment');
+    document.body.appendChild(inp); return inp;
+  }
+  A.pickPhoto = (pid, live) => {
+    live = live !== false;
+    const inp = fileIn(live);
     inp.value = '';
     inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return; await A.addPhoto(pid, f); };
     inp.click();
@@ -8075,7 +8109,39 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     const foot = '<div class="foot"><b>Important :</b> ce carnet est un contrôle visuel non destructif réalisé le ' + fdate(v.date) + '. Il ne remplace ni un diagnostic réglementaire (électricité, gaz, amiante, plomb, DPE), ni une expertise. Les travaux recommandés font l’objet d’un devis séparé. ' + esc(co.companyBaseName || 'Le Coup de Main Services') + ' ' + esc(co.legalForm || '') + ' — ' + esc(co.capitalRcs || '') + '.</div>';
     return '<div class="cds-rep" id="cdsRepDoc">' + head + sum + dt + fnd + fixed + oks + abs + foot + '</div>';
   }
-  function vReportWrap(h, v) { return '<div id="cdsRepHost"><div class="cds-card">Préparation du rapport…</div></div>'; }
+  function itemTxt(x) {
+    const nt = String((x.it && x.it.note) || '').replace(/\s+/g, ' ').trim().slice(0, 70);
+    const lb = x.it.st === 'absent' && REQ[x.id] ? 'À installer : ' + REQ[x.id] : x.lb;
+    return '• ' + lb + (nt && x.it.st !== 'absent' ? ' (' + nt + ')' : '');
+  }
+  function genMsg(h, v) {
+    const co = COMP(), f = findings(v), s = score(v);
+    const urg = f.filter(x => x.it.st === 'urgent'), prev = f.filter(x => x.it.st === 'corriger' || x.it.st === 'absent'), surv = f.filter(x => x.it.st === 'surveiller');
+    const ag = profOf(h) === 'agence';
+    const hi = h.ctype === 'B2B' ? 'Bonjour,' : 'Bonjour ' + h.clientName + ',';
+    const lieu = h.address ? ' (' + h.address + ')' : '';
+    let t = hi + '\n\nJe sors de ' + (ag ? 'ce logement' + lieu : 'votre logement') + ' et je viens de terminer ' + (ag ? 'le contrôle de remise en location' : 'votre contrôle') + ' du ' + fdate(v.date) + '. Vous trouverez en pièces jointes le carnet de santé (rapport complet avec photos) et le devis correspondant.\n\n';
+    t += 'L’essentiel :\n';
+    if (urg.length) t += '\n🔴 URGENT, à traiter en priorité\n' + urg.map(itemTxt).join('\n') + '\n';
+    if (prev.length) t += '\n🟠 À PRÉVOIR prochainement\n' + prev.map(itemTxt).join('\n') + '\n';
+    if (surv.length) t += '\n🟡 À surveiller (pas de travaux pour l’instant)\n' + surv.map(itemTxt).join('\n') + '\n';
+    if (!urg.length && !prev.length && !surv.length) t += '\n✅ Aucun défaut relevé' + (ag ? ' : le logement est prêt à être reloué.' : '.') + '\n';
+    if (s.counts.ok) t += '\n✅ ' + s.counts.ok + ' point' + (s.counts.ok > 1 ? 's' : '') + ' conforme' + (s.counts.ok > 1 ? 's' : '') + '.\n';
+    t += '\n' + (urg.length || prev.length ? 'Le devis traite d’abord l’urgent, puis ce qui est à prévoir : vous validez ce que vous souhaitez et je m’occupe du reste, à la date qui vous arrange. ' : '') + 'N’hésitez pas à m’appeler pour toute question.\n\nCordialement,\nJulien\n' + (co.companyBaseName || 'Le Coup de Main Services') + '\n' + (co.companyPhone || '') + (co.companyEmail ? ' · ' + co.companyEmail : '');
+    return t;
+  }
+  const curMsg = () => { const h = home(), v = visit(h); return v ? (v.msg != null ? v.msg : genMsg(h, v)) : ''; };
+  function vReportWrap(h, v) {
+    const card = '<div class="cds-card cds-noprint"><h2>✉️ Message pour le client</h2><div class="cds-muted">À envoyer avec le PDF du carnet et le devis. Modifiable.</div><textarea class="cds-ta" id="cdsMsg" style="min-height:260px;margin-top:.5rem" oninput="CDS.setMsg(this.value)">' + esc(curMsg()) + '</textarea>' +
+      '<div class="cds-row" style="margin-top:.6rem"><button class="cds-btn o sm" onclick="CDS.msgCopy()">📋 Copier</button><button class="cds-btn o sm" onclick="CDS.msgWa()">💬 WhatsApp</button><button class="cds-btn o sm" onclick="CDS.msgMail()">✉️ E-mail</button><button class="cds-btn o sm" onclick="CDS.msgReset()">↺ Régénérer</button></div>' +
+      '<button class="cds-btn g w" style="margin-top:.6rem" onclick="CDS.toQuote(\'' + v.id + '\')">🔧 Faire le devis correspondant (Julius)</button><div class="cds-muted" style="margin-top:.4rem">Pense à joindre aussi le PDF du devis (Julius → PDF).</div></div>';
+    return card + '<div id="cdsRepHost"><div class="cds-card">Préparation du rapport…</div></div>';
+  }
+  A.setMsg = t => { const v = visit(); if (v) { v.msg = t; saveSoon(); } };
+  A.msgReset = () => { const v = visit(); if (v) { delete v.msg; const el = $('cdsMsg'); if (el) el.value = curMsg(); save(); } };
+  A.msgCopy = async () => { try { await navigator.clipboard.writeText(curMsg()); toast('Message copié ✅', 'success'); } catch (e) { const el = $('cdsMsg'); if (el) { el.select(); document.execCommand('copy'); toast('Message copié ✅', 'success'); } } };
+  A.msgWa = () => { const h = home(); let n = String((h && h.phone) || '').replace(/\D/g, ''); if (n.startsWith('00')) n = n.slice(2); else if (n.startsWith('0')) n = '33' + n.slice(1); window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(curMsg()), '_blank'); toast('Joins le PDF du carnet et le devis dans la conversation.', 'info'); };
+  A.msgMail = () => { const h = home(), v = visit(h); const sub = (profOf(h) === 'agence' ? 'Remise en location' : 'Votre contrôle') + ' du ' + fdate(v.date) + ' : carnet de santé et devis'; location.href = 'mailto:' + encodeURIComponent(h.email || '') + '?subject=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(curMsg()); toast('Joins le PDF du carnet et le devis à l’e-mail.', 'info'); };
   A.openReport = async vid => {
     CDS.vid = vid; CDS.view = 'report'; render(); const h = home(), v = visit(h);
     const imgs = await reportData(h, v); const host = $('cdsRepHost'); if (host) host.innerHTML = reportHtml(h, v, imgs);
@@ -8288,7 +8354,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     } else {
       c = '<input class="cds-input" ' + (t.type === 'num' ? 'inputmode="numeric"' : '') + ' value="' + esc(a.v || '') + '" oninput="CDS.aTxt(\'' + x + '\',this.value)" placeholder="' + (t.type === 'num' ? '0' : 'Réponse…') + '">';
     }
-    const ph = t.photo ? '<div class="cds-photos">' + (a.ph || []).map((id, i) => '<div class="cds-ph" onclick="CDS.aPhDel(\'' + x + '\',' + i + ')"><img src="' + esc(CDS.ph[id] || '') + '" alt=""><b>🗑️</b></div>').join('') + '<button class="cds-add" type="button" onclick="CDS.aPhoto(\'' + x + '\')"><div><span>📷</span>Photo</div></button></div>' : '';
+    const ph = t.photo ? '<div class="cds-photos">' + (a.ph || []).map((id, i) => '<div class="cds-ph" onclick="CDS.aPhDel(\'' + x + '\',' + i + ')"><img src="' + esc(CDS.ph[id] || '') + '" alt=""><b>🗑️</b></div>').join('') + '<button class="cds-add" type="button" onclick="CDS.aPhoto(\'' + x + '\')"><div><span>📷</span>Photo</div></button><button class="cds-add" type="button" style="width:56px;border-style:solid;border-color:#D3DDDE;color:#52656C" onclick="CDS.aPhoto(\'' + x + '\',false)"><div><span style="font-size:1.1rem">🖼️</span>Galerie</div></button></div>' : '';
     return '<div class="cds-pt" style="padding:.7rem"><div class="lb" style="margin-bottom:.45rem">' + esc(t.lb) + (done_(a) ? ' <span style="color:#3B7764">✓</span>' : '') + '</div>' + c + ph + '</div>';
   }
   function vAbo(h) {
@@ -8327,8 +8393,9 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
   A.aTxt = (id, v) => { const h = home(); ans(h, id).v = v; saveSoon(); updProg(); };
   A.aNote = (id, v) => { const h = home(); ans(h, id).note = v; saveSoon(); };
   A.aField = (k, v) => { const h = home(); abo(h)[k] = v; saveSoon(); };
-  A.aPhoto = id => {
-    let inp = $('cdsFile'); if (!inp) { inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'cdsFile'; inp.style.display = 'none'; document.body.appendChild(inp); }
+  A.aPhoto = (id, live) => {
+    live = live !== false;
+    const inp = fileIn(live);
     inp.value = ''; inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return; try { const h = home(); const img = await shrink(f); const pid = uid('ph'); await phPut(pid, img.thumb); const a = ans(h, id); a.ph = a.ph || []; a.ph.push(pid); if (!done_(a) && AI_[id].type === 'yn') a.v = 'oui'; save(); keepScroll(render); } catch (e) { toast('Photo illisible : réessaie.', 'warning'); } };
     inp.click();
   };
@@ -8398,7 +8465,8 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
       const nm = (CDS.view === 'aboRep' ? 'Fiche_abonnement_' : 'Carnet_sante_') + h.clientName.replace(/[^\p{L}\p{N}]+/gu, '_') + '_' + ((v && CDS.view === 'report') ? v.date : today()) + '.pdf';
       const opt = { margin: [8, 8, 8, 8], filename: nm, image: { type: 'jpeg', quality: 0.94 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollY: 0 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'legacy'], avoid: ['.fnd', '.blk', 'tr'] } };
       const blob = await html2pdf().set(opt).from(clone).outputPdf('blob'); const file = new File([blob], nm, { type: 'application/pdf' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: nm }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+      const msg = (CDS.view === 'report') ? curMsg() : ''; if (msg) { try { navigator.clipboard.writeText(msg); } catch (e) {} }
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share(msg ? { files: [file], title: nm, text: msg } : { files: [file], title: nm }); if (msg) toast('Message copié : colle-le si l’appli ne l’a pas repris.', 'info'); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nm; document.body.appendChild(a); a.click(); a.remove(); toast('PDF téléchargé ✅', 'success');
     } catch (e) { toast('PDF impossible ici : utilise Imprimer → Enregistrer en PDF.', 'warning'); }
   };
