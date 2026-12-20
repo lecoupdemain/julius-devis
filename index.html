@@ -7704,9 +7704,13 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
   async function shrink(file) { const url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }); const im = await loadImg(url); const k = Math.min(1, 1280 / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return { thumb: c.toDataURL('image/jpeg', 0.72) }; }
   const home = () => CDS.homes.find(h => h.id === CDS.hid) || null;
   const visit = h => ((h || home()) || { visits: [] }).visits.find(v => v.id === CDS.vid) || null;
-  function load() { try { const r = JSON.parse(localStorage.getItem(KEY) || '[]'); CDS.homes = Array.isArray(r) ? r : []; } catch (e) { CDS.homes = []; } }
+  function load() { try { const r = JSON.parse(localStorage.getItem(KEY) || '[]'); CDS.homes = Array.isArray(r) ? r : []; } catch (e) { CDS.homes = []; } snapAll(); }
   let svT = null;
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(CDS.homes)); } catch (e) { toast('Stockage presque plein : exporte une sauvegarde JSON dans ⚙️.', 'warning'); } }
+  const sg = h => JSON.stringify(h, (k, v) => k === 'upd' ? undefined : v);
+  let snap = {};
+  function snapAll() { snap = {}; CDS.homes.forEach(h => { snap[h.id] = sg(h); }); }
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(CDS.homes)); } catch (e) { toast('Stockage presque plein : exporte une sauvegarde JSON dans ⚙️.', 'warning'); } }
+  function save() { CDS.homes.forEach(h => { const s = sg(h); if (snap[h.id] !== s) { h.upd = Date.now(); snap[h.id] = s; } }); persist(); schedulePush(); }
   function saveSoon() { clearTimeout(svT); svT = setTimeout(save, 350); }
 
   // ---------- photos (IndexedDB, repli mémoire) ----------
@@ -7912,7 +7916,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     CDS.homes.push(h); save(); CDS.hid = h.id; CDS.prefill = null; CDS.view = 'home'; render(); toast('Client créé ✅', 'success');
   };
   A.openHome = id => { CDS.hid = id; CDS.view = 'home'; render(); };
-  A.delHome = () => { const h = home(); if (!h) return; if (!confirm('Supprimer le carnet de ' + h.clientName + ' et tous ses contrôles ?')) return; h.visits.forEach(v => Object.values(v.items || {}).forEach(it => (it.photos || []).forEach(p => phDel(p.id)))); CDS.homes = CDS.homes.filter(x => x.id !== h.id); save(); CDS.hid = null; CDS.view = 'list'; render(); };
+  A.delHome = () => { const h = home(); if (!h) return; if (!confirm('Supprimer le carnet de ' + h.clientName + ' et tous ses contrôles ?')) return; h.visits.forEach(v => Object.values(v.items || {}).forEach(it => (it.photos || []).forEach(p => phDel(p.id)))); CDS.homes = CDS.homes.filter(x => x.id !== h.id); tomb([h.id]); save(); CDS.hid = null; CDS.view = 'list'; render(); };
   A.startVisit = async () => {
     const h = home(); if (!h) return; let v = h.visits.find(x => !x.closed);
     if (!v) { v = { id: uid('v'), date: today(), profil: profOf(h), items: {}, extra: [], closed: false, summary: '' }; h.visits.push(v); save(); }
@@ -8329,6 +8333,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
   function vSettings() {
     const s = SET(); const j = JS_();
     return '<div class="cds-card"><h2>🤖 Analyse IA des photos</h2><label class="cds-lbl">Adresse du script Google (Apps Script)</label><input class="cds-input" id="stB" value="' + esc(s.bridge) + '" placeholder="https://script.google.com/macros/s/…/exec"><div class="cds-muted" style="margin-top:.3rem">' + (j.googleBridgeUrl ? 'Repris automatiquement de tes réglages Julius.' : 'Colle la même adresse que dans Julius.') + '</div><label class="cds-lbl">Code</label><input class="cds-input" id="stC" value="' + esc(s.code) + '"></div>' +
+      '<div class="cds-card"><h2>☁️ Synchronisation (Mac · iPhone · tablette)</h2><div class="cds-muted">Clients, check-lists, contrôles, signatures et photos sont partagés via ton Google Drive, avec la même adresse de script sur chaque appareil.</div><div class="cds-row" style="margin-top:.6rem"><button class="cds-btn o sm" onclick="CDS.syncNow()">🔄 Synchroniser maintenant</button></div><div class="cds-muted" id="stSync" style="margin-top:.5rem">' + esc(syncLabel()) + '</div></div>' +
       '<div class="cds-card"><h2>💾 Sauvegarde</h2><div class="cds-muted">Tout (clients, check-lists, contrôles <b>et photos</b>) dans un seul fichier. À faire de temps en temps.</div><div class="cds-row" style="margin-top:.6rem"><button class="cds-btn o sm" onclick="CDS.exportAll()">⬇️ Exporter</button><button class="cds-btn o sm" onclick="document.getElementById(\'cdsImp\').click()">⬆️ Importer</button><input type="file" id="cdsImp" accept=".json,application/json" style="display:none" onchange="CDS.importAll(this)"></div><div class="cds-muted" id="stSz" style="margin-top:.5rem"></div></div>' +
       '<button class="cds-btn g w" onclick="CDS.saveSettings()">Enregistrer</button>';
   }
@@ -8340,7 +8345,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     const blob = new Blob([JSON.stringify({ app: 'julius-carnet', v: 1, exportedAt: new Date().toISOString(), homes: CDS.homes, photos })], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'carnet_sauvegarde_' + today() + '.json'; document.body.appendChild(a); a.click(); a.remove(); toast('Sauvegarde téléchargée ✅', 'success');
   };
-  A.importAll = inp => { const f = inp.files && inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = async e => { try { const d = JSON.parse(e.target.result); if (!Array.isArray(d.homes)) throw 0; if (!confirm('Remplacer les données actuelles par cette sauvegarde (' + d.homes.length + ' client(s)) ?')) return; CDS.homes = d.homes; save(); for (const id in (d.photos || {})) await phPut(id, d.photos[id]); CDS.view = 'list'; render(); toast('Sauvegarde restaurée ✅', 'success'); } catch (x) { toast('Fichier de sauvegarde invalide.', 'warning'); } }; r.readAsText(f); };
+  A.importAll = inp => { const f = inp.files && inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = async e => { try { const d = JSON.parse(e.target.result); if (!Array.isArray(d.homes)) throw 0; if (!confirm('Remplacer les données actuelles par cette sauvegarde (' + d.homes.length + ' client(s)) ?')) return; tomb(CDS.homes.map(x => x.id).filter(i => !d.homes.some(y => y.id === i))); CDS.homes = d.homes; d.homes.forEach(x => { x.upd = Date.now(); }); snapAll(); save(); for (const id in (d.photos || {})) await phPut(id, d.photos[id]); CDS.view = 'list'; render(); toast('Sauvegarde restaurée ✅', 'success'); } catch (x) { toast('Fichier de sauvegarde invalide.', 'warning'); } }; r.readAsText(f); };
 
   // ----- lien vers Julius (devis) -----
   function toDevis(h, text) {
@@ -8365,7 +8370,53 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
   };
 
   Object.assign(CDS, A);
-  window.openCarnet = open;
+
+  // ---------- synchronisation Google Drive (Mac / iPhone / tablette) ----------
+  const DELK = 'julius_carnets_del', SENTK = 'julius_carnets_phsent', LASTK = 'julius_carnets_lastsync';
+  let syncing = false, pushT = null, lastErr = '';
+  function tomb(ids) { const d = J(DELK, {}) || {}; const t = Date.now(); ids.forEach(i => { d[i] = t; }); try { localStorage.setItem(DELK, JSON.stringify(d)); } catch (e) {} }
+  function syncLabel() { if (!SET().bridge) return 'Pas d’adresse de script : synchronisation inactive.'; if (lastErr) return '⚠️ ' + lastErr; const t = J(LASTK, null); return t ? 'Dernière synchro : ' + new Date(t).toLocaleString('fr-FR') : 'Pas encore synchronisé.'; }
+  function setStat(m) { const el = $('stSync'); if (el) el.textContent = m || syncLabel(); }
+  async function call(body) {
+    const s = SET(); if (!s.bridge) throw new Error('Pas d’adresse de script');
+    const r = await fetch(s.bridge, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ code: s.code }, body)) });
+    if (!r.ok) throw new Error('Réseau'); const d = await r.json(); if (!d || !d.ok) throw new Error((d && d.error) || 'Script Google à redéployer (nouvelle version)'); return d;
+  }
+  function photoIds() { const ids = new Set(); CDS.homes.forEach(h => { (h.visits || []).forEach(v => Object.values(v.items || {}).forEach(it => (it.photos || []).forEach(p => ids.add(p.id)))); Object.values((h.abo || {}).a || {}).forEach(a => (a.ph || []).forEach(i => ids.add(i))); }); return [...ids]; }
+  function schedulePush() { if (!SET().bridge) return; clearTimeout(pushT); pushT = setTimeout(() => sync(false), 4000); }
+  async function sync(manual) {
+    if (syncing) return; if (!SET().bridge) { if (manual) toast('Renseigne l’adresse du script Google dans ⚙️.', 'warning'); return; }
+    syncing = true; setStat('Synchronisation…'); let changed = false;
+    try {
+      const d = await call({ action: 'load_carnets' });
+      let remote = { homes: [], del: {} }; if (d.found && d.json) { try { remote = JSON.parse(d.json) || remote; } catch (e) {} }
+      const del = Object.assign({}, J(DELK, {}) || {}); Object.keys(remote.del || {}).forEach(i => { if (!(del[i] >= remote.del[i])) del[i] = remote.del[i]; });
+      const map = {}; CDS.homes.forEach(h => { map[h.id] = h; });
+      (remote.homes || []).forEach(r => { if (!r || !r.id) return; if (del[r.id] && del[r.id] >= (r.upd || 0)) return; const l = map[r.id]; if (!l) { map[r.id] = r; changed = true; } else if ((r.upd || 0) > (l.upd || 0)) { map[r.id] = r; changed = true; } });
+      const merged = Object.values(map).filter(h => { if (del[h.id] && del[h.id] >= (h.upd || 0)) { changed = true; return false; } return true; });
+      try { localStorage.setItem(DELK, JSON.stringify(del)); } catch (e) {}
+      if (changed) { CDS.homes = merged; snapAll(); persist(); } else { CDS.homes = merged; }
+      // photos : récupérer celles qui manquent, envoyer les nouvelles
+      const sent = new Set(J(SENTK, []) || []); const ids = photoIds(); let got = 0;
+      for (const id of ids) { const loc = await phGet(id); if (loc) continue; try { const p = await call({ action: 'load_cph', id }); if (p.found && p.data) { await phPut(id, p.data); sent.add(id); got++; } } catch (e) {} }
+      for (const id of ids) { if (sent.has(id)) continue; const loc = await phGet(id); if (!loc) continue; await call({ action: 'save_cph', id, data: loc }); sent.add(id); }
+      try { localStorage.setItem(SENTK, JSON.stringify([...sent])); } catch (e) {}
+      const sig = x => JSON.stringify([(x.homes || []).map(h => [h.id, h.upd || 0]).sort(), Object.keys(x.del || {}).sort().map(k => [k, x.del[k]])]);
+      const out = { updatedAt: new Date().toISOString(), homes: CDS.homes, del };
+      if (sig(out) !== sig(remote)) await call({ action: 'save_carnets', json: JSON.stringify(out) });
+      lastErr = ''; try { localStorage.setItem(LASTK, JSON.stringify(Date.now())); } catch (e) {}
+      if (changed || got) {
+        const ae = document.activeElement; const typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && $('cdsRoot') && $('cdsRoot').contains(ae);
+        if ($('cdsRoot') && $('cdsRoot').classList.contains('on') && !typing && ['list', 'home'].includes(CDS.view)) render();
+        toast('☁️ Carnets mis à jour depuis un autre appareil', 'success');
+      } else if (manual) toast('☁️ Carnets synchronisés ✅', 'success');
+    } catch (e) { lastErr = (e && e.message) || 'Erreur'; if (manual) toast('Synchronisation impossible : ' + lastErr, 'warning'); }
+    syncing = false; setStat();
+  }
+  CDS.syncNow = () => { clearTimeout(pushT); return sync(true); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && $('cdsRoot') && $('cdsRoot').classList.contains('on')) sync(false); });
+  setInterval(() => { if (!document.hidden && $('cdsRoot') && $('cdsRoot').classList.contains('on')) sync(false); }, 60000);
+  window.openCarnet = function (o) { open(o); setTimeout(() => sync(false), 300); };
   load();
 })();
 
