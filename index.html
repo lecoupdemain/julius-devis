@@ -7659,11 +7659,22 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
       ['b12', 'Balcon / terrasse : garde-corps et stabilité', 'Hauteur, fixation, jeu'],
       ['b13', 'Éclairage de l’accès (arrivée de nuit)', 'Ampoules, détecteur, entrée'] ] }
   ];
+  (function () {
+    const add = (d, pts) => DOMAINS.find(x => x.id === d).pts.push(...pts);
+    add('elec', [['r5', 'Relevé des compteurs (eau, électricité, gaz)', 'Index à noter dans la note, photo du compteur']]);
+    add('ouv', [['r1', 'Clés, badges, télécommandes et barillet', 'Nombre rendu, cylindre à changer pour le nouveau locataire']]);
+    add('sol', [
+      ['r3', 'Peinture blanche : murs', 'Surface à repeindre en blanc (m² dans la note), pièces concernées'],
+      ['r4', 'Peinture blanche : plafonds', 'Surface à repeindre en blanc (m² dans la note), traces, auréoles'],
+      ['r6', 'Peinture blanche : boiseries, portes, radiateurs', 'Laque blanche : portes, huisseries, plinthes, radiateurs'],
+      ['r7', 'Préparation avant peinture', 'Trous à reboucher, fissures, papier ou tapisserie à enlever, enduit'],
+      ['r8', 'Dégradations du locataire (à imputer à la caution)', 'Trous, brûlures, chocs, sol rayé : photo avant/après'] ]);
+  })();
   const DOM = {}; const PT = {};
   DOMAINS.forEach(d => { DOM[d.id] = d; d.pts.forEach(p => { PT[p[0]] = { id: p[0], dom: d.id, lb: p[1], hn: p[2] }; }); });
 
   // ---------- profils : le contrôle change selon le lieu ----------
-  const BASEIDS = {}; DOMAINS.forEach(d => { BASEIDS[d.id] = d.pts.filter(p => !/^[kb]\d/.test(p[0])).map(p => p[0]); });
+  const BASEIDS = {}; DOMAINS.forEach(d => { BASEIDS[d.id] = d.pts.filter(p => !/^[kbr]\d/.test(p[0])).map(p => p[0]); });
   const PROFILES = {
     maison: { lb: '🏠 Particulier : maison', typ: 'Maison', ct: 'B2C', all: true, intro: 'Contrôle complet de la maison', title: 'Carnet de santé de la maison' },
     appart: { lb: '🏢 Particulier : appartement', typ: 'Appartement', ct: 'B2C', all: true, drop: ['p8', 'x1', 'x2'], intro: 'Contrôle de l’appartement (parties privatives)', title: 'Carnet de santé de l’appartement' },
@@ -7674,11 +7685,14 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
       names: { plomb: 'Eau & sanitaires', ecs: 'Eau chaude', elec: 'Électricité & sécurité', ouv: 'Accès & fermetures', vol: 'Volets & occultation', vmc: 'Aération & humidité', sol: 'Finitions & petit mobilier', ext: 'Accès, balcon & extérieur' },
       ids: { plomb: ['p2', 'p3', 'p4', 'p5', 'p6', 'b1', 'b2'], ecs: ['c1', 'b3', 'c2', 'c4', 'c5'], elec: ['e1', 'e2', 'e3', 'e4', 'e6', 'b4', 'b5'], ouv: ['o1', 'o2', 'o4', 'o6', 'b6', 'b7'], vol: ['v1', 'v2', 'v3', 'b8'], vmc: ['m1', 'm3', 'm4', 'b9'], sol: ['s1', 's2', 's3', 's4', 'b10', 'b11'], ext: ['x1', 'x2', 'b12', 'b13'] } }
   };
-  const profOf = o => { const k = o && o.profil; if (k && PROFILES[k]) return k; const t = (o && o.type) || ''; return /Airbnb|saison/i.test(t) ? 'bnb' : /copro/i.test(t) ? 'copro' : /Appartement/i.test(t) ? 'appart' : 'maison'; };
+  PROFILES.agence = { lb: '🔑 Agence : remise en location (départ locataire)', typ: 'Remise en location', ct: 'B2B', intro: 'Contrôle après départ du locataire', title: 'Contrôle de remise en location',
+      names: { plomb: 'Eau & sanitaires', ecs: 'Eau chaude', elec: 'Électricité, compteurs & sécurité', ouv: 'Clés, serrures & ouvrants', vol: 'Volets', vmc: 'Aération & humidité', sol: 'Peinture blanche, sols & finitions', ext: 'Annexes (cave, garage, balcon)' },
+      ids: { plomb: ['p2', 'p3', 'p4', 'p5', 'p6'], ecs: ['c1', 'c2', 'c4', 'c5'], elec: ['e1', 'e2', 'e3', 'e4', 'e6', 'r5'], ouv: ['r1', 'o1', 'o2', 'o4', 'o5', 'o6'], vol: ['v1', 'v2', 'v3'], vmc: ['m1', 'm3', 'm4'], sol: ['r3', 'r4', 'r6', 'r7', 's1', 's2', 's3', 's4', 's5', 'r8'], ext: ['x1', 'x2', 'b12'] } };
+  const profOf = o => { const k = o && o.profil; if (k && PROFILES[k]) return k; const t = (o && o.type) || ''; return /remise en location/i.test(t) ? 'agence' : /Airbnb|saison/i.test(t) ? 'bnb' : /copro/i.test(t) ? 'copro' : /Appartement/i.test(t) ? 'appart' : 'maison'; };
   function domsFor(o) {
     const key = typeof o === 'string' ? o : profOf(o); const P = PROFILES[key]; const ext = (o && o.extra) || [];
     return DOMAINS.map(d => {
-      let ids; if (P.all) ids = d.pts.map(p => p[0]).filter(id => !/^[kb]\d/.test(id) && !(P.drop || []).includes(id)); else ids = (P.ids && P.ids[d.id]) || [];
+      let ids; if (P.all) ids = d.pts.map(p => p[0]).filter(id => !/^[kbr]\d/.test(id) && !(P.drop || []).includes(id)); else ids = (P.ids && P.ids[d.id]) || [];
       const pts = ids.map(id => d.pts.find(p => p[0] === id)).filter(Boolean);
       if (!pts.length && !ext.some(e => e.dom === d.id)) return null;
       return Object.assign({}, d, { nm: (P.names && P.names[d.id]) || d.nm, pts });
@@ -7751,6 +7765,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     const c = score(v).counts; const m = c.urgent ? 1 : c.corriger ? 3 : c.surveiller ? 6 : 12;
     const d = new Date((v.date || today()) + 'T12:00:00'); d.setMonth(d.getMonth() + m); return { months: m, iso: d.toISOString().slice(0, 10) };
   }
+  const DEF = { r3: 'remise en peinture blanche des murs', r4: 'remise en peinture blanche des plafonds', r6: 'peinture blanche des boiseries, portes et radiateurs', r7: 'préparation des supports avant peinture (rebouchage, enduit, dépose de papier)', r1: 'changement du barillet et remise des clés' };
   const REQ = { e6: 'un détecteur de fumée (DAAF)', b4: 'un détecteur de monoxyde de carbone', k11: 'l’éclairage de sécurité (BAES)' };
   function findings(v) {
     return itemsOf(v).filter(x => x.it && (['urgent', 'corriger', 'surveiller'].includes(x.it.st) || (x.it.st === 'absent' && REQ[x.id]))).sort((a, b) => ST[b.it.st].rk - ST[a.it.st].rk);
@@ -7905,7 +7920,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     if (c) c.style.cssText = CDS.ct === 'B2C' ? on : off; if (b) b.style.cssText = CDS.ct === 'B2B' ? on : off;
     if (si) si.style.display = CDS.ct === 'B2B' ? 'block' : 'none';
   };
-  const PFH = { maison: 'Tous les points de la maison, de la plomberie aux serrures.', appart: 'Parties privatives uniquement : pas de jardin, ni garage, ni portail.', copro: 'Parties communes pour le syndic : colonnes, chaufferie, hall, accès, escaliers, parking.', bnb: 'Pensé pour les voyageurs : eau chaude, sécurité, accès autonome, petit mobilier.' };
+  const PFH = { maison: 'Tous les points de la maison, de la plomberie aux serrures.', appart: 'Parties privatives uniquement : pas de jardin, ni garage, ni portail.', copro: 'Parties communes pour le syndic : colonnes, chaufferie, hall, accès, escaliers, parking.', agence: 'Après le départ du locataire : clés, compteurs, peinture blanche, dégradations, remise en état pour relouer.', bnb: 'Pensé pour les voyageurs : eau chaude, sécurité, accès autonome, petit mobilier.' };
   A.setProfil = k => { const P = PROFILES[k]; if (!P) return; if (P.ct) A.setCt(P.ct); const el = $('cdsPfH'); if (el) el.textContent = PFH[k] || ''; };
   A.setHomeProfil = k => { const h = home(); if (!h || !PROFILES[k]) return; h.profil = k; h.type = PROFILES[k].typ; if (PROFILES[k].ct) h.ctype = PROFILES[k].ct; h.visits.forEach(v => { if (!v.closed) v.profil = k; }); save(); render(); toast('Profil changé ✅', 'success'); };
   A.gps = () => { if (!navigator.geolocation) return toast('Position indisponible sur cet appareil.', 'warning'); toast('Recherche de ta position…'); navigator.geolocation.getCurrentPosition(async pos => { try { const r = await fetch('https://api-adresse.data.gouv.fr/reverse/?lon=' + pos.coords.longitude + '&lat=' + pos.coords.latitude); const j = await r.json(); const l = j.features && j.features[0] && j.features[0].properties && j.features[0].properties.label; if (l) $('cdsAd').value = l; else toast('Adresse introuvable ici.', 'warning'); } catch (e) { toast('Pas de réseau pour trouver l’adresse.', 'warning'); } }, () => toast('Position refusée : autorise-la dans les réglages du navigateur.', 'warning'), { enableHighAccuracy: true, timeout: 12000 }); };
@@ -8039,7 +8054,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     const head = '<div class="cov"><div style="display:flex;gap:12px;align-items:center"><div class="logo">' + logo + '</div><div><div style="font-size:13px;font-weight:700;color:#10282F">' + esc((co.companyBaseName || 'Le Coup de Main Services')) + '</div><div style="font-size:10px;color:#52656C">' + esc(co.companyAddress || '') + '<br>' + esc(co.companyPhone || '') + ' · ' + esc(co.companyEmail || '') + '</div></div></div><div style="text-align:right"><div style="font-size:10px;letter-spacing:.1em;color:#8a6a1f;font-weight:700;text-transform:uppercase">Précision • Prévention</div><div style="font-size:11px">Contrôle du <b>' + fdate(v.date) + '</b></div></div></div>' +
       '<div class="ttl" style="margin-top:12px">' + esc(PROFILES[profOf(v)].title) + '</div><div style="font-size:12px;color:#52656C">Contrôle technique visuel · ' + esc(h.type || 'Maison') + (h.year ? ' de ' + esc(h.year) : '') + (h.surface ? ' · ' + esc(h.surface) + ' m²' : '') + '</div>' +
       '<div style="margin-top:8px;font-size:13px"><b>' + esc(h.clientName) + '</b><br>' + esc(h.address || '') + (h.ctype === 'B2B' ? '<br>Client professionnel' + (h.siren ? ' — SIREN ' + esc(h.siren) : '') : '') + (h.plan ? '<br>🛡️ ' + esc(h.plan) : '') + '</div>';
-    const sum = '<div class="sum blk">' + ring(s.global) + '<div><div style="font-size:16px;font-weight:700;color:' + g[1] + ';font-stretch:108%">' + g[0] + '</div><div style="margin-top:3px">' + esc(summaryText(h, v)) + '</div>' + (delta != null ? '<div style="margin-top:4px;font-weight:700;color:' + (delta >= 0 ? '#3B7764' : '#D64B3C') + '">' + (delta >= 0 ? '▲ +' : '▼ ') + delta + ' point' + (Math.abs(delta) > 1 ? 's' : '') + ' depuis le contrôle du ' + fdate(prev.date) + '</div>' : '') + '<div style="margin-top:4px;color:#52656C">Prochain contrôle conseillé : <b>' + fdate(nc.iso) + '</b> (dans ' + nc.months + ' mois)</div></div></div>' + (v.summary ? '<p style="margin-top:8px"><i>« ' + esc(v.summary) + ' »</i></p>' : '');
+    const sum = '<div class="sum blk">' + ring(s.global) + '<div><div style="font-size:16px;font-weight:700;color:' + g[1] + ';font-stretch:108%">' + g[0] + '</div><div style="margin-top:3px">' + esc(summaryText(h, v)) + '</div>' + (delta != null ? '<div style="margin-top:4px;font-weight:700;color:' + (delta >= 0 ? '#3B7764' : '#D64B3C') + '">' + (delta >= 0 ? '▲ +' : '▼ ') + delta + ' point' + (Math.abs(delta) > 1 ? 's' : '') + ' depuis le contrôle du ' + fdate(prev.date) + '</div>' : '') + '<div style="margin-top:4px;color:#52656C">Prochain contrôle conseillé : <b>' + fdate(nc.iso) + '</b> (dans ' + nc.months + ' mois)</div></div></div>' + (profOf(v) === 'agence' ? (function () { const f = findings(v).filter(x => ['urgent', 'corriger'].includes(x.it.st)); return f.length ? '<div class="blk" style="margin-top:8px;padding:8px 12px;border-radius:12px;background:#FFF1DC;color:#8a4b00;font-weight:700">🔧 Travaux à prévoir avant relocation : ' + f.length + ' point' + (f.length > 1 ? 's' : '') + '</div>' : '<div class="blk" style="margin-top:8px;padding:8px 12px;border-radius:12px;background:#E0F2E6;color:#1f5a3d;font-weight:700">✅ Logement prêt à relouer</div>'; })() : '') + (v.summary ? '<p style="margin-top:8px"><i>« ' + esc(v.summary) + ' »</i></p>' : '');
     const dt = '<div class="blk"><h2>Santé par domaine</h2><table><thead><tr><th>Domaine</th><th style="width:34%">Note</th><th style="width:64px;text-align:right">/100</th><th style="width:70px;text-align:right">Contrôlés</th></tr></thead><tbody>' + domsFor(v).map(d => { const x = s.dom[d.id] || { score: null, done: 0, tot: 0 }; return '<tr><td style="white-space:nowrap">' + d.ic + ' ' + esc(d.nm.split(' &')[0]) + '</td><td><div style="height:9px;border-radius:5px;background:#EFEAD9;overflow:hidden"><div style="height:100%;width:' + (x.score == null ? 0 : x.score) + '%;background:' + colFor(x.score) + '"></div></div></td><td style="text-align:right"><b>' + (x.score == null ? '–' : x.score) + '</b></td><td style="text-align:right">' + x.done + '/' + x.tot + '</td></tr>'; }).join('') + '</tbody></table></div>';
     let fnd = '<h2>Points à traiter (' + f.length + ')</h2>';
     if (!f.length) fnd += '<p>✅ Aucun défaut relevé sur les points contrôlés.</p>';
@@ -8087,7 +8102,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
   function workText(h, vid) {
     const v = h.visits.find(x => x.id === vid); if (!v) return '';
     const arr = findings(v).filter(x => ['urgent', 'corriger'].includes(x.it.st) || x.it.st === 'absent');
-    const list = arr.map(x => x.it.st === 'absent' ? 'fournir et installer ' + REQ[x.id] : (x.it.travaux || (x.lb + (x.it.note ? ' : ' + x.it.note : ''))).replace(/\s+/g, ' ').trim().replace(/[.;]+$/, ''));
+    const list = arr.map(x => x.it.st === 'absent' ? 'fournir et installer ' + REQ[x.id] : (x.it.travaux || (DEF[x.id] ? DEF[x.id] + (x.it.note ? ' (' + x.it.note + ')' : '') : (x.lb + (x.it.note ? ' : ' + x.it.note : '')))).replace(/\s+/g, ' ').trim().replace(/[.;]+$/, ''));
     return list.length ? 'Travaux issus du carnet de santé' + (h.address ? ' (' + h.address + ')' : '') + ' : ' + list.join(' ; ') + '.' : '';
   }
   A.toQuote = vid => { const h = home(); if (!h) return; const t = workText(h, vid); if (!t) return toast('Rien à corriger dans ce contrôle.', 'info'); toDevis(h, t); };
@@ -8233,14 +8248,33 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
       ['bd5', 'yn', 'Assurance propriétaire non occupant / RC transmise'],
       ['bd6', 'yn', 'Date du premier contrôle fixée', null, false, true] ] }
   ];
-  const aboFor = h => { const k = profOf(h); return k === 'copro' ? ABO_COPRO : k === 'bnb' ? ABO_BNB : ABO_BASE; };
-  const AI_ = {}; [ABO_BASE, ABO_COPRO, ABO_BNB].forEach(L => L.forEach(g => g.it.forEach(x => { AI_[x[0]] = { id: x[0], g: g.id, type: x[1], lb: x[2], opts: x[3] || null, photo: !!x[4], warn: !!x[5] }; })));
+  const ABO_AG = [
+    { id: 'ga1', ic: '🏢', nm: 'L’agence', bg: '#E1F1F5', it: [
+      ['gag', 'txt', 'Interlocuteur, fonction (gestionnaire locatif, négociateur…)'],
+      ['gan', 'num', 'Nombre de logements en gestion'],
+      ['gat', 'sel', 'Type de biens', ['Studios / T1', 'T2 / T3', 'Maisons', 'Mixte']],
+      ['gac', 'sel', 'Contact préféré', ['WhatsApp', 'SMS', 'Appel', 'E-mail']] ] },
+    { id: 'ga2', ic: '🔑', nm: 'Départs de locataires', bg: '#F1ECDF', it: [
+      ['gad', 'txt', 'Comment êtes-vous prévenu d’un départ (date de l’état des lieux de sortie) ?'],
+      ['gae', 'yn', 'Je peux être présent à l’état des lieux de sortie'],
+      ['gak', 'txt', 'Où récupérer les clés (agence, boîte à clés, code)'],
+      ['gar', 'txt', 'Délai habituel entre le départ et la relocation voulue'],
+      ['gap', 'yn', 'Remise en peinture blanche systématique entre deux locataires', null, false, true] ] },
+    { id: 'ga3', ic: '📝', nm: 'Modalités', bg: '#E0F2E6', it: [
+      ['gaq', 'yn', 'Devis forfaitaire sous 24 h : accepté', null, false, true],
+      ['gav', 'yn', 'Qui valide les devis (agence ou propriétaire) ?'],
+      ['gaf', 'txt', 'Facturation : à l’agence ou au propriétaire, délai de paiement'],
+      ['gad2', 'yn', 'Coordonnées complètes et SIREN transmis', null, false, true],
+      ['gao', 'yn', 'Conditions de l’abonnement présentées et acceptées', null, false, true] ] }
+  ];
+  const aboFor = h => { const k = profOf(h); return k === 'copro' ? ABO_COPRO : k === 'bnb' ? ABO_BNB : k === 'agence' ? ABO_AG : ABO_BASE; };
+  const AI_ = {}; [ABO_BASE, ABO_COPRO, ABO_BNB, ABO_AG].forEach(L => L.forEach(g => g.it.forEach(x => { AI_[x[0]] = { id: x[0], g: g.id, type: x[1], lb: x[2], opts: x[3] || null, photo: !!x[4], warn: !!x[5] }; })));
   const PLANS = ['Pack Résidentiel', 'Pack Business & Airbnb'];
   const abo = h => (h.abo = h.abo || { a: {}, plan: '', tarif: '', sign: '', signDate: '' });
   const ans = (h, id) => (abo(h).a[id] = abo(h).a[id] || { v: '', note: '', ph: [] });
   const done_ = (a) => a && a.v !== undefined && String(a.v).trim() !== '';
   function aboProg(h) { let n = 0, t = 0; const per = {}; aboFor(h).forEach(g => { let gn = 0; g.it.forEach(x => { if (done_(abo(h).a[x[0]])) { n++; gn++; } t++; }); per[g.id] = { n: gn, t: g.it.length }; }); return { n, t, pct: t ? Math.round(100 * n / t) : 0, per }; }
-  function planAdvice(h) { const o = (abo(h).a.occ || {}).v || ''; const k = profOf(h); return (k === 'copro' || k === 'bnb' || h.ctype === 'B2B' || /Gestionnaire|Airbnb/.test(o)) ? PLANS[1] : PLANS[0]; }
+  function planAdvice(h) { const o = (abo(h).a.occ || {}).v || ''; const k = profOf(h); return (k === 'copro' || k === 'bnb' || k === 'agence' || h.ctype === 'B2B' || /Gestionnaire|Airbnb/.test(o)) ? PLANS[1] : PLANS[0]; }
   function aboAttn(h) { const out = []; aboFor(h).forEach(g => g.it.forEach(x => { const a = abo(h).a[x[0]]; if (x[1] === 'yn' && x[5] && a && a.v === 'non') out.push({ lb: x[2], note: a.note || '' }); })); return out; }
   async function preloadAbo(h) { const ids = []; Object.values(abo(h).a).forEach(a => (a.ph || []).forEach(i => ids.push(i))); await Promise.all(ids.map(phGet)); }
 
