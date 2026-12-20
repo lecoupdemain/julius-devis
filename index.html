@@ -7571,14 +7571,25 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
       ['p5', 'WC : chasse d’eau et fixation', 'Mécanisme, fuite à la base, cuvette stable'],
       ['p6', 'Douche / baignoire : joints et flexible', 'Silicone noirci ou décollé, flexible fissuré'],
       ['p7', 'Canalisations visibles', 'Humidité, corrosion, traces vertes sur cuivre'],
-      ['p8', 'Extérieur : robinet de jardin, purge hivernale', 'Risque de gel, clapet anti-retour'] ] },
+      ['p8', 'Extérieur : robinet de jardin, purge hivernale', 'Risque de gel, clapet anti-retour'],
+      ['k1', 'Colonnes montantes et vannes de pied de colonne', 'Accessibles, manœuvrables, repérées'],
+      ['k2', 'Local compteurs / compteur général', 'Propreté, fuite, accès, repérage'],
+      ['k3', 'Évacuations collectives, regards, siphons de sol', 'Odeurs, bouchons, écoulement caves et parking'],
+      ['k4', 'Pompe de relevage / surpresseur (si présent)', 'Fonctionnement, alarme, bruit'],
+      ['k5', 'Robinets de service des parties communes', 'Local ménage, cour, poubelles : fuites, protection gel'],
+      ['b1', 'Pression et débit (douche, cuisine, lavabo)', 'Eau tiède, pression faible, calcaire'],
+      ['b2', 'Coupure d’eau accessible sans outil (ménage, voyageurs)', 'Vanne repérée, consigne affichée'] ] },
     { id: 'ecs', ic: '♨️', nm: 'Chauffe-eau & eau chaude', bg: '#FFEADC', pts: [
       ['c1', 'Appareil : marque, âge, capacité', 'Photographier la plaque signalétique'],
       ['c2', 'Groupe de sécurité', 'Fuite permanente, entartrage, test de la soupape'],
       ['c3', 'Raccords et flexibles', 'Rouille, suintement, isolation des tuyaux'],
       ['c4', 'Production d’eau chaude', 'Température, temps de chauffe, eau tiède ?'],
       ['c5', 'Entretien : détartrage, anode', 'Date du dernier entretien'],
-      ['c6', 'Bruits, traces au sol', 'Sifflement, claquement, trace de ruissellement'] ] },
+      ['c6', 'Bruits, traces au sol', 'Sifflement, claquement, trace de ruissellement'],
+      ['k6', 'Chaufferie / production collective (visuel)', 'Fuites, état général, pression, traces'],
+      ['k7', 'Ballons, circulateurs, vase d’expansion', 'Suintements, corrosion, bruit'],
+      ['k8', 'Calorifuge et bouclage d’eau chaude', 'Isolation manquante, fuite, tuyaux froids'],
+      ['b3', 'Capacité adaptée au nombre de voyageurs', 'Eau chaude pour toute la capacité d’accueil'] ] },
     { id: 'elec', ic: '⚡', nm: 'Électricité', bg: '#FFF2D0', pts: [
       ['e1', 'Tableau électrique', 'Propreté, étiquetage, échauffement, modules'],
       ['e2', 'Protection différentielle 30 mA', 'Présente, test du bouton, déclenchement'],
@@ -7586,40 +7597,87 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
       ['e4', 'Éclairage, spots, luminaires', 'Câbles apparents, boîtiers, transformateurs'],
       ['e5', 'Salle de bain : volumes et liaison équipotentielle', 'Appareils adaptés, fil de terre visible'],
       ['e6', 'Détecteur de fumée (DAAF)', 'Présent, fonctionne, date de pile'],
-      ['e7', 'Terre et parafoudre (visible)', 'Liaison à la terre, parafoudre au tableau'] ] },
+      ['e7', 'Terre et parafoudre (visible)', 'Liaison à la terre, parafoudre au tableau'],
+      ['k9', 'Tableau des services généraux', 'Étiquetage, propreté, échauffement'],
+      ['k10', 'Éclairage des parties communes', 'Ampoules, minuterie, détecteurs'],
+      ['k11', 'Éclairage de sécurité (BAES)', 'Présents, voyant allumé'],
+      ['k12', 'Interphone, visiophone, platines', 'Fonctionnement, boutons, combiné'],
+      ['b4', 'Détecteur de monoxyde de carbone (si combustion)', 'Présent, voyant, date'],
+      ['b5', 'Multiprises, rallonges et gros appareils', 'Pas de multiprise en cascade, plaques, bouilloire'] ] },
     { id: 'ouv', ic: '🔑', nm: 'Portes, serrures & sécurité', bg: '#EEE8F9', pts: [
       ['o1', 'Porte d’entrée : serrure et points de fermeture', 'Verrouillage fluide, nombre de points'],
       ['o2', 'Cylindre / barillet', 'Usure, clés qui forcent, protection anti-arrachement'],
       ['o3', 'Paumelles, gâche, jeux et étanchéité', 'Porte qui frotte, courants d’air'],
       ['o4', 'Fenêtres et portes-fenêtres', 'Poignées, crémones, joints, condensation'],
-      ['o5', 'Portail, garage, boîte aux lettres', 'Moteur, verrou, rouille'],
-      ['o6', 'Domotique, serrure connectée, alarme', 'Piles, fonctionnement, application'] ] },
+      ['o5', 'Boîte aux lettres, interphone, sonnette', 'Serrure, fixation, fonctionnement'],
+      ['o6', 'Domotique, serrure connectée, alarme', 'Piles, fonctionnement, application'],
+      ['k13', 'Porte du hall et ferme-porte', 'Fermeture complète, vitesse, gâche électrique'],
+      ['k14', 'Contrôle d’accès (digicode, Vigik, badges)', 'Fonctionnement, lecteur, codes'],
+      ['k15', 'Serrures des locaux communs', 'Caves, vélos, poubelles, local technique'],
+      ['k16', 'Portes coupe-feu et portes de service', 'Fermeture automatique, joints'],
+      ['b6', 'Accès autonome : boîte à clés / serrure connectée', 'Piles, codes, changement de code entre voyageurs'],
+      ['b7', 'Fermetures du logement (sécurité des voyageurs)', 'Fenêtres du rez-de-chaussée, balcon, porte-fenêtre'] ] },
     { id: 'vol', ic: '🪟', nm: 'Volets & stores', bg: '#E1F1F5', pts: [
       ['v1', 'Volets roulants : fonctionnement', 'Montée/descente, sangle, manivelle, moteur'],
       ['v2', 'Lames, coulisses, tablier', 'Lames cassées, coulisses encrassées'],
       ['v3', 'Moteurs, télécommandes, automatismes', 'Fins de course, bruit, programmation'],
-      ['v4', 'Stores, brise-soleil, pergola', 'Toile, bras, moteur'] ] },
+      ['v4', 'Stores, brise-soleil, pergola', 'Toile, bras, moteur'],
+      ['k17', 'Fenêtres et châssis des cages d’escalier', 'Poignées, joints, vitrage'],
+      ['k18', 'Désenfumage / lanterneau (visuel)', 'Commande accessible, câble, cadre'],
+      ['b8', 'Occultation (volets, stores, rideaux)', 'Fermeture complète, pas de lumière gênante'] ] },
     { id: 'vmc', ic: '💨', nm: 'Ventilation & humidité', bg: '#E0F2E6', pts: [
       ['m1', 'VMC : bouches et extraction', 'Propreté, débit, bruit'],
       ['m2', 'Entrées d’air des fenêtres', 'Non obstruées'],
       ['m3', 'Moisissures et condensation', 'Salle de bain, cuisine, angles de murs'],
       ['m4', 'Traces d’humidité (plafonds, murs, sols)', 'Auréoles, peinture qui cloque'],
-      ['m5', 'Hotte, extracteurs', 'Filtre, évacuation, clapet'] ] },
+      ['m5', 'Hotte, extracteurs', 'Filtre, évacuation, clapet'],
+      ['k19', 'VMC collective : bouches et extraction (visuel)', 'Bruit, débit, encrassement'],
+      ['b9', 'Odeurs et aération entre deux locations', 'Salle de bain, cuisine, humidité'] ] },
     { id: 'sol', ic: '🧱', nm: 'Sols, murs & finitions', bg: '#F1ECDF', pts: [
       ['s1', 'Sol : parquet, stratifié, carrelage', 'Lames qui jouent, gonflement, fissures'],
       ['s2', 'Plinthes, seuils, barres de seuil', 'Fixation, jeux, état'],
       ['s3', 'Murs et plafonds', 'Fissures, peinture, enduits, décollements'],
       ['s4', 'Joints cuisine et salle de bain', 'Silicone, joints de carrelage'],
-      ['s5', 'Menuiseries intérieures', 'Portes qui frottent, placards, poignées'] ] },
-    { id: 'ext', ic: '🌿', nm: 'Extérieur', bg: '#E0F2E6', pts: [
-      ['x1', 'Gouttières et descentes d’eau', 'Encombrées, fuyardes, fixations'],
-      ['x2', 'Façade et appuis de fenêtre', 'Fissures, infiltrations, joints'],
-      ['x3', 'Toiture (vue depuis le sol)', 'Tuiles déplacées, mousse, souche de cheminée'],
-      ['x4', 'Terrasse, clôture, portail', 'Bois, rouille, stabilité'],
-      ['x5', 'Regards et évacuations extérieures', 'Bouchon, odeurs, accès'] ] }
+      ['s5', 'Menuiseries intérieures', 'Portes qui frottent, placards, poignées'],
+      ['k20', 'Escaliers : marches, nez de marche, main courante', 'Jeux, fixation, antidérapant'],
+      ['k21', 'Sols du hall et des paliers', 'Carrelage fissuré, dalles décollées, seuils'],
+      ['k22', 'Peintures et murs des parties communes', 'Fissures, écaillage, humidité'],
+      ['k23', 'Couloirs et portes de caves', 'Humidité, éclairage, accès'],
+      ['b10', 'Fixations et petit mobilier', 'Étagères, miroirs, tringles, patères : solidité'],
+      ['b11', 'Usure liée aux rotations', 'Chocs, traces, portes, plinthes, retouches'] ] },
+    { id: 'ext', ic: '🚪', nm: 'Porte de garage & portail', bg: '#E0F2E6', pts: [
+      ['x1', 'Porte de garage', 'Ouverture/fermeture, moteur, télécommande, sécurité anti-écrasement, ressorts'],
+      ['x2', 'Portail', 'Gonds, moteur, photocellules, télécommande, rouille, verrou'],
+      ['k24', 'Local poubelles / vélos : accès et fermeture', 'Porte, serrure, éclairage'],
+      ['k25', 'Éclairage extérieur et allées', 'Ampoules, détecteurs, câbles'],
+      ['b12', 'Balcon / terrasse : garde-corps et stabilité', 'Hauteur, fixation, jeu'],
+      ['b13', 'Éclairage de l’accès (arrivée de nuit)', 'Ampoules, détecteur, entrée'] ] }
   ];
   const DOM = {}; const PT = {};
   DOMAINS.forEach(d => { DOM[d.id] = d; d.pts.forEach(p => { PT[p[0]] = { id: p[0], dom: d.id, lb: p[1], hn: p[2] }; }); });
+
+  // ---------- profils : le contrôle change selon le lieu ----------
+  const BASEIDS = {}; DOMAINS.forEach(d => { BASEIDS[d.id] = d.pts.filter(p => !/^[kb]\d/.test(p[0])).map(p => p[0]); });
+  const PROFILES = {
+    maison: { lb: '🏠 Particulier : maison', typ: 'Maison', ct: 'B2C', all: true, intro: 'Contrôle complet de la maison', title: 'Carnet de santé de la maison' },
+    appart: { lb: '🏢 Particulier : appartement', typ: 'Appartement', ct: 'B2C', all: true, drop: ['p8', 'x1', 'x2'], intro: 'Contrôle de l’appartement (parties privatives)', title: 'Carnet de santé de l’appartement' },
+    copro: { lb: '🏘️ Copropriété : parties communes', typ: 'Copropriété', ct: 'B2B', intro: 'Contrôle des parties communes pour le syndic', title: 'Contrôle des parties communes',
+      names: { plomb: 'Eau & évacuations communes', ecs: 'Chaufferie & eau chaude collective', elec: 'Électricité & éclairage communs', ouv: 'Accès, portes & serrures', vol: 'Fenêtres & désenfumage', vmc: 'Ventilation & humidité', sol: 'Escaliers, sols & murs', ext: 'Parking, portail & extérieur' },
+      ids: { plomb: ['k1', 'k2', 'k3', 'k4', 'k5', 'p7'], ecs: ['k6', 'k7', 'k8', 'c2'], elec: ['k9', 'e2', 'k10', 'k11', 'k12', 'e3'], ouv: ['k13', 'k14', 'k15', 'k16', 'o5'], vol: ['k17', 'k18'], vmc: ['k19', 'm3', 'm4'], sol: ['k20', 'k21', 'k22', 'k23'], ext: ['x1', 'x2', 'k24', 'k25'] } },
+    bnb: { lb: '🛎️ Location saisonnière / Airbnb', typ: 'Location saisonnière', ct: null, intro: 'Contrôle du logement avant les voyageurs', title: 'Contrôle logement location saisonnière',
+      names: { plomb: 'Eau & sanitaires', ecs: 'Eau chaude', elec: 'Électricité & sécurité', ouv: 'Accès & fermetures', vol: 'Volets & occultation', vmc: 'Aération & humidité', sol: 'Finitions & petit mobilier', ext: 'Accès, balcon & extérieur' },
+      ids: { plomb: ['p2', 'p3', 'p4', 'p5', 'p6', 'b1', 'b2'], ecs: ['c1', 'b3', 'c2', 'c4', 'c5'], elec: ['e1', 'e2', 'e3', 'e4', 'e6', 'b4', 'b5'], ouv: ['o1', 'o2', 'o4', 'o6', 'b6', 'b7'], vol: ['v1', 'v2', 'v3', 'b8'], vmc: ['m1', 'm3', 'm4', 'b9'], sol: ['s1', 's2', 's3', 's4', 'b10', 'b11'], ext: ['x1', 'x2', 'b12', 'b13'] } }
+  };
+  const profOf = o => { const k = o && o.profil; if (k && PROFILES[k]) return k; const t = (o && o.type) || ''; return /Airbnb|saison/i.test(t) ? 'bnb' : /copro/i.test(t) ? 'copro' : /Appartement/i.test(t) ? 'appart' : 'maison'; };
+  function domsFor(o) {
+    const key = typeof o === 'string' ? o : profOf(o); const P = PROFILES[key]; const ext = (o && o.extra) || [];
+    return DOMAINS.map(d => {
+      let ids; if (P.all) ids = d.pts.map(p => p[0]).filter(id => !/^[kb]\d/.test(id) && !(P.drop || []).includes(id)); else ids = (P.ids && P.ids[d.id]) || [];
+      const pts = ids.map(id => d.pts.find(p => p[0] === id)).filter(Boolean);
+      if (!pts.length && !ext.some(e => e.dom === d.id)) return null;
+      return Object.assign({}, d, { nm: (P.names && P.names[d.id]) || d.nm, pts });
+    }).filter(Boolean);
+  }
 
   const CDS = { homes: [], ph: {}, flat: {}, view: 'list', hid: null, vid: null, dom: null, ann: null, memOnly: false };
   window.CDS = CDS;
@@ -7663,7 +7721,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
   // ---------- scores ----------
   function itemsOf(v) {
     const out = [];
-    DOMAINS.forEach(d => d.pts.forEach(p => out.push({ id: p[0], dom: d.id, lb: p[1], hn: p[2], it: (v.items || {})[p[0]] || null })));
+    domsFor(v).forEach(d => d.pts.forEach(p => out.push({ id: p[0], dom: d.id, lb: p[1], hn: p[2], it: (v.items || {})[p[0]] || null })));
     (v.extra || []).forEach(e => out.push({ id: e.id, dom: e.dom, lb: e.lb, hn: '', custom: true, it: (v.items || {})[e.id] || null }));
     return out;
   }
@@ -7740,14 +7798,14 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
       else if (view === 'new') { title = 'Nouveau client'; html = vNew(); }
       else if (view === 'home') { const h = home(); if (!h) { CDS.view = 'list'; return render(); } title = h.clientName; sub = h.address || 'Carnet de santé'; html = vHome(h); }
       else if (view === 'visit') { const h = home(), v = visit(h); if (!v) { CDS.view = 'home'; return render(); } title = 'Contrôle du ' + fdate(v.date); sub = h.clientName; html = vVisit(h, v); dock.innerHTML = '<div class="cds-dock"><button class="cds-btn g" onclick="CDS.finish()">✅ Terminer et voir le rapport</button></div>'; }
-      else if (view === 'domain') { const h = home(), v = visit(h); const d = DOM[CDS.dom]; if (!v || !d) { CDS.view = 'visit'; return render(); } title = d.ic + ' ' + d.nm; sub = h.clientName; html = vDomain(h, v, d); dock.innerHTML = '<div class="cds-dock"><button class="cds-btn o" onclick="CDS.addPoint()">＋ Ajouter un point</button><button class="cds-btn g" onclick="CDS.nextDomain()">Suivant →</button></div>'; }
+      else if (view === 'domain') { const h = home(), v = visit(h); const d = v ? domsFor(v).find(x => x.id === CDS.dom) : null; if (!v || !d) { CDS.view = 'visit'; return render(); } title = d.ic + ' ' + d.nm; sub = h.clientName; html = vDomain(h, v, d); dock.innerHTML = '<div class="cds-dock"><button class="cds-btn o" onclick="CDS.addPoint()">＋ Ajouter un point</button><button class="cds-btn g" onclick="CDS.nextDomain()">Suivant →</button></div>'; }
       else if (view === 'report') { const h = home(), v = visit(h); if (!v) { CDS.view = 'home'; return render(); } title = 'Rapport'; sub = h.clientName; html = vReportWrap(h, v); dock.innerHTML = '<div class="cds-dock cds-noprint"><button class="cds-btn o" onclick="CDS.print()">🖨️ Imprimer</button><button class="cds-btn g" onclick="CDS.pdf()">📄 PDF / Envoyer</button></div>'; }
     } catch (e) { console.warn('cds render', e); html = '<div class="cds-card">Erreur d’affichage : ' + esc(e.message) + '</div>'; }
     t.innerHTML = esc(title) + '<small>' + esc(sub) + '</small>';
     body.innerHTML = html; if (view !== 'domain') body.scrollTop = 0;
     const bk = $('cdsBack'); if (view === 'list') { bk.style.visibility = 'visible'; bk.textContent = '←'; bk.title = 'Retour au devis'; bk.onclick = hide; } else { bk.style.visibility = 'visible'; bk.textContent = '←'; bk.title = ''; bk.onclick = back; }
     const cb = $('cdsClose'); cb.textContent = view === 'list' ? '⚙️' : '✕'; cb.onclick = view === 'list' ? A.openSettings : close;
-    if (view === 'new') { const pf = CDS.prefill || {}; A.setCt(pf.ctype || CDS.ct || 'B2C'); }
+    if (view === 'new') { const pf = CDS.prefill || {}; A.setCt(pf.ctype || CDS.ct || 'B2C'); A.setProfil(($('cdsPf') || {}).value || 'maison'); }
   }
 
   // ---------- vues ----------
@@ -7774,7 +7832,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
       (cl.length ? '<label class="cds-lbl">Client enregistré</label><select class="cds-sel" id="cdsClSel" onchange="CDS.pickClient(this.value)"><option value="">— choisir —</option>' + cl.map(c => '<option value="' + esc(c.id) + '">' + esc(c.name) + (c.city ? ' · ' + esc(String(c.city).replace(/^\d{5}\s*/, '')) : '') + '</option>').join('') + '</select>' : '') +
       '<label class="cds-lbl">Statut du client</label><div class="cds-row" style="flex-wrap:nowrap"><button type="button" class="cds-btn sm w" id="cdsCtC" onclick="CDS.setCt(\'B2C\')">🧑 Particulier</button><button type="button" class="cds-btn sm w" id="cdsCtB" onclick="CDS.setCt(\'B2B\')">🏢 Pro / Syndic / Airbnb</button></div><input class="cds-input hidden" id="cdsSir" inputmode="numeric" maxlength="14" placeholder="SIREN ou SIRET du client pro" value="' + esc(p.siren || '') + '" style="margin-top:.5rem;display:none"><label class="cds-lbl">Nom du client</label><input class="cds-input" id="cdsNm" value="' + esc(p.clientName || '') + '" placeholder="Ex. Mme Muller">' +
       '<div class="cds-row" style="flex-wrap:nowrap"><div style="flex:1"><label class="cds-lbl">Téléphone</label><input class="cds-input" id="cdsPh" type="tel" value="' + esc(p.phone || '') + '" placeholder="06…"></div><div style="flex:1"><label class="cds-lbl">E-mail</label><input class="cds-input" id="cdsEm" type="email" value="' + esc(p.email || '') + '" placeholder="@"></div></div><label class="cds-lbl">Adresse de la maison</label><div class="cds-row" style="flex-wrap:nowrap"><input class="cds-input" id="cdsAd" value="' + esc(p.address || '') + '" placeholder="Rue, code postal, ville"><button type="button" class="cds-btn sm o" onclick="CDS.gps()">📍</button></div>' +
-      '<label class="cds-lbl">Type de logement</label><select class="cds-sel" id="cdsTy"><option>Maison</option><option>Appartement</option><option>Local pro / Airbnb</option></select>' +
+      '<label class="cds-lbl">Où fais-tu le contrôle ?</label><select class="cds-sel" id="cdsPf" onchange="CDS.setProfil(this.value)">' + Object.keys(PROFILES).map(k => '<option value="' + k + '"' + ((p.profil || 'maison') === k ? ' selected' : '') + '>' + PROFILES[k].lb + '</option>').join('') + '</select><div class="cds-muted" id="cdsPfH" style="margin-top:.3rem"></div>' +
       '<div class="cds-row" style="margin-top:.2rem"><div style="flex:1"><label class="cds-lbl">Année (facultatif)</label><input class="cds-input" id="cdsYr" inputmode="numeric" placeholder="1985"></div><div style="flex:1"><label class="cds-lbl">Surface m² (facultatif)</label><input class="cds-input" id="cdsSf" inputmode="numeric" placeholder="110"></div></div>' +
       '<label class="cds-lbl">Formule</label><select class="cds-sel" id="cdsPl"><option value="">Sans abonnement</option><option>Pack Résidentiel</option><option>Pack Business &amp; Airbnb</option></select>' +
       '<button class="cds-btn g w" style="margin-top:1rem" onclick="CDS.createHome()">Créer le dossier</button></div>';
@@ -7784,7 +7842,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     const hero = '<div class="cds-hero">' + ring(sc ? sc.global : null, true) + '<div><h2>' + (sc ? g[0] : 'Premier contrôle à faire') + '</h2><p>' + (lc ? 'Contrôle du ' + fdate(lc.date) : 'Aucun contrôle terminé') + '</p>' + (lc ? '<span class="cds-grade">Prochain contrôle conseillé : ' + fdate(nextControl(lc).iso) + '</span>' : '') + (h.plan ? '<p style="margin-top:.4rem">🛡️ ' + esc(h.plan) + '</p>' : '') + '</div></div>';
     const act = '<div class="cds-row" style="margin-bottom:.8rem"><button class="cds-btn g" style="flex:1" onclick="CDS.startVisit()">' + (run ? '▶ Reprendre le contrôle' : '＋ Nouveau contrôle') + '</button>' + (lc ? '<button class="cds-btn o" style="flex:1" onclick="CDS.openReport(\'' + lc.id + '\')">📄 Dernier rapport</button>' : '') + '</div>';
     let doms = '';
-    if (sc) doms = '<div class="cds-card"><h2>Santé par domaine</h2>' + DOMAINS.map(d => { const x = sc.dom[d.id]; const s = x ? x.score : null; return '<div class="cds-bar"><span class="nm">' + d.ic + ' ' + esc(d.nm.split(' &')[0]) + '</span><span class="tr"><em style="width:' + (s == null ? 0 : s) + '%;background:' + colFor(s) + '"></em></span><span class="v">' + (s == null ? '–' : s) + '</span></div>'; }).join('') + '</div>';
+    if (sc) doms = '<div class="cds-card"><h2>Santé par domaine</h2>' + domsFor(lc).map(d => { const x = sc.dom[d.id]; const s = x ? x.score : null; return '<div class="cds-bar"><span class="nm">' + d.ic + ' ' + esc(d.nm.split(' &')[0]) + '</span><span class="tr"><em style="width:' + (s == null ? 0 : s) + '%;background:' + colFor(s) + '"></em></span><span class="v">' + (s == null ? '–' : s) + '</span></div>'; }).join('') + '</div>';
     let todo = '';
     if (lc) {
       const f = findings(lc);
@@ -7793,13 +7851,13 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     }
     const hist = h.visits.filter(v => v.closed).sort((a, b) => a.date < b.date ? 1 : -1);
     const hh = hist.length ? '<div class="cds-card"><h2>Historique</h2>' + hist.map((v, i) => { const s = score(v).global; const pv = hist[i + 1]; const d = pv ? s - score(pv).global : null; return '<div class="cds-row" style="justify-content:space-between;padding:.5rem 0;border-bottom:1px solid #EFEAD9" onclick="CDS.openReport(\'' + v.id + '\')"><span><b>' + fdate(v.date) + '</b></span><span><b style="color:' + colFor(s) + '">' + s + '/100</b>' + (d != null && !isNaN(d) ? ' <small style="color:' + (d >= 0 ? '#3B7764' : '#D64B3C') + '">' + (d >= 0 ? '▲ +' : '▼ ') + d + '</small>' : '') + ' <span style="color:#9AA9AD">›</span></span></div>'; }).join('') + '</div>' : '';
-    const info = '<div class="cds-card"><h2>La maison</h2><div class="cds-muted">' + (h.ctype === 'B2B' ? '🏢 Client professionnel' + (h.siren ? ' · SIREN ' + esc(h.siren) : '') : '🧑 Particulier') + '<br>' + esc(h.address || '—') + (h.phone ? '<br>📞 ' + esc(h.phone) : '') + (h.email ? ' · ✉️ ' + esc(h.email) : '') + '<br>' + esc(h.type || 'Maison') + (h.year ? ' · ' + esc(h.year) : '') + (h.surface ? ' · ' + esc(h.surface) + ' m²' : '') + '</div><div class="cds-row" style="margin-top:.7rem"><button class="cds-btn sm o" onclick="CDS.quoteClient()">Ouvrir Julius pour ce client</button><button class="cds-btn sm o" style="color:#B42318;border-color:#B42318" onclick="CDS.delHome()">Supprimer le carnet</button></div></div>';
+    const info = '<div class="cds-card"><h2>' + (PROFILES[profOf(h)].typ === 'Copropriété' ? 'La copropriété' : 'Le logement') + '</h2><div class="cds-muted">' + (h.ctype === 'B2B' ? '🏢 Client professionnel' + (h.siren ? ' · SIREN ' + esc(h.siren) : '') : '🧑 Particulier') + '<br>' + esc(h.address || '—') + (h.phone ? '<br>📞 ' + esc(h.phone) : '') + (h.email ? ' · ✉️ ' + esc(h.email) : '') + '<br>' + esc(h.type || 'Maison') + (h.year ? ' · ' + esc(h.year) : '') + (h.surface ? ' · ' + esc(h.surface) + ' m²' : '') + '</div><label class="cds-lbl">Profil du contrôle</label><select class="cds-sel" onchange="CDS.setHomeProfil(this.value)">' + Object.keys(PROFILES).map(k => '<option value="' + k + '"' + (profOf(h) === k ? ' selected' : '') + '>' + PROFILES[k].lb + '</option>').join('') + '</select><div class="cds-row" style="margin-top:.7rem"><button class="cds-btn sm o" onclick="CDS.quoteClient()">Ouvrir Julius pour ce client</button><button class="cds-btn sm o" style="color:#B42318;border-color:#B42318" onclick="CDS.delHome()">Supprimer le carnet</button></div></div>';
     return hero + aboCard(h) + act + doms + todo + hh + info;
   }
   function vVisit(h, v) {
     const sc = score(v); const lc = lastClosed(h, v.id);
     const intro = '<div class="cds-card" style="background:#F1ECDF"><b>Touche un domaine</b><div class="cds-muted" style="margin-top:.2rem">Contrôle ce que tu vois, saute le reste (« Non contrôlé » ne compte pas dans la note).' + (lc ? ' Le dernier contrôle du ' + fdate(lc.date) + ' est rappelé sous chaque point.' : '') + '</div></div>';
-    const doms = DOMAINS.map(d => { const x = sc.dom[d.id] || { done: 0, tot: d.pts.length, score: null }; const tot = x.tot;
+    const doms = domsFor(v).map(d => { const x = sc.dom[d.id] || { done: 0, tot: d.pts.length, score: null }; const tot = x.tot;
       return '<div class="cds-dom" onclick="CDS.openDomain(\'' + d.id + '\')"><div class="ic" style="background:' + d.bg + '">' + d.ic + '</div><div><b>' + esc(d.nm) + '</b><span>' + x.done + ' / ' + tot + ' points contrôlés' + (x.score != null ? ' · note ' + x.score : '') + '</span></div><span class="go">›</span></div>'; }).join('');
     return intro + doms + '<div class="cds-card"><b>Remarque générale</b><textarea class="cds-ta" id="cdsGen" placeholder="Ex. Maison bien entretenue, propriétaire soucieux du chauffe-eau…" oninput="CDS.setGen(this.value)" style="margin-top:.4rem">' + esc(v.summary || '') + '</textarea></div>';
   }
@@ -7830,28 +7888,30 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
   A.newHome = () => { CDS.prefill = null; CDS.ct = 'B2C'; CDS.view = 'new'; render(); };
   A.pickClient = id => { const c = CL().find(x => x.id === id); if (!c) return; $('cdsNm').value = c.name || ''; A.setCt(c.type === 'B2B' ? 'B2B' : 'B2C'); if ($('cdsSir')) $('cdsSir').value = c.siren || ''; $('cdsAd').value = [c.street, c.city].filter(Boolean).join(', '); if ($('cdsPh')) $('cdsPh').value = c.phone || ''; if ($('cdsEm')) $('cdsEm').value = c.email || ''; };
   A.setCt = t => {
-    CDS.ct = t === 'B2B' ? 'B2B' : 'B2C'; const c = $('cdsCtC'), b = $('cdsCtB'), si = $('cdsSir'), ty = $('cdsTy');
+    CDS.ct = t === 'B2B' ? 'B2B' : 'B2C'; const c = $('cdsCtC'), b = $('cdsCtB'), si = $('cdsSir');
     const on = 'background:#33555F;color:#fff', off = 'background:#fff;color:#33555F;border:2px solid #D3DDDE';
     if (c) c.style.cssText = CDS.ct === 'B2C' ? on : off; if (b) b.style.cssText = CDS.ct === 'B2B' ? on : off;
     if (si) si.style.display = CDS.ct === 'B2B' ? 'block' : 'none';
-    if (ty && CDS.ct === 'B2B' && ty.value === 'Maison') ty.value = 'Local pro / Airbnb'; else if (ty && CDS.ct === 'B2C' && ty.value === 'Local pro / Airbnb') ty.value = 'Maison';
   };
+  const PFH = { maison: 'Tous les points de la maison, de la plomberie aux serrures.', appart: 'Parties privatives uniquement : pas de jardin, ni garage, ni portail.', copro: 'Parties communes pour le syndic : colonnes, chaufferie, hall, accès, escaliers, parking.', bnb: 'Pensé pour les voyageurs : eau chaude, sécurité, accès autonome, petit mobilier.' };
+  A.setProfil = k => { const P = PROFILES[k]; if (!P) return; if (P.ct) A.setCt(P.ct); const el = $('cdsPfH'); if (el) el.textContent = PFH[k] || ''; };
+  A.setHomeProfil = k => { const h = home(); if (!h || !PROFILES[k]) return; h.profil = k; h.type = PROFILES[k].typ; if (PROFILES[k].ct) h.ctype = PROFILES[k].ct; h.visits.forEach(v => { if (!v.closed) v.profil = k; }); save(); render(); toast('Profil changé ✅', 'success'); };
   A.gps = () => { if (!navigator.geolocation) return toast('Position indisponible sur cet appareil.', 'warning'); toast('Recherche de ta position…'); navigator.geolocation.getCurrentPosition(async pos => { try { const r = await fetch('https://api-adresse.data.gouv.fr/reverse/?lon=' + pos.coords.longitude + '&lat=' + pos.coords.latitude); const j = await r.json(); const l = j.features && j.features[0] && j.features[0].properties && j.features[0].properties.label; if (l) $('cdsAd').value = l; else toast('Adresse introuvable ici.', 'warning'); } catch (e) { toast('Pas de réseau pour trouver l’adresse.', 'warning'); } }, () => toast('Position refusée : autorise-la dans les réglages du navigateur.', 'warning'), { enableHighAccuracy: true, timeout: 12000 }); };
   A.createHome = () => {
     const nm = ($('cdsNm').value || '').trim(); if (!nm) return toast('Indique le nom du client.', 'warning');
     const sel = $('cdsClSel'); const cid = sel && sel.value ? sel.value : (CL().find(c => String(c.name || '').trim().toLowerCase() === nm.toLowerCase()) || {}).id || '';
-    const h = { id: uid('h'), clientId: cid, clientName: nm, address: ($('cdsAd').value || '').trim(), phone: ($('cdsPh') ? $('cdsPh').value : '').trim(), email: ($('cdsEm') ? $('cdsEm').value : '').trim(), ctype: CDS.ct === 'B2B' ? 'B2B' : 'B2C', siren: ($('cdsSir') ? $('cdsSir').value : '').trim(), type: $('cdsTy').value, year: ($('cdsYr').value || '').trim(), surface: ($('cdsSf').value || '').trim(), plan: $('cdsPl').value, created: today(), visits: [] };
+    const h = { id: uid('h'), clientId: cid, clientName: nm, address: ($('cdsAd').value || '').trim(), phone: ($('cdsPh') ? $('cdsPh').value : '').trim(), email: ($('cdsEm') ? $('cdsEm').value : '').trim(), ctype: CDS.ct === 'B2B' ? 'B2B' : 'B2C', siren: ($('cdsSir') ? $('cdsSir').value : '').trim(), profil: ($('cdsPf') ? $('cdsPf').value : 'maison'), type: PROFILES[($('cdsPf') ? $('cdsPf').value : 'maison')].typ, year: ($('cdsYr').value || '').trim(), surface: ($('cdsSf').value || '').trim(), plan: $('cdsPl').value, created: today(), visits: [] };
     CDS.homes.push(h); save(); CDS.hid = h.id; CDS.prefill = null; CDS.view = 'home'; render(); toast('Client créé ✅', 'success');
   };
   A.openHome = id => { CDS.hid = id; CDS.view = 'home'; render(); };
   A.delHome = () => { const h = home(); if (!h) return; if (!confirm('Supprimer le carnet de ' + h.clientName + ' et tous ses contrôles ?')) return; h.visits.forEach(v => Object.values(v.items || {}).forEach(it => (it.photos || []).forEach(p => phDel(p.id)))); CDS.homes = CDS.homes.filter(x => x.id !== h.id); save(); CDS.hid = null; CDS.view = 'list'; render(); };
   A.startVisit = async () => {
     const h = home(); if (!h) return; let v = h.visits.find(x => !x.closed);
-    if (!v) { v = { id: uid('v'), date: today(), items: {}, extra: [], closed: false, summary: '' }; h.visits.push(v); save(); }
+    if (!v) { v = { id: uid('v'), date: today(), profil: profOf(h), items: {}, extra: [], closed: false, summary: '' }; h.visits.push(v); save(); }
     CDS.vid = v.id; await preload(v); CDS.view = 'visit'; render();
   };
   A.openDomain = async id => { CDS.dom = id; await preload(visit()); CDS.view = 'domain'; render(); };
-  A.nextDomain = () => { const i = DOMAINS.findIndex(d => d.id === CDS.dom); if (i >= 0 && i < DOMAINS.length - 1) { CDS.dom = DOMAINS[i + 1].id; render(); } else { CDS.view = 'visit'; render(); } };
+  A.nextDomain = () => { const L = domsFor(visit()); const i = L.findIndex(d => d.id === CDS.dom); if (i >= 0 && i < L.length - 1) { CDS.dom = L[i + 1].id; render(); } else { CDS.view = 'visit'; render(); } };
   A.setGen = t => { const v = visit(); if (v) { v.summary = t; saveSoon(); } };
   function item(pid) { const v = visit(); if (!v) return null; v.items = v.items || {}; return (v.items[pid] = v.items[pid] || { st: 'nc', note: '', photos: [] }); }
   A.setSt = (pid, st) => { const it = item(pid); if (!it) return; it.st = it.st === st ? 'nc' : st; saveSoon(); const y = window.scrollY; const bd = $('cdsBody'); const top = bd.scrollTop; render(); bd.scrollTop = top; };
@@ -7965,16 +8025,16 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     const logo = (co.customLogoDataUrl ? '<img src="' + esc(co.customLogoDataUrl) + '" alt="">' : '<img src="./logo.png" alt="" onerror="this.remove()">') ;
     const delta = ps && ps.global != null && s.global != null ? s.global - ps.global : null;
     const head = '<div class="cov"><div style="display:flex;gap:12px;align-items:center"><div class="logo">' + logo + '</div><div><div style="font-size:13px;font-weight:700;color:#10282F">' + esc((co.companyBaseName || 'Le Coup de Main Services')) + '</div><div style="font-size:10px;color:#52656C">' + esc(co.companyAddress || '') + '<br>' + esc(co.companyPhone || '') + ' · ' + esc(co.companyEmail || '') + '</div></div></div><div style="text-align:right"><div style="font-size:10px;letter-spacing:.1em;color:#8a6a1f;font-weight:700;text-transform:uppercase">Précision • Prévention</div><div style="font-size:11px">Contrôle du <b>' + fdate(v.date) + '</b></div></div></div>' +
-      '<div class="ttl" style="margin-top:12px">Carnet de santé de la maison</div><div style="font-size:12px;color:#52656C">Contrôle technique visuel · ' + esc(h.type || 'Maison') + (h.year ? ' de ' + esc(h.year) : '') + (h.surface ? ' · ' + esc(h.surface) + ' m²' : '') + '</div>' +
+      '<div class="ttl" style="margin-top:12px">' + esc(PROFILES[profOf(v)].title) + '</div><div style="font-size:12px;color:#52656C">Contrôle technique visuel · ' + esc(h.type || 'Maison') + (h.year ? ' de ' + esc(h.year) : '') + (h.surface ? ' · ' + esc(h.surface) + ' m²' : '') + '</div>' +
       '<div style="margin-top:8px;font-size:13px"><b>' + esc(h.clientName) + '</b><br>' + esc(h.address || '') + (h.ctype === 'B2B' ? '<br>Client professionnel' + (h.siren ? ' — SIREN ' + esc(h.siren) : '') : '') + (h.plan ? '<br>🛡️ ' + esc(h.plan) : '') + '</div>';
     const sum = '<div class="sum blk">' + ring(s.global) + '<div><div style="font-size:16px;font-weight:700;color:' + g[1] + ';font-stretch:108%">' + g[0] + '</div><div style="margin-top:3px">' + esc(summaryText(h, v)) + '</div>' + (delta != null ? '<div style="margin-top:4px;font-weight:700;color:' + (delta >= 0 ? '#3B7764' : '#D64B3C') + '">' + (delta >= 0 ? '▲ +' : '▼ ') + delta + ' point' + (Math.abs(delta) > 1 ? 's' : '') + ' depuis le contrôle du ' + fdate(prev.date) + '</div>' : '') + '<div style="margin-top:4px;color:#52656C">Prochain contrôle conseillé : <b>' + fdate(nc.iso) + '</b> (dans ' + nc.months + ' mois)</div></div></div>' + (v.summary ? '<p style="margin-top:8px"><i>« ' + esc(v.summary) + ' »</i></p>' : '');
-    const dt = '<div class="blk"><h2>Santé par domaine</h2><table><thead><tr><th>Domaine</th><th style="width:34%">Note</th><th style="width:64px;text-align:right">/100</th><th style="width:70px;text-align:right">Contrôlés</th></tr></thead><tbody>' + DOMAINS.map(d => { const x = s.dom[d.id] || { score: null, done: 0, tot: 0 }; return '<tr><td style="white-space:nowrap">' + d.ic + ' ' + esc(d.nm.split(' &')[0]) + '</td><td><div style="height:9px;border-radius:5px;background:#EFEAD9;overflow:hidden"><div style="height:100%;width:' + (x.score == null ? 0 : x.score) + '%;background:' + colFor(x.score) + '"></div></div></td><td style="text-align:right"><b>' + (x.score == null ? '–' : x.score) + '</b></td><td style="text-align:right">' + x.done + '/' + x.tot + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    const dt = '<div class="blk"><h2>Santé par domaine</h2><table><thead><tr><th>Domaine</th><th style="width:34%">Note</th><th style="width:64px;text-align:right">/100</th><th style="width:70px;text-align:right">Contrôlés</th></tr></thead><tbody>' + domsFor(v).map(d => { const x = s.dom[d.id] || { score: null, done: 0, tot: 0 }; return '<tr><td style="white-space:nowrap">' + d.ic + ' ' + esc(d.nm.split(' &')[0]) + '</td><td><div style="height:9px;border-radius:5px;background:#EFEAD9;overflow:hidden"><div style="height:100%;width:' + (x.score == null ? 0 : x.score) + '%;background:' + colFor(x.score) + '"></div></div></td><td style="text-align:right"><b>' + (x.score == null ? '–' : x.score) + '</b></td><td style="text-align:right">' + x.done + '/' + x.tot + '</td></tr>'; }).join('') + '</tbody></table></div>';
     let fnd = '<h2>Points à traiter (' + f.length + ')</h2>';
     if (!f.length) fnd += '<p>✅ Aucun défaut relevé sur les points contrôlés.</p>';
     f.forEach((x, i) => {
       const im = (x.it.photos || []).map(p => imgs[p.id]).filter(Boolean);
       const pv = prev && prev.items && prev.items[x.id] && prev.items[x.id].st;
-      fnd += '<div class="fnd">' + (im[0] ? '<img src="' + esc(im[0]) + '" alt="">' : '') + '<div style="flex:1"><div><span class="tag" style="background:' + ST[x.it.st].bg + ';color:' + ST[x.it.st].col + '">' + ST[x.it.st].ic + ' ' + ST[x.it.st].lb + '</span> <span style="color:#6B7D83;font-size:10.5px">' + esc((DOM[x.dom] || {}).nm || '') + '</span></div><div style="font-weight:700;font-size:13px;margin:3px 0">' + (i + 1) + '. ' + esc(x.lb) + '</div>' +
+      fnd += '<div class="fnd">' + (im[0] ? '<img src="' + esc(im[0]) + '" alt="">' : '') + '<div style="flex:1"><div><span class="tag" style="background:' + ST[x.it.st].bg + ';color:' + ST[x.it.st].col + '">' + ST[x.it.st].ic + ' ' + ST[x.it.st].lb + '</span> <span style="color:#6B7D83;font-size:10.5px">' + esc((domsFor(v).find(z => z.id === x.dom) || DOM[x.dom] || {}).nm || '') + '</span></div><div style="font-weight:700;font-size:13px;margin:3px 0">' + (i + 1) + '. ' + esc(x.lb) + '</div>' +
         (x.it.note ? '<div>' + esc(x.it.note) + '</div>' : '') + (x.it.ai && x.it.ai.conseil ? '<div style="margin-top:3px"><b>Conseil :</b> ' + esc(x.it.ai.conseil) + '</div>' : '') +
         ((x.it.st === 'corriger' || x.it.st === 'urgent') && x.it.travaux ? '<div style="margin-top:3px"><b>Travaux recommandés :</b> ' + esc(x.it.travaux) + '</div>' : '') +
         (pv && ST[pv] && pv !== 'nc' && ST[pv].rk < ST[x.it.st].rk ? '<div style="margin-top:3px;color:#D64B3C">↘ Dégradé depuis le dernier contrôle (' + ST[pv].lb + ')</div>' : '') + (im.length > 1 ? '<div class="gal">' + im.slice(1).map(u => '<img src="' + esc(u) + '" alt="">').join('') + '</div>' : '') + '</div></div>';
@@ -8024,7 +8084,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
   // ======================= CHECK-LIST ABONNEMENT =======================
   const YN = [['oui', 'Oui'], ['non', 'Non'], ['na', 'N/A']];
   // [id, type, libellé, options|null, photo?, alerte si « non » ?]
-  const ABO = [
+  const ABO_BASE = [
     { id: 'g1', ic: '👤', nm: 'Le client et l’accès', it: [
       ['occ', 'sel', 'Statut d’occupation', ['Propriétaire occupant', 'Propriétaire bailleur', 'Locataire', 'Gestionnaire / Syndic', 'Airbnb / location saisonnière']],
       ['ctc', 'txt', 'Personne à contacter sur place (nom + téléphone)'],
@@ -8071,14 +8131,103 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
       ['d5', 'yn', 'Client pro : SIREN, assurance (RC pro / propriétaire)'],
       ['d6', 'yn', 'Date du premier contrôle fixée', null, false, true] ] }
   ];
-  const AI_ = {}; ABO.forEach(g => g.it.forEach(x => { AI_[x[0]] = { id: x[0], g: g.id, type: x[1], lb: x[2], opts: x[3] || null, photo: !!x[4], warn: !!x[5] }; }));
+  const ABO_COPRO = [
+    { id: 'gc1', ic: '👤', nm: 'Le syndic et l’accès', it: [
+      ['sy', 'txt', 'Syndic / gestionnaire : nom et contact'],
+      ['cs', 'txt', 'Conseil syndical : contact sur place'],
+      ['cbat', 'num', 'Nombre de bâtiments / cages d’escalier'],
+      ['cet', 'txt', 'Étages, ascenseur, parking, caves'],
+      ['cagr', 'yn', 'Accès aux locaux techniques et caves (clés, Vigik)', null, false, true] ] },
+    { id: 'gc2', ic: '🚨', nm: 'Arrêts d’urgence (à montrer au syndic)', it: [
+      ['cu1', 'yn', 'Vanne générale d’eau de l’immeuble repérée', null, true, true],
+      ['cu2', 'yn', 'Vannes de pied de colonne accessibles', null, false, true],
+      ['cu3', 'yn', 'Compteur général d’eau accessible', null, true, true],
+      ['cu4', 'yn', 'Tableau des services généraux repéré', null, true, true],
+      ['cu5', 'yn', 'Coupure de gaz de la chaufferie repérée (N/A si pas de gaz)'] ] },
+    { id: 'gc3', ic: '🔧', nm: 'Équipements communs à entretenir', it: [
+      ['ce1', 'yn', 'Chaufferie / eau chaude collective', null, true],
+      ['ce2', 'yn', 'Pompe de relevage ou surpresseur'],
+      ['ce3', 'yn', 'VMC collective'],
+      ['ce4', 'sel', 'Contrôle d’accès', ['Digicode', 'Vigik / badge', 'Clé seule', 'Interphone / visiophone']],
+      ['ce5', 'yn', 'Portail ou porte de garage collectifs motorisés'],
+      ['ce6', 'yn', 'Éclairage de sécurité (BAES)'],
+      ['ce7', 'txt', 'Autre équipement à entretenir'] ] },
+    { id: 'gc4', ic: '🛡️', nm: 'Sécurité visible', it: [
+      ['cs1', 'yn', 'Éclairage des parties communes fonctionnel', null, true, true],
+      ['cs2', 'yn', 'Aucun fil dénudé ni tableau ouvert', null, true, true],
+      ['cs3', 'yn', 'Aucune fuite ni humidité visible', null, true, true],
+      ['cs4', 'yn', 'Issues et escaliers dégagés', null, false, true],
+      ['cs5', 'txt', 'Premiers constats'] ] },
+    { id: 'gc5', ic: '💬', nm: 'Attentes du syndic', it: [
+      ['ca1', 'sel', 'Passage souhaité', ['1 fois par an', '2 fois par an', 'Chaque trimestre', 'Avant chaque saison', 'Selon contrat du syndic']],
+      ['ca2', 'sel', 'Rapport demandé', ['PDF par e-mail au syndic', 'PDF au conseil syndical', 'Rapport papier']],
+      ['ca3', 'yn', 'Devis des travaux soumis au vote en assemblée'],
+      ['ca4', 'txt', 'Montant sans vote (ordre de service du syndic)'],
+      ['ca5', 'yn', 'Urgences 7j/7 demandées'] ] },
+    { id: 'gc6', ic: '📝', nm: 'Administratif (à valider avec le syndic)', it: [
+      ['cd1', 'yn', 'Coordonnées et SIREN du syndic', null, false, true],
+      ['cd2', 'yn', 'Contrat ou ordre de service signé par le syndic', null, false, true],
+      ['cd3', 'yn', 'Facturation au syndicat des copropriétaires (adresse, référence)', null, false, true],
+      ['cd4', 'yn', 'Attestation d’assurance RC pro transmise', null, false, true],
+      ['cd5', 'yn', 'Délai de paiement convenu', null, false, true],
+      ['cd6', 'yn', 'Date du premier contrôle fixée', null, false, true] ] }
+  ];
+  const ABO_BNB = [
+    { id: 'gb1', ic: '👤', nm: 'Le loueur et l’accès', it: [
+      ['bocc', 'sel', 'Qui gère le logement', ['Propriétaire', 'Conciergerie', 'Gestionnaire immobilier']],
+      ['bctc', 'txt', 'Contact sur place et joignabilité'],
+      ['bnb', 'num', 'Nombre de logements concernés'],
+      ['bcap', 'num', 'Capacité d’accueil (voyageurs)'],
+      ['bchk', 'sel', 'Arrivée des voyageurs', ['Remise des clés en main', 'Boîte à clés', 'Serrure connectée', 'Autre']],
+      ['bacc', 'txt', 'Accès, étage, code de la boîte à clés'],
+      ['bagr', 'yn', 'Accord pour intervenir entre deux locations', null, false, true] ] },
+    { id: 'gb2', ic: '🚨', nm: 'Arrêts d’urgence (à montrer au loueur)', it: [
+      ['bu1', 'yn', 'Vanne d’arrêt générale repérée et manœuvrable', null, true, true],
+      ['bu2', 'yn', 'Compteur d’eau accessible', null, true, true],
+      ['bu3', 'yn', 'Disjoncteur général et tableau repérés', null, true, true],
+      ['bu4', 'yn', 'Coupure de gaz repérée (N/A si pas de gaz)'],
+      ['bu5', 'yn', 'Consignes de coupure affichées pour le ménage', null, false, true] ] },
+    { id: 'gb3', ic: '🔧', nm: 'Équipements à entretenir', it: [
+      ['bq1', 'num', 'Salles d’eau (douche, baignoire) et WC'],
+      ['bq2', 'txt', 'Chauffe-eau : marque, âge, capacité', null, true],
+      ['bq3', 'sel', 'Chauffage / climatisation', ['Électrique', 'Gaz', 'Pompe à chaleur', 'Climatisation réversible', 'Aucun']],
+      ['bq4', 'yn', 'VMC / aération'],
+      ['bq5', 'num', 'Fenêtres, portes-fenêtres et volets'],
+      ['bq6', 'yn', 'Serrure connectée ou boîte à clés'],
+      ['bq7', 'yn', 'Balcon, terrasse ou garde-corps'],
+      ['bq8', 'yn', 'Porte de garage ou portail'],
+      ['bq9', 'txt', 'Équipement spécial (spa, climatisation, lave-linge…)'] ] },
+    { id: 'gb4', ic: '🛡️', nm: 'Sécurité des voyageurs', it: [
+      ['bs1', 'yn', 'Détecteur de fumée (DAAF) présent', null, false, true],
+      ['bs2', 'yn', 'Détecteur de monoxyde de carbone (si combustion)'],
+      ['bs3', 'yn', 'Protection différentielle 30 mA au tableau', null, true, true],
+      ['bs4', 'yn', 'Extincteur ou couverture anti-feu (si présents)'],
+      ['bs5', 'yn', 'Aucune fuite, humidité ni fil dénudé', null, true, true],
+      ['bs6', 'yn', 'Garde-corps et escaliers solides', null, false, true],
+      ['bs7', 'txt', 'Premiers constats'] ] },
+    { id: 'gb5', ic: '💬', nm: 'Attentes du loueur', it: [
+      ['ba1', 'sel', 'Intervention souhaitée', ['Entre deux locations', 'Avant chaque saison', 'Maintenance annuelle', 'À la demande']],
+      ['ba2', 'txt', 'Créneaux : jours de départ et d’arrivée, ménage'],
+      ['ba3', 'yn', 'Urgences 7j/7 (voyageur sans eau chaude, serrure bloquée)'],
+      ['ba4', 'sel', 'Contact préféré', ['WhatsApp', 'SMS', 'Appel', 'E-mail']],
+      ['ba5', 'txt', 'Réactivité attendue (ex. sous 24 h)'] ] },
+    { id: 'gb6', ic: '📝', nm: 'Administratif (à valider avant de partir)', it: [
+      ['bd1', 'yn', 'Coordonnées complètes (SIREN si loueur pro)', null, false, true],
+      ['bd2', 'yn', 'Formule présentée et tarif convenu', null, false, true],
+      ['bd3', 'yn', 'Conditions de l’abonnement présentées et acceptées', null, false, true],
+      ['bd4', 'yn', 'Mode de paiement choisi', null, false, true],
+      ['bd5', 'yn', 'Assurance propriétaire non occupant / RC transmise'],
+      ['bd6', 'yn', 'Date du premier contrôle fixée', null, false, true] ] }
+  ];
+  const aboFor = h => { const k = profOf(h); return k === 'copro' ? ABO_COPRO : k === 'bnb' ? ABO_BNB : ABO_BASE; };
+  const AI_ = {}; [ABO_BASE, ABO_COPRO, ABO_BNB].forEach(L => L.forEach(g => g.it.forEach(x => { AI_[x[0]] = { id: x[0], g: g.id, type: x[1], lb: x[2], opts: x[3] || null, photo: !!x[4], warn: !!x[5] }; })));
   const PLANS = ['Pack Résidentiel', 'Pack Business & Airbnb'];
   const abo = h => (h.abo = h.abo || { a: {}, plan: '', tarif: '', sign: '', signDate: '' });
   const ans = (h, id) => (abo(h).a[id] = abo(h).a[id] || { v: '', note: '', ph: [] });
   const done_ = (a) => a && a.v !== undefined && String(a.v).trim() !== '';
-  function aboProg(h) { let n = 0, t = 0; const per = {}; ABO.forEach(g => { let gn = 0; g.it.forEach(x => { if (done_(abo(h).a[x[0]])) { n++; gn++; } t++; }); per[g.id] = { n: gn, t: g.it.length }; }); return { n, t, pct: t ? Math.round(100 * n / t) : 0, per }; }
-  function planAdvice(h) { const o = (abo(h).a.occ || {}).v || ''; return (h.ctype === 'B2B' || /Gestionnaire|Airbnb/.test(o) || /pro|Airbnb/i.test(h.type || '')) ? PLANS[1] : PLANS[0]; }
-  function aboAttn(h) { const out = []; ABO.forEach(g => g.it.forEach(x => { const a = abo(h).a[x[0]]; if (x[1] === 'yn' && x[5] && a && a.v === 'non') out.push({ lb: x[2], note: a.note || '' }); })); return out; }
+  function aboProg(h) { let n = 0, t = 0; const per = {}; aboFor(h).forEach(g => { let gn = 0; g.it.forEach(x => { if (done_(abo(h).a[x[0]])) { n++; gn++; } t++; }); per[g.id] = { n: gn, t: g.it.length }; }); return { n, t, pct: t ? Math.round(100 * n / t) : 0, per }; }
+  function planAdvice(h) { const o = (abo(h).a.occ || {}).v || ''; const k = profOf(h); return (k === 'copro' || k === 'bnb' || h.ctype === 'B2B' || /Gestionnaire|Airbnb/.test(o)) ? PLANS[1] : PLANS[0]; }
+  function aboAttn(h) { const out = []; aboFor(h).forEach(g => g.it.forEach(x => { const a = abo(h).a[x[0]]; if (x[1] === 'yn' && x[5] && a && a.v === 'non') out.push({ lb: x[2], note: a.note || '' }); })); return out; }
   async function preloadAbo(h) { const ids = []; Object.values(abo(h).a).forEach(a => (a.ph || []).forEach(i => ids.push(i))); await Promise.all(ids.map(phGet)); }
 
   function aItem(h, x) {
@@ -8097,12 +8246,12 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
   function vAbo(h) {
     const pr = aboProg(h); const rec = planAdvice(h); const ab = abo(h);
     let o = '<div class="cds-card" style="background:linear-gradient(145deg,#10282F,#33555F);color:#fff;border:0"><h2 style="color:#fff">✅ Check-list abonnement</h2><div style="font-size:.86rem;opacity:.9">À parcourir <b>chez le client</b> avant de valider l’abonnement. Tout est facultatif : touche, tape, photographie.</div><div style="margin-top:.7rem;height:10px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden"><div id="aboBar" style="height:100%;width:' + pr.pct + '%;background:#C9A24B"></div></div><div style="margin-top:.35rem;font-size:.8rem"><b id="aboPct">' + pr.pct + ' %</b> complété · <span id="aboN">' + pr.n + '</span> / ' + pr.t + ' points</div></div>';
-    ABO.forEach(g => { o += '<div class="cds-card"><h2>' + g.ic + ' ' + esc(g.nm) + ' <span class="cds-muted" style="font-weight:500">' + pr.per[g.id].n + '/' + pr.per[g.id].t + '</span></h2>' + g.it.map(x => aItem(h, x[0])).join('') + '</div>'; });
+    aboFor(h).forEach(g => { o += '<div class="cds-card"><h2>' + g.ic + ' ' + esc(g.nm) + ' <span class="cds-muted" style="font-weight:500">' + pr.per[g.id].n + '/' + pr.per[g.id].t + '</span></h2>' + g.it.map(x => aItem(h, x[0])).join('') + '</div>'; });
     o += '<div class="cds-card"><h2>💶 Formule et signature</h2><div class="cds-muted">Conseillée d’après le profil : <b>' + esc(rec) + '</b></div><label class="cds-lbl">Formule retenue</label><select class="cds-sel" onchange="CDS.aField(\'plan\',this.value)"><option value="">— choisir —</option>' + PLANS.map(p => '<option' + ((ab.plan || '') === p ? ' selected' : '') + '>' + esc(p) + '</option>').join('') + '<option' + (ab.plan === 'Sur mesure' ? ' selected' : '') + '>Sur mesure</option></select><label class="cds-lbl">Tarif mensuel convenu (€ TTC)</label><input class="cds-input" inputmode="decimal" value="' + esc(ab.tarif || '') + '" oninput="CDS.aField(\'tarif\',this.value)" placeholder="Ex. 19">' +
       '<label class="cds-lbl">Signature du client</label>' + (ab.sign ? '<img src="' + ab.sign + '" alt="" style="max-width:100%;height:90px;object-fit:contain;background:#fff;border:1px dashed #9AA9AD;border-radius:12px">' : '<div class="cds-muted">Pas encore signé.</div>') + '<div style="margin-top:.5rem"><button class="cds-btn o sm" onclick="CDS.sign()">✍️ ' + (ab.sign ? 'Refaire la signature' : 'Faire signer le client') + '</button></div></div>';
     return o;
   }
-  function aboRows(h, gid) { const g = ABO.find(x => x.id === gid); return g.it.map(x => { const a = abo(h).a[x[0]]; if (!done_(a)) return ''; const v = x[1] === 'yn' ? (a.v === 'oui' ? '✅ Oui' : a.v === 'non' ? '❌ Non' + (a.note ? ' — ' + esc(a.note) : '') : '➖ N/A') : esc(a.v); return '<tr><td style="width:56%">' + esc(x[2]) + '</td><td><b>' + v + '</b></td></tr>'; }).join(''); }
+  function aboRows(h, gid) { const g = aboFor(h).find(x => x.id === gid); return g.it.map(x => { const a = abo(h).a[x[0]]; if (!done_(a)) return ''; const v = x[1] === 'yn' ? (a.v === 'oui' ? '✅ Oui' : a.v === 'non' ? '❌ Non' + (a.note ? ' — ' + esc(a.note) : '') : '➖ N/A') : esc(a.v); return '<tr><td style="width:56%">' + esc(x[2]) + '</td><td><b>' + v + '</b></td></tr>'; }).join(''); }
   function aboReportHtml(h) {
     const ab = abo(h), co = COMP(), pr = aboProg(h), att = aboAttn(h); const rec = planAdvice(h);
     const logo = co.customLogoDataUrl ? '<img src="' + esc(co.customLogoDataUrl) + '" alt="">' : '<img src="./logo.png" alt="" onerror="this.remove()">';
@@ -8111,7 +8260,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
       '<div style="margin-top:8px;font-size:13px"><b>' + esc(h.clientName) + '</b>' + (h.ctype === 'B2B' ? ' <span class="tag" style="background:#E1F1F5;color:#33555F">Professionnel' + (h.siren ? ' — SIREN ' + esc(h.siren) : '') + '</span>' : '') + '<br>' + esc(h.address || '') + (h.phone ? '<br>📞 ' + esc(h.phone) : '') + (h.email ? ' · ✉️ ' + esc(h.email) : '') + '</div>' +
       '<div class="sum blk"><div class="cds-ring" style="width:92px;height:92px">' + ringSvg(pr.pct) + '<i style="color:#10282F;font-size:1.4rem">' + pr.pct + '<small>%</small></i></div><div><div style="font-size:16px;font-weight:700;font-stretch:108%;color:#10282F">Formule : ' + esc(ab.plan || rec) + '</div><div>' + (ab.tarif ? 'Tarif mensuel convenu : <b>' + esc(ab.tarif) + ' € TTC</b><br>' : '') + 'Dossier complété à <b>' + pr.pct + ' %</b> (' + pr.n + ' / ' + pr.t + ' points). ' + (ab.plan && ab.plan !== rec && ab.plan !== 'Sur mesure' ? 'Formule conseillée d’après le profil : ' + esc(rec) + '.' : '') + '</div></div></div>';
     if (att.length) o += '<div class="blk"><h2>Points d’attention (' + att.length + ')</h2><ul style="margin:0;padding-left:18px">' + att.map(x => '<li>' + esc(x.lb) + (x.note ? ' — <i>' + esc(x.note) + '</i>' : '') + '</li>').join('') + '</ul></div>';
-    ABO.forEach(g => { const rows = aboRows(h, g.id); const pics = []; g.it.forEach(x => ((abo(h).a[x[0]] || {}).ph || []).forEach(id => { if (CDS.ph[id]) pics.push({ id, lb: x[2] }); })); if (!rows && !pics.length) return;
+    aboFor(h).forEach(g => { const rows = aboRows(h, g.id); const pics = []; g.it.forEach(x => ((abo(h).a[x[0]] || {}).ph || []).forEach(id => { if (CDS.ph[id]) pics.push({ id, lb: x[2] }); })); if (!rows && !pics.length) return;
       o += '<div class="blk"><h2>' + g.ic + ' ' + esc(g.nm) + '</h2><table><tbody>' + rows + '</tbody></table>' + (pics.length ? '<div class="gal" style="grid-template-columns:repeat(3,1fr)">' + pics.map(p => '<div><img src="' + esc(CDS.ph[p.id]) + '" alt=""><div style="font-size:9.5px;color:#52656C">' + esc(p.lb.slice(0, 48)) + '</div></div>').join('') + '</div>' : '') + '</div>'; });
     o += '<div class="blk" style="margin-top:14px"><h2>Accord du client</h2><div style="display:flex;gap:16px;align-items:flex-end"><div style="flex:1;font-size:11px">Je reconnais avoir fait visiter mon logement, confirmé les informations ci-dessus et pris connaissance des conditions de l’abonnement.<br><br>Fait le <b>' + fdate(ab.signDate || today()) + '</b></div><div style="width:240px;height:100px;border:1px dashed #9AA9AD;border-radius:10px;display:grid;place-items:center">' + (ab.sign ? '<img src="' + ab.sign + '" alt="" style="max-width:100%;max-height:96px">' : '<span style="color:#9AA9AD;font-size:10px">Signature</span>') + '</div></div></div>' +
       '<div class="foot">' + esc(co.companyBaseName) + ' ' + esc(co.legalForm || '') + ' — ' + esc(co.capitalRcs || '') + '. Document établi lors de la visite d’adhésion ; il décrit l’état visible du logement et ne vaut pas diagnostic réglementaire.</div></div>';
