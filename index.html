@@ -1241,7 +1241,7 @@
     return it.hasNext() ? it.next() : root.createFolder(name);
   }
 
-  if (data.action === "save_pdf" &amp;&amp; data.base64) {
+  if (data.action === "save_pdf" && data.base64) {
     var sub = getSub(data.subFolder || "Documents");
     var existing = sub.getFilesByName(data.filename);
     while (existing.hasNext()) { existing.next().setTrashed(true); }
@@ -1249,14 +1249,14 @@
     sub.createFile(blob);
   }
 
-  if (data.action === "save_text" &amp;&amp; data.content) {
+  if (data.action === "save_text" && data.content) {
     var subT = data.subFolder ? getSub(data.subFolder) : root;
     var exT = subT.getFilesByName(data.filename);
     while (exT.hasNext()) { exT.next().setTrashed(true); }
     subT.createFile(data.filename, data.content, data.mimeType || "text/plain");
   }
 
-  if (data.action === "create_event" &amp;&amp; data.startIso &amp;&amp; data.endIso) {
+  if (data.action === "create_event" && data.startIso && data.endIso) {
     CalendarApp.getDefaultCalendar().createEvent(
       data.title,
       new Date(data.startIso),
@@ -7202,6 +7202,7 @@ function createOptionQuote(i) {
       const drafts = state.docs.filter(d => d.type === 'DEVIS' && !d.locked && !d.isSigned).length;
       const date = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
       el.innerHTML = '<div class="v3-hello">' + hello + ' Julien 👋<small>' + date + ' · La tranquillité en une intervention</small></div>' +
+        '<button type="button" onclick="window.openCarnet && openCarnet({})">📒 Abonnés</button>' +
         (relances ? '<button type="button" class="hot" onclick="openGestion(\'today\')">🔔 ' + relances + ' à relancer</button>' : '') +
         (drafts ? '<button type="button" onclick="openDocsModal()">📝 ' + drafts + ' devis en cours</button>' : '') +
         (!relances && !drafts ? '<span class="text-xs text-slate-500 font-semibold">Tout est à jour. Prêt pour un nouveau chantier&nbsp;?</span>' : '');
