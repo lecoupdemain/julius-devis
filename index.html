@@ -697,6 +697,7 @@
             <button id="btnSendMail" type="button" onclick="sendViaEmailClient()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full shadow transition">
               <span>✉️</span><span>Envoyer par Email (PDF + Texte)</span>
             </button>
+            <button type="button" onclick="sendViaZohoWeb()" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-3 py-2.5 rounded-full transition" title="Ouvre Zoho Mail sur le web avec le destinataire rempli"><span>🌐</span><span>Zoho web</span></button>
             <button id="btnTestPdf" type="button" onclick="testPdfExport()"
   class="flex items-center justify-center gap-1.5 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full transition">
   <span>🧪</span><span>Test PDF</span>
@@ -1572,6 +1573,34 @@
   return n <= 1 ? 1 : Math.ceil(n * 4 - 1e-9) / 4;
 }
     function autoGrow(el) { if (!el) return; el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }
+
+    // Fiche « chantier » pour l'agenda : adresse exacte, lien Google Maps, client, résumé des travaux et matériel à charger
+    function buildEventBrief(doc) {
+      let addr = String(doc.siteAddress || doc.clientAddress || '').trim();
+      if (addr && !/france/i.test(addr)) addr += ', France';
+      const maps = addr ? 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(addr) : '';
+      const lines = doc.lines || [];
+      const fq = l => { const q = Number(l.qty) || 0; return (Number.isInteger(q) ? String(q) : String(q).replace('.', ',')) + (l.unit ? ' ' + l.unit : ''); };
+      const clip = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+      const works = lines.filter(l => l.kind === 'service').map(l => '• ' + clip(l.title, 90) + (/^h/i.test(l.unit || '') ? ' (' + fq(l) + ')' : ''));
+      const mats = lines.filter(l => l.kind === 'material').map(l => '• ' + fq(l) + ' — ' + clip(l.title, 80));
+      const out = [
+        '👤 ' + (doc.clientName || 'Client'),
+        doc.clientPhone ? '📞 ' + doc.clientPhone : '',
+        addr ? '📍 ' + addr : '',
+        maps ? '🧭 Itinéraire : ' + maps : '',
+        '',
+        '🛠 À FAIRE :',
+        works.length ? works.slice(0, 12).join('\n') : '• ' + clip(doc.subject, 120),
+        '',
+        mats.length ? '🚐 À CHARGER DANS LA CAMIONNETTE :\n' + mats.slice(0, 20).join('\n') : '🚐 Matériel : aucune fourniture prévue sur le devis (outillage habituel).',
+        '',
+        doc.isInsuranceClaim ? '⚠️ Dossier Assurance : photos avant / après' : '',
+        `📄 ${getDocTypeDisplayLabel(doc.type)} N° ${doc.number}`
+      ].filter((x, i, a) => x !== '' || (a[i - 1] !== '' && i > 0)).join('\n');
+      return { location: addr, description: out.slice(0, 1700) };
+    }
+
     function copyTextSafe(text) {
       if (!text) return false;
       try {
@@ -1706,6 +1735,28 @@
       if (!silent) showToast(`☁️ Journal comptable ${year} enregistré dans ton dossier Drive !`, "success");
     }
 
+
+    // Garde 1 h de battement entre deux rendez-vous : renvoie un texte d'alerte (chevauchement ou moins d'1 h) ou ''
+    async function checkBufferBetweenJobs(docId, start, end) {
+      const url = (state.settings.googleBridgeUrl || '').trim(); if (!url) return '';
+      const BUF = 60 * 60000, tag = '[Julius ' + String(docId || '').replace(/[^A-Za-z0-9_-]/g, '') + ']';
+      let ev = null;
+      try {
+        const resp = await fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ code: state.settings.appCode || '117980', action: 'list_events', fromIso: new Date(start.getTime() - BUF).toISOString(), toIso: new Date(end.getTime() + BUF).toISOString() }) });
+        ev = await resp.json();
+      } catch (e) { return ''; }
+      if (!ev || !ev.ok) return '';
+      const hm = d => d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      const msgs = [];
+      (ev.events || []).filter(e => !e.allDay && !String(e.description || '').includes(tag)).forEach(e => {
+        const s = new Date(e.startIso), en = new Date(e.endIso);
+        if (s < end && en > start) msgs.push(`« ${e.title} » (${hm(s)}–${hm(en)}) chevauche ce créneau`);
+        else if (en <= start && start - en < BUF) msgs.push(`« ${e.title} » finit à ${hm(en)} : moins d'1 h avant ce chantier`);
+        else if (s >= end && s - end < BUF) msgs.push(`« ${e.title} » commence à ${hm(s)} : moins d'1 h après ce chantier`);
+      });
+      return msgs.join('\n');
+    }
+
     async function sendInterventionToGoogleCalendar() {
       const doc = state.currentDoc;
       if (!doc) return;
@@ -1722,15 +1773,12 @@
 
       const totals = computeDocTotals(doc);
       const title = `🔧 ${doc.clientName} — ${doc.subject}`;
-      const location = doc.siteAddress || doc.clientAddress || '';
-      const description = [
-        `Document : ${getDocTypeDisplayLabel(doc.type)} N° ${doc.number} (${formatEuro(totals.netToPayTtc)} TTC)`,
-        doc.clientPhone ? `Téléphone client : ${doc.clientPhone}` : '',
-        doc.clientEmail ? `Email : ${doc.clientEmail}` : '',
-        `Travaux : ${doc.subject}`,
-        doc.isInsuranceClaim ? '⚠️ Dossier Assurance (Photos Avant / Après)' : ''
-      ].filter(Boolean).join('\n');
+      const _brief = buildEventBrief(doc);
+      const location = _brief.location;
+      const description = _brief.description;
 
+      const _warn = await checkBufferBetweenJobs(doc.id, startDateObj, endDateObj);
+      if (_warn && !window.confirm('⏱ Battement de 1 h non respecté :\n\n' + _warn + '\n\nAjouter quand même ?')) return;
       if ((state.settings.googleBridgeUrl || '').trim()) {
         await postToGoogleBridge({
           action: 'upsert_event',
@@ -2322,6 +2370,7 @@
       const isIns = Boolean(item.insuranceHint) || Boolean(state.draftBeforePhoto) || Boolean(state.draftAfterPhoto);
 
       state.customMessageEdited = false;
+      try { saveClientIfNeeded(); } catch (e) {}
       state.currentDoc = {
         id: 'doc_' + Date.now(), type: 'DEVIS', locked: false, number: allocateNextQuoteNumber(),
         date: todayStr, validUntil: addDaysLocal(todayStr, 30),
@@ -3389,6 +3438,7 @@ let pendingOptions = [];
       const isIns = aiInsurance || document.getElementById('isInsuranceClaimCheck').checked || INSURANCE_KEYWORDS_REGEX.test(rawText) || Boolean(state.draftBeforePhoto) || Boolean(state.draftAfterPhoto);
 
       state.customMessageEdited = false;
+      try { saveClientIfNeeded(); } catch (e) {}
       state.currentDoc = {
         id: 'doc_' + Date.now(), type: 'DEVIS', locked: false, number: allocateNextQuoteNumber(),
         date: todayStr, validUntil: addDaysLocal(todayStr, 30),
@@ -4338,27 +4388,56 @@ if (btn) btn.disabled = true;
       } finally { btn.disabled = false; }
     }
 
+    function getDocRecipient(doc) {
+      let to = (doc.clientEmail || '').trim();
+      if (!to && doc.clientId) { const c = (state.clients || []).find(x => x.id === doc.clientId); if (c && c.email) to = String(c.email).trim(); }
+      if (!to) { const el = document.getElementById('clientEmail'); if (el && el.value.trim() && (!state.selectedClientId || state.selectedClientId === doc.clientId)) to = el.value.trim(); }
+      if (!to && doc.clientName) { const c = (state.clients || []).find(x => (x.name || '').toLowerCase() === String(doc.clientName).toLowerCase() && x.email); if (c) to = String(c.email).trim(); }
+      return to;
+    }
+
+    async function sendViaZohoWeb() {
+      const doc = state.currentDoc;
+      if (!doc) return;
+      const subject = `${getDocTypeDisplayLabel(doc.type)} n° ${doc.number} — ${getFullCompanyName()}`;
+      const body = document.getElementById('clientMessagePreview').value.trim() || buildClientMessage(doc);
+      const to = getDocRecipient(doc);
+      if (to && !doc.clientEmail) { doc.clientEmail = to; try { saveCurrentDocToHistory(); } catch (e) {} }
+      // Fenêtre ouverte tout de suite (avant les attentes) pour ne pas être bloquée par le navigateur
+      const zohoUrl = 'https://mail.zoho.eu/mail/compose.do?extsrc=mailto&mode=compose&tp=zb&ct=' + encodeURIComponent('mailto:' + to);
+      const w = window.open('about:blank', '_blank');
+      const btn = document.getElementById('btnSendMail'); btn.disabled = true;
+      try {
+        copyTextSafe('Objet : ' + subject + '\n\n' + body);
+        const key = getCurrentPdfCacheKey();
+        const cached = (state.cachedPdf && state.cachedPdf.key === key) ? state.cachedPdf : null;
+        const res = cached || await buildPdfCacheNow() || await generatePdfBlobAndFile();
+        if (res && res.file) {
+          const a = document.createElement('a'); a.href = URL.createObjectURL(res.file); a.download = res.file.name || ('Devis_' + doc.number + '.pdf');
+          document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+        }
+        if (w) w.location.href = zohoUrl; else window.location.href = zohoUrl;
+        showToast(to ? `Zoho Mail s'ouvre pour ${to}. Colle le texte (copié) puis joins le PDF téléchargé.` : "Zoho Mail s'ouvre. Pas d'e-mail enregistré pour ce client : tape-le dans « À ».", to ? "success" : "warning");
+      } catch (e) {
+        if (w) w.close();
+        showToast("Envoi impossible : " + ((e && e.message) || e), "error");
+      } finally { btn.disabled = false; }
+    }
+
+    // Parcours principal (menu Partager : Zoho Mail, Mail…) : PDF + objet + texte joints
     async function sendViaEmailClient() {
       const doc = state.currentDoc;
       if (!doc) return;
       const subject = `${getDocTypeDisplayLabel(doc.type)} n° ${doc.number} — ${getFullCompanyName()}`;
       const body = document.getElementById('clientMessagePreview').value.trim() || buildClientMessage(doc);
-      if (doc.clientEmail) { copyTextSafe(doc.clientEmail); showToast(`Email copié (${doc.clientEmail})`, "info"); }
-      else showToast("Pas d'e-mail enregistré pour ce client : ajoute-le avec « ✏️ Compléter la fiche client » (écran Chantier).", "warning");
-      const key = getCurrentPdfCacheKey();
-      const cached = (state.cachedPdf && state.cachedPdf.key === key) ? state.cachedPdf : null;
-      if (cached && navigator.canShare && navigator.canShare({ files: [cached.file] })) {
-        try { await navigator.share({ title: subject, text: body, files: [cached.file] }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+      const to = getDocRecipient(doc);
+      if (to) { copyTextSafe(to); showToast(`✉️ Destinataire copié : ${to} — colle-le dans « À »`, 'info'); }
+      else showToast("Pas d'e-mail enregistré pour ce client : tape-le dans « À ».", 'warning');
+      const res = await buildPdfCacheNow() || await generatePdfBlobAndFile();
+      if (res && navigator.canShare && navigator.canShare({ files: [res.file] })) {
+        try { await navigator.share({ title: subject, text: body, files: [res.file] }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
       }
-      const btn = document.getElementById('btnSendMail'); btn.disabled = true;
-      try {
-        const res = cached || await buildPdfCacheNow() || await generatePdfBlobAndFile();
-        if (res && navigator.canShare && navigator.canShare({ files: [res.file] })) {
-          await navigator.share({ title: subject, text: body, files: [res.file] });
-          return;
-        }
-        window.location.href = `mailto:${encodeURIComponent(doc.clientEmail || '')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      } finally { btn.disabled = false; }
+      window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     }
 
    function printCurrentDoc() {
@@ -5686,12 +5765,23 @@ function createOptionQuote(i) {
         "\n\nFAMILLES PAR TAILLE : l'id de la ligne = préfixe + _ + clé de taille, ex. vanne_ff_34, pvc_coude87_50, mc_te_20 (id|lot|libellé|type|unité)\n" + fam.join('\n');
     }
 
+    // Réveille le script Google en arrière-plan : le 1er appel après une pause était lent et tombait en « Mode secours »
+    let _lastWarm = 0;
+    function warmBridge(force) {
+      const url = (state.settings.googleBridgeUrl || '').trim();
+      if (!url || (!force && Date.now() - _lastWarm < 4 * 60 * 1000)) return;
+      _lastWarm = Date.now();
+      try { fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ code: state.settings.appCode || '117980', action: 'ping' }) }).catch(() => {}); } catch (e) {}
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) warmBridge(); });
+    window.addEventListener('DOMContentLoaded', () => { setTimeout(() => warmBridge(true), 1500); const w = document.getElementById('workInput'); if (w) { w.addEventListener('focus', () => warmBridge()); w.addEventListener('input', () => warmBridge()); } });
+
     async function buildQuoteWithAi(text, opts) {
       opts = opts || {};
       const t0 = Date.now();
       let r = await buildQuoteWithAiOnce(text, opts);
       // Échec passager (Google surchargé, réseau) : une seule 2e tentative automatique, sans repasser par le Mode secours
-      if (!r.result && r.retry && Date.now() - t0 < 40000) {
+      if (!r.result && r.retry && Date.now() - t0 < 100000) {
         showToast("IA : " + r.msg + " — nouvelle tentative automatique…", "info");
         await new Promise(res => setTimeout(res, 2500));
         r = await buildQuoteWithAiOnce(text, opts);
@@ -5704,7 +5794,7 @@ function createOptionQuote(i) {
       const url = (state.settings.googleBridgeUrl || '').trim();
       if (!url) return { result: null };
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 90000);
+      const timer = setTimeout(() => controller.abort(), 45000);
       try {
         const resp = await fetch(url, {
           method: 'POST', redirect: 'follow', signal: controller.signal,
@@ -5720,7 +5810,7 @@ function createOptionQuote(i) {
         if (!json.result || !Array.isArray(json.result.items) || !json.result.items.length) return { result: null, msg: "aucun poste renvoyé", retry: true };
         return { result: json.result };
       } catch (e) {
-        return { result: null, msg: e && e.name === 'AbortError' ? "délai dépassé (90 s)" : "pas de réponse du script Google", retry: !(e && e.name === 'AbortError') };
+        return { result: null, msg: e && e.name === 'AbortError' ? "Google met du temps à se réveiller" : "pas de réponse du script Google", retry: true };
       } finally { clearTimeout(timer); }
     }
 
@@ -6531,20 +6621,17 @@ function createOptionQuote(i) {
       return { start, end };
     }
     function gEventPayload(d, start, end) {
-      const t = computeDocTotals(d);
-      return { docId: d.id, title: `🔧 ${d.clientName} — ${d.subject}`, startIso: start.toISOString(), endIso: end.toISOString(), location: d.siteAddress || d.clientAddress || '',
-        description: [`Document : ${getDocTypeDisplayLabel(d.type)} N° ${d.number} (${formatEuro(t.totalTtc)} TTC)`, d.clientPhone ? `Téléphone client : ${d.clientPhone}` : '', d.clientEmail ? `Email : ${d.clientEmail}` : '', `Travaux : ${d.subject}`].filter(Boolean).join('\n') };
+      const b = buildEventBrief(d);
+      return { docId: d.id, title: `🔧 ${d.clientName} — ${d.subject}`, startIso: start.toISOString(), endIso: end.toISOString(), location: b.location, description: b.description };
     }
     async function gSchedule(d, date, time, hours, askConflict) {
       const { start, end } = gEventRange(d, date, time, hours);
       if (!(state.settings.googleBridgeUrl || '').trim()) { window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('🔧 ' + d.clientName + ' — ' + d.subject)}&dates=${start.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')}/${end.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')}`, '_blank'); return { ok: true, local: true }; }
-      const ev = await gBridge('list_events', { fromIso: start.toISOString(), toIso: end.toISOString() }, 15000);
-      const tag = '[Julius ' + d.id.replace(/[^A-Za-z0-9_-]/g, '') + ']';
-      const clash = (ev && ev.ok ? ev.events : []).filter(e => !String(e.description || '').includes(tag));
-      if (clash.length) {
-        const msg = 'Attention : tu as déjà ' + clash.map(e => `« ${e.title} »`).join(', ') + ' sur ce créneau.';
+      const warn = await checkBufferBetweenJobs(d.id, start, end);
+      if (warn) {
+        const msg = '⏱ Battement de 1 h non respecté :\n\n' + warn;
         if (askConflict) { if (!window.confirm(msg + '\n\nPlanifier quand même ?')) return { ok: false, cancelled: true }; }
-        else showToast(msg, 'warning');
+        else showToast(msg.replace(/\n+/g, ' '), 'warning');
       }
       const r = await gBridge('upsert_event', gEventPayload(d, start, end), 20000);
       if (r && r.ok && !r.eventId) return { ok: false, error: 'unknown_action' };
