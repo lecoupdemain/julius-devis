@@ -3568,6 +3568,10 @@ let pendingOptions = [];
           }
           aiOut = Array.isArray(ai.outOfScope) ? ai.outOfScope.map(x => String(x).slice(0, 120)) : [];
           if (ai.outOfScope && ai.outOfScope.length) showToast("Hors périmètre, non chiffré : " + ai.outOfScope.join(', '), "warning");
+          if (ai.audit && ai.audit.engine) {                // quel moteur a réellement répondu (Claude ou Gemini) ?
+            if (/^claude/i.test(ai.audit.engine)) showToast('🧠 Chiffré par Claude (' + String(ai.audit.engine).slice(0, 30) + ').', 'info');
+            else showToast('⚠️ Claude n\'a pas répondu (' + String(ai.audit.claudeFail || 'raison inconnue').slice(0, 110) + ') : devis fait par Gemini.', 'warning');
+          }
           const au = (ai.audit && Array.isArray(ai.audit.flagged)) ? ai.audit.flagged.map(x => String(x).slice(0, 110)).filter(Boolean) : [];
           if (au.length) showToast("⚠️ À vérifier : " + au.slice(0, 2).join(' · ') + (au.length > 2 ? ' (+' + (au.length - 2) + ')' : ''), "warning");
         } else {
