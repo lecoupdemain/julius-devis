@@ -1752,9 +1752,9 @@
       if (!force && AG.ev && Date.now() - AG.at < 120000) return;
       AG.busy = true; AG.err = '';
       try {
-        const from = new Date(); from.setHours(0, 0, 0, 0); const to = new Date(from.getTime() + 28 * 864e5);
+        const from = new Date(); from.setHours(0, 0, 0, 0); const to = new Date(from.getTime() + 75 * 864e5);
         const r = await gBridge('list_events', { fromIso: from.toISOString(), toIso: to.toISOString() }, 20000);
-        if (r && r.ok && Array.isArray(r.events)) { AG.ev = r.events; AG.at = Date.now(); }
+        if (r && r.ok && Array.isArray(r.events)) { AG.ev = r.events; AG.to = to; AG.at = Date.now(); }
         else { AG.ev = null; AG.err = r && r.error === 'no_bridge' ? 'Relie ton Google dans ⚙️ Paramètres pour voir tes disponibilités.' : 'Agenda injoignable pour le moment.'; }
       } catch (e) { AG.ev = null; AG.err = 'Agenda injoignable pour le moment.'; }
       AG.busy = false;
@@ -1769,7 +1769,7 @@
       const hh = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
       if (hours > AG_TO - AG_FROM - 0.01) {                      // chantier de plusieurs jours : jours ouvrés consécutifs entièrement libres
         const days = Math.ceil(hours / 8), rem = hours - 8 * (days - 1);
-        for (let i = 0; i < 28 && slots.length < 4; i++) {
+        for (let i = 0; i < 70 && slots.length < 4; i++) {
           const d0 = new Date(day0); d0.setDate(d0.getDate() + i);
           if (d0.getDay() === 0 || d0.getDay() === 6 || (i === 0 && now.getHours() >= AG_FROM)) continue;
           const run = []; const c = new Date(d0);
@@ -1777,6 +1777,9 @@
           if (run.length < days) continue;
           const start = new Date(run[0]); start.setHours(AG_FROM, 0, 0, 0);
           const end = new Date(run[run.length - 1]); end.setHours(AG_FROM, 0, 0, 0); end.setTime(end.getTime() + rem * 3600000);
+          // tout le chantier d'un seul bloc, week-ends compris : aucun rendez-vous (même un samedi) ni fin au-delà de l'agenda lu
+          if (AG.to && end > AG.to) continue;
+          if (ev.some(x => x.s.getTime() < end.getTime() + BUF && x.e.getTime() > start.getTime() - BUF)) continue;
           slots.push({ date: iso(start), time: '08:00', hours, end, days, label: null, endDay: new Date(run[run.length - 1]) });
           i += days - 1;
         }
@@ -1812,7 +1815,10 @@
       const head = `<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap"><div style="font-weight:800;font-size:1.02rem">📅 Quand je peux y aller ?</div><button type="button" onclick="agLoad(true)" style="background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:30px;padding:.35rem .8rem;font-size:.75rem;font-weight:700">🔄 Actualiser</button></div>
         <div style="font-size:.88rem;opacity:.92">Selon le devis : <b>${fh(hours)} de travail</b> · marge de <b>${AG_BUF} h</b> gardée avant et après chaque rendez-vous.</div>`;
       let body = '';
-      if (plannedAt) body += `<div style="background:rgba(59,119,100,.9);border-radius:16px;padding:.6rem .8rem;font-weight:700;font-size:.88rem">✅ Déjà dans ton agenda : ${gEsc(plannedAt.replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1'))}. Choisis un autre créneau pour le déplacer.</div>`;
+      if (plannedAt) {
+        const pd = plannedAt.split(' ')[0], diff = pd && pd !== (doc.startDate || '');
+        body += `<div style="background:${diff ? 'rgba(201,162,75,.95)' : 'rgba(59,119,100,.9)'};border-radius:16px;padding:.6rem .8rem;font-weight:700;font-size:.88rem;${diff ? 'color:#10282F' : ''}">${diff ? '⚠️ Écart : ton agenda indique le ' : '✅ Déjà dans ton agenda : le '}${gEsc(plannedAt.replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1'))}${diff ? ', le devis indique ' + gEsc(doc.startDate ? formatDateFr(doc.startDate) : 'rien') + '. <button type="button" onclick="agAlign()" style="margin-left:.4rem;background:#10282F;color:#fff;border:0;border-radius:30px;padding:.3rem .8rem;font-weight:800;font-size:.78rem">Mettre le devis à jour</button>' : '.'} Choisis un autre créneau pour le déplacer.</div>`;
+      }
       if (AG.ev === null && !AG.err) { agLoad(false); body += '<div style="opacity:.85;font-size:.88rem">⏳ Lecture de ton agenda…</div>'; }
       else if (AG.err) body += `<div style="background:rgba(255,255,255,.12);border-radius:14px;padding:.6rem .8rem;font-size:.85rem">${gEsc(AG.err)}</div>`;
       else {
@@ -1824,10 +1830,26 @@
           const lab = sl.days > 1 ? `${fmtD(sl.date)} → ${fmtD(sl.endDay.getFullYear() + '-' + String(sl.endDay.getMonth() + 1).padStart(2, '0') + '-' + String(sl.endDay.getDate()).padStart(2, '0'))} · ${sl.days} jours` : `${fmtD(sl.date)} · ${sl.time.replace(':', 'h')}–${String(sl.end.getHours()).padStart(2, '0')}h${String(sl.end.getMinutes()).padStart(2, '0') === '00' ? '' : String(sl.end.getMinutes()).padStart(2, '0')}`;
           return `<button type="button" onclick="agPick(${i})" style="background:#fff;color:#10282F;border:0;border-radius:30px;padding:.55rem .95rem;font-weight:800;font-size:.85rem">${gEsc(lab)}</button>`;
         }).join('') + '</div>';
-        const next = (AG.ev || []).filter(e => new Date(e.endIso) > new Date()).sort((a, b) => String(a.startIso).localeCompare(String(b.startIso))).slice(0, 4);
+        const next = (AG.ev || []).filter(e => new Date(e.endIso) > new Date()).sort((a, b) => String(a.startIso).localeCompare(String(b.startIso))).slice(0, 8);
         if (next.length) body += '<div style="font-size:.78rem;opacity:.85;line-height:1.5"><b>Déjà prévu :</b> ' + next.map(e => { const s = new Date(e.startIso); return gEsc(s.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' }) + (e.allDay ? ' (journée)' : ' ' + s.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })) + ' ' + String(e.title || '').slice(0, 28)); }).join(' · ') + '</div>';
       }
       el.innerHTML = head + body + `<div><button type="button" onclick="sendInterventionToGoogleCalendar()" style="background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:30px;padding:.45rem .9rem;font-size:.8rem;font-weight:700">Autre date / heure…</button></div>`;
+    }
+    // Écrit date/heure sur le devis ET dans les champs de l'en-tête A4 (sinon l'ancienne date réapparaît à la prochaine synchro)
+    function agApplyStart(doc, date, time, hours) {
+      doc.startDate = date; doc.startTime = time || '09:00'; if (hours) doc.durationHours = hours;
+      if (state.currentDoc === doc) {
+        const a = document.getElementById('docStartDateInput'), b = document.getElementById('docStartTimeInput'), m = document.getElementById('docStartDateMirror');
+        if (a) a.value = date; if (b) b.value = doc.startTime;
+        if (m) m.textContent = date ? `${formatDateFr(date)} à ${doc.startTime}` : 'À convenir après signature';
+      }
+    }
+    function agAlign() {
+      const doc = state.currentDoc; if (!doc) return;
+      const rec = state.docs.find(d => d.id === doc.id) || doc, pa = String(gTrack(rec).plannedAt || '').split(' ');
+      if (!pa[0]) return;
+      agApplyStart(doc, pa[0], pa[1] || '09:00'); try { saveCurrentDocToHistory(); schedulePdfCacheRefresh(150); } catch (e) {}
+      showToast('Devis aligné sur l\'agenda : ' + formatDateFr(pa[0]) + ' à ' + (pa[1] || '09:00') + '.', 'success'); renderAgendaTile(doc);
     }
     async function agPick(i) {
       const doc = state.currentDoc, sl = AG.slots[i];
@@ -1836,8 +1858,8 @@
       let res;
       try { res = await gSchedule(doc, sl.date, sl.time, sl.hours, true, sl.days > 1 ? sl.end : null); } catch (e) { res = { ok: false, error: 'erreur' }; }
       if (res && res.ok) {
-        doc.startDate = sl.date; doc.startTime = sl.time; doc.durationHours = sl.hours;
-        try { saveCurrentDocToHistory(); } catch (e) {}
+        agApplyStart(doc, sl.date, sl.time, sl.hours);
+        try { saveCurrentDocToHistory(); schedulePdfCacheRefresh(150); } catch (e) {}
         try { gPatchDoc(doc.id, (t) => { t.plannedAt = sl.date + ' ' + sl.time; gLog(t, 'agenda', 'Chantier planifié le ' + formatDateFr(sl.date) + ' à ' + sl.time); }); } catch (e) {}
         showToast(res.local ? 'Google Agenda ouvert : valide l\'ajout.' : '📅 Chantier ajouté à ton agenda le ' + formatDateFr(sl.date) + ' à ' + sl.time + '.', 'success');
       } else if (res && res.blocked) showToast('⛔ Créneau devenu indisponible : ' + String(res.msg || '').replace(/\n+/g, ' '), 'warning');
@@ -1893,8 +1915,9 @@
         if (chk.warn && !window.confirm('⏱ Attention :\n\n' + chk.warn + '\n\nAjouter quand même ?')) continue;
         break;
       }
-      doc.startDate = dateStr; doc.startTime = timeStr; doc.durationHours = durHours;
-      try { saveCurrentDocToHistory(); } catch (e) {}
+      agApplyStart(doc, dateStr, timeStr, durHours);
+      try { gPatchDoc(doc.id, (t) => { t.plannedAt = dateStr + ' ' + timeStr; }); } catch (e) {}
+      try { saveCurrentDocToHistory(); schedulePdfCacheRefresh(150); } catch (e) {}
 
       const totals = computeDocTotals(doc);
       const title = `🔧 ${doc.clientName} — ${doc.subject}`;
