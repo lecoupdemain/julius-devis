@@ -635,6 +635,8 @@
 <!-- ÉTAPE 3 : COCKPIT COMPTABLE + AGENDA + DRIVE + DOCUMENT A4 -->
     <section id="step3Section" class="hidden space-y-4">
 
+      <div id="agendaTile" class="no-print hidden rounded-3xl p-4 space-y-2.5" style="background:linear-gradient(145deg,#10282F,#33555F);color:#fff;box-shadow:0 18px 36px -18px rgba(16,40,47,.8)"></div>
+
       <div class="no-print bg-white rounded-3xl shadow-md border border-slate-200 p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex flex-wrap items-center gap-2">
@@ -831,6 +833,7 @@
             <p class="text-slate-700">Modes de règlement acceptés : Carte Bancaire (terminal mobile), Virement bancaire ou Espèces (chèques non acceptés).</p>
             <p class="text-slate-700">Facturation au temps réel passé (Art. 4.2 des CGV) : première heure entière indivisible puis facturation par quart d'heure entamé (sauf forfait arrêté convenu).</p>
             <p id="docAcompteClause" class="text-slate-700"></p>
+            <p id="docExclusionsClause" class="hidden text-slate-700"></p>
             <p id="docLatePenaltyClause" class="hidden text-[11px] text-slate-600">
               Échéance : règlement à réception de facture. En cas de retard de paiement (clients professionnels), pénalités exigibles au taux de 3 fois le taux d'intérêt légal et indemnité forfaitaire de recouvrement de 40 € (art. L441-10 C. com.). Pas d'escompte pour paiement anticipé.
             </p>
@@ -1741,6 +1744,107 @@
     }
 
 
+    // ===== TUILE AGENDA : créneaux libres pour ce chantier (durée du devis + 1 h de marge entre deux rendez-vous) =====
+    const AG = { ev: null, at: 0, busy: false, err: '', slots: [], docId: null };
+    const AG_FROM = 8, AG_TO = 18, AG_BUF = 1;
+    async function agLoad(force) {
+      if (AG.busy) return;
+      if (!force && AG.ev && Date.now() - AG.at < 120000) return;
+      AG.busy = true; AG.err = '';
+      try {
+        const from = new Date(); from.setHours(0, 0, 0, 0); const to = new Date(from.getTime() + 28 * 864e5);
+        const r = await gBridge('list_events', { fromIso: from.toISOString(), toIso: to.toISOString() }, 20000);
+        if (r && r.ok && Array.isArray(r.events)) { AG.ev = r.events; AG.at = Date.now(); }
+        else { AG.ev = null; AG.err = r && r.error === 'no_bridge' ? 'Relie ton Google dans ⚙️ Paramètres pour voir tes disponibilités.' : 'Agenda injoignable pour le moment.'; }
+      } catch (e) { AG.ev = null; AG.err = 'Agenda injoignable pour le moment.'; }
+      AG.busy = false;
+      try { renderAgendaTile(state.currentDoc); } catch (e) {}
+    }
+    function agComputeSlots(hours) {
+      const ev = (AG.ev || []).map(e => ({ s: new Date(e.startIso), e: new Date(e.endIso), allDay: !!e.allDay }));
+      const BUF = AG_BUF * 3600000, slots = [], now = new Date();
+      const day0 = new Date(); day0.setHours(0, 0, 0, 0);
+      const dayBusy = d => { const a = new Date(d); a.setHours(AG_FROM, 0, 0, 0); const b = new Date(d); b.setHours(AG_TO, 0, 0, 0); return ev.some(x => x.s < b && x.e > a); };
+      const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const hh = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      if (hours > AG_TO - AG_FROM - 0.01) {                      // chantier de plusieurs jours : jours ouvrés consécutifs entièrement libres
+        const days = Math.ceil(hours / 8), rem = hours - 8 * (days - 1);
+        for (let i = 0; i < 28 && slots.length < 4; i++) {
+          const d0 = new Date(day0); d0.setDate(d0.getDate() + i);
+          if (d0.getDay() === 0 || d0.getDay() === 6 || (i === 0 && now.getHours() >= AG_FROM)) continue;
+          const run = []; const c = new Date(d0);
+          while (run.length < days && c < new Date(day0.getTime() + 40 * 864e5)) { if (c.getDay() !== 0 && c.getDay() !== 6) { if (dayBusy(c)) break; run.push(new Date(c)); } c.setDate(c.getDate() + 1); }
+          if (run.length < days) continue;
+          const start = new Date(run[0]); start.setHours(AG_FROM, 0, 0, 0);
+          const end = new Date(run[run.length - 1]); end.setHours(AG_FROM, 0, 0, 0); end.setTime(end.getTime() + rem * 3600000);
+          slots.push({ date: iso(start), time: '08:00', hours, end, days, label: null, endDay: new Date(run[run.length - 1]) });
+          i += days - 1;
+        }
+        return slots;
+      }
+      for (let i = 0; i < 21 && slots.length < 6; i++) {
+        const d0 = new Date(day0); d0.setDate(d0.getDate() + i);
+        if (d0.getDay() === 0 || d0.getDay() === 6) continue;
+        if (ev.some(x => x.allDay && x.s <= new Date(d0.getTime() + 864e5 - 1) && x.e > d0)) continue;   // journée entière déjà prise
+        let minStart = new Date(d0); minStart.setHours(AG_FROM, 0, 0, 0);
+        if (i === 0) { const n = new Date(now.getTime() + 30 * 60000); n.setMinutes(Math.ceil(n.getMinutes() / 30) * 30, 0, 0); if (n > minStart) minStart = n; }
+        let found = 0;
+        for (let t = minStart.getTime(); found < 2; t += 30 * 60000) {
+          const s = new Date(t), e = new Date(t + hours * 3600000);
+          const lim = new Date(d0); lim.setHours(AG_TO, 0, 0, 0);
+          if (e > lim) break;
+          const clash = ev.some(x => !x.allDay && x.s.getTime() < e.getTime() + BUF && x.e.getTime() > s.getTime() - BUF);
+          if (clash) continue;
+          slots.push({ date: iso(s), time: hh(s), hours, end: e, days: 1 });
+          found++; t = e.getTime() + BUF - 30 * 60000;
+        }
+      }
+      return slots;
+    }
+    function renderAgendaTile(doc) {
+      const el = document.getElementById('agendaTile'); if (!el) return;
+      if (!doc || doc.type !== 'DEVIS' || doc.locked || doc.avenantOfId || !(state.settings.googleBridgeUrl || '').trim()) { el.classList.add('hidden'); return; }
+      el.classList.remove('hidden');
+      const hours = docWorkHours(doc);
+      const fh = n => (Number.isInteger(n) ? String(n) : String(n).replace('.', ',')) + ' h';
+      const planned = state.docs.find(d => d.id === doc.id) || doc;
+      const plannedAt = (typeof gTrack === 'function' && planned) ? (gTrack(planned).plannedAt || '') : '';
+      const head = `<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap"><div style="font-weight:800;font-size:1.02rem">📅 Quand je peux y aller ?</div><button type="button" onclick="agLoad(true)" style="background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:30px;padding:.35rem .8rem;font-size:.75rem;font-weight:700">🔄 Actualiser</button></div>
+        <div style="font-size:.88rem;opacity:.92">Selon le devis : <b>${fh(hours)} de travail</b> · marge de <b>${AG_BUF} h</b> gardée avant et après chaque rendez-vous.</div>`;
+      let body = '';
+      if (plannedAt) body += `<div style="background:rgba(59,119,100,.9);border-radius:16px;padding:.6rem .8rem;font-weight:700;font-size:.88rem">✅ Déjà dans ton agenda : ${gEsc(plannedAt.replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1'))}. Choisis un autre créneau pour le déplacer.</div>`;
+      if (AG.ev === null && !AG.err) { agLoad(false); body += '<div style="opacity:.85;font-size:.88rem">⏳ Lecture de ton agenda…</div>'; }
+      else if (AG.err) body += `<div style="background:rgba(255,255,255,.12);border-radius:14px;padding:.6rem .8rem;font-size:.85rem">${gEsc(AG.err)}</div>`;
+      else {
+        if (AG.busy === false && Date.now() - AG.at > 120000) agLoad(false);
+        AG.slots = agComputeSlots(hours);
+        const fmtD = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }); };
+        if (!AG.slots.length) body += '<div style="font-size:.88rem">Aucun créneau libre trouvé sur 3 semaines avec cette durée : utilise « Autre date ».</div>';
+        else body += '<div style="display:flex;flex-wrap:wrap;gap:.45rem">' + AG.slots.map((sl, i) => {
+          const lab = sl.days > 1 ? `${fmtD(sl.date)} → ${fmtD(sl.endDay.getFullYear() + '-' + String(sl.endDay.getMonth() + 1).padStart(2, '0') + '-' + String(sl.endDay.getDate()).padStart(2, '0'))} · ${sl.days} jours` : `${fmtD(sl.date)} · ${sl.time.replace(':', 'h')}–${String(sl.end.getHours()).padStart(2, '0')}h${String(sl.end.getMinutes()).padStart(2, '0') === '00' ? '' : String(sl.end.getMinutes()).padStart(2, '0')}`;
+          return `<button type="button" onclick="agPick(${i})" style="background:#fff;color:#10282F;border:0;border-radius:30px;padding:.55rem .95rem;font-weight:800;font-size:.85rem">${gEsc(lab)}</button>`;
+        }).join('') + '</div>';
+        const next = (AG.ev || []).filter(e => new Date(e.endIso) > new Date()).sort((a, b) => String(a.startIso).localeCompare(String(b.startIso))).slice(0, 4);
+        if (next.length) body += '<div style="font-size:.78rem;opacity:.85;line-height:1.5"><b>Déjà prévu :</b> ' + next.map(e => { const s = new Date(e.startIso); return gEsc(s.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' }) + (e.allDay ? ' (journée)' : ' ' + s.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })) + ' ' + String(e.title || '').slice(0, 28)); }).join(' · ') + '</div>';
+      }
+      el.innerHTML = head + body + `<div><button type="button" onclick="sendInterventionToGoogleCalendar()" style="background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:30px;padding:.45rem .9rem;font-size:.8rem;font-weight:700">Autre date / heure…</button></div>`;
+    }
+    async function agPick(i) {
+      const doc = state.currentDoc, sl = AG.slots[i];
+      if (!doc || !sl) return;
+      showToast('Ajout à ton agenda…', 'info');
+      let res;
+      try { res = await gSchedule(doc, sl.date, sl.time, sl.hours, true, sl.days > 1 ? sl.end : null); } catch (e) { res = { ok: false, error: 'erreur' }; }
+      if (res && res.ok) {
+        doc.startDate = sl.date; doc.startTime = sl.time; doc.durationHours = sl.hours;
+        try { saveCurrentDocToHistory(); } catch (e) {}
+        try { gPatchDoc(doc.id, (t) => { t.plannedAt = sl.date + ' ' + sl.time; gLog(t, 'agenda', 'Chantier planifié le ' + formatDateFr(sl.date) + ' à ' + sl.time); }); } catch (e) {}
+        showToast(res.local ? 'Google Agenda ouvert : valide l\'ajout.' : '📅 Chantier ajouté à ton agenda le ' + formatDateFr(sl.date) + ' à ' + sl.time + '.', 'success');
+      } else if (res && res.blocked) showToast('⛔ Créneau devenu indisponible : ' + String(res.msg || '').replace(/\n+/g, ' '), 'warning');
+      else if (!(res && res.cancelled)) showToast('Agenda : échec (' + ((res && res.error) || 'erreur') + ').', 'warning');
+      AG.at = 0; await agLoad(true);
+    }
+
     // Garde 1 h de battement entre deux rendez-vous. Renvoie { block } (chevauchement : interdit) et { warn } (moins d'1 h, ou journée entière : à confirmer)
     async function checkBufferBetweenJobs(docId, start, end) {
       const none = { block: '', warn: '' };
@@ -1880,6 +1984,31 @@
         return c;
       }
       return null;
+    }
+    // Date / heure citées dans la dictée (« lundi 4 janvier à 8h », « demain à 14h30 ») : préremplit « Quand ? »
+    function dictatedWhen(raw) {
+      const t = String(raw || '').toLowerCase();
+      const MONTHS = ['janvier','f[ée]vrier','mars','avril','mai','juin','juillet','ao[uû]t','septembre','octobre','novembre','d[ée]cembre'];
+      const pad = n => String(n).padStart(2, '0');
+      const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      const now = new Date(); now.setHours(0, 0, 0, 0);
+      let date = null, time = null, m;
+      if ((m = t.match(/\b(?:le\s+)?(1er|\d{1,2})\s+(janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[ée]cembre)(?:\s+(20\d{2}))?/))) {
+        const day = m[1] === '1er' ? 1 : parseInt(m[1], 10);
+        const mi = MONTHS.findIndex(x => new RegExp('^' + x + '$').test(m[2]));
+        if (mi >= 0 && day >= 1 && day <= 31) {
+          let y = m[3] ? parseInt(m[3], 10) : now.getFullYear();
+          let d = new Date(y, mi, day);
+          if (!m[3] && d < now) d = new Date(y + 1, mi, day);
+          if (d.getMonth() === mi) date = iso(d);
+        }
+      } else if (/\bapr[èe]s[- ]demain\b/.test(t)) { const d = new Date(now); d.setDate(d.getDate() + 2); date = iso(d); }
+      else if (/\bdemain\b/.test(t)) { const d = new Date(now); d.setDate(d.getDate() + 1); date = iso(d); }
+      if (date && (m = t.match(/(?:^|[\s,;(])(?:à|vers|dès)\s+(\d{1,2})\s*(?:h|:)\s*(\d{2})?/))) {
+        const h = parseInt(m[1], 10), mn = m[2] ? parseInt(m[2], 10) : 0;
+        if (h >= 5 && h <= 21 && mn < 60) time = pad(h) + ':' + pad(mn);
+      }
+      return date ? { date, time } : null;
     }
     function dictatedStreet(raw, place) {
       const m = String(raw || '').match(/\b(\d{1,3}\s*(?:bis|ter)?\s*,?\s+(?:rue|avenue|av\.?|boulevard|bd|impasse|chemin|all[ée]e|route|place|quai|cours|passage|r[ée]sidence)\s+[^,.;\n]{2,40}?)(?=\s*(?:,|\.|;|\n|$|\s(?:samedi|dimanche|lundi|mardi|mercredi|jeudi|vendredi|dans|pour|il|elle|le|la|les)\b))/i);
@@ -3356,6 +3485,7 @@ const dimLabel = dimMatch ? (dimMatch[1] === '1/4' ? ' 1/4 de tour' : ` ${dimMat
       const bridgeUrl = (state.settings.googleBridgeUrl || '').trim();
 let pendingOptions = [];
      let aiSummary = '';
+     let aiOut = [];
      if (bridgeUrl) { try {
         // Génération directe = même parcours que « Analyser le récit » : analyse courte d'abord (rapide), puis chiffrage sans questions.
         // Un seul gros appel « chiffre + pose des questions » dépassait le délai et basculait en mode secours.
@@ -3379,7 +3509,8 @@ let pendingOptions = [];
           showToast(hold ? "Julius tient compte de tes réponses…" : "Julius analyse ton chantier…", "info");
           let sendText = rawText;
           if (answered.length) sendText += '. Précisions de l\'artisan : ' + answered.map(q => q.label + ' : ' + state.clarifyAnswers[q.id]).join(' ; ');
-          ai = await buildQuoteWithAi(sendText, { noQuestions: !mayAsk });
+          const optsSel = state.understanding ? (state.understanding.options || []).filter(o => state.clarifyOptions[o.id]).map(o => ({ id: o.id, label: o.label, span: o.span })) : [];
+          ai = await buildQuoteWithAi(sendText, { noQuestions: !mayAsk, options: optsSel });
         }
 
         // Doute détecté : on s'arrête UNE fois pour poser 1 à 3 questions rapides (facultatives)
@@ -3412,6 +3543,7 @@ let pendingOptions = [];
               return true;
             });
           }
+          aiOut = Array.isArray(ai.outOfScope) ? ai.outOfScope.map(x => String(x).slice(0, 120)) : [];
           if (ai.outOfScope && ai.outOfScope.length) showToast("Hors périmètre, non chiffré : " + ai.outOfScope.join(', '), "warning");
         } else {
           showToast("Mode secours : chiffrage local (sans IA).", "warning");
@@ -3469,7 +3601,7 @@ let pendingOptions = [];
         clientName, clientType: document.getElementById('clientType').value, clientSiren: document.getElementById('clientSiren').value.trim(),
         clientAddress: fullAddress, clientPhone: document.getElementById('clientPhone').value.trim(), clientEmail: document.getElementById('clientEmail').value.trim(),
         siteAddress, zoneLabel: zoneLabels[zone] || zoneLabels.zone1, subject: (aiSubject || buildCleanSubject(info, rawText)) + optionSubjectSuffix(pendingOptions),
-clarifications: collectClarifications(),
+clarifications: collectClarifications(), exclusions: buildDocReserves(state.understanding, aiOut, scope),
 pendingOptions,
         lines, tvaRate: defaultTva, tvaAttestationChecked: false, urgentStartChecked: false, isInsuranceClaim: isIns,
         beforePhotoDataUrl: state.draftBeforePhoto || null, beforePhotoStamp: state.draftBeforeStamp || null,
@@ -3609,6 +3741,14 @@ pendingOptions,
       const todayStr = todayLocal();
       state.customMessageEdited = false;
       state.currentDoc = { ...JSON.parse(JSON.stringify(quote)), id: 'doc_' + Date.now(), type: 'FACTURE', locked: false, number: 'BROUILLON', date: todayStr, validUntil: '', workDate: quote.startDate || todayStr, sourceQuoteId: quote.id, sourceQuoteNumber: quote.number, sourceInvoiceId: null, sourceInvoiceNumber: null, deductedAcomptes: linkedAcomptes, isSigned: false, signatureDataUrl: null, signedAt: null };
+      const _avs = state.docs.filter(d => d.avenantOfId === quote.id), _avOk = _avs.filter(d => d.isSigned || d.acceptedManual);
+      if (_avOk.length) {
+        const add = [];
+        _avOk.forEach(av => (av.lines || []).filter(l => l.kind !== 'travel').forEach(l => { const c = JSON.parse(JSON.stringify(l)); c.desc = ('Avenant n°' + (av.avenantNo || 1) + ' (' + av.number + ') — ' + (c.desc || '')).trim(); add.push(c); }));
+        state.currentDoc.lines = (state.currentDoc.lines || []).concat(add);
+        showToast(`${_avOk.length} avenant${_avOk.length > 1 ? 's' : ''} signé${_avOk.length > 1 ? 's' : ''} repris dans la facture finale.`, "info");
+      }
+      if (_avs.length > _avOk.length) showToast("⚠️ Un avenant non signé n'est pas repris dans la facture finale.", "warning");
       saveCurrentDocToHistory(); renderDocEditor(); schedulePdfCacheRefresh(150);
       showToast(`Brouillon de facture finale créé (Devis ${quote.number} conservé intact).`, "success");
     }
@@ -3722,7 +3862,12 @@ pendingOptions,
   badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wide bg-brand-100 text-brand-900';
   badge.textContent = `📄 DEVIS ${doc.number}`;
   actionsEl.innerHTML = `<button type="button" onclick="createAcompteFromCurrentQuote()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3.5 py-2 rounded-full shadow transition">🧾 Créer Facture d'Acompte (30%)</button>
-    <button type="button" onclick="createFinalInvoiceFromCurrentQuote()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-full shadow transition">✅ Créer Facture Finale</button>`;
+    <button type="button" onclick="createFinalInvoiceFromCurrentQuote()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-full shadow transition">✅ Créer Facture Finale</button>
+    <button type="button" onclick="createAvenant()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-full shadow transition">➕ Avenant (phase 2)</button>`;
+  if (doc.avenantOfId) {
+    badge.textContent = `➕ AVENANT n°${doc.avenantNo || 1} — ${doc.number}`;
+    actionsEl.innerHTML = `<span class="text-xs font-bold bg-indigo-50 text-indigo-900 border border-indigo-200 px-3 py-1.5 rounded-full">Lié au devis ${escapeHtml(doc.avenantOfNumber || '')} : repris dans sa facture finale une fois signé</span>`;
+  }
   lockedBanner.classList.add('hidden');
   editToolbar.classList.remove('hidden');
   if (!document.getElementById('docOptionButtons')) {
@@ -3761,7 +3906,7 @@ if (doc.beforePhotoDataUrl) { document.getElementById('docBeforePhotoImg').src =
 document.getElementById('docAfterPhotoCard').classList.toggle('hidden', !doc.afterPhotoDataUrl);
 if (doc.afterPhotoDataUrl) { document.getElementById('docAfterPhotoImg').src = doc.afterPhotoDataUrl; document.getElementById('docAfterPhotoStamp').textContent = doc.afterPhotoStamp ? `Prise le ${doc.afterPhotoStamp}` : ''; }
 
-document.getElementById('docTypeHeading').textContent = getDocTypeDisplayLabel(doc.type);
+document.getElementById('docTypeHeading').textContent = (doc.type === 'DEVIS' && doc.avenantOfId) ? ('AVENANT n°' + (doc.avenantNo || 1) + ' AU DEVIS ' + (doc.avenantOfNumber || '')) : getDocTypeDisplayLabel(doc.type);
 const numIn = document.getElementById('docNumberInput');
 numIn.value = doc.number || ''; numIn.disabled = isLocked || doc.type !== 'DEVIS';
 document.getElementById('docNumberMirror').textContent = doc.number === 'BROUILLON' ? 'BROUILLON' : `N° ${doc.number || ''}`;
@@ -3864,14 +4009,23 @@ document.getElementById('docValidRow').classList.toggle('hidden', doc.type !== '
       const balanceTtc = round2(totals.totalTtc - totals.acompteTtc);
 const balanceEl = document.getElementById('docBalanceAmount');
 if (balanceEl) balanceEl.textContent = `${formatEuro(balanceTtc)} TTC`;
-document.getElementById('docAcompteSummaryRow').classList.toggle('hidden', doc.type !== 'DEVIS');
+document.getElementById('docAcompteSummaryRow').classList.toggle('hidden', doc.type !== 'DEVIS' || !!doc.avenantOfId);
 const estNoteEl = document.getElementById('docEstimateNote');
       if (estNoteEl) estNoteEl.classList.toggle('hidden', doc.type !== 'DEVIS');
       document.getElementById('docSignatureBlock').classList.toggle('hidden', doc.type !== 'DEVIS');
      
+   const exclEl = document.getElementById('docExclusionsClause');
+      if (exclEl) {
+        const ex = (doc.type === 'DEVIS' && Array.isArray(doc.exclusions)) ? doc.exclusions : [];
+        exclEl.classList.toggle('hidden', !ex.length);
+        exclEl.innerHTML = ex.length ? '<b>Non inclus / réserves :</b> ' + ex.map(escapeHtml).join(' ; ') + '.' : '';
+      }
    const clauseEl = document.getElementById('docAcompteClause');
       const lateEl = document.getElementById('docLatePenaltyClause');
-      if (doc.type === 'DEVIS') {
+      if (doc.type === 'DEVIS' && doc.avenantOfId) {
+        clauseEl.innerHTML = `Avenant au devis N° ${escapeHtml(doc.avenantOfNumber || '')} : les travaux ci-dessus s'ajoutent au devis d'origine, dont les conditions restent applicables. Pas d'acompte sur cet avenant : il est réglé avec le solde, à réception de la facture finale.`;
+        lateEl.classList.add('hidden');
+      } else if (doc.type === 'DEVIS') {
         if (doc.clientType === 'B2C') {
           clauseEl.innerHTML = doc.urgentStartChecked
             ? `Acompte : Paiement obligatoire pour commencer — acompte de 30 % (soit ${formatEuro(totals.acompteTtc)} TTC) exigible au démarrage immédiat, solde de 70 % à réception de facture.`
@@ -4071,6 +4225,7 @@ function updateReplacedPartsUI(choice, isLocked = false) {
       if (checks.length === 0) checks.push("✅ Tous les contrôles légaux et comptables sont au vert. Prêt à envoyer !");
       document.getElementById('juliusStep3Checks').innerHTML = checks.map(c => `<div>${escapeHtml(c)}</div>`).join('');
      updatePdfActionButtonsState();
+     try { renderAgendaTile(doc); } catch (e) { console.warn('tuile agenda', e); }
     }
     function syncDocHeaderFields() {
       const doc = state.currentDoc;
@@ -5775,6 +5930,52 @@ function collectClarifications() {
   };
 }
 
+// ===== AVENANT : phase 2 d'un devis déjà signé (nouveau devis lié, signé séparément avant les travaux) =====
+function avenantDialog(main, n) {
+  return new Promise(resolve => {
+    const ov = document.createElement('div'); ov.className = 'no-print';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:80;background:rgba(16,29,33,.6);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:1rem';
+    ov.innerHTML = '<div style="background:#fff;border-radius:26px;max-width:28rem;width:100%;padding:1.3rem;box-shadow:0 30px 70px -20px rgba(0,0,0,.6)"><div style="font-weight:800;font-size:1.1rem;color:#1b3037;letter-spacing:-.02em">➕ Avenant n°' + n + ' au devis ' + escapeHtml(main.number) + '</div><p style="margin:.5rem 0 .7rem;color:#4c616a;font-size:.9rem;line-height:1.45">Décris seulement la <b>phase 2</b> : Julius la chiffre à part. Le devis signé reste intact.</p><textarea id="avText" rows="4" placeholder="Ex : cylindre impossible à ouvrir, perçage du cylindre et pose d\'un cylindre neuf" style="width:100%;border:1.5px solid #d9d3b4;border-radius:16px;padding:.7rem;font-size:.95rem;background:#fbf8ec"></textarea><button type="button" data-a="ok" style="width:100%;margin-top:.7rem;padding:.9rem;border-radius:30px;border:none;background:#3B7764;color:#fff;font-weight:800">Créer l\'avenant</button><button type="button" data-a="no" style="width:100%;margin-top:.4rem;padding:.7rem;border-radius:30px;border:none;background:transparent;color:#4c616a;font-weight:700">Annuler</button></div>';
+    ov.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; const v = ov.querySelector('#avText').value; ov.remove(); resolve(b.dataset.a === 'ok' ? v : null); });
+    document.body.appendChild(ov); setTimeout(() => { const t = ov.querySelector('#avText'); if (t) t.focus(); }, 50);
+  });
+}
+
+async function createAvenant() {
+  const main = state.currentDoc;
+  if (!main || main.type !== 'DEVIS' || main.avenantOfId) return;
+  if (!(main.isSigned || main.acceptedManual)) { showToast("L'avenant s'ajoute à un devis déjà signé : fais d'abord signer le devis d'origine.", "warning"); return; }
+  saveCurrentDocToHistory();
+  const n = state.docs.filter(d => d.avenantOfId === main.id).length + 1;
+  const text = await avenantDialog(main, n);
+  if (text === null) return;
+  const clean = String(text).replace(/\s+/g, ' ').trim();
+  let lines = null;
+  if (clean) {
+    if ((state.settings.googleBridgeUrl || '').trim()) {
+      try { showToast("Julius chiffre l'avenant…", "info"); const ai = await buildQuoteWithAi(clean, { noQuestions: true }); const built = ai && linesFromAiResult(ai); if (built) lines = built.lines; } catch (e) { console.warn('avenant IA', e); }
+    }
+    if (!lines) { try { lines = buildQuoteLinesFromText(clean); showToast("Avenant chiffré en mode local (sans IA).", "info"); } catch (e) { lines = []; } }
+    lines = (lines || []).filter(l => l.kind !== 'travel' && l.lot !== 'MAJORATION');
+  }
+  const number = allocateNextQuoteNumber();
+  const todayStr = todayLocal();
+  state.customMessageEdited = false;
+  state.currentDoc = {
+    ...JSON.parse(JSON.stringify(main)),
+    id: 'doc_' + Date.now(), number, locked: false, date: todayStr, validUntil: addDaysLocal(todayStr, 30),
+    lines: lines || [],
+    subject: 'Avenant n°' + n + ' au devis ' + main.number + (clean ? ' — ' + clean.charAt(0).toUpperCase() + clean.slice(1, 80).replace(/[.\s]+$/, '') : ''),
+    avenantOfId: main.id, avenantOfNumber: main.number, avenantNo: n,
+    optionOfNumber: null, pendingOptions: [], clarifications: null, exclusions: [], deductedAcomptes: [], track: null,
+    beforePhotoDataUrl: null, afterPhotoDataUrl: null, beforePhotoStamp: null, afterPhotoStamp: null,
+    tvaAttestationChecked: false, urgentStartChecked: false, replacedPartsChoice: '',
+    acceptedManual: false, isSigned: false, signatureDataUrl: null, signedAt: null
+  };
+  saveCurrentDocToHistory(); renderDocEditor(); try { goToStep(3); } catch (e) {} schedulePdfCacheRefresh(150);
+  showToast(lines && lines.length ? `Avenant ${number} créé : fais-le signer au stylet avant de commencer la phase 2.` : `Avenant ${number} créé sans ligne : ajoute les travaux de la phase 2, puis fais-le signer.`, "success");
+}
+
 function optionSubjectSuffix(opts) {
   return opts && opts.length ? ` (option « ${opts.map(o => o.label).join(' », « ')} » chiffrée séparément)` : '';
 }
@@ -5832,6 +6033,23 @@ function createOptionQuote(i) {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) warmBridge(); });
     window.addEventListener('DOMContentLoaded', () => { setTimeout(() => warmBridge(true), 1500); const w = document.getElementById('workInput'); if (w) { w.addEventListener('focus', () => warmBridge()); w.addEventListener('input', () => warmBridge()); } });
 
+    // Exclusions et réserves écrites sur le devis (hors périmètre, amiante, état du support) : rien n'est chiffré en silence
+    function buildDocReserves(U, aiOut, scope) {
+      const out = [], seen = new Set();
+      const add = t => { const k = String(t).toLowerCase().replace(/[^a-zà-ÿ0-9]+/g, ' ').trim().slice(0, 18); if (k && !seen.has(k)) { seen.add(k); out.push(String(t).replace(/[<>]/g, '').slice(0, 160)); } };
+      const qs = (U && U.questions) || [];
+      const special = qs.filter(q => /amiante|plancher/i.test(q.label));
+      const hasAmQ = special.some(q => /amiante/i.test(q.label));
+      ((scope && scope.outOfScopeHits) || []).forEach(h => {
+        if (/amiante/i.test(h)) { if (!hasAmQ) add("Amiante / matériaux dangereux : non traité, diagnostic préalable nécessaire"); }
+        else if (/carrelage|fa[ïi]ence/i.test(h)) add("Carrelage et faïence : non inclus (à confier à un carreleur ou à chiffrer à part)");
+        else add(h.replace(/\s*\(.*\)\s*$/, '') + " : non inclus");
+      });
+      (aiOut || []).forEach(h => { if (/amiante/i.test(h)) { if (!hasAmQ) add("Amiante / matériaux dangereux : non traité, diagnostic préalable nécessaire"); } else if (!/carrelage|fa[ïi]ence/i.test(h) || !out.some(o => /^Carrelage/i.test(o))) add(h + " : non inclus"); });
+      special.forEach(q => { const a = (state.clarifyAnswers && state.clarifyAnswers[q.id]) || q.assumption; if (a) add(q.label.replace(/\s*\?\s*$/, '') + " : " + a); });
+      return out.slice(0, 6);
+    }
+
     async function buildQuoteWithAi(text, opts) {
       opts = opts || {};
       const t0 = Date.now();
@@ -5855,7 +6073,7 @@ function createOptionQuote(i) {
         const resp = await fetch(url, {
           method: 'POST', redirect: 'follow', signal: controller.signal,
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ code: state.settings.appCode || '117980', action: 'build_quote', text: String(text).slice(0, 1500), catalog: buildCatalogForAi(), noQuestions: !!opts.noQuestions, supplyMode: document.getElementById('supplyMode').value })
+          body: JSON.stringify({ code: state.settings.appCode || '117980', action: 'build_quote', text: String(text).slice(0, 1500), catalog: buildCatalogForAi(), noQuestions: !!opts.noQuestions, options: (opts.options || []).slice(0, 2), supplyMode: document.getElementById('supplyMode').value })
         });
         if (!resp.ok) return { result: null, msg: "erreur HTTP " + resp.status, retry: resp.status >= 500 || resp.status === 429 };
         const json = await resp.json();
@@ -5986,7 +6204,7 @@ function createOptionQuote(i) {
       const stop = /^(fourniture|installation|remplacement|prestation|travaux|intervention|changement|préparation|raccordement|contrôle|essais|réglage|dépose)$/;
       const stems = t => new Set((String(t || '').toLowerCase().match(/[a-zà-ÿ]{5,}/g) || []).filter(x => !stop.test(x)).map(x => x.slice(0, 6)));
       const plan = new Map();
-      U.questions.filter(q => !only || only(q)).forEach(q => {
+      U.questions.filter(q => (!only || only(q)) && !/amiante|plancher/i.test(q.label)).forEach(q => {
         const qs = stems(q.label + ' ' + (q.choices || []).join(' '));
         let best = cand[0], bestScore = 0;
         cand.forEach(l => { let sc = 0; stems(l.title + ' ' + l.desc + ' ' + (l.room || '')).forEach(w => { if (qs.has(w)) sc++; }); if (sc > bestScore) { best = l; bestScore = sc; } });
@@ -6680,8 +6898,9 @@ function createOptionQuote(i) {
       const b = buildEventBrief(d);
       return { docId: d.id, title: `🔧 ${d.clientName} — ${d.subject}`, startIso: start.toISOString(), endIso: end.toISOString(), location: b.location, description: b.description };
     }
-    async function gSchedule(d, date, time, hours, askConflict) {
-      const { start, end } = gEventRange(d, date, time, hours);
+    async function gSchedule(d, date, time, hours, askConflict, endOverride) {
+      let { start, end } = gEventRange(d, date, time, hours);
+      if (endOverride instanceof Date && endOverride > start) end = endOverride;
       if (!(state.settings.googleBridgeUrl || '').trim()) { window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('🔧 ' + d.clientName + ' — ' + d.subject)}&dates=${start.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')}/${end.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')}`, '_blank'); return { ok: true, local: true }; }
       const chk = await checkBufferBetweenJobs(d.id, start, end);
       if (chk.block) return { ok: false, cancelled: true, blocked: true, msg: chk.block };
@@ -6708,7 +6927,7 @@ function createOptionQuote(i) {
     // À la signature : le chantier se met seul dans l'agenda
     async function gOnQuoteAccepted(id) {
       const d = gFindDoc(id);
-      if (!d || d.type !== 'DEVIS' || gTrack(d).plannedAt || !(state.settings.googleBridgeUrl || '').trim() || !d.startDate) return;
+      if (!d || d.type !== 'DEVIS' || d.avenantOfId || gTrack(d).plannedAt || !(state.settings.googleBridgeUrl || '').trim() || !d.startDate) return;
       const res = await gSchedule(d, d.startDate, d.startTime || '09:00', docWorkHours(d), false);
       if (res && res.blocked) { showToast('📅 Créneau déjà pris (' + res.msg.replace(/\n+/g, ' ') + ') : choisis un autre horaire avec « 📅 Planifier ».', 'warning'); return; }
       if (res && res.ok && !res.local) { gPatchDoc(id, (t) => { t.plannedAt = d.startDate + ' ' + (d.startTime || '09:00'); gLog(t, 'agenda', 'Chantier ajouté automatiquement à l\'agenda'); }); showToast('📅 Chantier ajouté à ton agenda (' + formatDateFr(d.startDate) + ').', 'success'); gRefresh(); }
@@ -7268,10 +7487,12 @@ function createOptionQuote(i) {
       let siteOther = !g('siteSameAsClient').checked, siteVal = g('siteAddress').value || '';
       if (place && known && !siteNorm(known).includes(siteNorm(place)) && !siteNorm(place).includes(siteNorm(known))) { siteOther = true; siteVal = dictatedStreet(raw, place); }
       let when = g('nightSurchargeCheck').checked || /\b(dimanche|jour\s+f[ée]ri[ée]|de\s+nuit|en\s+pleine\s+nuit)\b/.test(lw) ? 'night' : (g('saturdaySurchargeCheck').checked || /\bsamedi\b/.test(lw) ? 'sat' : 'today');
-      const dateVal = g('step2InterventionDate').value;
+      let dateVal = g('step2InterventionDate').value;
       const todayStr = todayLocal();
+      const dw = dictatedWhen(raw);
+      if (dw && when === 'today' && (!dateVal || dateVal === todayStr)) dateVal = dw.date;   // date citée dans la dictée
       let customDate = when === 'today' && dateVal && dateVal !== todayStr;
-      const ST = { site: siteOther ? 'other' : 'same', siteVal, when: customDate ? 'date' : when, date: dateVal || todayStr, supply: g('supplyMode').value };
+      const ST = { site: siteOther ? 'other' : 'same', siteVal, when: customDate ? 'date' : when, date: dateVal || todayStr, supply: g('supplyMode').value, time: (dw && dw.time) || '' };
       const est = (g('juliusLiveEstimateBadge') && !g('juliusLiveEstimateBadge').classList.contains('hidden')) ? g('juliusLiveEstimateBadge').textContent.trim() : '';
       const ov = document.createElement('div'); ov.id = 'v3Wave'; ov.className = 'no-print';
       const chip = (grp, val, label) => '<button type="button" data-g="' + grp + '" data-v="' + val + '" class="v3chip">' + label + '</button>';
@@ -7282,7 +7503,7 @@ function createOptionQuote(i) {
       };
       ov.innerHTML = '<div class="v3w-panel"><div class="v3w-head"><b>Dernières vérifications</b><span>Tout est pré-rempli : un tap pour valider</span></div>' +
         '<div class="v3w-q"><div class="v3w-l">📍 Où est le chantier ?</div><div class="v3w-r">' + chip('site', 'same', '🏠 Chez le client' + (clientCity ? ' (' + jaEsc(clientCity) + ')' : '')) + chip('site', 'other', '📍 Ailleurs') + '</div><input id="v3wSite" placeholder="Adresse ou ville du chantier" value="' + jaEsc(siteVal) + '"></div>' +
-        '<div class="v3w-q"><div class="v3w-l">📅 Quand ?</div><div class="v3w-r">' + chip('when', 'today', 'Aujourd’hui') + chip('when', 'sat', 'Samedi +25 %') + chip('when', 'night', 'Nuit / dim. +50 %') + chip('when', 'date', 'Autre date') + '</div><input id="v3wDate" type="date" value="' + jaEsc(ST.date) + '"></div>' +
+        '<div class="v3w-q"><div class="v3w-l">📅 Quand ?' + (ST.time ? ' <small style="font-weight:600;opacity:.7">(heure : ' + ST.time.replace(':', 'h') + ')</small>' : '') + '</div><div class="v3w-r">' + chip('when', 'today', 'Aujourd’hui') + chip('when', 'sat', 'Samedi +25 %') + chip('when', 'night', 'Nuit / dim. +50 %') + chip('when', 'date', 'Autre date') + '</div><input id="v3wDate" type="date" value="' + jaEsc(ST.date) + '"></div>' +
         '<div class="v3w-q"><div class="v3w-l">🧰 Le matériel ?</div><div class="v3w-r">' + chip('supply', 'artisan_detail', 'Je fournis') + chip('supply', 'client_fournit', 'Le client fournit') + '</div></div>' +
         '<div class="v3w-info">' + (est ? '💶 ' + jaEsc(est) + ' · ' : '') + 'Déplacement et TVA : calculés automatiquement (modifiables dans « Plus d’options »).</div>' +
         '<button type="button" id="v3wGo" class="v3w-go">✅ Valider et faire le devis</button><button type="button" id="v3wCancel" class="v3w-cancel">Retour</button></div>';
@@ -7300,6 +7521,7 @@ function createOptionQuote(i) {
         sat.checked = ST.when === 'sat'; nt.checked = ST.when === 'night';
         g('step2InterventionDate').value = ST.when === 'sat' ? (new Date().getDay() === 6 ? todayStr : v3NextSaturday()) : (ST.when === 'date' ? (ov.querySelector('#v3wDate').value || todayStr) : todayStr);
         g('supplyMode').value = ST.supply;
+        if (ST.time && ST.when === 'date') g('step2InterventionTime').value = ST.time;
         const pl = dictatedPlace(raw), kn = ST.site === 'other' ? sv : clientCity; if (pl && kn) SITE_ASKED[siteNorm(pl) + '|' + siteNorm(kn)] = 1;   // déjà validé : pas de 2e question
         ov.remove();
         generateStructuredQuote(mode);
