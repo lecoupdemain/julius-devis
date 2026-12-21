@@ -1574,6 +1574,12 @@
 }
     function autoGrow(el) { if (!el) return; el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }
 
+    // Durée du chantier = total des heures de main-d'œuvre inscrites au devis (3 h au devis → 3 h à l'agenda)
+    function docWorkHours(doc) {
+      const h = (doc.lines || []).filter(l => l.kind === 'service' && /^h/i.test(String(l.unit || '').trim())).reduce((a, l) => a + (Number(l.qty) || 0), 0);
+      return h > 0 ? Math.round(h * 4) / 4 : (Number(doc.durationHours) || 2);
+    }
+
     // Fiche « chantier » pour l'agenda : adresse exacte, lien Google Maps, client, résumé des travaux et matériel à charger
     function buildEventBrief(doc) {
       let addr = String(doc.siteAddress || doc.clientAddress || '').trim();
@@ -1766,13 +1772,13 @@
 
       let dateStr = doc.startDate || doc.workDate || doc.date || todayLocal();
       let timeStr = doc.startTime || '09:00';
-      let durHours = Number(doc.durationHours) || 2;
+      let durHours = docWorkHours(doc);
       let startDateObj, endDateObj;
       for (;;) {
         const r = await gForm({ title: '📅 Ajouter à mon agenda', intro: `${doc.clientName} — ${doc.subject}`, fields: [
           { id: 'date', label: 'Date', type: 'date', value: dateStr },
           { id: 'time', label: 'Heure de début', type: 'time', value: timeStr },
-          { id: 'hours', label: 'Durée (heures)', type: 'number', step: '0.5', value: durHours }], okLabel: 'Vérifier et ajouter' });
+          { id: 'hours', label: 'Durée (heures, selon le devis)', type: 'number', step: '0.25', value: durHours }], okLabel: 'Vérifier et ajouter' });
         if (!r) return;
         dateStr = r.date || dateStr; timeStr = r.time || timeStr; durHours = Number(r.hours) || durHours;
         const [y, m, d] = dateStr.split('-').map(Number);
@@ -6655,7 +6661,7 @@ function createOptionQuote(i) {
     async function gPlan(id) {
       const d = gFindDoc(id); if (!d) return;
       const r = await gForm({ title: '📅 Planifier le chantier', intro: `${d.clientName} — ${d.subject}`, fields: [
-        { id: 'date', label: 'Date', type: 'date', value: d.startDate || todayLocal() }, { id: 'time', label: 'Heure de début', type: 'time', value: d.startTime || '09:00' }, { id: 'hours', label: 'Durée (heures)', type: 'number', step: '0.5', value: d.durationHours || 2 }], okLabel: 'Ajouter à mon agenda' });
+        { id: 'date', label: 'Date', type: 'date', value: d.startDate || todayLocal() }, { id: 'time', label: 'Heure de début', type: 'time', value: d.startTime || '09:00' }, { id: 'hours', label: 'Durée (heures, selon le devis)', type: 'number', step: '0.25', value: docWorkHours(d) }], okLabel: 'Ajouter à mon agenda' });
       if (!r) return;
       showToast('Ajout à ton agenda…', 'info');
       const res = await gSchedule(d, r.date, r.time, r.hours, true);
@@ -6667,7 +6673,7 @@ function createOptionQuote(i) {
     async function gOnQuoteAccepted(id) {
       const d = gFindDoc(id);
       if (!d || d.type !== 'DEVIS' || gTrack(d).plannedAt || !(state.settings.googleBridgeUrl || '').trim() || !d.startDate) return;
-      const res = await gSchedule(d, d.startDate, d.startTime || '09:00', d.durationHours || 2, false);
+      const res = await gSchedule(d, d.startDate, d.startTime || '09:00', docWorkHours(d), false);
       if (res && res.blocked) { showToast('📅 Créneau déjà pris (' + res.msg.replace(/\n+/g, ' ') + ') : choisis un autre horaire avec « 📅 Planifier ».', 'warning'); return; }
       if (res && res.ok && !res.local) { gPatchDoc(id, (t) => { t.plannedAt = d.startDate + ' ' + (d.startTime || '09:00'); gLog(t, 'agenda', 'Chantier ajouté automatiquement à l\'agenda'); }); showToast('📅 Chantier ajouté à ton agenda (' + formatDateFr(d.startDate) + ').', 'success'); gRefresh(); }
     }
