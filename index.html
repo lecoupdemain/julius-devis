@@ -2035,7 +2035,9 @@
     }
     function dictatedStreet(raw, place) {
       const m = String(raw || '').match(/\b(\d{1,3}\s*(?:bis|ter)?\s*,?\s+(?:rue|avenue|av\.?|boulevard|bd|impasse|chemin|all[ée]e|route|place|quai|cours|passage|r[ée]sidence)\s+[^,.;\n]{2,40}?)(?=\s*(?:,|\.|;|\n|$|\s(?:samedi|dimanche|lundi|mardi|mercredi|jeudi|vendredi|dans|pour|il|elle|le|la|les)\b))/i);
-      return m ? (m[1].trim() + (place ? ', ' + place : '')) : place;
+      if (!m) return place;
+      let st = m[1].trim().replace(/\s+(?:à|au|aux|sur|vers|dans|près de)\s+.*$/i, '').trim();   // « 8 rue des Lilas à Village-Neuf » → « 8 rue des Lilas » (la ville est ajoutée après)
+      return st + (place && siteNorm(st).indexOf(siteNorm(place)) < 0 ? ', ' + place : '');
     }
     function siteChoiceDialog(dictated, known) {
       return new Promise(resolve => {
@@ -6075,7 +6077,14 @@ function createOptionQuote(i) {
         else add(h.replace(/\s*\(.*\)\s*$/, '') + " : non inclus");
       });
       (aiOut || []).forEach(h => { if (/amiante/i.test(h)) { if (!hasAmQ) add("Amiante / matériaux dangereux : non traité, diagnostic préalable nécessaire"); } else if (!/carrelage|fa[ïi]ence/i.test(h) || !out.some(o => /^Carrelage/i.test(o))) add(h + " : non inclus"); });
-      special.forEach(q => { const a = (state.clarifyAnswers && state.clarifyAnswers[q.id]) || q.assumption; if (a) add(q.label.replace(/\s*\?\s*$/, '') + " : " + a); });
+      special.forEach(q => {
+        const a = (state.clarifyAnswers && state.clarifyAnswers[q.id]) || q.assumption;
+        if (!a) return;
+        let lab = String(q.label).replace(/\s*\?\s*$/, '');
+        const ci = lab.indexOf(' : ');                       // « Plancher abîmé : que prévoit-on » → on garde seulement « Plancher abîmé »
+        if (ci > 0 && /^(que|quoi|quel|quelle|quels|faut|doit|souhait|voul|pr[ée]voi|comment|on |est-ce|peut)/i.test(lab.slice(ci + 3).trim())) lab = lab.slice(0, ci);
+        add(lab + " : " + a);
+      });
       return out.slice(0, 6);
     }
 
