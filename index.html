@@ -3568,6 +3568,8 @@ let pendingOptions = [];
           }
           aiOut = Array.isArray(ai.outOfScope) ? ai.outOfScope.map(x => String(x).slice(0, 120)) : [];
           if (ai.outOfScope && ai.outOfScope.length) showToast("Hors périmètre, non chiffré : " + ai.outOfScope.join(', '), "warning");
+          const au = (ai.audit && Array.isArray(ai.audit.flagged)) ? ai.audit.flagged.map(x => String(x).slice(0, 110)).filter(Boolean) : [];
+          if (au.length) showToast("⚠️ À vérifier : " + au.slice(0, 2).join(' · ') + (au.length > 2 ? ' (+' + (au.length - 2) + ')' : ''), "warning");
         } else {
           showToast("Mode secours : chiffrage local (sans IA).", "warning");
         }
@@ -5816,7 +5818,7 @@ async function understandQuote() {
   if (!raw) { showToast("Décris d'abord les travaux.", "warning"); return; }
   const url = (state.settings.googleBridgeUrl || '').trim();
   const normalized = normalizeDictation(raw);
-  if (!url || normalized.length > 1500) {
+  if (!url || normalized.length > 4000) {
     showToast("Analyse indisponible : tu peux générer le devis directement.", "info");
     return;
   }
@@ -6096,7 +6098,7 @@ function createOptionQuote(i) {
         const resp = await fetch(url, {
           method: 'POST', redirect: 'follow', signal: controller.signal,
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ code: state.settings.appCode || '117980', action: 'build_quote', text: String(text).slice(0, 1500), catalog: buildCatalogForAi(), noQuestions: !!opts.noQuestions, options: (opts.options || []).slice(0, 2), supplyMode: document.getElementById('supplyMode').value })
+          body: JSON.stringify({ code: state.settings.appCode || '117980', action: 'build_quote', text: String(text).slice(0, 4000), catalog: buildCatalogForAi(), noQuestions: !!opts.noQuestions, options: (opts.options || []).slice(0, 2), supplyMode: document.getElementById('supplyMode').value })
         });
         if (!resp.ok) return { result: null, msg: "erreur HTTP " + resp.status, retry: resp.status >= 500 || resp.status === 429 };
         const json = await resp.json();
@@ -6140,9 +6142,10 @@ function createOptionQuote(i) {
         return makeLine(bg.lot, bg.sub, 'service', bg.title, bg.desc, q, bg.unit, bg.pu, c.tva);
       }
       if (hc && hc.unit !== 'h') return makeLine(hc.lot, "Main-d'œuvre", hc.kind, hc.title, hc.desc, hc.qty, hc.unit, hc.fixedPu || c.hr, c.tva);
-      const hours = Math.min(16, Math.max(0.5, Number(it.hours) || (it.unit === 'h' ? qtyIn : (hc ? hc.qty : 1))));
+      const rawHours = Number(it.hours) || (it.unit === 'h' ? qtyIn : (hc ? hc.qty : 1));
+      const hours = Math.min(16, Math.max(0.5, rawHours));
       return makeLine(hc ? hc.lot : (it.lot || 'PRESTATION'), "Main-d'œuvre", 'service', hc ? hc.title : (it.title || 'Prestation'),
-        hc ? hc.desc : (String(it.what || '').replace(/<[^>]*>/g, '').trim().slice(0, 160) || "Prestation décrite d'après votre demande (durée estimée)."), hours, 'h', c.hr, c.tva, null, null, !hc && !sure);
+        hc ? hc.desc : (String(it.what || '').replace(/<[^>]*>/g, '').trim().slice(0, 160) || "Prestation décrite d'après votre demande (durée estimée)."), hours, 'h', c.hr, c.tva, null, null, (!hc && !sure) || rawHours > 16);   // durée plafonnée à 16 h : badge « à confirmer » pour que l'artisan la revoie
     }
 
     // Ajoute la pièce / le lieu sur la ligne : « Remplacement mitigeur (Salle de bain) »
@@ -6157,9 +6160,10 @@ function createOptionQuote(i) {
       const c = { hr: parseFloat(state.settings.hourlyRate) || 60, margin: parseFloat(state.settings.defaultMargin) || 20, tva: getDefaultTvaRate(), supply: document.getElementById('supplyMode').value };
       const optIds = new Set((ai.options || []).map(o => o.id));
       const main = [], optMap = {};
-      (ai.items || []).slice(0, 30).forEach(it => {
+      (ai.items || []).slice(0, 60).forEach(it => {
         const l = withRoom(aiItemToLine(it, c), it.room);
         if (!l) return;
+        if (it.note) l.priceUnconfirmed = true;          // ligne ajoutée automatiquement par le script : l'artisan doit la valider
         // Même prestation, même pièce, même prix : une seule ligne (les quantités s'additionnent)
         const dup = arr => { const d = arr.find(x => x.kind === l.kind && (x.room || '') === (l.room || '') && x.title === l.title && x.desc === l.desc && x.unit === l.unit && x.puHt === l.puHt); if (d) { d.qty = round2((parseFloat(d.qty) || 0) + (parseFloat(l.qty) || 0)); return true; } return false; };
         if (it.optionId && optIds.has(it.optionId)) { const arr = (optMap[it.optionId] = optMap[it.optionId] || []); if (!dup(arr)) arr.push(l); }
