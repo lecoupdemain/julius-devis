@@ -697,7 +697,6 @@
             <button id="btnSendMail" type="button" onclick="sendViaEmailClient()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full shadow transition">
               <span>✉️</span><span>Envoyer par Email (PDF + Texte)</span>
             </button>
-            <button type="button" onclick="sendViaZohoWeb()" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-3 py-2.5 rounded-full transition" title="Ouvre Zoho Mail sur le web (PDF téléchargé, texte copié)"><span>🌐</span><span>Zoho web</span></button>
             <button id="btnTestPdf" type="button" onclick="testPdfExport()"
   class="flex items-center justify-center gap-1.5 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full transition">
   <span>🧪</span><span>Test PDF</span>
@@ -4444,8 +4443,45 @@ if (btn) btn.disabled = true;
       } finally { btn.disabled = false; }
     }
 
-    // Parcours principal (menu Partager : Zoho Mail, Mail…) : PDF + objet + texte joints
+    // Envoi direct depuis contact@lecoupdemain-services.fr (via le script Google + Brevo) : 1 appui, PDF joint, adresse du client remplie
     async function sendViaEmailClient() {
+      const doc = state.currentDoc;
+      if (!doc) return;
+      const to = getDocRecipient(doc);
+      const bridge = (state.settings.googleBridgeUrl || '').trim();
+      if (!bridge || !to) {
+        if (!to) showToast("Pas d'e-mail enregistré pour ce client : menu Partager à la place (ajoute l'e-mail pour l'envoi direct).", 'info');
+        return sendViaShareSheet();
+      }
+      if (!window.confirm(`Envoyer ${getDocTypeDisplayLabel(doc.type)} n° ${doc.number} à ${to} ?\n\n(depuis contact@lecoupdemain-services.fr, avec le PDF joint)`)) return;
+      if (!doc.clientEmail) doc.clientEmail = to;
+      const subject = `${getDocTypeDisplayLabel(doc.type)} n° ${doc.number} — ${getFullCompanyName()}`;
+      const body = document.getElementById('clientMessagePreview').value.trim() || buildClientMessage(doc);
+      const btn = document.getElementById('btnSendMail'); const label = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span>⏳</span><span>Envoi en cours…</span>';
+      try {
+        const res = await buildPdfCacheNow() || await generatePdfBlobAndFile();
+        if (!res || !res.file) throw new Error('PDF indisponible');
+        const b64 = await new Promise((ok, ko) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1] || ''); fr.onerror = () => ko(new Error('lecture PDF')); fr.readAsDataURL(res.file); });
+        const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 60000);
+        let json;
+        try {
+          const resp = await fetch(bridge, { method: 'POST', redirect: 'follow', signal: ctl.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ code: state.settings.appCode || '117980', action: 'send_quote_mail', to, subject, body, pdfBase64: b64, pdfName: res.file.name || ('Devis_' + doc.number + '.pdf') }) });
+          json = await resp.json();
+        } finally { clearTimeout(tm); }
+        if (!json || !json.ok) throw new Error((json && json.error) || 'réponse vide');
+        try { saveCurrentDocToHistory(); gLogContact(doc.id, 'e-mail Julius', 'envoi'); } catch (e) {}
+        showToast(`✅ Devis envoyé à ${to}. Une copie est dans ta boîte contact@.`, 'success');
+      } catch (e) {
+        const m = String((e && e.message) || e);
+        const hint = /brevo_missing_key/.test(m) ? "clé Brevo non configurée dans le script Google" : /bad_to/.test(m) ? "adresse e-mail invalide" : /too_big/.test(m) ? "PDF trop lourd (plus de 4 Mo)" : /daily_cap/.test(m) ? "limite de 60 envois par jour atteinte" : /brevo_(401|403)/.test(m) ? "Brevo refuse : clé ou expéditeur non validé" : m;
+        showToast(`Envoi direct impossible (${hint}). Menu Partager ouvert à la place.`, 'warning');
+        await sendViaShareSheet();
+      } finally { btn.disabled = false; btn.innerHTML = label; }
+    }
+
+    // Parcours de secours (menu Partager : Zoho Mail, Mail…) : PDF + objet + texte joints
+    async function sendViaShareSheet() {
       const doc = state.currentDoc;
       if (!doc) return;
       const subject = `${getDocTypeDisplayLabel(doc.type)} n° ${doc.number} — ${getFullCompanyName()}`;
