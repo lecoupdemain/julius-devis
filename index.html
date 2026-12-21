@@ -697,7 +697,7 @@
             <button id="btnSendMail" type="button" onclick="sendViaEmailClient()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full shadow transition">
               <span>✉️</span><span>Envoyer par Email (PDF + Texte)</span>
             </button>
-            <button type="button" onclick="sendViaZohoWeb()" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-3 py-2.5 rounded-full transition" title="Ouvre Zoho Mail sur le web avec le destinataire rempli"><span>🌐</span><span>Zoho web</span></button>
+            <button type="button" onclick="sendViaZohoWeb()" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-3 py-2.5 rounded-full transition" title="Ouvre Zoho Mail sur le web (PDF téléchargé, texte copié)"><span>🌐</span><span>Zoho web</span></button>
             <button id="btnTestPdf" type="button" onclick="testPdfExport()"
   class="flex items-center justify-center gap-1.5 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full transition">
   <span>🧪</span><span>Test PDF</span>
@@ -4424,7 +4424,7 @@ if (btn) btn.disabled = true;
       const to = getDocRecipient(doc);
       if (to && !doc.clientEmail) { doc.clientEmail = to; try { saveCurrentDocToHistory(); } catch (e) {} }
       // Fenêtre ouverte tout de suite (avant les attentes) pour ne pas être bloquée par le navigateur
-      const zohoUrl = 'https://mail.zoho.eu/mail/compose.do?extsrc=mailto&mode=compose&tp=zb&ct=' + encodeURIComponent('mailto:' + to);
+      const zohoUrl = 'https://mail.zoho.eu/zm/#compose';
       const w = window.open('about:blank', '_blank');
       const btn = document.getElementById('btnSendMail'); btn.disabled = true;
       try {
@@ -4437,7 +4437,7 @@ if (btn) btn.disabled = true;
           document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
         }
         if (w) w.location.href = zohoUrl; else window.location.href = zohoUrl;
-        showToast(to ? `Zoho Mail s'ouvre pour ${to}. Colle le texte (copié) puis joins le PDF téléchargé.` : "Zoho Mail s'ouvre. Pas d'e-mail enregistré pour ce client : tape-le dans « À ».", to ? "success" : "warning");
+        showToast(to ? `Zoho Mail s'ouvre. Destinataire à taper dans « À » : ${to}. Colle ensuite le texte (déjà copié) et joins le PDF téléchargé.` : "Zoho Mail s'ouvre. Pas d'e-mail enregistré pour ce client : tape-le dans « À ».", to ? "success" : "warning");
       } catch (e) {
         if (w) w.close();
         showToast("Envoi impossible : " + ((e && e.message) || e), "error");
