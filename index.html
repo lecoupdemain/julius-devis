@@ -3085,7 +3085,8 @@ const PRICE_FAMILIES = [];
       try {
         if (!m || !Array.isArray(m.lignes) || !m.lignes.length) return false;
         const doc = state.currentDoc;
-        if (state.step === 3 && doc && doc.type === 'DEVIS' && !doc.locked) {
+        if (doc && doc.type === 'DEVIS' && !doc.locked && (state.step === 3 || (Array.isArray(doc.lines) && doc.lines.length))) {
+          if (state.step !== 3) { try { goToStep(3); } catch (e) {} }
           const r = applyMetreToCurrentDoc(m);
           if (!r.lines.length) { showToast('Métré reçu, mais aucune ligne exploitable.', 'warning'); return true; }
           showToast(`📐 Métré ${r.replaced ? 'mis à jour' : 'ajouté'} au devis : ${metreSummary(r)}.` + (r.skippedSupply ? ' Fournitures non ajoutées (le client fournit).' : '') + ' Vérifie les prix signalés en orange.', 'success');
