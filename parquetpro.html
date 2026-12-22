@@ -152,7 +152,7 @@ const WALLS={top:'Mur A',right:'Mur B',bottom:'Mur C',left:'Mur D'};
 const WT={f1:['Fenêtre 1 vantail',1,60,95,120],f2:['Fenêtre 2 vantaux',2,120,125,95],f3:['Fenêtre 3 vantaux',3,180,125,95],souf:['Petite fenêtre à soufflet',1,80,45,165],fixe:['Châssis fixe',1,100,100,100],pf1:['Porte-fenêtre 1 vantail',1,80,215,0],pf2:['Porte-fenêtre 2 vantaux',2,120,215,0],b2:['Baie coulissante 2 vantaux',2,240,215,0],b3:['Baie coulissante 3 vantaux',3,300,215,0],b4:['Baie coulissante 4 vantaux',4,400,215,0]};
 const guess=q=>q.sill<20?(q.width>=170?'b2':q.width>100?'pf2':'pf1'):q.width>90?'f2':'f1',WX={emb:0,frame:false,ded:true};
 const SURF={...WALLS,deco:'Décrochés',embr:'Embrasures',plafond:'Plafond',plinthes:'Plinthes',portes:'Portes',menuis:'Cadres de fenêtres'};
-const base=()=>({id:'',name:'Séjour (exemple)',L:520,W:390,H:250,tone:'natural',pose:'perdue',pw:19.2,pl:128.5,gap:.8,minW:5,minS:30,orient:'h',manual:null,margin:10,box:2.2,bar:240,roll:15,
+const base=()=>({id:'',name:'Séjour (exemple)',L:520,W:390,H:250,tone:'natural',pose:'perdue',pw:19.2,pl:128.5,gap:.8,minW:8,minS:30,orient:'h',manual:null,margin:10,box:2.2,bar:240,roll:15,
  obs:[{name:'Placard entrée',x:0,y:0,width:120,depth:62,height:220,kind:'meuble'}],
  door:[{name:'Porte entrée',wall:'left',pos:150,width:83,h:204}],
  win:[{name:'Baie vitrée',wall:'right',pos:95,width:180,h:215,sill:0,type:'b2',...WX}],
@@ -163,7 +163,7 @@ const LIM={};qa('[data-k][min]').forEach(e=>LIM[e.dataset.k]=[+e.min,+e.max]);
 /* Remet toute donnée relue (chantier, brouillon) dans une forme sûre */
 function norm(o){const d=base(),r={...d};if(!o||typeof o!=='object')return d;
  const n=(v,a,b,z)=>{v=Number(v);return Number.isFinite(v)?clamp(v,a,b):z};
- for(const k in LIM)r[k]=n(o[k],...LIM[k],d[k]);
+ for(const k in LIM)r[k]=n(o[k],...LIM[k],d[k]);if(r.minW===5)r.minW=8;
  r.id=/^[\w-]{1,40}$/.test(o.id)?o.id:'';r.name=String(o.name??'').slice(0,80);
  r.tone=TONES[o.tone]?o.tone:'natural';r.orient=o.orient==='v'?'v':'h';r.pose=Object.hasOwn(POSES,o.pose)?o.pose:'perdue';r.manual=o.manual==null?null:n(o.manual,1,60,null);r.relief=[1,1.2,1.5].includes(+o.relief)?+o.relief:1;
  const arr=(a,z)=>Array.isArray(a)?a.slice(0,40):z,nm=v=>String(v??'').slice(0,60);
@@ -225,18 +225,22 @@ function floorCalc(pose=S.pose){const{gap,pw,pl,minW}=S,Hz=S.orient==='h',dg=pos
    /* tronçons réellement posables : une rangée arrêtée par un décroché repart après lui */
    for(const[a,b]of cut(strip(u0,para)).map(q=>pr(q,u)).sort((x,y)=>x[0]-y[0])){const l=runs[runs.length-1];if(l&&a<=l[1]+.05)l[1]=Math.max(l[1],b);else runs.push([a,b])}
    runs.forEach(([A,B],ri)=>{const len=B-A,ov=p=>p.filter(q=>q.a<B&&q.b>A).map(q=>q.ph),p1=ov(P1),p2=ov(P2),lastOf=s=>rest(len-s);let segs;const fx=N?rest(base+(i%N)*step-A):0;
-    if(len<=pl+.05)segs=[len];
+    if(len<=pl+.05){segs=[len];
+     /* passage entre deux obstacles (devant une porte, entre deux décrochés) : une rangée sur deux est coupée en deux pièces, joint toujours décalé, jamais trois lames bout à bout au même endroit */
+     if(!dg&&len>=2*me+.05&&A>u0+gap+.5&&B<u1-gap-.5&&!p1.length){let bj=-1,bd=-1;const js=[...p1,...p2];
+      for(let j=me;j<=len-me+.01;j+=.5){const d=js.length?Math.min(...js.map(q=>Math.abs(A+j-q))):Math.abs(j-len/2);if(d>bd+.01||(Math.abs(d-bd)<=.01&&Math.abs(j-len/2)<Math.abs(bj-len/2))){bd=d;bj=j}}
+      if(bj>0&&(!js.length||bd>=Math.min(ms,len/4))){segs=[bj,len-bj];now.push({a:A,b:B,ph:A+bj})}}}
     else{const jb=s=>Math.max(0,...p1.map(p=>Math.min(ms,pl/(N||2))-circ(A+s,p))),cand=s=>1e5*endBad(s,len)+1000*jb(s)+(N?circ(s,fx):(p1.length?circ(A+s,p1[0]-pl*.38):pl-s)*.2+(p2.some(p=>circ(A+s,p)<10)?40:0)-(has(R,s)?30:0)-(has(E,lastOf(s))?30:0));let st=N?fx:pl,bs=cand(st);
      for(let s=pl;s>=me;s-=.5){const sc=cand(s);if(sc<bs){bs=sc;st=s}}
      if(jb(st)>.6)jw++;segs=[st];for(let c=st;c<len-.05;){const l=Math.min(pl,len-c);segs.push(l);c+=l}now.push({a:A,b:B,ph:A+st})}
     let pos=A,notch=false;const n=segs.length;if(!dg&&Math.min(segs[0],segs[n-1])<Math.min(me,FINMIN)-.05)short++;
     segs.forEach((l,k)=>{const cutS=l<pl-.05;
      if(!cutS)used++;else if(n===1){if(!take(R,l)&&!take(E,l)){used++;if(whole)R.push(pl-l)}}else if(!k){if(!take(R,l)){used++;if(whole)E.push(pl-l)}}else if(!take(E,l)){used++;if(whole)R.push(pl-l)}
-     const ps=cut(strip(pos,l));for(const q of ps){const b=pr(q,v),t=b[1]-b[0];if(dg?ps.length>1:t<r.w-.1){notch=true;if(!dg&&t<minW)warn++}add(q,u,{first:!i,sh:(i*2+k)%3,lab:ps.length===1&&(!k||k===n-1)?l:0})}pos+=l});
+     const ps=cut(strip(pos,l));for(const q of ps){const b=pr(q,v),t=b[1]-b[0],a2=pr(q,u),ln=a2[1]-a2[0];if(dg?ps.length>1:t<r.w-.1||ln<l-.1){notch=true;if(!dg&&(t<minW||ln<minW))warn++}add(q,u,{first:!i,sh:(i*2+k)%3,lab:ps.length===1&&(!k||k===n-1)?l:0})}pos+=l});
     cuts.push({i:i+1,ri,w:r.w,a:A,ob:A>u0+.1,s:segs[0],n:segs.filter((l,k)=>k&&k<n-1).length,e:n>1&&segs[n-1]<pl-.05?segs[n-1]:0,one:n===1,notch})});
    P2=P1;P1=now});
   fl=cuts[0]?.s||0;
-  if(!dg&&lw<minW-.01)msgs.push('Dernière rangée trop fine.');if(warn)msgs.push('Coupe fine autour d’un décroché.');
+  if(!dg&&lw<minW-.01)msgs.push('Dernière rangée trop fine.');if(warn)msgs.push('Coupe de moins de '+f(minW)+' cm autour d’un décroché.');
   if(jw)msgs.push(`Décalage des joints réduit sur ${pl_(jw,'rangée')} pour garder ${FINMIN} cm en bout.`)}
  if(short)msgs.push(`${pl_(short,'lame')} de moins de ${FINMIN} cm : l’espace autour d’un décroché ne permet pas mieux avec cette pose.`);
  const m0=1+S.margin/100,mg=S.margin+(POSES[pose].x||0),net=Math.max(0,S.L*S.W-S.obs.reduce((a,o)=>a+o.width*o.depth,0))/1e4,pa=pw*pl/1e4,order=Math.max(net*(1+mg/100),used*pa);
