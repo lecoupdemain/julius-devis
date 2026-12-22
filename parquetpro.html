@@ -463,11 +463,12 @@ function annexe(){const[A]=shopLines(),c=F.cuts,m2=F.Hz?'mur D':'mur A',tx=h=>h.
   coupes:F.md?[]:c.map(x=>[x.i+(x.ri?' (suite)':''),f(x.w),x.s>S.pl-.05?'entière':f(x.s),String(x.n),x.one?'–':x.e?f(x.e):'entière']),
   legende:'Cotes en cm. Portes en doré (arc = sens d’ouverture), fenêtres en bleu. Départ côté '+m2+'. Plan indicatif : mesurer sur place avant de couper.'}}
 /* Vue 3D de la pièce jointe au devis (même rendu que l'écran, fond crème) */
-function snap3d(){try{if(!ren||!window.THREE)return '';const was=$('v3').hidden;$('v3').hidden=false;size3();build3(F);camera('o');ren.render(sc3,cam);
- const s=ren.domElement,w=s.width,h=s.height;if(!w||!h){$('v3').hidden=was;return ''}
- let k=Math.min(1,1000/w),q=.85,out='';
- for(let i=0;i<6;i++){const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d');x.fillStyle='#F1ECDF';x.fillRect(0,0,c.width,c.height);ren.render(sc3,cam);x.drawImage(s,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<420000)break;k*=.8;q=Math.max(.6,q-.08)}
- $('v3').hidden=was;need=true;return out.length<450000?out:''}catch(e){return ''}}
+function snap3d(){try{if(!ren||!window.THREE)return '';
+ /* rendu hors écran à taille fixe : marche même si la vue 3D est masquée (onglet Achats) */
+ ren.setPixelRatio(1);ren.setSize(1000,680,false);cam.aspect=1000/680;cam.updateProjectionMatrix();build3(F);camera('o');
+ const s=ren.domElement;let k=1,q=.85,out='';
+ for(let i=0;i<6;i++){const c=document.createElement('canvas');c.width=Math.round(1000*k);c.height=Math.round(680*k);const x=c.getContext('2d');x.fillStyle='#F1ECDF';x.fillRect(0,0,c.width,c.height);ren.render(sc3,cam);x.drawImage(s,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<420000)break;k*=.8;q=Math.max(.6,q-.08)}
+ ren.setPixelRatio(Math.min(devicePixelRatio||1,2));size3();need=true;return out.length<450000&&out.length>2000?out:''}catch(e){console.error('3D',e);try{ren.setPixelRatio(Math.min(devicePixelRatio||1,2));size3()}catch(_){}return ''}}
 /* Image du plan de pose (propre, sans repères d'édition) jointe au devis */
 function snapPlan(){try{const was={c:U.client,h:$('v2').hidden,k:$('cotes').checked,j:$('joints').checked};U.client=false;U.snap=true;$('cotes').checked=true;$('joints').checked=true;$('v2').hidden=false;F=floorCalc();draw2(F);
  const w=cv.width,h=cv.height;U.client=was.c;U.snap=false;$('cotes').checked=was.k;$('joints').checked=was.j;$('v2').hidden=was.h;if(!w||!h)return '';
