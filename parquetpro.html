@@ -102,24 +102,32 @@ table.sum td:last-child{text-align:right;font-weight:700;white-space:nowrap}
 
  <section id="s2" hidden>
   <p class="hint" id="hint2">Touche un mur pour y placer une porte, une fenêtre ou un meuble (armoire, placard). Pour déplacer un élément, fais-le glisser avec le doigt ; touche-le pour modifier sa taille.</p>
+  <div class="row" style="margin:6px 0"><button id="addf" class="sm">＋ Ajouter un meuble / armoire</button></div>
   <div class="chips" id="olist"></div>
   <div class="panel" id="oform" hidden>
    <h2 id="otitle"></h2>
    <div class="chips" id="kinds"></div>
-   <div class="grid2">
+   <div class="grid2" id="ogrid">
     <label>Largeur (cm)<input id="ow" inputmode="decimal"></label>
     <label><span id="opl">Distance depuis le coin</span> (cm)<input id="op" inputmode="decimal"></label>
-    <label id="odl">Profondeur (cm)<input id="od" inputmode="decimal"></label>
     <label id="ohl"><span id="ohlt">Hauteur (cm)</span><input id="oh" inputmode="decimal"></label>
    </div>
    <div class="row" style="margin-top:8px"><button id="ocent" class="sm">Centrer sur le mur</button></div>
-   <div id="ofurn" style="margin-top:8px"><div class="m">Le meuble est collé contre le mur.</div><div class="row" style="margin-top:4px"><span>Parquet dessous ?</span><button id="fxN" class="sm">Non (meuble fixe, placard)</button><button id="fxY" class="sm">Oui (meuble qu’on déplace)</button></div></div>
+   <div id="ofurn" style="margin-top:6px">
+    <label style="display:block">Largeur : <b id="fwv"></b><input type="range" id="fw" min="30" max="400" step="1" style="width:100%"></label>
+    <label style="display:block;margin-top:6px">Profondeur : <b id="fdv"></b><input type="range" id="fd" min="20" max="300" step="1" style="width:100%"></label>
+    <label style="display:block;margin-top:6px">Hauteur : <b id="fhv"></b><input type="range" id="fh" min="20" max="250" step="1" style="width:100%"></label>
+    <div class="row" style="margin-top:8px"><button id="frot" class="sm">⟳ Pivoter</button><span class="m">Fais glisser le meuble sur le plan pour le déplacer.</span></div>
+    <div class="row" style="margin-top:8px"><span>Parquet dessous ?</span><button id="fxN" class="sm">Non (fixe, placard)</button><button id="fxY" class="sm">Oui (meuble posé)</button></div>
+    <div class="row" style="margin-top:12px"><button id="fdone" class="pri">Terminé</button><button id="fdel" class="sm">Supprimer</button></div>
+    <div class="err" id="ferr"></div>
+   </div>
    <div id="odoor" style="margin-top:8px">
     <div class="m">Vu de l'intérieur de la pièce, face au mur :</div>
     <div class="row" style="margin:4px 0"><span>Charnières à</span><button id="hL" class="sm">gauche</button><button id="hR" class="sm">droite</button></div>
     <div class="row"><span>La porte s'ouvre vers</span><button id="sIn" class="sm">l'intérieur</button><button id="sOut" class="sm">l'extérieur</button></div>
    </div>
-   <div class="row" style="margin-top:12px"><button id="osave" class="pri">Valider</button><button id="odel" class="sm">Supprimer</button><button id="ocancel" class="sm">Fermer</button></div>
+   <div class="row" id="obtns" style="margin-top:12px"><button id="osave" class="pri">Valider</button><button id="odel" class="sm">Supprimer</button><button id="ocancel" class="sm">Fermer</button></div>
    <div class="err" id="oerr"></div>
   </div>
  </section>
@@ -207,13 +215,17 @@ function wallInfo(i,V){V=V||verts();const n=V.length,a=V[i],b=V[(i+1)%n],L=Math.
 function calc(){const V=verts(),A=area(V)/1e4,n=V.length;let per=0;for(let i=0;i<n;i++)per+=wallInfo(i,V).L;per/=100;
  const ad=S.adv,H=S.H/100;let floorOp=0,doors=0,openA=0,furnA=0;
  for(const o of S.ops){const k=KINDS[o.kind];if(k.floor)floorOp+=o.w/100;if(o.kind==='door'||o.kind==='pf')doors++;
-  if(o.kind==='furn'){if(o.fix!==false){furnA+=o.w*(o.d||60)/1e4;floorOp+=o.w/100;openA+=o.w*Math.min(o.h,S.H)/1e4}}else openA+=o.w*o.h/1e4}
+  if(o.kind==='furn'){if(o.fix!==false){const R=frect(o),ct=contact(R,verts());furnA+=(R.x1-R.x0)*(R.y1-R.y0)/1e4;floorOp+=ct/100;openA+=ct*Math.min(o.h,S.H)/1e4}}else openA+=o.w*o.h/1e4}
  const An=Math.max(0,A-furnA);
  floorOp=Math.min(floorOp,per);
  const sk=Math.max(0,per-floorOp),mg=1+ad.margin/100;
  const boxes=Math.ceil(An*mg/ad.box-1e-9),rolls=Math.ceil(An*1.05/ad.roll-1e-9),bars=Math.ceil(sk*mg/(ad.bar/100)-1e-9);
  const walls=Math.max(0,per*H-openA),ceil=A,pm=1+ad.pmargin/100;
  return{A,An,per,sk,boxes,rolls,bars,doors,walls,ceil,H,pm}}
+function frect(o){const W=o.rot?o.d:o.w,D=o.rot?o.w:o.d;return{x0:o.x,y0:o.y,x1:o.x+W,y1:o.y+D}}
+function contact(R,V){let t=0;const n=V.length;for(let i=0;i<n;i++){const a=V[i],b=V[(i+1)%n];
+  if(Math.abs(a[1]-b[1])<.5){const yw=a[1],xa=Math.min(a[0],b[0]),xb=Math.max(a[0],b[0]);if(Math.abs(R.y0-yw)<=3||Math.abs(R.y1-yw)<=3)t+=Math.max(0,Math.min(R.x1,xb)-Math.max(R.x0,xa))}
+  else if(Math.abs(a[0]-b[0])<.5){const xw=a[0],ya=Math.min(a[1],b[1]),yb=Math.max(a[1],b[1]);if(Math.abs(R.x0-xw)<=3||Math.abs(R.x1-xw)<=3)t+=Math.max(0,Math.min(R.y1,yb)-Math.max(R.y0,ya))}}return t}
 function pots(L){const sizes=[.5,1,2.5,5,10];let r=L-1e-9,out=[];while(r>0){const s=r>=10?10:sizes.find(x=>x>=r);const k=out.find(o=>o.v===s);if(k)k.n++;else out.push({v:s,n:1});r-=s}return out.sort((x,y)=>y.v-x.v)}
 const potTxt=P=>P.map(p=>`${p.n} pot${p.n>1?'s':''} de ${fnum(p.v,1)} L`).join(', ');
 function lignes(){const C=calc(),ad=S.adv,o=[],a=(lot,nature,designation,quantite,unite,detail='')=>{if(quantite>0)o.push({lot,nature,designation,quantite:q2(quantite),unite,detail})};
@@ -236,9 +248,9 @@ function boards(ctx,V,sc,ox,oy){const xs=V.map(p=>p[0]),ys=V.map(p=>p[1]),x0=Mat
   if(S.pose==='pierre')off=(r%2)*pl/2;else if(S.pose==='tiers')off=(r%3)*pl/3;else{off=R()*pl;for(let k=0;k<8&&Math.min(Math.abs(off-prev),pl-Math.abs(off-prev))<30;k++)off=R()*pl}prev=off;
   for(let s=along0-off;s<along1;s+=pl){ctx.fillStyle=T.f[Math.floor(R()*3)];const X=horiz?s:t,Y=horiz?t:s,W=horiz?pl:pw,Hh=horiz?pw:pl;ctx.fillRect(X*sc+ox,Y*sc+oy,W*sc,Hh*sc);ctx.strokeRect(X*sc+ox,Y*sc+oy,W*sc,Hh*sc)}}
  ctx.restore()}
-function drawFurn(ctx,o,V,sc,ox,oy,hi){const wi=wallInfo(o.wall,V),d=o.d||60,P=(t,u)=>[(wi.a[0]+wi.d[0]*t+wi.n[0]*u)*sc+ox,(wi.a[1]+wi.d[1]*t+wi.n[1]*u)*sc+oy],c=[P(o.pos,0),P(o.pos+o.w,0),P(o.pos+o.w,d),P(o.pos,d)];
- ctx.save();ctx.beginPath();c.forEach((q,i)=>ctx[i?'lineTo':'moveTo'](...q));ctx.closePath();ctx.fillStyle=o.fix===false?'rgba(190,170,140,.45)':'#cdbba0';ctx.fill();ctx.strokeStyle=hi?'#c8401b':'#6b5a43';ctx.lineWidth=hi?3:1.5;if(o.fix===false)ctx.setLineDash([6,4]);ctx.stroke();ctx.setLineDash([]);
- const mx=(c[0][0]+c[2][0])/2,my=(c[0][1]+c[2][1])/2,wpx=Math.hypot(c[1][0]-c[0][0],c[1][1]-c[0][1]);if(wpx>46){ctx.fillStyle='#3d2f1c';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.fix===false?'Meuble posé':'Meuble',mx,my)}ctx.restore()}
+function drawFurn(ctx,o,V,sc,ox,oy,hi){const R=frect(o),X=v=>v*sc+ox,Y=v=>v*sc+oy;ctx.save();ctx.fillStyle=o.fix===false?'rgba(190,170,140,.45)':'#cdbba0';ctx.fillRect(X(R.x0),Y(R.y0),(R.x1-R.x0)*sc,(R.y1-R.y0)*sc);
+ ctx.strokeStyle=hi?'#c8401b':'#6b5a43';ctx.lineWidth=hi?3:1.5;if(o.fix===false)ctx.setLineDash([6,4]);ctx.strokeRect(X(R.x0),Y(R.y0),(R.x1-R.x0)*sc,(R.y1-R.y0)*sc);ctx.setLineDash([]);
+ if((R.x1-R.x0)*sc>46){ctx.fillStyle='#3d2f1c';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.fix===false?'Meuble posé':'Meuble',X((R.x0+R.x1)/2),Y((R.y0+R.y1)/2))}ctx.restore()}
 function drawOp(ctx,o,V,sc,ox,oy,hi){if(o.kind==='furn')return drawFurn(ctx,o,V,sc,ox,oy,hi);const wi=wallInfo(o.wall,V),P=t=>[(wi.a[0]+wi.d[0]*t)*sc+ox,(wi.a[1]+wi.d[1]*t)*sc+oy],A=P(o.pos),B=P(o.pos+o.w),th=Math.max(4,sc*8)+1;
  ctx.save();ctx.lineCap='butt';ctx.strokeStyle='#fff';ctx.lineWidth=th;ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...B);ctx.stroke();
  const glass=o.kind!=='door',gl='#2b7fa6';
@@ -255,7 +267,7 @@ function layoutView(W,H,P,m){const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.m
 let VW=null;
 function drawPlan(ctx,W,H,o){ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
  const P=pts();if(o.pend)P.push(o.pend);const V=S.closed?verts():P;if(P.length<2){ctx.fillStyle='#4b6468';ctx.font='16px system-ui';ctx.textAlign='center';ctx.fillText('Point de départ : trace le premier mur.',W/2,H/2+40);const v={sc:1,ox:W/2,oy:H/2};if(o.save)VW=v;ctx.fillStyle='#c8401b';ctx.beginPath();ctx.arc(W/2,H/2,11,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.fillText('A',W/2,H/2+.5);return}
- const m=o.title?100:78,v=layoutView(W,H-(o.title?40:0),P,m),{sc,ox,oy}=v;if(o.title){v.oy+=40}const oy2=v.oy;if(o.save)VW={...v,V:S.closed?verts():null};
+ const m=o.title?100:58,v=layoutView(W,H-(o.title?40:0),P,m),{sc,ox,oy}=v;if(o.title){v.oy+=40}const oy2=v.oy;if(o.save)VW={...v,V:S.closed?verts():null};
  const X=p=>p[0]*sc+ox,Y=p=>p[1]*sc+oy2;
  if(S.closed){ctx.beginPath();V.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](X(p),Y(p)));ctx.closePath();ctx.fillStyle='#efe9dc';ctx.fill();if(o.boards)boards(ctx,V,sc,ox,oy2)}
  ctx.strokeStyle='#13282d';ctx.lineWidth=Math.max(4,sc*8);ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();P.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](X(p),Y(p)));if(S.closed)ctx.closePath();ctx.stroke();
@@ -289,7 +301,7 @@ function draw3D(ctx,W,H){ctx.clearRect(0,0,W,H);ctx.fillStyle='#eef3f3';ctx.fill
   poly([wallPt(wi,0,0),wallPt(wi,wi.L,0),wallPt(wi,wi.L,Hc),wallPt(wi,0,Hc)],`rgb(${sh},${sh-2},${sh-8})`,'#13282d',2);
   for(const op of S.ops.filter(q=>q.wall===o.i&&q.kind!=='furn')){const z0=op.kind==='win'?90:0,z1=z0+Math.min(op.h,Hc-z0);poly([wallPt(wi,op.pos,z0),wallPt(wi,op.pos+op.w,z0),wallPt(wi,op.pos+op.w,z1),wallPt(wi,op.pos,z1)],op.kind==='door'?'#8a5a32':'#a9d3e6','#13282d',1.5)}});
  /* meubles */
- const boxes=S.ops.filter(q=>q.kind==='furn').map(q=>{const wi=wallInfo(q.wall,V),d=q.d||60,cn=[[0,0],[q.w,0],[q.w,d],[0,d]].map(([t,u])=>[wi.a[0]+wi.d[0]*(q.pos+t)+wi.n[0]*u,wi.a[1]+wi.d[1]*(q.pos+t)+wi.n[1]*u]),h=Math.min(q.h,Hc);return{cn,h,depth:cn.reduce((t,k)=>t+(k[0]-c0)*sn+(k[1]-c1)*cs,0)/4,fix:q.fix!==false}}).sort((a,b)=>a.depth-b.depth);
+ const boxes=S.ops.filter(q=>q.kind==='furn').map(q=>{const R=frect(q),cn=[[R.x0,R.y0],[R.x1,R.y0],[R.x1,R.y1],[R.x0,R.y1]],h=Math.min(q.h,Hc);return{cn,h,depth:cn.reduce((t,k)=>t+(k[0]-c0)*sn+(k[1]-c1)*cs,0)/4,fix:q.fix!==false}}).sort((a,b)=>a.depth-b.depth);
  for(const b of boxes){const fc=b.fix?'#cdbba0':'#d9cdb8',faces=[];for(let k=0;k<4;k++){const a=b.cn[k],c=b.cn[(k+1)%4];faces.push({d:((a[0]+c[0])/2-c0)*sn+((a[1]+c[1])/2-c1)*cs,pts:[P(a[0],a[1],0),P(c[0],c[1],0),P(c[0],c[1],b.h),P(a[0],a[1],b.h)]})}
   faces.sort((a,b2)=>a.d-b2.d).forEach((f,k)=>poly(f.pts,k<2?'#b9a587':fc,'#6b5a43',1.2));poly(b.cn.map(q=>P(q[0],q[1],b.h)),fc,'#6b5a43',1.5)}
  /* murs de devant : simples rebords pour ne pas cacher la pièce */
@@ -353,38 +365,53 @@ cv.addEventListener('pointerup',()=>{endMove();rotDrag=null;if(drag){drag=null;i
 /* déplacer une ouverture ou un meuble au doigt (le long du mur, ou vers un autre mur) */
 let mv=null;
 function modelPt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left-VW.ox)/VW.sc,(e.clientY-r.top-VW.oy)/VW.sc]}
-function opAt(m,V){for(const o of S.ops){if(o.kind!=='furn')continue;const wi=wallInfo(o.wall,V),dx=m[0]-wi.a[0],dy=m[1]-wi.a[1],t=dx*wi.d[0]+dy*wi.d[1],u=dx*wi.n[0]+dy*wi.n[1];if(t>=o.pos&&t<=o.pos+o.w&&u>=-8&&u<=(o.d||60)+8)return o}
+function opAt(m,V){for(const o of S.ops){if(o.kind!=='furn')continue;const R=frect(o);if(m[0]>=R.x0&&m[0]<=R.x1&&m[1]>=R.y0&&m[1]<=R.y1)return o}
  for(const o of S.ops){if(o.kind==='furn')continue;const wi=wallInfo(o.wall,V),dx=m[0]-wi.a[0],dy=m[1]-wi.a[1],t=dx*wi.d[0]+dy*wi.d[1],u=Math.abs(dx*wi.n[0]+dy*wi.n[1]);if(t>=o.pos-6&&t<=o.pos+o.w+6&&u<=(o.kind==='door'||o.kind==='pf'?o.w:0)+Math.max(14,22/VW.sc))return o}return null}
-function startMove(e){if(!VW||!S.closed)return false;const V=verts(),m=modelPt(e),o=opAt(m,V);if(!o)return false;const wi=wallInfo(o.wall,V),t=(m[0]-wi.a[0])*wi.d[0]+(m[1]-wi.a[1])*wi.d[1];
+function startMove(e){if(!VW||!S.closed)return false;const V=verts(),m=modelPt(e),o=opAt(m,V);if(!o)return false;if(o.kind==='furn'){mv={o,x:e.clientX,y:e.clientY,moved:false,gx:m[0]-o.x,gy:m[1]-o.y};try{cv.setPointerCapture(e.pointerId)}catch{}return true}const wi=wallInfo(o.wall,V),t=(m[0]-wi.a[0])*wi.d[0]+(m[1]-wi.a[1])*wi.d[1];
  mv={o,x:e.clientX,y:e.clientY,moved:false,grab:t-o.pos,orig:{wall:o.wall,pos:o.pos}};try{cv.setPointerCapture(e.pointerId)}catch{}return true}
-function doMove(e){if(Math.hypot(e.clientX-mv.x,e.clientY-mv.y)<8&&!mv.moved)return;mv.moved=true;const V=verts(),m=modelPt(e);let best=-1,bd=1e9,bt=0;
+function doMove(e){if(Math.hypot(e.clientX-mv.x,e.clientY-mv.y)<8&&!mv.moved)return;mv.moved=true;const V=verts(),m=modelPt(e);
+ if(mv.o.kind==='furn'){moveFurn(mv.o,m[0]-mv.gx,m[1]-mv.gy,V);render();return}
+ let best=-1,bd=1e9,bt=0;
  for(let i=0;i<V.length;i++){const wi=wallInfo(i,V),dx=m[0]-wi.a[0],dy=m[1]-wi.a[1],t=Math.max(0,Math.min(wi.L,dx*wi.d[0]+dy*wi.d[1])),px=wi.a[0]+wi.d[0]*t,py=wi.a[1]+wi.d[1]*t,d=Math.hypot(m[0]-px,m[1]-py);if(d<bd){bd=d;best=i;bt=dx*wi.d[0]+dy*wi.d[1]}}
  if(best<0||bd*VW.sc>110)return;const o=mv.o,wi=wallInfo(best,V);if(best!==o.wall){if(o.w>wi.L)return;mv.grab=o.w/2}
  let pos=Math.round(bt-mv.grab);pos=Math.max(0,Math.min(wi.L-o.w,pos));if(pos<6)pos=0;if(wi.L-o.w-pos<6)pos=Math.round(wi.L-o.w);
  if(S.ops.some(q=>q!==o&&q.wall===best&&pos<q.pos+q.w&&q.pos<pos+o.w))return;
  o.wall=best;o.pos=pos;render()}
-function endMove(){if(!mv)return;const o=mv.o,moved=mv.moved;mv=null;if(!moved){editOp(o);return}save();olist();if(E&&E.id===o.id){E={...o};showForm()}else render()}
+function moveFurn(o,nx,ny,V){const R=frect(o),W=R.x1-R.x0,D=R.y1-R.y0,xs=V.map(q=>q[0]),ys=V.map(q=>q[1]);nx=Math.max(Math.min(...xs),Math.min(Math.max(...xs)-W,nx));ny=Math.max(Math.min(...ys),Math.min(Math.max(...ys)-D,ny));
+ const n=V.length;for(let i=0;i<n;i++){const a=V[i],b=V[(i+1)%n];if(Math.abs(a[0]-b[0])<.5){const xw=a[0];if(Math.abs(nx-xw)<8)nx=xw;if(Math.abs(nx+W-xw)<8)nx=xw-W}else if(Math.abs(a[1]-b[1])<.5){const yw=a[1];if(Math.abs(ny-yw)<8)ny=yw;if(Math.abs(ny+D-yw)<8)ny=yw-D}}
+ o.x=Math.round(nx);o.y=Math.round(ny)}
+function furnOk(o){const R=frect(o),V=verts();return[[R.x0+1,R.y0+1],[R.x1-1,R.y0+1],[R.x1-1,R.y1-1],[R.x0+1,R.y1-1]].every(q=>inPoly(q,V))}
+function endMove(){if(!mv)return;const o=mv.o,moved=mv.moved;mv=null;if(!moved){editOp(o);return}save();olist();if(o.kind==='furn'){if(E&&E.id===o.id)showFurn();else render();return}if(E&&E.id===o.id){E={...o};showForm()}else render()}
 
 function tapWall(e){const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,V=verts();if(!VW)return;let best=-1,bd=34;
  for(let i=0;i<V.length;i++){const wi=wallInfo(i,V),ax=wi.a[0]*VW.sc+VW.ox,ay=wi.a[1]*VW.sc+VW.oy,bx=wi.b[0]*VW.sc+VW.ox,by=wi.b[1]*VW.sc+VW.oy,dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(px-ax-t*dx,py-ay-t*dy);if(d<bd){bd=d;best=i}}
- if(best>=0){selWall=best;const hit=S.ops.find(o=>o.wall===best&&hitOp(o,best,px,py,V));if(hit)editOp(hit);else newOp(best)}}
+ if(best>=0){selWall=best;const hit=S.ops.find(o=>o.kind!=='furn'&&o.wall===best&&hitOp(o,best,px,py,V));if(hit)editOp(hit);else newOp(best)}}
 function hitOp(o,i,px,py,V){const wi=wallInfo(i,V),ax=(wi.a[0]+wi.d[0]*o.pos)*VW.sc+VW.ox,ay=(wi.a[1]+wi.d[1]*o.pos)*VW.sc+VW.oy,bx=(wi.a[0]+wi.d[0]*(o.pos+o.w))*VW.sc+VW.ox,by=(wi.a[1]+wi.d[1]*(o.pos+o.w))*VW.sc+VW.oy,dx=bx-ax,dy=by-ay,t=((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1);return t>=-.1&&t<=1.1}
 function wallName(i){return`Mur ${LET(i)} → ${LET(i+1===verts().length?0:i+1)} (${fM(wallInfo(i).L)})`}
 function newOp(i){E={id:0,wall:i,kind:'door',w:83,pos:0,hinge:'L',swing:'in',h:204,d:60,fix:true};E.pos=Math.max(0,Math.round((wallInfo(i).L-E.w)/2));showForm()}
-function editOp(o){E={...o};selWall=o.wall;showForm()}
+function editOp(o){if(o.kind==='furn'){E=o;showFurn();return}E={...o};selWall=o.wall;showForm()}
 function showForm(){$('oform').hidden=false;$('oerr').textContent='';$('otitle').textContent=(E.id?'Modifier : ':'Ajouter sur : ')+wallName(E.wall);
- $('kinds').innerHTML=Object.entries(KINDS).map(([k,v])=>`<button class="chip${E.kind===k?' on':''}" data-k="${k}">${v.n}</button>`).join('');
+ $('kinds').innerHTML=Object.entries(KINDS).filter(([k])=>k!=='furn').map(([k,v])=>`<button class="chip${E.kind===k?' on':''}" data-k="${k}">${v.n}</button>`).join('');
  $('ow').value=E.w;$('op').value=E.pos;$('oh').value=E.h;$('opl').textContent='Distance depuis le coin '+LET(E.wall);
- $('odoor').hidden=!(E.kind==='door'||E.kind==='pf');$('ofurn').hidden=E.kind!=='furn';$('odl').hidden=E.kind!=='furn';$('od').value=E.d||60;$('fxN').classList.toggle('on',E.fix!==false);$('fxY').classList.toggle('on',E.fix===false);$('odel').hidden=!E.id;
+ $('odoor').hidden=!(E.kind==='door'||E.kind==='pf');$('ofurn').hidden=true;$('kinds').hidden=$('ogrid').hidden=$('obtns').hidden=false;$('ocent').parentElement.hidden=false;$('odel').hidden=!E.id;
  $('hL').classList.toggle('on',E.hinge==='L');$('hR').classList.toggle('on',E.hinge==='R');$('sIn').classList.toggle('on',E.swing==='in');$('sOut').classList.toggle('on',E.swing==='out');
  olist();render()}
-function readForm(){const w=parse($('ow').value),p=parse($('op').value),h=parse($('oh').value),dd=parse($('od').value);if(isFinite(dd)&&dd>0)E.d=dd;if(isFinite(w)&&w>0)E.w=w;if(isFinite(p)&&p>=0)E.pos=p;if(isFinite(h)&&h>0)E.h=h}
+function readForm(){const w=parse($('ow').value),p=parse($('op').value),h=parse($('oh').value);if(isFinite(w)&&w>0)E.w=w;if(isFinite(p)&&p>=0)E.pos=p;if(isFinite(h)&&h>0)E.h=h}
 $('kinds').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;readForm();const old=KINDS[E.kind],k=KINDS[b.dataset.k];if(E.w===old.w)E.w=k.w;if(E.h===old.h)E.h=k.h;E.kind=b.dataset.k;if(!E.id)E.pos=Math.max(0,Math.round((wallInfo(E.wall).L-E.w)/2));showForm()};
-for(const id of['ow','op','oh','od'])$(id).oninput=()=>{readForm();render()};
+for(const id of['ow','op','oh'])$(id).oninput=()=>{readForm();render()};
 $('ocent').onclick=()=>{readForm();E.pos=Math.max(0,Math.round((wallInfo(E.wall).L-E.w)/2));$('op').value=E.pos;render()};
-$('fxN').onclick=()=>{readForm();E.fix=true;showForm()};$('fxY').onclick=()=>{readForm();E.fix=false;showForm()};
+function showFurn(){$('oform').hidden=false;$('oerr').textContent='';$('otitle').textContent='Meuble / armoire';$('ofurn').hidden=false;$('kinds').hidden=$('ogrid').hidden=$('odoor').hidden=$('obtns').hidden=true;$('ocent').parentElement.hidden=true;
+ for(const[k,id]of[['w','fw'],['d','fd'],['h','fh']]){$(id).value=E[k];$('f'+k+'v').textContent=fnum(E[k],0)+' cm'}
+ $('fxN').classList.toggle('on',E.fix!==false);$('fxY').classList.toggle('on',E.fix===false);$('ferr').textContent=furnOk(E)?'':'Attention : le meuble dépasse de la pièce, fais-le glisser vers l’intérieur.';olist();render()}
+for(const[k,id]of[['w','fw'],['d','fd'],['h','fh']])$(id).oninput=()=>{E[k]=+$(id).value;$('f'+k+'v').textContent=fnum(E[k],0)+' cm';if(k!=='h'){moveFurn(E,E.x,E.y,verts())}$('ferr').textContent=furnOk(E)?'':'Attention : le meuble dépasse de la pièce, fais-le glisser vers l’intérieur.';save();render()};
+$('frot').onclick=()=>{E.rot=E.rot?0:1;moveFurn(E,E.x,E.y,verts());save();showFurn()};
+$('fxN').onclick=()=>{E.fix=true;save();showFurn()};$('fxY').onclick=()=>{E.fix=false;save();showFurn()};
+$('fdone').onclick=()=>{E=null;$('oform').hidden=true;save();olist();render()};
+$('fdel').onclick=()=>{S.ops=S.ops.filter(o=>o!==E);E=null;$('oform').hidden=true;save();olist();render()};
+$('addf').onclick=()=>{if(!S.closed)return;const V=verts(),xs=V.map(q=>q[0]),ys=V.map(q=>q[1]);let x=(Math.min(...xs)+Math.max(...xs))/2-60,y=(Math.min(...ys)+Math.max(...ys))/2-30;const o={id:Date.now()%1e9+Math.floor(Math.random()*1e3)+1,kind:'furn',x,y,w:120,d:60,h:220,rot:0,fix:true};
+ if(!furnOk(o)){const c=V.reduce((t,q)=>[t[0]+q[0]/V.length,t[1]+q[1]/V.length],[0,0]);o.x=c[0]-60;o.y=c[1]-30}moveFurn(o,o.x,o.y,V);S.ops.push(o);E=o;save();showFurn()};
 $('hL').onclick=()=>{E.hinge='L';showForm()};$('hR').onclick=()=>{E.hinge='R';showForm()};$('sIn').onclick=()=>{E.swing='in';showForm()};$('sOut').onclick=()=>{E.swing='out';showForm()};
-$('osave').onclick=()=>{readForm();const L=wallInfo(E.wall).L;if(E.kind==='furn'&&(E.d<10||E.d>400)){$('oerr').textContent='Profondeur entre 10 et 400 cm.';return}
+$('osave').onclick=()=>{readForm();const L=wallInfo(E.wall).L;
  if(E.w<30||E.w>L){$('oerr').textContent=`La largeur doit être entre 30 cm et ${Math.round(L)} cm (longueur du mur).`;return}
  if(E.pos+E.w>L+.5){$('oerr').textContent=`Ça dépasse du mur : la distance maximale est ${Math.round(L-E.w)} cm.`;return}
  if(S.ops.some(o=>o.id!==E.id&&o.wall===E.wall&&E.pos<o.pos+o.w&&o.pos<E.pos+E.w)){$('oerr').textContent='Cet emplacement chevauche une autre ouverture.';return}
@@ -392,7 +419,7 @@ $('osave').onclick=()=>{readForm();const L=wallInfo(E.wall).L;if(E.kind==='furn'
  E=null;$('oform').hidden=true;save();olist();render()};
 $('odel').onclick=()=>{S.ops=S.ops.filter(o=>o.id!==E.id);E=null;$('oform').hidden=true;save();olist();render()};
 $('ocancel').onclick=()=>{E=null;$('oform').hidden=true;olist();render()};
-function olist(){$('olist').innerHTML=S.ops.map(o=>`<button class="chip" data-o="${o.id}">${KINDS[o.kind].n} · ${LET(o.wall)}→${LET(o.wall+1===verts().length?0:o.wall+1)} · ${fnum(o.w,0)} cm</button>`).join('')||'<span class="m">Aucune ouverture pour l’instant.</span>'}
+function olist(){$('olist').innerHTML=S.ops.map(o=>o.kind==='furn'?`<button class="chip" data-o="${o.id}">Meuble · ${fnum(o.w,0)} × ${fnum(o.d,0)} cm</button>`:`<button class="chip" data-o="${o.id}">${KINDS[o.kind].n} · ${LET(o.wall)}→${LET(o.wall+1===verts().length?0:o.wall+1)} · ${fnum(o.w,0)} cm</button>`).join('')||'<span class="m">Aucune ouverture pour l’instant.</span>'}
 $('olist').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=S.ops.find(x=>x.id==b.dataset.o);if(o)editOp(o)};
 
 /* ---------- étape 3 : revêtements ---------- */
@@ -434,8 +461,10 @@ qa('#steps button').forEach(b=>b.onclick=()=>go(+b.dataset.s));
 $('prev').onclick=()=>go(step-1);$('next').onclick=()=>{if(step===1&&!S.closed){$('close').click();return}go(step+1)};
 $('name').oninput=e=>{S.name=e.target.value.replace(/[<>]/g,'');save();if(step===4)summary()};
 function save(){store('pp3.draft',JSON.stringify(S))}
+function migrate(){if(!S.closed)return;const V=verts();for(const o of S.ops){if(o.kind!=='furn'||o.x!=null||o.wall==null)continue;const wi=wallInfo(o.wall,V),d=o.d||60,t=[[o.pos,0],[o.pos+o.w,0],[o.pos+o.w,d],[o.pos,d]].map(([a,u])=>[wi.a[0]+wi.d[0]*a+wi.n[0]*u,wi.a[1]+wi.d[1]*a+wi.n[1]*u]);
+  o.rot=Math.abs(wi.d[0])>.7?0:1;o.x=Math.round(Math.min(...t.map(q=>q[0])));o.y=Math.round(Math.min(...t.map(q=>q[1])));o.d=d}}
 function load(){try{const o=JSON.parse(localStorage.getItem('pp3.draft')||'null');if(o&&Array.isArray(o.walls)){const f=fresh();S={...f,...o,adv:{...f.adv,...(o.adv||{})},ops:Array.isArray(o.ops)?o.ops:[]}}}catch{}
- S.H=Math.min(600,Math.max(180,+S.H||250));$('name').value=S.name||'';$('hh').value=fnum(S.H/100,2)}
+ S.H=Math.min(600,Math.max(180,+S.H||250));migrate();$('name').value=S.name||'';$('hh').value=fnum(S.H/100,2)}
 $('newp').onclick=()=>{if((S.walls.length||S.name)&&!confirm('Effacer cette pièce et recommencer ?'))return;S=fresh();pend=null;E=null;try{localStorage.removeItem('pp3.draft')}catch{}$('name').value='';$('hh').value='2,50';$('len').value='';go(1)};
 load();go(S.closed?2:1);
 </script>
