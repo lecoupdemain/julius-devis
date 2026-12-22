@@ -453,6 +453,10 @@
             <textarea id="workInput" rows="4" oninput="refreshJuliusWorkSuggestions()"
               placeholder="Ex. Porte fracturée suite effraction remplacement cylindre et serrure 3 points, ou changement mitigeur Grohe avec douchette..."
               class="w-full rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-200 p-4 text-sm sm:text-base outline-none transition"></textarea>
+            <div class="flex flex-wrap items-center gap-2 mt-2">
+              <button type="button" data-metre data-metre-label class="bg-white hover:bg-brand-50 text-brand-900 border border-brand-300 text-xs font-bold px-3.5 py-2 rounded-full shadow-sm transition">📐 Métré parquet &amp; peinture</button>
+              <span class="text-[11px] text-slate-500">Plan de la pièce → quantités → lignes du devis avec tes prix.</span>
+            </div>
           </div>
 
           <!-- DATE & HEURE INTERVENTION AGENDA -->
@@ -654,6 +658,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
           <div id="cockpitEditToolbar" class="flex flex-wrap items-center gap-1.5">
             <button type="button" onclick="openLineModal(null)" class="bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-3 py-2 rounded-full shadow transition">+ Ligne</button>
+            <button type="button" data-metre data-metre-label class="bg-white hover:bg-brand-50 text-brand-900 border border-brand-300 text-xs font-bold px-3 py-2 rounded-full shadow-sm transition">📐 Métré parquet &amp; peinture</button>
             <button type="button" onclick="openDiscountModal()" class="text-xs font-extrabold px-3 py-2 rounded-full transition" style="background:#FFF4C2;border:1.5px solid #e0b800;color:#5c4a00">🎁 Remise / geste</button>
             <button type="button" onclick="saveCurrentDocManual()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-full transition">💾 Sauver</button>
           </div>
@@ -901,6 +906,13 @@
               <div id="docAfterPhotoStamp" class="text-[10px] text-slate-500 text-right"></div>
             </div>
           </div>
+        </div>
+
+        <!-- ANNEXE : PLAN DE POSE (métré ParquetPro) -->
+        <div id="docPlanBlock" class="hidden mt-5 border border-slate-300 rounded-2xl p-4 bg-white space-y-3">
+          <div class="font-extrabold text-xs uppercase tracking-wide text-brand-800">Annexe — Plan de pose</div>
+          <div id="docPlanList" class="space-y-3"></div>
+          <p class="text-[10px] text-slate-500 leading-snug">Plan indicatif établi d'après les cotes relevées. L'implantation définitive sera ajustée sur place (coupes de rive, jeu de dilatation, seuils).</p>
         </div>
 
         <!-- SIGNATURE CLIENT -->
@@ -2885,6 +2897,166 @@ const PRICE_FAMILIES = [];
       showToast(`Ajouté : ${item.title}`, "success");
     }
     // =========================================================================
+    // MÉTRÉ PARQUETPRO : lignes reçues de ParquetPro → lignes du devis.
+    // Les prix, la marge, la TVA et le taux horaire sont ceux de Julius ; ParquetPro ne donne que les quantités.
+    // =========================================================================
+    const METRE_CADENCE = { parquet: 3.5, parquetMotif: 3, plinthe: 8, murs: 8, plafond: 6, mixte: 7, boiseries: 4, impression: 20 };   // m² (ou ml) posés par heure
+    function metreClean(s, n) { return String(s == null ? '' : s).replace(/<[^>]*>/g, '').replace(/[’‘´]/g, "'").replace(/\s+/g, ' ').trim().slice(0, n || 160); }
+    function metreKeyOf(m) { const p = (m && m.piece) || {}; return metreClean(m && m.chantier, 60) + '|' + [p.longueur, p.largeur, p.hauteur].map(v => Math.round(Number(v) || 0)).join('x'); }
+
+    function metreToLines(m, opts) {
+      opts = opts || {};
+      const res = { lines: [], unknown: 0, skippedSupply: 0, bad: 0 };
+      if (!m || !Array.isArray(m.lignes)) return res;
+      const hr = parseFloat(state.settings.hourlyRate) || 60.00;
+      const margin = parseFloat(state.settings.defaultMargin) || 20;
+      const tva = opts.tva != null ? opts.tva : getDefaultTvaRate();
+      const clientSupplies = opts.supply === 'client_fournit';
+      const room = metreClean(m.chantier, 60);
+      const key = metreKeyOf(m);
+      const where = room ? ` Pièce : ${room}.` : '';
+      const src = [];
+      m.lignes.slice(0, 40).forEach(l => {
+        const q = Number(l && l.quantite), des = metreClean(l && l.designation, 120);
+        if (!des || !isFinite(q) || q <= 0 || q > 5000) { res.bad++; return; }
+        src.push({ nature: l.nature === 'pose' ? 'pose' : 'fourniture', des, q: Math.round(q * 100) / 100, u: metreClean(l.unite, 4) || 'u', det: metreClean(l.detail, 140), low: des.toLowerCase() });
+      });
+      const norm = s => s.toLowerCase().replace(/\s+/g, ' ').replace(/,\s*\d+\s*couches?$/, '').trim();
+      const poseOf = {};                                   // peinture / impression : la surface en m² vient de la ligne de pose
+      src.forEach(l => { if (l.nature === 'pose' && /^mise en peinture /.test(l.low)) poseOf['p|' + norm(l.low.replace(/^mise en peinture\s+/, ''))] = l; if (l.nature === 'pose' && /^application sous-couche d'impression/.test(l.low)) poseOf['imp'] = l; });
+      const mats = [], labor = [];
+      const bg = (k, qty, title, desc) => {
+        const it = BACKGROUND_PRICE_DB[k]; if (!it) return;
+        mats.push(Object.assign(makeLine(it.lot, it.sub, 'material', title || it.title, desc || it.desc, qty, it.unit, round2(it.cost * (1 + margin / 100)), tva, it.cost, margin, !it.confirmed), { metreKey: key }));
+      };
+      const free = l => {                                   // ligne non reconnue : gardée à 0 € (le devis prévient « ligne à 0 € »)
+        if (l.nature !== 'pose' && clientSupplies) { res.skippedSupply++; return; }
+        res.unknown++;
+        (l.nature === 'pose' ? labor : mats).push(Object.assign(makeLine(l.nature === 'pose' ? 'PRESTATION' : 'FOURNITURES', l.nature === 'pose' ? "Main-d'œuvre" : 'Fournitures & matériel', l.nature === 'pose' ? 'service' : 'material', l.des, (l.det ? l.det + '. ' : '') + 'Prix à compléter.' + where, l.q, l.nature === 'pose' ? 'u' : (l.u === 'ml' || l.u === 'm²' ? l.u : 'u'), 0, tva, null, null, true), { metreKey: key }));
+      };
+      let hasPaint = false;
+      src.forEach(l => {
+        if (l.nature === 'fourniture') {
+          if (clientSupplies) { res.skippedSupply++; return; }
+          if (/^sous-couche parquet/.test(l.low)) return bg('sol_souscouche', l.q, null, `Sous-couche acoustique et pare-vapeur sous parquet flottant (${l.det || l.q + ' m²'}).${where}`);
+          if (/^sous-couche d'impression/.test(l.low)) { const p = poseOf['imp']; hasPaint = true; return p ? mats.push(Object.assign(makeLine('PEINTURE', 'Fournitures & matériel', 'material', "Sous-couche d'impression avant peinture", `Impression des supports avant peinture, prix moyen estimé à confirmer.${where}`, p.q, 'm²', round2(1.2 * (1 + margin / 100)), tva, 1.2, margin, true), { metreKey: key })) : free(l); }
+          if (/^plinthes?$/.test(l.low)) return bg('sol_plinthe_mdf', l.q, null, `Plinthes prépeintes (${l.det || l.q + ' ml'}), chutes comprises.${where}`);
+          if (/^barre de seuil/.test(l.low)) return bg('sol_seuil', l.q, null, null);
+          if (/^peinture /.test(l.low)) {
+            hasPaint = true;
+            const p = poseOf['p|' + norm(l.low.replace(/^peinture\s+/, ''))];
+            if (!p) return free(l);
+            const mat = /,\s*mat$/.test(norm(l.low));
+            return bg(mat ? 'pt_plafond_mat' : 'pt_satin_mur', p.q, l.des, `${l.det ? 'À commander : ' + l.det + '. ' : ''}Comptée au m² peint, 2 couches, pertes incluses : prix moyen à confirmer selon la teinte et la marque.${where}`);
+          }
+          if (/^parquet /.test(l.low)) return BACKGROUND_PRICE_DB['sol_parquet_contre'] ? bg('sol_parquet_contre', l.q, l.des, `Fourniture : ${l.det || l.q + ' m²'} (chutes et marge de coupe comprises). Qualité et prix à confirmer selon le modèle choisi.${where}`) : free(l);
+          return free(l);
+        }
+        // pose : quantités ParquetPro → heures, avec les cadences de l'artisan
+        if (/^pose de parquet/.test(l.low)) { const r = /pierre|tiers/.test(l.low) ? METRE_CADENCE.parquetMotif : METRE_CADENCE.parquet; return labor.push({ lot: 'SOLS', title: `${l.des} — ${formatQty(l.q)} m²`, desc: `Préparation, pose soignée avec jeu de dilatation, coupes de rive et finitions, d'après le calepinage.${where}`, h: l.q / r }); }
+        if (/^pose de plinthes/.test(l.low)) return labor.push({ lot: 'SOLS', title: `${l.des} — ${formatQty(l.q)} ml`, desc: `Découpe, fixation et finition des plinthes.${where}`, h: l.q / METRE_CADENCE.plinthe });
+        if (/^mise en peinture /.test(l.low)) {
+          hasPaint = true; const d = l.det.toLowerCase(), pl = /plafond/.test(d), mu = /mur|d[ée]croch|embras/.test(d), bo = /plinthe|porte|cadre/.test(d);
+          const r = pl && !mu && !bo ? METRE_CADENCE.plafond : pl ? METRE_CADENCE.mixte : mu ? METRE_CADENCE.murs : METRE_CADENCE.boiseries;
+          return labor.push({ lot: 'PEINTURE', title: `${l.des} — ${formatQty(l.q)} m²`, desc: `Protection, application et finitions${l.det ? ' (' + l.det + ')' : ''}, nettoyage du chantier.${where}`, h: l.q / r });
+        }
+        if (/^application sous-couche d'impression/.test(l.low)) { hasPaint = true; return labor.push({ lot: 'PEINTURE', title: `Application de la sous-couche d'impression — ${formatQty(l.q)} m²`, desc: `Impression des supports avant peinture${l.det ? ' (' + l.det + ')' : ''}.${where}`, h: l.q / METRE_CADENCE.impression }); }
+        free(l);
+      });
+      // Les petites tâches (< 1 h) sont rattachées à la plus grosse du même lot : évite de facturer une heure entière à chaque ligne
+      ['SOLS', 'PEINTURE'].forEach(lot => {
+        const grp = labor.filter(x => x.lot === lot && x.h != null).sort((a, b) => b.h - a.h);
+        if (grp.length < 2) return;
+        grp.slice(1).forEach(x => { if (x.h < 1) { grp[0].h += x.h; grp[0].desc += ` Comprend aussi : ${x.title.replace(/\s+—.*$/, '').toLowerCase()}.`; x.drop = true; } });
+      });
+      const laborLines = labor.filter(x => !x.drop).map(x => x.h == null ? x : Object.assign(makeLine(x.lot, "Main-d'œuvre", 'service', x.title, x.desc, x.h, 'h', hr, tva), { metreKey: key }));
+      if (hasPaint && !clientSupplies && !(opts.existing || []).some(l => /^Protection de chantier/i.test(l.title || ''))) bg('pt_protection', 1);
+      if (!clientSupplies && mats.some(x => /^Parquet /.test(x.title)) && !(opts.existing || []).some(l => /^Kit de finition sol/i.test(l.title || ''))) bg('sol_cale', 1);   // cales, joints, vis : petit forfait de pose d'un sol flottant
+      res.lines = laborLines.concat(mats);
+      res.plan = metrePlanOf(m, src);
+      return res;
+    }
+
+    // ---- Plan de pose (image envoyée par ParquetPro) : annexe du devis, visible par le client ----
+    const PLAN_IMG_RX = /^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+\/=]+$/;
+    function metrePlanOf(m, src) {
+      const img = String((m && m.plan) || '');
+      if (!img || img.length > 450000 || !PLAN_IMG_RX.test(img)) return null;
+      const pose = src.find(l => l.nature === 'pose' && /^pose de parquet/.test(l.low)), four = src.find(l => l.nature === 'fourniture' && /^parquet /.test(l.low));
+      const p = (m && m.piece) || {}, cm = v => Math.round(Number(v) || 0);
+      const info = [];
+      if (four) info.push(four.des);
+      if (pose) { const how = pose.des.replace(/^pose de parquet,?\s*/i, '').trim(); if (how) info.push('Pose ' + how); info.push(`Surface posée : ${formatQty(pose.q)} m²`); }
+      if (cm(p.longueur) > 0 && cm(p.largeur) > 0) info.push(`Pièce : ${formatQty(cm(p.longueur) / 100)} × ${formatQty(cm(p.largeur) / 100)} m`);
+      return { key: metreKeyOf(m), name: metreClean(m && m.chantier, 60) || 'Pièce', img, info: info.filter(Boolean).map(s => metreClean(s, 120)) };
+    }
+    function renderDocPlans(doc) {
+      const box = document.getElementById('docPlanBlock'), list = document.getElementById('docPlanList'); if (!box || !list) return;
+      const plans = (doc.type === 'DEVIS' && !doc.avenantOfId && Array.isArray(doc.plans)) ? doc.plans.filter(p => p && PLAN_IMG_RX.test(String(p.img || ''))) : [];
+      box.classList.toggle('hidden', !plans.length);
+      list.innerHTML = plans.map((p, i) => `<div class="avoid-break rounded-xl border border-slate-200 p-2.5 space-y-1.5">
+        <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-extrabold uppercase text-brand-900">${escapeHtml(p.name || 'Pièce')}</span>${doc.locked ? '' : `<button type="button" onclick="removeDocPlan(${i})" class="no-print text-xs text-red-600 font-bold hover:underline">Retirer</button>`}</div>
+        <img src="${p.img}" alt="Plan de pose" class="w-full rounded-lg border border-slate-200 bg-white" style="max-height:300px;object-fit:contain" />
+        <div class="text-[11px] text-slate-700 leading-snug">${(p.info || []).map(s => escapeHtml(s)).join(' · ')}</div>
+      </div>`).join('');
+    }
+    function removeDocPlan(i) {
+      const doc = state.currentDoc; if (!doc || doc.locked || !Array.isArray(doc.plans)) return;
+      doc.plans.splice(i, 1); if (!doc.plans.length) delete doc.plans;
+      saveCurrentDocToHistory(); renderDocEditor(); schedulePdfCacheRefresh(); updateClientMessagePreview(true);
+    }
+    function setDocPlan(doc, plan) {
+      if (!plan) return;
+      doc.plans = (Array.isArray(doc.plans) ? doc.plans : []).filter(p => p.key !== plan.key).concat([plan]).slice(-3);
+    }
+
+    function takePendingMetre() {
+      let m = state.pendingMetre || null;
+      if (!m) { try { m = JSON.parse(localStorage.getItem('julius.metre.pending') || 'null'); } catch (e) { m = null; } }
+      state.pendingMetre = null; try { localStorage.removeItem('julius.metre.pending'); } catch (e) {}
+      refreshMetreButtons();
+      return m && Array.isArray(m.lignes) && m.lignes.length ? m : null;
+    }
+    function refreshMetreButtons() {
+      let pend = !!state.pendingMetre; if (!pend) { try { pend = !!localStorage.getItem('julius.metre.pending'); } catch (e) {} }
+      document.querySelectorAll('[data-metre-label]').forEach(b => { b.textContent = pend ? '📐 Métré en attente ✓' : '📐 Métré parquet & peinture'; });
+    }
+    function applyMetreToCurrentDoc(m) {
+      const doc = state.currentDoc;
+      const key = metreKeyOf(m), had = doc.lines.some(l => l.metreKey === key);
+      const keep = doc.lines.filter(l => l.metreKey !== key);
+      const r = metreToLines(m, { supply: (document.getElementById('supplyMode') || {}).value, tva: doc.tvaRate != null ? doc.tvaRate : getDefaultTvaRate(), existing: keep });
+      if (!r.lines.length) return r;
+      doc.lines = keep.concat(r.lines);
+      setDocPlan(doc, r.plan);
+      saveCurrentDocToHistory(); renderDocEditor(); schedulePdfCacheRefresh(); updateClientMessagePreview(true);
+      return Object.assign(r, { replaced: had });
+    }
+    function metreSummary(r) {
+      const nm = r.lines.filter(l => l.kind === 'material').length, nh = r.lines.filter(l => l.kind === 'service').reduce((a, l) => a + (Number(l.qty) || 0), 0);
+      return `${r.lines.length} ligne(s) (${formatQty(nh)} h de pose, ${nm} fourniture${nm > 1 ? 's' : ''})`;
+    }
+    // Appelée par parquetpro-lien.js quand ParquetPro envoie son métré. Retourne false → le lien affiche les lignes à copier (filet de sécurité).
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refreshMetreButtons); else refreshMetreButtons();
+    window.recevoirMetre = function (m) {
+      try {
+        if (!m || !Array.isArray(m.lignes) || !m.lignes.length) return false;
+        const doc = state.currentDoc;
+        if (state.step === 3 && doc && doc.type === 'DEVIS' && !doc.locked) {
+          const r = applyMetreToCurrentDoc(m);
+          if (!r.lines.length) { showToast('Métré reçu, mais aucune ligne exploitable.', 'warning'); return true; }
+          showToast(`📐 Métré ${r.replaced ? 'mis à jour' : 'ajouté'} au devis : ${metreSummary(r)}.` + (r.skippedSupply ? ' Fournitures non ajoutées (le client fournit).' : '') + ' Vérifie les prix signalés en orange.', 'success');
+          if (r.unknown) showToast(`${r.unknown} ligne(s) du métré non reconnue(s) : à 0 €, à compléter.`, 'warning');
+          return true;
+        }
+        state.pendingMetre = m; try { localStorage.setItem('julius.metre.pending', JSON.stringify(m)); } catch (e) {}
+        refreshMetreButtons();
+        showToast(doc && doc.locked && state.step === 3 ? '📐 Devis verrouillé : le métré sera ajouté au prochain devis généré.' : '📐 Métré enregistré : il sera ajouté au prochain devis généré.', 'success');
+        return true;
+      } catch (e) { console.error('recevoirMetre', e); return false; }
+    };
+
+    // =========================================================================
     // 5B. CATALOGUE MAISON (CENTAINES DE SITUATIONS COURANTES)
     // =========================================================================
     const HOUSE_CATALOG = [
@@ -3619,6 +3791,12 @@ let pendingOptions = [];
       const todayStr = todayLocal();
       const isIns = aiInsurance || document.getElementById('isInsuranceClaimCheck').checked || INSURANCE_KEYWORDS_REGEX.test(rawText) || Boolean(state.draftBeforePhoto) || Boolean(state.draftAfterPhoto);
 
+      let metreAdded = null;
+      try {                                              // métré ParquetPro envoyé avant la création du devis
+        const pm = takePendingMetre();
+        if (pm) { const r = metreToLines(pm, { supply: supplyMode, tva: defaultTva, existing: lines }); if (r.lines.length) { lines.push(...r.lines); metreAdded = r; } }
+      } catch (e) { console.warn('métré en attente', e); }
+
       state.customMessageEdited = false;
       try { saveClientIfNeeded(); } catch (e) {}
       state.currentDoc = {
@@ -3640,6 +3818,7 @@ pendingOptions,
         isSigned: false, signatureDataUrl: null, signedAt: null
       };
 
+      if (metreAdded && metreAdded.plan) setDocPlan(state.currentDoc, metreAdded.plan);
       state.aiHold = null; clearUnderstanding();   // les réponses sont enregistrées dans le devis : on repart propre
       saveClientIfNeeded();
       saveCurrentDocToHistory();
@@ -3648,6 +3827,7 @@ pendingOptions,
       const zeroLines = lines.filter(l => l.kind !== 'travel' && !(Number(l.puHt) > 0));
       if (zeroLines.length) showToast(`Attention : ${zeroLines.length} ligne(s) à 0 € à compléter (${zeroLines.slice(0, 2).map(l => l.title.slice(0, 32)).join(' ; ')}).`, "warning");
       showToast(aiSummary ? ("Devis généré. " + aiSummary.replace(/^Voilà ce que j'ai compris\s*:\s*/i, "Compris : ").slice(0, 200)) : "Devis généré !", "success");
+      if (metreAdded) showToast(`📐 Métré ajouté au devis : ${metreSummary(metreAdded)}. Vérifie qu'il n'y a pas de doublon avec ta dictée.`, "info");
       setTimeout(() => { try { gLintToast(state.currentDoc); } catch (e) {} }, 3200);
     }
 
@@ -3937,6 +4117,7 @@ if (doc.beforePhotoDataUrl) { document.getElementById('docBeforePhotoImg').src =
 document.getElementById('docAfterPhotoCard').classList.toggle('hidden', !doc.afterPhotoDataUrl);
 if (doc.afterPhotoDataUrl) { document.getElementById('docAfterPhotoImg').src = doc.afterPhotoDataUrl; document.getElementById('docAfterPhotoStamp').textContent = doc.afterPhotoStamp ? `Prise le ${doc.afterPhotoStamp}` : ''; }
 
+try { renderDocPlans(doc); } catch (e) { console.warn('plan de pose', e); }
 document.getElementById('docTypeHeading').textContent = (doc.type === 'DEVIS' && doc.avenantOfId) ? ('AVENANT n°' + (doc.avenantNo || 1) + ' AU DEVIS ' + (doc.avenantOfNumber || '')) : getDocTypeDisplayLabel(doc.type);
 const numIn = document.getElementById('docNumberInput');
 numIn.value = doc.number || ''; numIn.disabled = isLocked || doc.type !== 'DEVIS';
@@ -4487,7 +4668,8 @@ function updateReplacedPartsUI(choice, isLocked = false) {
         return `${greeting}\n\nVeuillez trouver ci-joint votre facture n° ${doc.number}${refDevis}${acMention}, concernant : ${doc.subject}.${insuranceParagraph}\n\nRèglement possible par virement bancaire, carte bancaire ou espèces à réception.\n\n${ending}`;
       }
       const validPart = doc.validUntil ? ` (valable jusqu'au ${formatDateFr(doc.validUntil)})` : '';
-      return `${greeting}\n\nVeuillez trouver ci-joint votre devis n° ${doc.number}${validPart} d'un montant total de ${formatEuro(totals.totalTtc)} TTC, concernant : ${doc.subject}.${insuranceParagraph}\n\nPour validation, merci de nous le retourner signé avec la mention « Bon pour accord ».\n\n${ending}`;
+      const planPart = (Array.isArray(doc.plans) && doc.plans.length && !doc.avenantOfId) ? '\n\nLe plan de pose du parquet est joint en annexe du devis.' : '';
+      return `${greeting}\n\nVeuillez trouver ci-joint votre devis n° ${doc.number}${validPart} d'un montant total de ${formatEuro(totals.totalTtc)} TTC, concernant : ${doc.subject}.${insuranceParagraph}${planPart}\n\nPour validation, merci de nous le retourner signé avec la mention « Bon pour accord ».\n\n${ending}`;
     }
 
     function updateClientMessagePreview(forceReset = false) {
@@ -5287,9 +5469,10 @@ function buildReminderEmailData(doc) {
       }
 
       const validPart = doc.validUntil ? ` (valable jusqu'au ${formatDateFr(doc.validUntil)})` : '';
+      const planPart = (Array.isArray(doc.plans) && doc.plans.length && !doc.avenantOfId) ? '\n\nLe plan de pose du parquet est joint en annexe du devis.' : '';
       return {
         subject: `Devis n° ${doc.number} — ${fullCompany}`,
-        body: `${clientGreeting}\n\nVeuillez trouver ci-joint votre devis n° ${doc.number}${validPart} d'un montant total de ${formatEuro(totals.totalTtc)} TTC, concernant : ${doc.subject}.\n\nPour validation, merci de nous le retourner signé avec la mention « Bon pour accord ».\n\n${ending}`
+        body: `${clientGreeting}\n\nVeuillez trouver ci-joint votre devis n° ${doc.number}${validPart} d'un montant total de ${formatEuro(totals.totalTtc)} TTC, concernant : ${doc.subject}.${planPart}\n\nPour validation, merci de nous le retourner signé avec la mention « Bon pour accord ».\n\n${ending}`
       };
     }
 
@@ -8948,6 +9131,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
 })();
 
 </script>
+<script src="parquetpro-lien.js"></script>
 </body>
 </html>
     
