@@ -2868,6 +2868,7 @@ const PRICE_FAMILIES = [];
     add("pt_plafond_mat","PEINTURE","Peinture pro blanc mat plafonds (Tollens Pro+ 10 L, 2 couches, pertes incluses)","Peinture acrylique professionnelle mate, comptée au m² peint (1 pot de 10 L ≈ 50 m² en 2 couches).","m²",2.55);
     add("pt_laque","PEINTURE","Peinture pro blanc satin multi-supports boiseries et radiateurs (pot 3 L)","Peinture acrylique pro bicouche multi-supports pour portes, huisseries et radiateurs.","u",71);
     add("pt_protection","PEINTURE","Protection de chantier (bâches, ruban de masquage, papier)","Protection des sols, plinthes et huisseries avant peinture.","f",12);
+    add("pt_masquage","PEINTURE","Ruban de masquage multi-surfaces ScotchBlue 24 mm × 55 m (rouleau supplémentaire)","Rouleau de ruban de masquage supplémentaire (le premier rouleau est compris dans la protection de chantier).","u",6.92);
     add("mnt_visserie","MONTAGE & FINITIONS","Visserie, chevilles et petites fournitures de pose (forfait)","Forfait petites fournitures inclus dans la pose.","f",8);
     add("ser_cyl_a2p","SERRURERIE","Cylindre de sécurité européen 30x30 (3 clés, anti-crochetage)","Cylindre à profil européen avec carte de propriété.","u",39);
     add("ser_judas","SERRURERIE","Judas optique grand angle porte d'entrée","Judas laiton avec cache intérieur.","u",14);
@@ -2892,7 +2893,7 @@ const PRICE_FAMILIES = [];
     // MÉTRÉ PARQUETPRO : lignes reçues de ParquetPro → lignes du devis.
     // Les prix, la marge, la TVA et le taux horaire sont ceux de Julius ; ParquetPro ne donne que les quantités.
     // =========================================================================
-    const METRE_CADENCE = { parquet: 3.5, parquetMotif: 3, plinthe: 8, murs: 8, plafond: 6, mixte: 7, boiseries: 4, impression: 20 };   // m² (ou ml) posés par heure
+    const METRE_CADENCE = { parquet: 3.5, parquetMotif: 3, plinthe: 8, murs: 5, plafond: 4, mixte: 4.5, boiseries: 3, impression: 12 };   // m² (ou ml) posés par heure
     function metreClean(s, n) { return String(s == null ? '' : s).replace(/<[^>]*>/g, '').replace(/[’‘´]/g, "'").replace(/\s+/g, ' ').trim().slice(0, n || 160); }
     function metreKeyOf(m) { const p = (m && m.piece) || {}; return metreClean(m && m.chantier, 60) + '|' + [p.longueur, p.largeur, p.hauteur].map(v => Math.round(Number(v) || 0)).join('x'); }
 
@@ -2933,7 +2934,8 @@ const PRICE_FAMILIES = [];
         if (l.nature === 'fourniture') {
           if (clientSupplies) { res.skippedSupply++; return; }
           if (/^sous-couche parquet/.test(l.low)) return bg('sol_souscouche', l.q, null, `Sous-couche acoustique et pare-vapeur sous parquet flottant (${l.det || l.q + ' m²'}).${where}`);
-          if (/^sous-couche d'impression/.test(l.low)) { const p = poseOf['imp']; hasPaint = true; return p ? mats.push(Object.assign(makeLine('PEINTURE', 'Fournitures & matériel', 'material', "Sous-couche d'impression avant peinture", `Impression des supports avant peinture, prix moyen estimé à confirmer.${where}`, p.q, 'm²', round2(1.2 * (1 + margin / 100)), tva, 1.2, margin, true), { metreKey: key, room: metreClean(m && m.chantier, 60) || 'Parquet / peinture', buy: cur && cur.det ? cur.det : '' })) : free(l); }
+          if (/^ruban de masquage/.test(l.low)) { hasPaint = true; const extra = Math.round(l.q) - 1; return extra > 0 ? bg('pt_masquage', extra, null, `Rouleaux de 55 m : ${l.q} nécessaires pour ${l.det || 'le chantier'}, le premier est compris dans la protection de chantier.${where}`) : undefined; }
+          if (/^sous-couche d'impression/.test(l.low)) { const p = poseOf['imp']; hasPaint = true; return p ? mats.push(Object.assign(makeLine('PEINTURE', 'Fournitures & matériel', 'material', "Sous-couche d'impression avant peinture", `Impression des supports avant peinture (${formatQty(p.q)} m²${p.det ? ' : ' + p.det : ''}), prix moyen estimé à confirmer.${where}`, p.q, 'm²', round2(1.2 * (1 + margin / 100)), tva, 1.2, margin, true), { metreKey: key, room: metreClean(m && m.chantier, 60) || 'Parquet / peinture', buy: cur && cur.det ? cur.det : '' })) : free(l); }
           if (/^plinthes?$/.test(l.low)) return bg('sol_plinthe_mdf', l.q, null, `Plinthes prépeintes (${l.det || l.q + ' ml'}), chutes comprises.${where}`);
           if (/^barre de seuil/.test(l.low)) return bg('sol_seuil', l.q, null, null);
           if (/^peinture /.test(l.low)) {
@@ -2962,7 +2964,7 @@ const PRICE_FAMILIES = [];
       ['SOLS', 'PEINTURE'].forEach(lot => {
         const grp = labor.filter(x => x.lot === lot && x.h != null).sort((a, b) => b.h - a.h);
         if (grp.length < 2) return;
-        grp.slice(1).forEach(x => { if (x.h < 1) { grp[0].h += x.h; grp[0].desc += ` Comprend aussi : ${x.title.replace(/\s+—.*$/, '').toLowerCase()}.`; x.drop = true; } });
+        grp.slice(1).forEach(x => { if (x.h < 1) { grp[0].h += x.h; { const q2 = (x.title.match(/—\s*(.+)$/) || [])[1], sf = (String(x.desc || '').match(/\(([^)]*)\)/) || [])[1], ex = [q2, sf].filter(Boolean).join(' : '); grp[0].desc += ` Comprend aussi : ${x.title.replace(/\s+—.*$/, '').toLowerCase()}${ex ? ' (' + ex + ')' : ''}.`; } x.drop = true; } });
       });
       const laborLines = labor.filter(x => !x.drop).map(x => x.h == null ? x : Object.assign(makeLine(x.lot, "Main-d'œuvre", 'service', x.title, x.desc, x.h, 'h', hr, tva), { metreKey: key, room: metreClean(m && m.chantier, 60) || 'Parquet / peinture', buy: cur && cur.det ? cur.det : '' }));
       if (hasPaint && !clientSupplies && !(opts.existing || []).some(l => /^Protection de chantier/i.test(l.title || ''))) bg('pt_protection', 1);
@@ -3640,8 +3642,8 @@ const PRICE_FAMILIES = [];
           const hasP = /plafonds?/i.test(cLower), hasM = /\b(?:murs?|cloisons?)\b/i.test(cLower) || (!hasP && !hasB);
           const jobs = [];
           if (hasB) { lines.push(makeLine('PEINTURE', "Main-d'œuvre", 'service', `Peinture blanche des boiseries, portes et radiateurs (2 couches)${pieceLabel}`, 'Ponçage léger, impression et 2 couches de peinture blanche satinée multi-supports.', 2, 'h', hr, defaultTva)); if (supplyMode === 'artisan_detail') addBgMaterial('pt_laque', 1); }
-          if (hasM) { const v = near(/\b(?:murs?|cloisons?)\b/i); jobs.push({ S: v || (nums[0] && nums[0].v) || 20, est: !(v || nums.length), t: 'Peinture blanche satinée des murs', rate: 8, key: 'pt_satin_mur', d: 'Protection, 2 couches de peinture professionnelle blanc satin, finitions et nettoyage.' }); }
-          if (hasP) { const v = near(/plafonds?/i); jobs.push({ S: v || (nums[0] && nums[0].v) || 15, est: !(v || nums.length), t: 'Peinture blanche mate des plafonds', rate: 6, key: 'pt_plafond_mat', d: 'Protection, 2 couches de peinture professionnelle blanc mat, finitions et nettoyage.' }); }
+          if (hasM) { const v = near(/\b(?:murs?|cloisons?)\b/i); jobs.push({ S: v || (nums[0] && nums[0].v) || 20, est: !(v || nums.length), t: 'Peinture blanche satinée des murs', rate: 5, key: 'pt_satin_mur', d: 'Protection, 2 couches de peinture professionnelle blanc satin, finitions et nettoyage.' }); }
+          if (hasP) { const v = near(/plafonds?/i); jobs.push({ S: v || (nums[0] && nums[0].v) || 15, est: !(v || nums.length), t: 'Peinture blanche mate des plafonds', rate: 4, key: 'pt_plafond_mat', d: 'Protection, 2 couches de peinture professionnelle blanc mat, finitions et nettoyage.' }); }
           jobs.forEach(j => {
             const S = Math.round(j.S * 10) / 10;
             lines.push(makeLine('PEINTURE', "Main-d'œuvre", 'service', `${j.t} — ${S} m² (2 couches)${j.est ? ' (surface à confirmer)' : ''}${pieceLabel}`, j.d, roundHoursCGV(S / j.rate), 'h', hr, defaultTva));
