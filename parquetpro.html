@@ -1,495 +1,443 @@
-<!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ParquetPro parquet et peinture</title>
-<meta name="claude:search" content="Application de chantier en français pour préparer une pièce : calepinage de parquet et calcul de peinture. On saisit les dimensions, portes, fenêtres et décrochés, on voit le plan 2D avec trois types de pose (anglaise, coupe de pierre, tiers), les murs à plat et la pièce en 3D, puis la liste d'achats complète avec bottes, plinthes et pots à commander. Calculateur de parquet, calculateur de peinture, métré de pièce.">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1f23);--ink:light-dark(#13282d,#eef4f3);--mut:light-dark(#53686d,#a3b8bb);--pan:light-dark(#eaf0ef,#173137);--fld:light-dark(#fff,#0e1f23);--line:light-dark(#c3d1d1,#33535a);--deep:light-dark(#123c44,#0a171a);--acc:light-dark(#c8401b,#ff8a63);--accink:light-dark(#fff,#1d0d07);--oak:#dcae72;--ok:light-dark(#1d6b3c,#7fd6a0);--stage:light-dark(#dfe8e8,#1c3a41)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,p{margin:0}h2{font-size:20px;line-height:1.15;font-weight:800}h3{font-size:16px;font-weight:700}
-button,input,select{font:inherit;color:inherit}
-button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--fld);font-weight:600;cursor:pointer}
-button.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}
-input:not([type=checkbox],[type=range],[type=color]),select{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--fld);padding:0 9px;font-size:16px}
-input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);margin:0;flex:none}
-input[type=color]{width:44px;height:44px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--fld);flex:none}
-input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-label{display:block;font-size:14px;color:var(--mut);font-weight:500}label.ck{display:flex;gap:8px;align-items:center;min-height:44px;color:var(--ink)}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nw{flex-wrap:nowrap}.sp{justify-content:space-between}.grow{flex:1}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;align-items:end}
-.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--fld)}.seg button{white-space:nowrap;border:0;border-radius:0;flex:1 0 auto;padding:0 12px;background:none}
-.seg button[aria-pressed=true]{background:var(--deep);color:#fff}
-.m{font-size:14px;color:var(--mut)}[hidden]{display:none!important}
-.client .tech{display:none!important}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
-
-<style>
-header{background:var(--deep);color:#fff;padding:12px clamp(16px,2.5vw,36px) 0}
-header h1{font-size:22px;font-weight:800;line-height:1.1}
-header input#name{width:min(100%,250px);background:#ffffff1c;border-color:#ffffff55;color:#fff;font-weight:600}
-header button{background:#ffffff1c;border-color:#ffffff55;color:#fff}
-#mods{display:flex;gap:4px;margin-top:12px;border:0}
-#mods button{border:0;border-radius:10px 10px 0 0;min-height:52px;font-size:18px;font-weight:700;padding:0 clamp(12px,3vw,30px);background:none;color:#d3e2e2}
-#mods button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
-#stat{color:#d3e2e2;font-size:14px}
+:root{--bg:#f6f3ec;--ink:#13282d;--dk:#123c44;--ac:#c8401b;--pan:#e8eeee;--bd:#c3d1d1;--ok:#1d7a4d}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header{background:var(--dk);color:#fff;padding:8px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header input{flex:1;min-width:150px;min-height:44px;border:0;border-radius:10px;padding:0 12px;font:inherit}
+button{font:inherit;font-weight:600;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--bd);background:#fff;color:var(--ink);cursor:pointer}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button.sm{min-height:40px;padding:0 12px;font-size:15px}
+button:disabled{opacity:.4}
+button[aria-pressed=true],button.on{background:var(--dk);color:#fff;border-color:var(--dk)}
+header button{min-height:44px}
+nav#steps{display:flex;background:#0d2f35}
+nav#steps button{flex:1;border:0;border-radius:0;background:transparent;color:#a9c4c6;min-height:46px;font-size:15px}
+nav#steps button[aria-current=step]{background:var(--bg);color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:10px 12px 90px}
+#stage{position:sticky;position:-webkit-sticky;top:0;z-index:4;background:#fff;box-shadow:0 4px 10px #0002;border:1px solid var(--bd);border-radius:14px;overflow:hidden;touch-action:none}
+canvas#cv{display:block;width:100%;height:min(38vh,520px);touch-action:none}
+.panel{background:var(--pan);border-radius:14px;padding:12px;margin-top:10px}
+.panel h2{margin:0 0 6px;font-size:18px}
+.hint{margin:8px 2px;font-size:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row.sp{justify-content:space-between}
+label{font-size:15px}
+input[type=text],input[type=number],input:not([type]){min-height:46px;border:1px solid var(--bd);border-radius:10px;padding:0 10px;font:inherit;width:130px;background:#fff;color:var(--ink)}
+input[type=checkbox]{width:24px;height:24px;vertical-align:middle;margin-right:6px}
+.m{color:#4b6468;font-size:14px}
+#pad{display:grid;grid-template-columns:repeat(3,52px);gap:5px}
+#pad button{min-height:52px;padding:0;font-size:22px}
+#pad button.hide{visibility:hidden}
+#pad button.sel{background:var(--ac);color:#fff;border-color:var(--ac)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{min-height:42px;font-size:15px}
+.big{display:flex;gap:8px;flex-wrap:wrap}
+.big button{flex:1;min-width:140px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:12px;margin-top:10px}
+.card h2{margin:0 0 8px;font-size:19px}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{min-width:110px}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:6px;border:1px solid #0004}
+details{margin-top:8px}
+summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600;color:#335}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.grid2 label{display:flex;flex-direction:column;gap:3px}
+.grid2 input{width:100%}
+table.sum{width:100%;border-collapse:collapse}
+table.sum td{padding:8px 4px;border-bottom:1px solid var(--bd)}
+table.sum td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bd);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:space-between;z-index:6}
+#bar button{flex:1;max-width:260px}
+[hidden]{display:none!important}
+.err{color:#b3261e;font-weight:600}
 </style>
+</head>
+<body>
 <header>
- <div class="row sp"><h1>ParquetPro</h1>
-  <div class="row"><input id="name" aria-label="Nom du chantier" maxlength="80">
-   <button id="save" class="pri">Enregistrer</button><button id="open">Chantiers</button><button id="undo" class="tech">Annuler</button><button id="cli" aria-pressed="false">Mode client</button></div></div>
- <div id="stat" role="status"></div>
- <nav id="mods"><button data-m="parquet">Parquet</button><button data-m="peinture">Peinture</button><button data-m="achats">Achats</button></nav>
+ <h1>ParquetPro</h1>
+ <input id="name" aria-label="Nom de la pièce" placeholder="Nom de la pièce (ex. Séjour)" maxlength="60" autocomplete="off">
+ <button id="newp" class="sm">Nouvelle pièce</button>
 </header>
+<nav id="steps"><button data-s="1">1 · Pièce</button><button data-s="2">2 · Portes</button><button data-s="3">3 · Sol et murs</button><button data-s="4">4 · Résultat</button></nav>
+<main>
+ <div id="stage"><canvas id="cv"></canvas><div id="v3bar" hidden style="position:absolute;top:8px;right:8px;display:flex;gap:6px"><button id="rotL" class="sm" hidden aria-label="Tourner à gauche">⟲</button><button id="rotR" class="sm" hidden aria-label="Tourner à droite">⟳</button><button id="v3" class="sm">Vue 3D</button></div></div>
 
-<style>
-main{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:22px;padding:18px clamp(16px,2.5vw,36px) 40px;align-items:start}
-main.wide{grid-template-columns:minmax(0,1fr)}
-@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
-#kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-radius:12px;overflow:hidden;margin-bottom:14px}
-#kpi>div{padding:14px 16px;min-height:112px}#kpi b{display:block;font-size:30px;line-height:1.1;font-weight:800}#kpi span{display:block;font-size:14px;font-weight:600}
-.oak{background:var(--oak);color:#2b1a08}.oak:nth-child(even){background:#d2a062}
-.bar{margin-bottom:12px}
-#go{background:var(--pan);border-radius:12px;padding:14px 16px;margin-bottom:12px}#go b{color:var(--acc)}
-#pose{margin:4px 0 14px}#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}@media(max-width:560px){#cards{grid-template-columns:minmax(0,1fr)}#pose #cards button{display:grid;grid-template-columns:110px 1fr;column-gap:12px}#pose #cards svg{grid-row:1/4}}
-#cards button{display:flex;flex-direction:column;gap:6px;text-align:left;padding:10px;border-radius:12px;background:var(--pan);border:2px solid transparent;font-weight:400;line-height:1.25}#cards button[aria-pressed=true]{border-color:var(--acc);background:var(--bg)}
-#cards svg{display:block;width:100%;height:96px}#cards b{font-size:16px;line-height:1.2}#cards .q{margin-top:auto;font-weight:700;font-size:15px}
-#cuts{margin-top:22px}#cuts table{width:100%;border-collapse:collapse;margin-top:10px;font-variant-numeric:tabular-nums}#cuts th,#cuts td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line)}#cuts th:first-child,#cuts td:first-child{text-align:left}#cuts th{font-size:14px;color:var(--mut);font-weight:600}#cuts td:nth-child(3){font-weight:800}
-#views{display:grid;gap:14px}#views.both{grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))}
-.view{position:relative;height:clamp(330px,60vh,640px);background:var(--stage);border-radius:12px;overflow:hidden}
-.view canvas{display:block;width:100%;height:100%}
-.view .cam{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;flex-wrap:wrap}.cam button{min-height:44px;font-size:14px}
-#walls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:12px;align-content:start}
-.wall{background:var(--pan);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.wall svg,.wall .chip{display:block;width:100%;height:104px;border-radius:4px}.wall .chip{border:1px solid var(--line)}
-.wall b{font-size:20px;font-weight:800}
-</style>
-<main id="main">
-<section id="stage">
- <div id="kpi"></div>
- <div id="pose"><div class="row sp"><h2>Type de pose</h2><div class="row" id="tones" role="group" aria-label="Teinte du bois"></div></div><div id="cards"></div></div>
- <div id="go" class="tech"></div>
- <p id="diag" class="tech m" style="margin-bottom:12px"></p>
- <div class="row sp bar"><div class="seg" id="vm"><button data-v="both">Les deux</button><button data-v="flat" id="flatb">Plan</button><button data-v="3d">3D</button></div>
-  <div class="row tech" id="popt"><label class="ck"><input type="checkbox" id="joints" checked>Joints</label><label class="ck"><input type="checkbox" id="cotes" checked>Cotes</label><button id="opt" hidden>Corriger les coupes fines</button></div></div>
- <div id="views">
-  <div class="view" id="v2"><canvas id="cv" aria-label="Plan de la pièce avec les lames de parquet"></canvas></div>
-  <div id="walls"></div>
-  <div class="view" id="v3"><div class="cam"><button data-c="o">Global</button><button data-c="t">Dessus</button><button data-c="d">Entrée</button><button data-c="w">Vers la fenêtre</button></div></div>
- </div>
- <p class="m tech" id="hint" style="margin-top:10px"></p>
- <div id="cuts" class="tech"></div>
-</section>
+ <section id="s1">
+  <p class="hint" id="hint1"></p>
+  <div class="panel" id="draw">
+   <div class="row" style="align-items:flex-start;gap:16px">
+    <div>
+     <div id="pad" aria-label="Direction du mur"></div>
+     <label style="display:block;margin-top:6px"><input type="checkbox" id="diag">murs en biais</label>
+    </div>
+    <div style="flex:1;min-width:210px">
+     <label for="len"><b>Longueur du mur</b> <span class="m">(ex. 3,45 pour 3,45 m, ou 345 en cm)</span></label>
+     <div class="row" style="margin-top:4px"><input id="len" inputmode="decimal" placeholder="3,45" autocomplete="off"><button id="addw" class="pri">Ajouter ce mur</button></div>
+     <div class="m" id="lenv" style="min-height:20px"></div>
+    </div>
+   </div>
+   <div class="row" style="margin-top:10px">
+    <button id="undo" class="sm">↩ Annuler le dernier mur</button>
+    <button id="close" class="sm pri">Fermer la pièce ✓</button>
+    <button id="rect" class="sm">Pièce rectangulaire</button>
+   </div>
+   <div class="row" id="rectBox" hidden style="margin-top:10px">
+    <label>Longueur <input id="rl" inputmode="decimal" placeholder="5,20"></label>
+    <label>Largeur <input id="rw" inputmode="decimal" placeholder="3,90"></label>
+    <button id="rok" class="pri sm">OK</button>
+   </div>
+  </div>
+  <div class="panel" id="done" hidden>
+   <div class="row sp"><span id="doneTxt"></span><button id="reopen" class="sm">Modifier le dessin</button></div>
+  </div>
+  <div class="row" style="margin-top:10px"><label>Hauteur sous plafond <input id="hh" inputmode="decimal" value="2,50" style="width:90px"> m</label></div>
+ </section>
 
-<style>
-#side details{background:var(--pan);border-radius:12px;margin-bottom:12px;padding:0 14px}
-#side summary{font-weight:700;font-size:17px;min-height:52px;display:flex;align-items:center;cursor:pointer;justify-content:space-between}
-#side summary::after{content:"+";font-size:24px;font-weight:500}#side details[open] summary::after{content:"–"}
-.in{display:grid;gap:12px;padding-bottom:14px}
-.it{background:var(--bg);border-radius:10px;padding:10px;display:grid;gap:8px}
-.sw{width:44px;height:44px;border-radius:50%;padding:0}.sw[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
-.x{width:44px;padding:0;flex:none}
-</style>
-<aside id="side" class="tech">
- <details open id="droom"><summary>Pièce</summary><div class="in">
-  <div class="g"><label>Longueur (cm)<input type="number" inputmode="decimal" id="L" data-k="L" min="100" max="3000"></label><label>Largeur (cm)<input type="number" inputmode="decimal" id="W" data-k="W" min="100" max="3000"></label><label>Hauteur (cm)<input type="number" inputmode="decimal" id="H" data-k="H" min="180" max="800"></label></div>
-  <div class="row"><span class="m">Partir d’un modèle</span><button data-p="rect">Rectangle</button><button data-p="l">En L</button><button data-p="sej">Séjour</button></div></div></details>
- <details open id="delem"><summary>Portes, fenêtres, décrochés</summary><div class="in">
-  <div class="seg" id="tabs"><button data-t="door">Portes</button><button data-t="win">Fenêtres</button><button data-t="obs">Décrochés</button></div>
-  <div id="addw" style="display:grid;gap:8px"><span class="m">Ajouter</span><div class="row"><button data-w="f2">Fenêtre</button><button data-w="pf2">Porte-fenêtre</button><button data-w="b2">Baie vitrée</button><button data-w="souf">Petite fenêtre</button></div><p class="m">Embrasure : profondeur à peindre autour de la fenêtre, en cm (deux côtés et le dessus). Laissez 0 s’il n’y en a pas.</p></div>
-  <div id="el" style="display:grid;gap:10px"></div><button id="add">Ajouter</button></div></details>
- <details open data-for="parquet"><summary>Lames et pose</summary><div class="in">
-  <div class="g"><label>Largeur lame (cm)<input type="number" inputmode="decimal" id="pw" data-k="pw" min="4" max="60" step=".1"></label><label>Longueur lame (cm)<input type="number" inputmode="decimal" id="pl" data-k="pl" min="25" max="400" step=".1"></label></div>
-  <div class="seg" id="ori"><button data-o="h">Sens longueur</button><button data-o="v">Sens largeur</button></div>
-  <div class="g"><label>Dilatation (cm)<input type="number" inputmode="decimal" id="gap" data-k="gap" min="0" max="3" step=".1"></label><label>Coupe mini (cm)<input type="number" inputmode="decimal" id="minW" data-k="minW" min="1" max="20" step=".5"></label><label>Décalage joints (cm)<input type="number" inputmode="decimal" id="minS" data-k="minS" min="5" max="100" step="5"></label></div></div></details>
- <details open data-for="parquet"><summary>Conditionnement parquet</summary><div class="in">
-  <label>Marge de coupe : <b id="mgv"></b><input type="range" id="margin" data-k="margin" min="0" max="20"></label>
-  <div class="g"><label>Botte (m²)<input type="number" inputmode="decimal" id="box" data-k="box" min=".2" max="20" step=".01"></label><label>Plinthe (cm)<input type="number" inputmode="decimal" id="bar" data-k="bar" min="50" max="600" step="10"></label><label>Sous-couche (m²)<input type="number" inputmode="decimal" id="roll" data-k="roll" min="1" max="100" step=".5"></label></div></div></details>
- <details open data-for="peinture"><summary>Peintures utilisées</summary><div class="in"><div id="paints" style="display:grid;gap:10px"></div><button id="addp">Ajouter une peinture</button>
-  <p class="m">Le rendement est écrit sur le pot. Remplacez la valeur par celle de votre peinture.</p></div></details>
- <details open data-for="peinture"><summary>Réglages du calcul</summary><div class="in">
-  <label>Relief des murs<select id="relief" data-k="relief"><option value="1">Lisse</option><option value="1.2">Grain ou toile (+20 %)</option><option value="1.5">Crépi ou très absorbant (+50 %)</option></select></label>
-  <label>Marge de sécurité : <b id="pmv"></b><input type="range" id="pmargin" data-k="pmargin" min="0" max="25"></label>
-  <div class="g"><label>Impression (m²/L)<input type="number" inputmode="decimal" id="prim" data-k="prim" min="2" max="20" step=".5"></label><label>Hauteur plinthe (cm)<input type="number" inputmode="decimal" id="skH" data-k="skH" min="0" max="40" step=".5"></label></div>
-  <div><span class="m">Pots disponibles chez votre fournisseur</span><div class="row" id="pots"></div></div></div></details>
-</aside>
+ <section id="s2" hidden>
+  <p class="hint" id="hint2">Touche un mur pour y placer une porte, une fenêtre ou un meuble (armoire, placard). Pour déplacer un élément, fais-le glisser avec le doigt ; touche-le pour modifier sa taille.</p>
+  <div class="chips" id="olist"></div>
+  <div class="panel" id="oform" hidden>
+   <h2 id="otitle"></h2>
+   <div class="chips" id="kinds"></div>
+   <div class="grid2">
+    <label>Largeur (cm)<input id="ow" inputmode="decimal"></label>
+    <label><span id="opl">Distance depuis le coin</span> (cm)<input id="op" inputmode="decimal"></label>
+    <label id="odl">Profondeur (cm)<input id="od" inputmode="decimal"></label>
+    <label id="ohl"><span id="ohlt">Hauteur (cm)</span><input id="oh" inputmode="decimal"></label>
+   </div>
+   <div class="row" style="margin-top:8px"><button id="ocent" class="sm">Centrer sur le mur</button></div>
+   <div id="ofurn" style="margin-top:8px"><div class="m">Le meuble est collé contre le mur.</div><div class="row" style="margin-top:4px"><span>Parquet dessous ?</span><button id="fxN" class="sm">Non (meuble fixe, placard)</button><button id="fxY" class="sm">Oui (meuble qu’on déplace)</button></div></div>
+   <div id="odoor" style="margin-top:8px">
+    <div class="m">Vu de l'intérieur de la pièce, face au mur :</div>
+    <div class="row" style="margin:4px 0"><span>Charnières à</span><button id="hL" class="sm">gauche</button><button id="hR" class="sm">droite</button></div>
+    <div class="row"><span>La porte s'ouvre vers</span><button id="sIn" class="sm">l'intérieur</button><button id="sOut" class="sm">l'extérieur</button></div>
+   </div>
+   <div class="row" style="margin-top:12px"><button id="osave" class="pri">Valider</button><button id="odel" class="sm">Supprimer</button><button id="ocancel" class="sm">Fermer</button></div>
+   <div class="err" id="oerr"></div>
+  </div>
+ </section>
+
+ <section id="s3" hidden>
+  <div class="card" id="cPar">
+   <div class="row sp"><h2>Parquet</h2><label><input type="checkbox" id="onPar">Poser du parquet</label></div>
+   <div id="parBody">
+    <div class="m">Type de pose</div>
+    <div class="sw" id="poses"></div>
+    <div class="m" style="margin-top:8px">Couleur</div>
+    <div class="sw" id="tones"></div>
+    <div class="m" style="margin-top:8px">Sens des lames</div>
+    <div class="sw" id="orients"></div>
+    <details><summary>Réglages (facultatif)</summary>
+     <div class="grid2">
+      <label>Largeur d'une lame (cm)<input id="a_pw" inputmode="decimal"></label>
+      <label>Longueur d'une lame (cm)<input id="a_pl" inputmode="decimal"></label>
+      <label>Surface d'une botte (m²)<input id="a_box" inputmode="decimal"></label>
+      <label>Marge de coupe (%)<input id="a_margin" inputmode="decimal"></label>
+      <label>Longueur d'une plinthe (cm)<input id="a_bar" inputmode="decimal"></label>
+      <label>Rouleau de sous-couche (m²)<input id="a_roll" inputmode="decimal"></label>
+     </div>
+    </details>
+   </div>
+  </div>
+  <div class="card" id="cPt">
+   <div class="row sp"><h2>Peinture</h2><label><input type="checkbox" id="onPt">Peindre</label></div>
+   <div id="ptBody">
+    <div class="row"><label><input type="checkbox" id="pWalls">Murs</label><label><input type="checkbox" id="pCeil">Plafond</label>
+     <label>Couches <input id="coats" inputmode="numeric" style="width:70px"></label></div>
+    <details><summary>Réglages (facultatif)</summary>
+     <label style="display:block;margin:6px 0"><input type="checkbox" id="pPrim">Sous-couche d'impression (support neuf, taché ou foncé)</label>
+     <div class="grid2">
+      <label>Couverture d'un litre (m²)<input id="a_cov" inputmode="decimal"></label>
+      <label>Marge de peinture (%)<input id="a_pmargin" inputmode="decimal"></label>
+     </div>
+    </details>
+   </div>
+  </div>
+ </section>
+
+ <section id="s4" hidden>
+  <div class="card"><h2 id="sumTitle">Résumé</h2><table class="sum" id="sum"></table></div>
+  <div class="panel">
+   <div class="big"><button class="pri" id="mk">Créer le devis</button><button id="send">Ajouter à un devis existant</button></div>
+   <p class="m" id="sent" role="status" style="margin:8px 2px 0"></p>
+  </div>
+ </section>
 </main>
+<div id="bar"><button id="prev">← Retour</button><button id="next" class="pri">Suivant →</button></div>
 
-<style>
-#shop{padding:22px clamp(16px,2.5vw,36px) 48px;max-width:1240px}
-#shop h2{font-size:32px}.lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:30px;margin-top:20px}
-.ln{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:12px 0;border-bottom:1px solid var(--line)}.ln b{font-size:19px;text-align:right}.ln .m{grid-column:1/-1}
-.dot{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);vertical-align:-3px;margin-right:8px}
-dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 32px));padding:20px}dialog::backdrop{background:#0a171acc}
-#plist{display:grid;gap:8px;margin:14px 0;max-height:52vh;overflow:auto}#plist .it{background:var(--pan)}
-</style>
-<section id="shop" hidden><div class="row sp"><h2>Liste d’achats</h2><button id="copy">Copier la liste</button></div>
-<div class="row" id="env" style="background:var(--pan);border-radius:12px;padding:10px 14px;margin:14px 0"><label class="ck"><input type="checkbox" id="lotq" checked>Parquet</label><label class="ck"><input type="checkbox" id="lotp" checked>Peinture</label><button class="pri" id="mk">Créer le devis</button><button id="send">Ajouter à un devis existant</button><span class="m" id="sent" role="status"></span></div><p class="m" id="shopsub"></p><div class="lists"><div id="s1"></div><div id="s2"></div></div></section>
-<dialog id="dlg" aria-label="Chantiers"><div class="row sp"><h2>Chantiers</h2><button id="close">Fermer</button></div><p class="m" id="where"></p><div id="plist"></div><button id="new" class="pri">Nouveau chantier</button></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),qa=s=>[...document.querySelectorAll(s)];
+const store=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const fnum=(v,d=2)=>Number(v).toLocaleString('fr-FR',{minimumFractionDigits:0,maximumFractionDigits:d});
+const q2=v=>Math.round(v*100)/100;
+const fM=cm=>(cm/100).toFixed(2).replace('.',',')+' m';
+const pl_=(n,s)=>fnum(n,0)+' '+s+(n>1?'s':'');
+const TONES={natural:{n:'Chêne naturel',c:'#d5a872',f:['#e8cda3','#e1c08f','#eed7b3']},honey:{n:'Chêne miel',c:'#be7b42',f:['#dba66c','#d3995b','#e2b27e']},nordic:{n:'Chêne blanchi',c:'#e5d6be',f:['#f1e7d6','#eadcc6','#f6eee1']},walnut:{n:'Noyer fumé',c:'#784e32',f:['#a37c60','#977053','#ae896e']}};
+const POSES={perdue:{n:'À l’anglaise, coupe perdue',d:'Le plus courant, le moins de chutes'},pierre:{n:'Coupe de pierre',d:'Joints alignés une rangée sur deux'},tiers:{n:'Décalage au tiers',d:'Joints en escalier régulier'}};
+const KINDS={door:{n:'Porte',w:83,h:204,floor:true},pf:{n:'Porte-fenêtre',w:100,h:215,floor:true},baie:{n:'Baie vitrée',w:180,h:215,floor:true},win:{n:'Fenêtre',w:120,h:125,floor:false},furn:{n:'Meuble / armoire',w:120,h:220,floor:false}};
+const LET=i=>String.fromCharCode(65+i%26)+(i>=26?Math.floor(i/26):'');
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script>{
-const $=i=>document.getElementById(i),qa=(s,r=document)=>[...r.querySelectorAll(s)];
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mod=(a,b)=>((a%b)+b)%b;
-const f=(v,d=1)=>Number(v).toLocaleString('fr-FR',{maximumFractionDigits:d});
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const pl_=(n,s)=>f(n,0)+' '+s+(n>1?'s':'');
+const fresh=()=>({name:'',H:250,walls:[],closed:false,ops:[],pose:'perdue',orient:'auto',tone:'natural',onPar:true,onPt:true,pWalls:true,pCeil:true,pPrim:false,coats:2,
+ adv:{pw:19.2,pl:128.5,box:2.2,margin:10,bar:240,roll:15,cov:10,pmargin:10}});
+let S=fresh(),step=1,pend=null /* {a} direction du mur en cours */,E=null /* ouverture en cours d'édition */,selWall=-1;
 
-/* ---------- Données ---------- */
-const TONES={natural:{n:'Chêne naturel',c:'#d5a872',g:'#a8743c',f:['#e8cda3','#e1c08f','#eed7b3']},honey:{n:'Chêne miel',c:'#be7b42',g:'#8a4f20',f:['#dba66c','#d3995b','#e2b27e']},nordic:{n:'Chêne blanchi',c:'#e5d6be',g:'#bfa983',f:['#f1e7d6','#eadcc6','#f6eee1']},walnut:{n:'Noyer fumé',c:'#784e32',g:'#4c2d18',f:['#a37c60','#977053','#ae896e']}};
-/* Diagonale, damier et échelle retirés du choix à la demande ; floorCalc sait encore les calculer */
-const POSES={perdue:{n:'À l’anglaise, coupe perdue',d:'Joints décalés librement, le moins de chutes'},pierre:{n:'Coupe de pierre',d:'Joints alignés une rangée sur deux'},tiers:{n:'Décalage au tiers',d:'Joints en escalier régulier'}};
-const FIN=['Mat','Velours','Satin','Brillant'],POTS=[.5,1,2.5,5,10,15];
-const WALLS={top:'Mur A',right:'Mur B',bottom:'Mur C',left:'Mur D'};
-/* [nom, vantaux, largeur, hauteur, allège] */
-const WT={f1:['Fenêtre 1 vantail',1,60,95,120],f2:['Fenêtre 2 vantaux',2,120,125,95],f3:['Fenêtre 3 vantaux',3,180,125,95],souf:['Petite fenêtre à soufflet',1,80,45,165],fixe:['Châssis fixe',1,100,100,100],pf1:['Porte-fenêtre 1 vantail',1,80,215,0],pf2:['Porte-fenêtre 2 vantaux',2,120,215,0],b2:['Baie coulissante 2 vantaux',2,240,215,0],b3:['Baie coulissante 3 vantaux',3,300,215,0],b4:['Baie coulissante 4 vantaux',4,400,215,0]};
-const guess=q=>q.sill<20?(q.width>=170?'b2':q.width>100?'pf2':'pf1'):q.width>90?'f2':'f1',WX={emb:0,frame:false,ded:true};
-const SURF={...WALLS,deco:'Décrochés',embr:'Embrasures',plafond:'Plafond',plinthes:'Plinthes',portes:'Portes',menuis:'Cadres de fenêtres'};
-const base=()=>({id:'',name:'Séjour (exemple)',L:520,W:390,H:250,tone:'natural',pose:'perdue',pw:19.2,pl:128.5,gap:.8,minW:5,minS:30,orient:'h',manual:null,margin:10,box:2.2,bar:240,roll:15,
- obs:[{name:'Placard entrée',x:0,y:0,width:120,depth:62,height:220,kind:'meuble'}],
- door:[{name:'Porte entrée',wall:'left',pos:150,width:83,h:204}],
- win:[{name:'Baie vitrée',wall:'right',pos:95,width:180,h:215,sill:0,type:'b2',...WX}],
- paints:[{id:'p1',name:'Blanc plafond',hex:'#fbfaf6',fin:'Mat',cov:10,coats:2},{id:'p2',name:'Blanc murs',hex:'#f3f3ef',fin:'Satin',cov:10,coats:2}],
- surf:{top:{p:'p2',pr:false},right:{p:'p2',pr:false},bottom:{p:'p2',pr:false},left:{p:'p2',pr:false},deco:{p:'p2',pr:false},embr:{p:'p2',pr:false},menuis:{p:'p2',pr:false},plafond:{p:'p1',pr:false},plinthes:{p:'',pr:false},portes:{p:'',pr:false}},
- relief:1,pmargin:10,prim:9,skH:8,pots:[.5,1,2.5,5,10]});
-const LIM={};qa('[data-k][min]').forEach(e=>LIM[e.dataset.k]=[+e.min,+e.max]);
-/* Remet toute donnée relue (chantier, brouillon) dans une forme sûre */
-function norm(o){const d=base(),r={...d};if(!o||typeof o!=='object')return d;
- const n=(v,a,b,z)=>{v=Number(v);return Number.isFinite(v)?clamp(v,a,b):z};
- for(const k in LIM)r[k]=n(o[k],...LIM[k],d[k]);
- r.id=/^[\w-]{1,40}$/.test(o.id)?o.id:'';r.name=String(o.name??'').slice(0,80);
- r.tone=TONES[o.tone]?o.tone:'natural';r.orient=o.orient==='v'?'v':'h';r.pose=Object.hasOwn(POSES,o.pose)?o.pose:'perdue';r.manual=o.manual==null?null:n(o.manual,1,60,null);r.relief=[1,1.2,1.5].includes(+o.relief)?+o.relief:1;
- const arr=(a,z)=>Array.isArray(a)?a.slice(0,40):z,nm=v=>String(v??'').slice(0,60);
- r.obs=arr(o.obs,d.obs).map(q=>({name:nm(q.name),x:n(q.x,0,3000,0),y:n(q.y,0,3000,0),width:n(q.width,5,3000,60),depth:n(q.depth,5,3000,60),height:n(q.height,5,800,210),kind:q.kind==='mur'?'mur':'meuble'}));
- for(const k of['door','win'])r[k]=arr(o[k],d[k]).map(q=>({name:nm(q.name),wall:WALLS[q.wall]?q.wall:'top',pos:n(q.pos,0,3000,50),width:n(q.width,10,1500,80),h:n(q.h,10,800,204),...(k==='win'?{sill:n(q.sill,0,500,100),type:Object.hasOwn(WT,q.type)?q.type:guess(q),emb:n(q.emb,0,80,0),frame:!!q.frame,ded:q.ded!==false}:{})}));
- r.paints=arr(o.paints,d.paints).map(q=>({id:/^\w{1,24}$/.test(q.id)?q.id:uid(),name:nm(q.name),hex:/^#[0-9a-f]{6}$/i.test(q.hex)?q.hex:'#ffffff',fin:FIN.includes(q.fin)?q.fin:'Mat',cov:n(q.cov,1,30,10),coats:n(q.coats,1,6,2)}));
- r.surf={};for(const k in SURF){const s=o.surf?.[k]||(k==='embr'||k==='menuis'?{p:o.surf?.top?.p}:{});r.surf[k]={p:r.paints.some(p=>p.id===s.p)?s.p:'',pr:!!s.pr}}
- r.pots=POTS.filter(v=>Array.isArray(o.pots)?o.pots.includes(v):d.pots.includes(v));if(!r.pots.length)r.pots=[...d.pots];
- return r}
-let S=base();const U={mod:'parquet',v:'both',tab:'door',client:false};
-const wl=w=>w==='top'||w==='bottom'?S.L:S.W;
-function fit(){for(const o of S.obs){o.width=clamp(o.width,5,S.L);o.depth=clamp(o.depth,5,S.W);o.x=clamp(o.x,0,S.L-o.width);o.y=clamp(o.y,0,S.W-o.depth);o.height=Math.min(o.height,S.H)}
- for(const o of[...S.door,...S.win]){o.width=clamp(o.width,10,wl(o.wall));o.pos=clamp(o.pos,0,wl(o.wall)-o.width);o.h=Math.min(o.h,S.H);if('sill'in o)o.sill=clamp(o.sill,0,S.H-o.h)}}
+/* ---------- saisie des nombres ----------
+   décimale (3,45) = mètres ; entier = cm ; pour une longueur de mur, un petit entier (3) = mètres */
+function parse(s,wall){s=String(s||'').trim();if(!s)return NaN;const dec=/[.,]/.test(s),v=parseFloat(s.replace(',','.').replace(/[^\d.]/g,''));if(!isFinite(v))return NaN;return dec?Math.round(v*100):(wall&&v<30?v*100:v)}
+const val=(id,def)=>{const v=parseFloat(String($(id).value).replace(',','.'));return isFinite(v)&&v>0?v:def};
 
-/* ---------- Calepinage ---------- */
-/* Tout est polygone convexe : on garde ce qui est dans la pièce, on retire les décrochés et leur jeu */
-const half=(P,nx,ny,c)=>{const o=[];P.forEach((a,i)=>{const b=P[(i+1)%P.length],u=nx*a[0]+ny*a[1]-c,v=nx*b[0]+ny*b[1]-c;if(u<=1e-7)o.push(a);if(u<-1e-7&&v>1e-7||u>1e-7&&v<-1e-7){const t=u/(u-v);o.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])])}});return o};
-const area=P=>P.length<3?0:P.reduce((t,a,i)=>{const b=P[(i+1)%P.length];return t+a[0]*b[1]-a[1]*b[0]},0)/2;
-const inRect=(P,x,y,X,Y)=>half(half(half(half(P,-1,0,-x),1,0,X),0,-1,-y),0,1,Y);
-function cut(P){const G=S.gap;let ps=[inRect(P,G,G,S.L-G,S.W-G)];
- for(const o of S.obs){const x=o.x-G,y=o.y-G,X=o.x+o.width+G,Y=o.y+o.depth+G,n=[];
-  for(const q of ps){if(Math.abs(area(inRect(q,x,y,X,Y)))<.3){n.push(q);continue}
-   n.push(half(q,1,0,x),half(q,-1,0,-X));const m=half(half(q,-1,0,-x),1,0,X);n.push(half(m,0,1,y),half(m,0,-1,-Y))}ps=n}
- return ps.filter(q=>Math.abs(area(q))>.3)}
-const FINMIN=30; /* règle du chantier : jamais moins de 30 cm en bout de rangée */
-function floorCalc(pose=S.pose){const{gap,pw,pl,minW}=S,Hz=S.orient==='h',dg=pose==='diag',md=pose==='damier'||pose==='echelle',ms=Math.min(S.minS,pl*.45),me=Math.min(FINMIN+(dg?pw/2:0),pl/2),q2=Math.SQRT1_2;
- const u=dg?(Hz?[q2,-q2]:[q2,q2]):Hz?[1,0]:[0,1],v=dg?(Hz?[q2,q2]:[-q2,q2]):Hz?[0,1]:[1,0];
- const pr=(P,d)=>{const a=P.map(p=>p[0]*d[0]+p[1]*d[1]);return[Math.min(...a),Math.max(...a)]},poly=(a,l,b,w)=>[[a,b],[a+l,b],[a+l,b+w],[a,b+w]].map(([i,j])=>[u[0]*i+v[0]*j,u[1]*i+v[1]*j]);
- const room=[[gap,gap],[S.L-gap,gap],[S.L-gap,S.W-gap],[gap,S.W-gap]],[u0,u1]=pr(room,u),[v0,v1]=pr(room,v),perp=v1-v0,para=u1-u0;
- /* chutes réemployées : une fin de lame (R) démarre une rangée, un début de lame (E) la termine */
- const R=[],E=[],take=(a,n)=>{let b=-1;a.forEach((x,i)=>{if(x>=n-.05&&(b<0||x<a[b]))b=i});return b<0?false:(a.splice(b,1),true)},has=(a,n)=>a.some(x=>x>=n-.05);
- let used=0,warn=0,jw=0,fw=pw,lw=pw,fl=0,ed=null,short=0,step=0;const planks=[],cuts=[],rows=[],msgs=[];
- const rest=l=>{const x=mod(l,pl);return x<.05||x>pl-.05?pl:x},endBad=(st,len)=>Math.max(0,me-st)+Math.max(0,me-rest(len-st));
- const add=(q,d,o)=>{const a=pr(q,d),b=pr(q,[-d[1],d[0]]);planks.push({pts:q,d,len:a[1]-a[0],th:b[1]-b[0],...o})};
- if(md){/* motifs centrés dans la pièce */
-  const best=(a,b,T,bs)=>{let r=null;for(const[m,c0]of bs){let c=(a+b)/2-c0,e=mod(c-a,T);if(e<.05)e=T;if(!r||e>r.e)r={e,o:c-Math.ceil((c-a)/T+1)*T,m}}return r};
-  const lay=(P,d,w,full,sh)=>{const ps=cut(P);if(!ps.length)return;let l=0,t=0;const ax=ps.map(q=>[pr(q,d),pr(q,[-d[1],d[0]])]);l=Math.max(...ax.map(a=>a[0][1]))-Math.min(...ax.map(a=>a[0][0]));t=Math.max(...ax.map(a=>a[1][1]))-Math.min(...ax.map(a=>a[1][0]));
-   const wh=t>w-.05;if(l<Math.min(FINMIN,full)-.05)short++;if(l>=pl-.05)used++;else if(!take(R,l)){used++;if(wh&&pl-l>5)R.push(pl-l)}ps.forEach(q=>add(q,d,{sh,lab:0}))};
-  if(pose==='damier'){const n=Math.max(1,Math.floor(pl/pw+.02)),M=n*pw,B=[['un carré',M/2],['un joint',0]],X=best(gap,S.L-gap,M,B),Y=best(gap,S.W-gap,M,B);ed={x:X.e,y:Y.e,mx:X.m,my:Y.m,M,n};
-   for(let i=0,x=X.o;x<S.L;x+=M,i++)for(let j=0,y=Y.o;y<S.W;y+=M,j++)for(let k=0;k<n;k++){const h=(i+j)%2,a=h?[x,y+k*pw,M,pw]:[x+k*pw,y,pw,M];lay([[a[0],a[1]],[a[0]+a[2],a[1]],[a[0]+a[2],a[1]+a[3]],[a[0],a[1]+a[3]]],h?[1,0]:[0,1],pw,M,(k*2+i+j)%3)}}
-  else{const T=pl+pw,U_=best(u0,u1,pw,[['une lame',pw/2],['un joint',0]]);
-   /* rive : une travée d'au moins 30 cm, ou un filet assez large ; centré si possible, sinon décalé au plus juste */
-   const rive=(o,side)=>{const e=side?mod(v1-o,T):mod(v0-o,T),inT=side?e>.05&&e<=pl+.05:e<pl-.05||e>T-.05;let w=side?(inT?e:e<.05?pw:e-pl):(inT?(e>T-.05?pl:pl-e):T-e);return{inT,w:Math.min(w,perp),ok:inT?w>=me-.01:w>=minW}};
-   let V=null;for(let k=0;k<=T&&!V;k+=.5)for(const[m,c0]of[['une travée',pl/2],['un filet',pl+pw/2]]){for(const z of[k,-k]){const o=(v0+v1)/2-c0+z,p=rive(o,0),q=rive(o,1);if(p.ok&&q.ok){V={o:o-Math.ceil((o-v0)/T+1)*T,m,z,p,q};break}}if(V)break}
-   if(!V){const o=(v0+v1)/2-pl/2;V={o:o-Math.ceil((o-v0)/T+1)*T,m:'une travée',z:0,p:rive(o,0),q:rive(o,1)}}
-   ed={u:U_.e,v:V.p.w,v2:V.q.w,mv:V.m,mu:U_.m,z:V.z};ed.x=Hz?ed.u:Math.min(ed.v,ed.v2);ed.y=Hz?Math.min(ed.v,ed.v2):ed.u;
-   const fil=t=>{let b=rest(t),bs=1e9;for(let s=pl;s>=me;s-=.5){const c=1e5*endBad(s,para)+Math.min(mod(s-t,pl),mod(t-s,pl));if(c<bs){bs=c;b=s}}return b};
-   for(let j=0,b=V.o;b<v1;b+=T,j++){let k=0;for(let a=U_.o;a<u1;a+=pw,k++)lay(poly(a,pw,b,pl),v,pw,pl,(k*2+j)%3);k=0;for(let a=u0+(para<=pl?0:fil(para/2+(j%2)*pl/2)-pl);a<u1;a+=pl,k++)lay(poly(a,pl,b+pl,pw),u,pw,pl,(k+j)%3)}}
-  if(Math.min(ed.x,ed.y)<minW)msgs.push('Coupe fine le long d’un mur : essayez l’autre sens.')}
- else{
-  if(!dg){if(S.manual!=null)fw=clamp(S.manual,Math.min(minW,pw),pw);else{const r=mod(perp,pw);if(r>.05&&r<minW)fw=(pw+r)/2}}
-  fw=Math.min(fw,perp);rows.push({s:0,w:fw});for(let c=fw;c<perp-.05;){const w=Math.min(pw,perp-c);rows.push({s:c,w});c+=w}lw=rows[rows.length-1].w;
-  const circ=(a,b)=>{const d=mod(a-b,pl);return Math.min(d,pl-d)};
-  const N={pierre:2,tiers:3}[pose]||0;let base=u0;
-  /* motif régulier : on règle le départ et le décalage pour que toutes les rangées finissent assez long */
-  if(N&&para>pl){let bs=1e9;const q=Math.max(1,pl/130),m=Math.min(ms,pl/N);for(let d=m;d<=(pl-m)/(N-1)+.01;d+=q)for(let b=pl;b>0;b-=q){let sc=(pl-b)*.01+Math.abs(d-pl/N);for(let k=0;k<N;k++)sc+=100*endBad(rest(b+k*d),para);if(sc<bs){bs=sc;base=u0+b;step=d}}if(Math.abs(step-pl/N)<=q)step=pl/N;}
-  let P1=[],P2=[];
-  rows.forEach((r,i)=>{const whole=r.w>pw-.05,strip=(a,l)=>poly(a,l,v0+r.s,r.w),now=[],runs=[];
-   /* tronçons réellement posables : une rangée arrêtée par un décroché repart après lui */
-   for(const[a,b]of cut(strip(u0,para)).map(q=>pr(q,u)).sort((x,y)=>x[0]-y[0])){const l=runs[runs.length-1];if(l&&a<=l[1]+.05)l[1]=Math.max(l[1],b);else runs.push([a,b])}
-   runs.forEach(([A,B],ri)=>{const len=B-A,ov=p=>p.filter(q=>q.a<B&&q.b>A).map(q=>q.ph),p1=ov(P1),p2=ov(P2),lastOf=s=>rest(len-s);let segs;const fx=N?rest(base+(i%N)*step-A):0;
-    if(len<=pl+.05)segs=[len];
-    else{const jb=s=>Math.max(0,...p1.map(p=>Math.min(ms,pl/(N||2))-circ(A+s,p))),cand=s=>1e5*endBad(s,len)+1000*jb(s)+(N?circ(s,fx):(p1.length?circ(A+s,p1[0]-pl*.38):pl-s)*.2+(p2.some(p=>circ(A+s,p)<10)?40:0)-(has(R,s)?30:0)-(has(E,lastOf(s))?30:0));let st=N?fx:pl,bs=cand(st);
-     for(let s=pl;s>=me;s-=.5){const sc=cand(s);if(sc<bs){bs=sc;st=s}}
-     if(jb(st)>.6)jw++;segs=[st];for(let c=st;c<len-.05;){const l=Math.min(pl,len-c);segs.push(l);c+=l}now.push({a:A,b:B,ph:A+st})}
-    let pos=A,notch=false;const n=segs.length;if(!dg&&Math.min(segs[0],segs[n-1])<Math.min(me,FINMIN)-.05)short++;
-    segs.forEach((l,k)=>{const cutS=l<pl-.05;
-     if(!cutS)used++;else if(n===1){if(!take(R,l)&&!take(E,l)){used++;if(whole)R.push(pl-l)}}else if(!k){if(!take(R,l)){used++;if(whole)E.push(pl-l)}}else if(!take(E,l)){used++;if(whole)R.push(pl-l)}
-     const ps=cut(strip(pos,l));for(const q of ps){const b=pr(q,v),t=b[1]-b[0];if(dg?ps.length>1:t<r.w-.1){notch=true;if(!dg&&t<minW)warn++}add(q,u,{first:!i,sh:(i*2+k)%3,lab:ps.length===1&&(!k||k===n-1)?l:0})}pos+=l});
-    cuts.push({i:i+1,ri,w:r.w,a:A,ob:A>u0+.1,s:segs[0],n:segs.filter((l,k)=>k&&k<n-1).length,e:n>1&&segs[n-1]<pl-.05?segs[n-1]:0,one:n===1,notch})});
-   P2=P1;P1=now});
-  fl=cuts[0]?.s||0;
-  if(!dg&&lw<minW-.01)msgs.push('Dernière rangée trop fine.');if(warn)msgs.push('Coupe fine autour d’un décroché.');
-  if(jw)msgs.push(`Décalage des joints réduit sur ${pl_(jw,'rangée')} pour garder ${FINMIN} cm en bout.`)}
- if(short)msgs.push(`${pl_(short,'lame')} de moins de ${FINMIN} cm : l’espace autour d’un décroché ne permet pas mieux avec cette pose.`);
- const m0=1+S.margin/100,mg=S.margin+(POSES[pose].x||0),net=Math.max(0,S.L*S.W-S.obs.reduce((a,o)=>a+o.width*o.depth,0))/1e4,pa=pw*pl/1e4,order=Math.max(net*(1+mg/100),used*pa);
- let per=2*(S.L+S.W);for(const o of S.obs){per+=o.x>1?o.depth:-o.depth;per+=o.x+o.width<S.L-1?o.depth:-o.depth;per+=o.y>1?o.width:-o.width;per+=o.y+o.depth<S.W-1?o.width:-o.width}
- const sk=Math.max(0,per-S.door.reduce((a,d)=>a+d.width,0))/100,up=(a,b)=>Math.ceil(a/b-1e-9);
- return{pose,step,short,dg,md,ed,msgs,mg,Hz,rows,planks,cuts,fw,lw,fl,warn,jw,used,net,order,boxes:up(order,S.box),sk,skO:sk*m0,bars:up(sk*m0,S.bar/100),rolls:up(net*m0,S.roll),under:net*m0}}
-function optimize(){let b=null,bw=1e9;for(let w=S.pw;w>=S.minW;w-=.4){S.manual=w;const l=floorCalc();if(l.lw>=S.minW&&l.warn<bw){bw=l.warn;b=w;if(!bw)break}}S.manual=b}
+/* ---------- géométrie ---------- */
+function pts(){const P=[[0,0]];for(const w of S.walls){const r=w.a*Math.PI/180,l=P[P.length-1];P.push([l[0]+w.len*Math.round(Math.cos(r)*1e6)/1e6,l[1]+w.len*Math.round(Math.sin(r)*1e6)/1e6])}return P}
+function verts(){const P=pts();if(S.closed)P.pop();return P}
+const area=V=>Math.abs(V.reduce((t,a,i)=>{const b=V[(i+1)%V.length];return t+a[0]*b[1]-a[1]*b[0]},0)/2);
+function inPoly(p,V){let c=false;for(let i=0,j=V.length-1;i<V.length;j=i++){const a=V[i],b=V[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function segX(p,q,r,s){const o=(a,b,c)=>Math.sign((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]));return o(p,q,r)*o(p,q,s)<0&&o(r,s,p)*o(r,s,q)<0}
+function simple(V){const n=V.length;for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;if(segX(V[i],V[(i+1)%n],V[j],V[(j+1)%n]))return false}return true}
+function wallInfo(i,V){V=V||verts();const n=V.length,a=V[i],b=V[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,d=[(b[0]-a[0])/L,(b[1]-a[1])/L];let nn=[-d[1],d[0]];const m=[(a[0]+b[0])/2+nn[0]*3,(a[1]+b[1])/2+nn[1]*3];if(!inPoly(m,V))nn=[-nn[0],-nn[1]];return{a,b,L,d,n:nn}}
 
-/* ---------- Peinture ---------- */
-function wallRects(w){const len=wl(w),r=[],R=[];
- for(const o of S.obs){const t=w==='top'?o.y<=1:w==='bottom'?o.y+o.depth>=S.W-1:w==='left'?o.x<=1:o.x+o.width>=S.L-1;
-  if(t)R.push(w==='top'||w==='bottom'?{t:'obs',a:o.x,b:0,w:o.width,h:o.height}:{t:'obs',a:o.y,b:0,w:o.depth,h:o.height})}
- for(const d of S.door)if(d.wall===w)r.push({t:'door',a:d.pos,b:0,w:d.width,h:d.h});
- for(const d of S.win)if(d.wall===w)r.push({t:'win',a:d.pos,b:d.sill,w:d.width,h:d.h,n:WT[d.type][1],keep:!d.ded});
- const all=[...r,...R];
- /* surface réellement couverte, sans compter deux fois ce qui se superpose */
- const xs=[...new Set([0,len,...all.flatMap(q=>[q.a,q.a+q.w])])].sort((a,b)=>a-b),ys=[...new Set([0,S.H,...all.flatMap(q=>[q.b,q.b+q.h])])].sort((a,b)=>a-b);let free=0;
- for(let i=1;i<xs.length;i++)for(let j=1;j<ys.length;j++){const x=(xs[i]+xs[i-1])/2,y=(ys[j]+ys[j-1])/2;
-  if(x<len&&y<S.H&&!all.some(q=>!q.keep&&x>q.a&&x<q.a+q.w&&y>q.b&&y<q.b+q.h))free+=(xs[i]-xs[i-1])*(ys[j]-ys[j-1])}
- return{len,rects:all,area:free/1e4}}
-function pots(L){if(L<.005)return[];const s=S.pots,N=Math.ceil(L*2-1e-9),max=N+30,c=Array(max+1).fill(1e9),p=[];c[0]=0;
- for(let i=1;i<=max;i++)for(const v of s){const u=v*2;if(i>=u&&c[i-u]+v**.85+.6<c[i]){c[i]=c[i-u]+v**.85+.6;p[i]=v}}
- let b=N;for(let i=N;i<=max;i++)if(c[i]<c[b])b=i;const o={};while(b>0){o[p[b]]=(o[p[b]]||0)+1;b-=p[b]*2}
- return Object.entries(o).map(([v,n])=>({v:+v,n})).sort((a,b)=>b.v-a.v)}
-const potTxt=a=>a.map(x=>x.n+' × '+f(x.v)+' L').join(' + ')||'rien';
-function paintCalc(l){const ar={},W={};for(const w in WALLS){W[w]=wallRects(w);ar[w]=W[w].area}
- ar.deco=0;let full=0;for(const o of S.obs){if(o.height>=S.H-5)full+=o.width*o.depth;if(o.kind!=='mur')continue;
-  const s=(o.x>1?o.depth:0)+(o.x+o.width<S.L-1?o.depth:0)+(o.y>1?o.width:0)+(o.y+o.depth<S.W-1?o.width:0);ar.deco+=s*o.height/1e4}
- /* embrasures : deux côtés et le dessus. Cadres : profils d'environ 10 cm, face intérieure */
- ar.embr=S.win.reduce((a,d)=>a+(2*d.h+d.width)*d.emb,0)/1e4;ar.menuis=S.win.reduce((a,d)=>{const n=WT[d.type][1];return a+(d.frame?Math.min(d.width*d.h,2*(d.width+n*d.h)*10):0)},0)/1e4;
- ar.plafond=Math.max(0,S.L*S.W-full)/1e4;ar.plinthes=l.sk*S.skH/100;ar.portes=S.door.reduce((a,d)=>a+d.width*d.h,0)/1e4;
- const m=1+S.pmargin/100,rel=k=>k in WALLS||k==='deco'||k==='embr'?S.relief:1;
- const by=S.paints.map(p=>{const ks=Object.keys(SURF).filter(k=>S.surf[k].p===p.id&&ar[k]>0),a=ks.reduce((t,k)=>t+ar[k],0),L=ks.reduce((t,k)=>t+ar[k]*rel(k),0)*p.coats/p.cov*m;return{p,ks,a,L,pots:pots(L)}}).filter(x=>x.L>0);
- const pk=Object.keys(SURF).filter(k=>S.surf[k].p&&S.surf[k].pr&&ar[k]>0),pa=pk.reduce((t,k)=>t+ar[k],0),pL=pk.reduce((t,k)=>t+ar[k]*rel(k),0)/S.prim*m;
- let tape=l.sk+2*(S.L+S.W)/100;for(const d of S.door)tape+=(d.width+2*d.h)/100;for(const d of S.win)tape+=2*(d.width+d.h)/100;
- return{ar,W,by,prim:{a:pa,L:pL,ks:pk,pots:pots(pL)},tape:Math.ceil(tape*1.1/50),floor:l.net}}
-
-/* ---------- Plan ---------- */
-let F,P,V={ox:0,oy:0,sc:1},D=null;const cv=$('cv'),css=n=>{cv.style.color=`var(${n})`;return getComputedStyle(cv).color};
-function draw2(l){const b=$('v2').getBoundingClientRect();if(!b.width)return;const d=Math.min(devicePixelRatio||1,2);cv.width=b.width*d;cv.height=b.height*d;const x=cv.getContext('2d');x.scale(d,d);
- const ink=css('--ink'),bg=css('--stage'),pad=48,sc=Math.min((b.width-2*pad)/S.L,(b.height-2*pad)/S.W),w=S.L*sc,h=S.W*sc,ox=(b.width-w)/2,oy=(b.height-h)/2;V={ox,oy,sc};
- x.fillStyle='#fff';x.fillRect(ox,oy,w,h);const t=TONES[S.tone],jn=$('joints').checked;
- x.lineJoin='round';for(const p of l.planks){x.beginPath();p.pts.forEach(([a,b],i)=>x[i?'lineTo':'moveTo'](ox+a*sc,oy+b*sc));x.closePath();x.fillStyle=t.f[p.sh];x.fill();if(p.first&&!U.client){x.fillStyle='#c8401b55';x.fill()}
-  if(jn){x.strokeStyle=t.g;x.lineWidth=.8;x.stroke()}
-  if(p.lab&&!U.client&&$('cotes').checked&&p.th*sc>=13&&p.len*sc>=(l.dg?64:34)){const c=p.pts.reduce((a,b)=>[a[0]+b[0]/p.pts.length,a[1]+b[1]/p.pts.length],[0,0]);let g=Math.atan2(p.d[1],p.d[0]);if(g>1.5)g-=Math.PI;x.save();x.translate(ox+c[0]*sc,oy+c[1]*sc);x.rotate(g);x.fillStyle='#1b1207';x.textAlign='center';x.textBaseline='middle';x.font='600 13px Archivo,sans-serif';x.fillText(f(p.lab),0,0);x.restore()}}
- x.textAlign='center';x.textBaseline='middle';
- for(const o of S.obs){const a=ox+o.x*sc,c=oy+o.y*sc,q=o.width*sc,r=o.depth*sc,mr=o.kind==='mur';x.fillStyle=mr?'#8b9a9c':'#e9eeee';x.fillRect(a,c,q,r);x.strokeStyle='#13282d';x.lineWidth=2;x.strokeRect(a,c,q,r);
-  if(!U.client){x.fillStyle='#c8401b';x.fillRect(a+q-13,c+r-13,13,13)}
-  if(q>70&&r>30){x.fillStyle='#13282d';x.font='600 13px Archivo,sans-serif';x.fillText(o.name,a+q/2,c+r/2-7,q-8);x.font='13px Archivo,sans-serif';x.fillText(f(o.width)+' × '+f(o.depth),a+q/2,c+r/2+9,q-8)}}
- x.strokeStyle=ink;x.lineWidth=5;x.strokeRect(ox-2.5,oy-2.5,w+5,h+5);
- const op=(i,dr)=>{const s=i.width*sc,o=i.pos*sc,tb=i.wall==='top'||i.wall==='bottom',a=i.wall==='right'?ox+w-3:i.wall==='left'?ox-7:ox+o,c=i.wall==='bottom'?oy+h-3:i.wall==='top'?oy-7:oy+o;
-  x.fillStyle=dr?'#c8401b':'#7cc3dd';x.fillRect(a,c,tb?s:10,tb?10:s);if(dr){x.strokeStyle='#c8401b';x.lineWidth=1.2;x.setLineDash([4,3]);x.beginPath();
-   const X=i.wall==='right'?ox+w:i.wall==='left'?ox:ox+o,Y=i.wall==='bottom'?oy+h:i.wall==='top'?oy:oy+o,A={top:[0,.5],left:[0,.5],bottom:[1.5,2],right:[.5,1]}[i.wall];x.arc(X,Y,s,A[0]*Math.PI,A[1]*Math.PI);x.stroke();x.setLineDash([])}};
- S.win.forEach(i=>op(i,0));S.door.forEach(i=>op(i,1));
- x.fillStyle=ink;x.font='600 14px Archivo,sans-serif';const ct=$('cotes').checked&&!U.client;
- x.fillText('A',ox+w/2,oy-22);x.fillText(ct?'C, '+f(S.L)+' cm':'C',ox+w/2,oy+h+24);
- for(const[tx,X]of[[ct?'D, '+f(S.W)+' cm':'D',ox-24],['B',ox+w+24]]){x.save();x.translate(X,oy+h/2);x.rotate(-Math.PI/2);x.fillText(tx,0,0);x.restore()}}
-const pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left-V.ox)/V.sc,y:(e.clientY-r.top-V.oy)/V.sc}};
-function hit({x,y}){const t=22/V.sc,nr=o=>{const tb=o.wall==='top'||o.wall==='bottom',u=tb?x:y,v={top:y,bottom:y-S.W,left:x,right:x-S.L}[o.wall];return Math.abs(v)<=t&&u>=o.pos&&u<=o.pos+o.width};
- for(let i=S.obs.length;i--;){const o=S.obs[i];if(Math.abs(x-o.x-o.width)<=t*.8&&Math.abs(y-o.y-o.depth)<=t*.8)return{t:'rs',o}}
- for(const k of['door','win'])for(const o of S[k])if(nr(o))return{t:'op',o,k};
- for(let i=S.obs.length;i--;){const o=S.obs[i];if(x>=o.x&&x<=o.x+o.width&&y>=o.y&&y<=o.y+o.depth)return{t:'mv',o}}return null}
-const sn=v=>Math.round(v/5)*5;
-cv.addEventListener('touchstart',e=>{if(!U.client&&e.touches.length===1&&hit(pt(e.touches[0])))e.preventDefault()},{passive:false});
-cv.addEventListener('pointerdown',e=>{if(U.client)return;const p=pt(e),h=hit(p);if(!h)return;D={...h,p,s:{...h.o}};U.tab=h.k||'obs';tabs();cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{const p=pt(e);if(!D){const h=!U.client&&hit(p);cv.style.cursor=h?(h.t==='rs'?'nwse-resize':'move'):'default';return}
- const o=D.o,dx=p.x-D.p.x,dy=p.y-D.p.y,st=(v,m)=>v<9?0:Math.abs(v-m)<9?m:v;
- if(D.t==='mv'){o.x=st(clamp(sn(D.s.x+dx),0,S.L-o.width),S.L-o.width);o.y=st(clamp(sn(D.s.y+dy),0,S.W-o.depth),S.W-o.depth)}
- else if(D.t==='rs'){o.width=clamp(sn(D.s.width+dx),20,S.L-o.x);o.depth=clamp(sn(D.s.depth+dy),20,S.W-o.y)}
- else{const q={top:Math.abs(p.y),bottom:Math.abs(p.y-S.W),left:Math.abs(p.x),right:Math.abs(p.x-S.L)},k=Object.keys(q).sort((a,b)=>q[a]-q[b])[0];if(q[k]<45&&wl(k)>=o.width)o.wall=k;
-  o.pos=clamp(sn((o.wall==='top'||o.wall==='bottom'?p.x:p.y)-o.width/2),0,wl(o.wall)-o.width)}
- S.manual=null;lists();upd()});
-const end=()=>{if(D){D=null;commit()}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
-
-/* ---------- 3D ---------- */
-let sc3,cam,ren,ctl,grp,need=true,tex,texK;
-function init3(){if(!window.THREE||!THREE.OrbitControls)throw 0;const el=$('v3');sc3=new THREE.Scene();cam=new THREE.PerspectiveCamera(45,1,.05,100);ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.outputEncoding=THREE.sRGBEncoding;ren.setPixelRatio(Math.min(devicePixelRatio||1,2));el.prepend(ren.domElement);
- ctl=new THREE.OrbitControls(cam,ren.domElement);ctl.maxPolarAngle=Math.PI*.6;ctl.minDistance=.1;ctl.maxDistance=60;ctl.addEventListener('change',()=>need=true);
- sc3.add(new THREE.HemisphereLight('#ffffff','#d9d4cc',.82));const s=new THREE.DirectionalLight('#ffffff',.26);s.position.set(3,6,4);sc3.add(s);grp=new THREE.Group();sc3.add(grp);
- (function loop(){requestAnimationFrame(loop);if(need&&!$('v3').hidden){need=false;ren.render(sc3,cam)}})()}
-const col=h=>new THREE.Color(h).convertSRGBToLinear(),mat=(h,o)=>new THREE.MeshLambertMaterial({color:col(h),...o});
-function wood(){const k=S.tone;if(texK===k)return tex;const t=TONES[S.tone],c=document.createElement('canvas');c.width=512;c.height=64;const x=c.getContext('2d');x.fillStyle=t.c;x.fillRect(0,0,512,64);x.strokeStyle=t.g;x.globalAlpha=.3;
- for(let i=0;i<20;i++){x.lineWidth=.5+i%3*.5;x.beginPath();x.moveTo(0,i*3.3);x.bezierCurveTo(170,i*3.3+Math.sin(i)*4,340,i*3.3-Math.cos(i)*4,512,i*3.3);x.stroke()}
- tex?.dispose();tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=4;texK=k;return tex}
-function build3(l){if(!grp)return;for(const o of[...grp.children]){grp.remove(o);o.geometry.dispose();if(o.material.map)o.material.map=null;o.material.dispose()}
- const L=S.L/100,W=S.W/100,H=S.H/100,add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);grp.add(o);return o},hexOf=k=>S.paints.find(p=>p.id===S.surf[k].p)?.hex||'#dcdcd8';
- add(new THREE.BoxGeometry(L,.02,W),mat('#4a3a2c'),0,-.012,0);
- const vp=[],vn=[],vu=[],vc=[];for(const p of l.planks){const n=p.pts.length,c=p.pts.reduce((a,b)=>[a[0]+b[0]/n,a[1]+b[1]/n],[0,0]),s=[1,.87,1.08][p.sh],e=[-p.d[1],p.d[0]];
-  const q=p.pts.map(b=>{const x=c[0]-b[0],y=c[1]-b[1],k=Math.min(.25,.25/Math.hypot(x,y));return[b[0]+x*k,b[1]+y*k]});if(area(q)>0)q.reverse();
-  for(let i=1;i<n-1;i++)for(const b of[q[0],q[i],q[i+1]]){vp.push(b[0]/100-L/2,.012,b[1]/100-W/2);vn.push(0,1,0);vu.push((b[0]*p.d[0]+b[1]*p.d[1])/S.pl+p.sh*.31,(b[0]*e[0]+b[1]*e[1])/S.pw);vc.push(s,s,s)}}
- const fg=new THREE.BufferGeometry();for(const[k,a,n]of[['position',vp,3],['normal',vn,3],['uv',vu,2],['color',vc,3]])fg.setAttribute(k,new THREE.Float32BufferAttribute(a,n));add(fg,new THREE.MeshLambertMaterial({map:wood(),vertexColors:true}),0,0,0);
- /* Les murs ne sont visibles que de l'intérieur : ceux qui gêneraient la vue disparaissent */
- const on=(w,a,b,ww,hh,h,e)=>{const g=new THREE.PlaneGeometry(ww,hh),o=add(g,mat(h),0,b+hh/2,0),c=a+ww/2;
-  if(w==='top')o.position.set(c-L/2,o.position.y,-W/2+e);else if(w==='bottom'){o.position.set(c-L/2,o.position.y,W/2-e);o.rotation.y=Math.PI}
-  else if(w==='left'){o.position.set(-L/2+e,o.position.y,c-W/2);o.rotation.y=Math.PI/2}else{o.position.set(L/2-e,o.position.y,c-W/2);o.rotation.y=-Math.PI/2}};
- for(const w in WALLS){const n=wl(w)/100;on(w,0,0,n,H,hexOf(w),0);
-  let c=0;const ds=S.door.filter(d=>d.wall===w).sort((a,b)=>a.pos-b.pos);for(const d of[...ds,{pos:wl(w),width:0}]){if(d.pos>c&&S.skH>0)on(w,c/100,.012,(d.pos-c)/100,S.skH/100,hexOf('plinthes'),.012);c=Math.max(c,d.pos+d.width)}}
- for(const d of S.door){on(d.wall,d.pos/100-.05,0,d.width/100+.1,d.h/100+.05,'#ffffff',.006);on(d.wall,d.pos/100,0,d.width/100,d.h/100,S.surf.portes.p?hexOf('portes'):'#a9764a',.014)}
- for(const d of S.win){const a=d.pos/100,b=d.sill/100,w=d.width/100,h=d.h/100;on(d.wall,a,b,w,h,d.frame&&S.surf.menuis.p?hexOf('menuis'):'#ffffff',.006);const n=WT[d.type][1],g=.05;for(let i=0;i<n;i++)on(d.wall,a+g+i*(w-g)/n,b+g,(w-g)/n-g,h-2*g,'#a9d8ea',.014)}
- const c=add(new THREE.PlaneGeometry(L,W),mat(hexOf('plafond')),0,H,0);c.rotation.x=Math.PI/2;
- for(const o of S.obs){const h=Math.min(o.height/100,H-.002);add(new THREE.BoxGeometry(o.width/100,h,o.depth/100),mat(o.kind==='mur'?hexOf('deco'):'#cfc7ba'),(o.x+o.width/2)/100-L/2,h/2+.013,(o.y+o.depth/2)/100-W/2)}
- need=true}
-function camera(c){if(!ctl)return;const L=S.L/100,W=S.W/100,m=Math.max(L,W)*Math.max(1,1.25/Math.max(.5,cam.aspect));
- const inside=(w,at)=>({top:[at-L/2,1.6,-W/2+.3],bottom:[at-L/2,1.6,W/2-.3],left:[-L/2+.3,1.6,at-W/2],right:[L/2-.3,1.6,at-W/2]})[w];
- ctl.target.set(0,.8,0);if(c==='o')cam.position.set(m*.8,m*.95,m*1.05);else if(c==='t'){cam.position.set(0,m*1.75,.01);ctl.target.set(0,0,0)}
- else{const o=c==='d'?S.door[0]:S.win[0];if(!o)return;const p=inside(o.wall,(o.pos+o.width/2)/100);if(c==='d'){cam.position.set(...p);ctl.target.set(0,1.2,0)}else{cam.position.set(-p[0]*.92,1.6,-p[2]*.92);ctl.target.set(p[0]*.3,1.2,p[2]*.3)}}
- ctl.update();need=true}
-function size3(){if(!ren)return;const w=$('v3').clientWidth,h=$('v3').clientHeight;if(w&&h){cam.aspect=w/h;cam.updateProjectionMatrix();ren.setSize(w,h,false);need=true}}
-
-/* ---------- Interface ---------- */
-const press=(sel,fn)=>qa(sel).forEach(b=>b.setAttribute('aria-pressed',!!fn(b)));
-const put=(el,h)=>{const a=document.activeElement?.id;el.innerHTML=h;if(a&&el.querySelector('#'+CSS.escape(a)))$(a).focus()};
-const num=(id,l,v,at)=>`<label>${l}<input type="number" inputmode="decimal" id="${id}" value="${Math.round(v*10)/10}" ${at}></label>`;
-const NF={door:[['pos','Position'],['width','Largeur'],['h','Hauteur']],win:[['pos','Position'],['width','Largeur'],['h','Hauteur'],['sill','Allège'],['emb','Embrasure']],obs:[['width','Largeur'],['depth','Profondeur'],['height','Hauteur'],['x','Depuis D'],['y','Depuis A']]};
-function tabs(){press('#tabs button',b=>b.dataset.t===U.tab);lists()}
-function lists(){const k=U.tab;put($('el'),S[k].map((o,i)=>`<div class="it" data-i="${i}"><div class="row nw"><input id="e${i}n" data-f="name" aria-label="Nom" value="${esc(o.name)}" maxlength="60"><button class="x" data-del aria-label="Supprimer ${esc(o.name)}">✕</button></div>
- ${k==='obs'?`<select id="e${i}k" data-f="kind" aria-label="Type"><option value="meuble">Placard ou meuble fixe</option><option value="mur" ${o.kind==='mur'?'selected':''}>Maçonnerie à peindre</option></select>`:`<select id="e${i}w" data-f="wall" aria-label="Mur">${Object.entries(WALLS).map(([w,n])=>`<option value="${w}" ${o.wall===w?'selected':''}>${n}</option>`).join('')}</select>`}${k==='win'?`<select id="e${i}t" data-f="type" aria-label="Type de fenêtre">${Object.entries(WT).map(([t,a])=>`<option value="${t}" ${o.type===t?'selected':''}>${a[0]}</option>`).join('')}</select>`:''}
- <div class="g">${NF[k].map(([q,n])=>num(`e${i}${q}`,n,o[q],`data-f="${q}" min="0"`)).join('')}</div>${k==='win'?`<label class="ck"><input type="checkbox" id="e${i}d" data-f="ded" ${o.ded?'checked':''}>Déduire du mur à peindre</label><label class="ck"><input type="checkbox" id="e${i}c" data-f="frame" ${o.frame?'checked':''}>Cadre à peindre (bois)</label><button data-dup>Dupliquer</button>`:''}</div>`).join('')||'<p class="m">Aucun élément.</p>');
- $('add').hidden=k==='win';$('addw').hidden=k!=='win';$('add').textContent={door:'Ajouter une porte',win:'Ajouter une fenêtre',obs:'Ajouter un décroché'}[k]}
-function paintsUI(){put($('paints'),S.paints.map((p,i)=>`<div class="it" data-i="${i}"><div class="row nw"><input type="color" id="c${i}" data-f="hex" aria-label="Teinte" value="${p.hex}"><input id="c${i}n" data-f="name" aria-label="Nom de la peinture" value="${esc(p.name)}" maxlength="60"><button class="x" data-del aria-label="Supprimer ${esc(p.name)}">✕</button></div>
- <div class="g"><label>Finition<select id="c${i}f" data-f="fin">${FIN.map(x=>`<option ${x===p.fin?'selected':''}>${x}</option>`).join('')}</select></label>${num(`c${i}v`,'m² par litre',p.cov,'data-f="cov" min="1" max="30" step=".5"')}${num(`c${i}o`,'Couches',p.coats,'data-f="coats" min="1" max="6"')}</div></div>`).join(''))}
-function fields(){qa('[data-k]').forEach(e=>{if(document.activeElement!==e||e.type==='range')e.value=S[e.dataset.k]});$('name').value=S.name;
- press('#ori button',b=>b.dataset.o===S.orient);press('#tones button',b=>b.dataset.n===S.tone);qa('#pots input').forEach(e=>e.checked=S.pots.includes(+e.value))}
-const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]},on=h=>lum(h)>.19?'#111d20':'#fff';
-function wallsUI(){const sel=k=>`<select id="s_${k}" data-s="${k}" aria-label="Peinture pour ${SURF[k]}"><option value="">Ne pas peindre</option>${S.paints.map(p=>`<option value="${p.id}" ${S.surf[k].p===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>`;
- put($('walls'),Object.keys(SURF).filter(k=>P.ar[k]>0).map(k=>{const hx=S.paints.find(p=>p.id===S.surf[k].p)?.hex||'#dcdcd8';let pic=`<div class="chip" style="background:${hx};height:44px"></div>`;
-  if(k in WALLS){const w=P.W[k],fl=k==='bottom'||k==='left';pic=`<svg viewBox="0 0 ${w.len} ${S.H}" role="img" aria-label="${SURF[k]} vu de l’intérieur"><rect width="${w.len}" height="${S.H}" fill="${hx}" stroke="#7d9093" stroke-width="3"/>${w.rects.map(r=>`<rect x="${fl?w.len-r.a-r.w:r.a}" y="${S.H-r.b-r.h}" width="${r.w}" height="${r.h}" fill="${{door:'#a9764a',win:'#a9d8ea',obs:'#cfc7ba'}[r.t]}" stroke="#fff" stroke-width="5"/>${r.t==='win'?Array.from({length:r.n-1},(_,j)=>{const x=(fl?w.len-r.a-r.w:r.a)+(j+1)*r.w/r.n;return`<path d="M${x} ${S.H-r.b-r.h}V${S.H-r.b}" stroke="#fff" stroke-width="5"/>`}).join('')+`<rect x="${fl?w.len-r.a-r.w:r.a}" y="${S.H-r.b-r.h}" width="${r.w}" height="${r.h}" fill="none" stroke="#7d9093" stroke-width="1.5"/>`:''}`).join('')}</svg>`}
-  return`<div class="wall">${pic}<div class="row sp"><h3>${SURF[k]}</h3><b>${f(P.ar[k])} m²</b></div><div class="tech">${sel(k)}<label class="ck"><input type="checkbox" id="r_${k}" data-pr="${k}" ${S.surf[k].pr?'checked':''} ${S.surf[k].p?'':'disabled'}>Sous-couche avant</label></div></div>`}).join(''))}
-function kpi(){let h='';if(U.mod==='parquet'){const k=(a,b,c)=>`<div class="oak"><span>${a}</span><b>${b}</b><span>${c}</span></div>`;
-  h=k('Parquet à acheter',f(F.order)+' m²',pl_(F.boxes,'botte'))+k('Plinthes',f(F.skO)+' m',pl_(F.bars,'barre'))+(U.client?'':(F.md?k('Rives A et C',f(F.ed.y)+' cm','coupe le long des murs')+k('Rives B et D',f(F.ed.x)+' cm','coupe le long des murs'):F.dg?k('Coupes','45°','aux deux extrémités')+k('Rangées',F.rows.length,'depuis l’angle '+(F.Hz?'A et D':'A et B')):k('Première rangée',f(F.fw)+' cm','de large, dernière : '+f(F.lw)+' cm')+k('Première coupe',f(F.fl)+' cm','longueur de la lame de départ')))}
- else{h=P.by.map(x=>`<div style="background:${x.p.hex};color:${on(x.p.hex)};box-shadow:inset 0 0 0 1px var(--line)"><span>${esc(x.p.name)}, ${x.p.fin.toLowerCase()}</span><b>${f(x.L)} L</b><span>${potTxt(x.pots)}</span></div>`).join('')+(P.prim.L>0?`<div style="background:var(--pan)"><span>Sous-couche</span><b>${f(P.prim.L)} L</b><span>${potTxt(P.prim.pots)}</span></div>`:'')||'<div style="background:var(--pan)"><span>Choisissez une peinture pour au moins une surface.</span></div>'}
- $('kpi').innerHTML=h}
-function shopLines(){const A=[['Parquet '+TONES[S.tone].n.toLowerCase()+', pose '+{perdue:'à l’anglaise',pierre:'coupe de pierre',tiers:'au tiers',diag:'diagonale',damier:'damier',echelle:'à l’échelle'}[S.pose],pl_(F.boxes,'botte'),`${f(F.order,2)} m² à acheter pour ${f(F.net,2)} m² au sol, environ ${F.used} lames selon le plan`],['Plinthes',pl_(F.bars,'barre'),`${f(F.skO)} m en barres de ${f(S.bar/100,2)} m`],['Sous-couche parquet',pl_(F.rolls,'rouleau').replace(/s$/,'x'),`${f(F.under)} m² en rouleaux de ${f(S.roll)} m²`],['Barres de seuil',S.door.length,'une par porte'],['Colle à plinthes',pl_(Math.ceil(F.skO/10),'cartouche'),'une pour environ 10 m'],['Film pare-vapeur',f(F.under)+' m²','si pose sur dalle ou chape'],['Kit de pose','1','cales, tire-lame, cale de frappe']];
- const n=ks=>ks.map(k=>SURF[k].toLowerCase().replace(/^mur (.)/,(_,c)=>'mur '+c.toUpperCase())).join(', ');
- const B=P.by.map(x=>[`${x.p.name}, ${x.p.fin.toLowerCase()}`,potTxt(x.pots),`${f(x.L)} L pour ${f(x.a)} m² en ${pl_(x.p.coats,'couche')} (${n(x.ks)})`,x.p.hex]);
- if(P.prim.L>0)B.push(['Sous-couche d’impression',potTxt(P.prim.pots),`${f(P.prim.L)} L pour ${f(P.prim.a)} m² (${n(P.prim.ks)})`]);
- if(B.length)B.push(['Ruban de masquage',pl_(P.tape,'rouleau').replace(/s$/,'x'),'rouleaux de 50 m'],['Bâche de protection',f(Math.ceil(P.floor*1.1))+' m²','surface au sol'],['Manchons de rouleau',P.by.length+(P.prim.L>0?1:0),'un par produit'],['Pinceau à réchampir','1','angles et bords']);
- return[A,B]}
-function shop(){const[A,B]=shopLines(),h=a=>a.map(([n,q,d,c])=>`<div class="ln"><span>${c?`<i class="dot" style="background:${c}"></i>`:''}${esc(n)}</span><b>${q}</b><span class="m">${esc(d)}</span></div>`).join('');
- $('shopsub').textContent=`${S.name||'Sans nom'} : ${f(S.L)} × ${f(S.W)} cm, hauteur ${f(S.H)} cm. Marges comprises : parquet ${F.mg} %, peinture ${S.pmargin} %.`;
- $('s1').innerHTML='<h2 style="font-size:22px">Parquet</h2>'+h(A);$('s2').innerHTML='<h2 style="font-size:22px">Peinture</h2>'+(h(B)||'<p class="m">Aucune surface à peindre.</p>')}
-/* chaque carte montre la vraie pièce avec ce motif */
-let ct=0;function cardsUI(){const pq=U.mod==='parquet';$('pose').hidden=!pq;if(!pq)return;const t=TONES[S.tone],big=F.planks.length>900;
- put($('cards'),Object.entries(POSES).map(([k,p])=>{const l=k===S.pose?F:big?null:floorCalc(k);
-  return`<button id="po_${k}" data-pose="${k}" aria-pressed="${k===S.pose}">${l?`<svg viewBox="-4 -4 ${S.L+8} ${S.W+8}" aria-hidden="true"><rect x="-4" y="-4" width="${S.L+8}" height="${S.W+8}" fill="#8b9a9c"/>${l.planks.map(q=>`<path d="M${q.pts.map(a=>a[0].toFixed(1)+' '+a[1].toFixed(1)).join('L')}Z" fill="${t.f[q.sh]}" stroke="${t.g}" stroke-width="2"/>`).join('')}</svg>`:''}<b>${p.n}</b><span class="m">${p.d}</span>${l?`<span class="q">${f(l.order)} m², ${pl_(l.boxes,'botte')}</span>`:''}</button>`}).join(''))}
-const cards=()=>{clearTimeout(ct);ct=setTimeout(cardsUI,D?250:0)};
-function goMotif(){const e=F.ed,ab=`<b>${f(e.y)} cm</b> le long des murs A et C, <b>${f(e.x)} cm</b> le long des murs B et D`,gl=' Pose collée conseillée : les lames à clic ne s’assemblent généralement pas dans les deux sens.';
- return F.pose==='damier'?`Tracez les deux axes au milieu de la pièce. Chaque carré fait <b>${f(e.M)} cm</b> : ${pl_(e.n,'lame')} côte à côte${e.M<S.pl-.05?`, coupées à ${f(e.M)} cm`:', sans coupe'}. Centrez ${e.mx} entre les murs B et D, et ${e.my} entre les murs A et C. Les carrés de rive mesurent ${ab}.${gl}`
- :`Tracez l’axe au milieu de la pièce, parallèle ${F.Hz?'au mur A':'au mur D'}, et centrez ${e.mv} dessus${Math.abs(e.z)>.2?`, en décalant l’ensemble de <b>${f(Math.abs(e.z))} cm</b> vers le mur ${e.z>0?(F.Hz?'C':'B'):(F.Hz?'A':'D')} pour garder au moins ${FINMIN} cm en rive`:''}. Les lames en travers restent entières sauf contre les murs, les filets font une lame de large. Coupes de rive : <b>${f(e.v)} cm</b> au mur ${F.Hz?'A':'D'}, <b>${f(e.v2)} cm</b> au mur ${F.Hz?'C':'B'}, <b>${f(e.u)} cm</b> le long des deux autres murs.${gl}`}
-function cutsUI(){const pq=U.mod==='parquet',c=F.cuts[0];$('go').hidden=!pq||!(c||F.md);$('cuts').hidden=!pq||!c;if(!pq)return;if(F.md){$('go').innerHTML='<h3>Pour commencer</h3><p>'+goMotif()+'</p>';return}if(!c)return;
- const m1=F.Hz?'mur A':'mur D',m2=F.Hz?'mur D':'mur A',L=c.s<S.pl-.05,W=c.w<S.pw-.05,av=c.ob,dg=F.dg,an=F.Hz?'A et D':'A et B';
- $('go').innerHTML=dg?`<h3>Pour commencer</h3><p>Démarrez ${c.i>1?'au plus près de':'dans'} l’angle des murs ${an}, lames à 45°. La première pièce est un petit triangle de <b>${f(c.s)} cm</b> sur son grand côté. Coupez toutes les extrémités à 45°, en laissant ${f(S.gap)} cm de jeu tout autour.</p>`:`<h3>Pour commencer</h3><p>${L||W?`Prenez une lame et coupez-la à ${L?`<b>${f(c.s)} cm de long</b>${W?` et <b>${f(c.w)} cm de large</b>`:', en gardant toute sa largeur'}`:`<b>${f(c.w)} cm de large</b>, en gardant toute sa longueur`}.`:`Posez une <b>lame entière</b>, sans la couper.`} Placez-la le long du ${m1}, ${av?`juste après le décroché côté ${m2}`:`en partant du ${m2}`}, en laissant ${f(S.gap)} cm de jeu tout autour. ${c.one?'Elle fait toute la longueur de la rangée.':c.e?`La rangée se termine par une coupe à <b>${f(c.e)} cm</b>.`:'La rangée se termine par une lame entière.'}${F.step?` Décalage d’une rangée à l’autre : <b>${f(F.step)} cm</b>.`:''}</p>`;
- $('cuts').innerHTML=`<h2>Coupes, rangée par rangée</h2><p class="m">En cm. ${dg?`Départ de l’angle ${an}. Longueurs mesurées sur le grand côté de la lame, pointe comprise.`:`Départ côté ${m2}.`} Mesurez toujours sur place avant de couper, surtout la dernière rangée.</p><table><thead><tr><th>Rangée</th><th>Largeur</th><th>Départ</th><th>Entières</th><th>Fin</th></tr></thead><tbody>${F.cuts.map(c=>`<tr><td>${c.i}${c.ri?' (suite)':''}${c.notch?' *':''}</td><td>${f(c.w)}</td><td>${c.s>S.pl-.05?'entière':f(c.s)}</td><td>${c.n}</td><td>${c.one?'–':c.e?f(c.e):'entière'}</td></tr>`).join('')}</tbody></table>${F.cuts.some(c=>c.notch)?'<p class="m" style="margin-top:8px">* Une lame est à entailler autour d’un décroché.</p>':''}${F.cuts.some(c=>c.ri)?'<p class="m">« Suite » : la rangée reprend après un décroché.</p>':''}`}
-let raf=0;const upd=()=>{raf||=requestAnimationFrame(()=>{raf=0;run()})};
-function run(){F=floorCalc();P=paintCalc(F);const M=U.mod,pq=M==='parquet';
- $('mgv').textContent=S.margin+' %';$('pmv').textContent=S.pmargin+' %';if(M==='achats')return shop();kpi();cutsUI();cards();
- const w=F.msgs,fine=!F.md&&!F.dg&&(F.warn||F.lw<S.minW-.01);
- $('diag').hidden=!pq;$('diag').textContent=w.join(' ')||(F.dg?'Prévoyez plus de chutes : toutes les extrémités se coupent à 45°. Les rangées finissent par au moins 30 cm, mesurés au milieu de la lame, sauf les petits triangles dans les angles.':F.md?'Au moins 30 cm de lame contre les murs, aucune coupe trop fine.':'Coupes propres : chaque rangée commence et finit par au moins '+f(Math.min(FINMIN,S.pl/2))+' cm, joints bien décalés.');$('diag').style.color=w.length?'var(--acc)':'var(--ok)';$('opt').hidden=!fine;
- if(U.v!=='3d'){if(pq)draw2(F);else wallsUI()}if(U.v!=='flat')build3(F)}
-function layout(){const M=U.mod,pq=M==='parquet',ac=M==='achats';document.body.classList.toggle('client',U.client);press('#mods button',b=>b.dataset.m===M);press('#vm button',b=>b.dataset.v===U.v);
- $('cli').setAttribute('aria-pressed',U.client);$('cli').textContent=U.client?'Quitter le mode client':'Mode client';$('main').classList.toggle('wide',U.client);$('main').hidden=ac;$('shop').hidden=!ac;$('popt').hidden=!pq;$('flatb').textContent=pq?'Plan':'Murs';
- $('v2').hidden=!pq||U.v==='3d';$('walls').hidden=pq||U.v==='3d';$('v3').hidden=U.v==='flat';$('views').className=U.v==='both'?'both':'';qa('[data-for]').forEach(d=>d.hidden=d.dataset.for!==M);
- $('hint').textContent=pq?'Glissez portes, fenêtres et décrochés sur le plan. Le carré rouge redimensionne. La première rangée est teintée en rouge.':'Murs vus de l’intérieur. Les portes, les placards et les fenêtres cochées « Déduire » sont retirés du calcul. Les lettres A à D sont celles du plan.';
- size3();upd()}
-function all(){fields();tabs();paintsUI();layout()}
-
-/* ---------- Historique, brouillon ---------- */
-let hist=[],cur='',saved='';const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
-function commit(){const j=JSON.stringify(S);if(j===cur)return;hist.push(cur);if(hist.length>60)hist.shift();cur=j;store('pp2.draft',JSON.stringify({s:S,saved}));status()}
-const dirty=()=>cur!==saved,status=t=>{$('stat').textContent=t||(S.id&&!dirty()?'Chantier enregistré':S.id?'Modifications non enregistrées':'Chantier non enregistré');$('undo').disabled=!hist.length};
-$('undo').onclick=()=>{if(!hist.length)return;cur=hist.pop();const id=S.id;S=norm(JSON.parse(cur));S.id=id;cur=JSON.stringify(S);store('pp2.draft',JSON.stringify({s:S,saved}));all();status()};
-
-/* ---------- Événements ---------- */
-$('side').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;const v=parseFloat(t.value);if(!Number.isFinite(v)||t.min!==''&&t.min!==undefined&&(v<+t.min||v>+t.max))return;S[k]=v;if(!['pl','minS','margin','box','bar','roll'].includes(k))S.manual=null;upd()});
-$('side').addEventListener('change',e=>{if(e.target.dataset.k){fit();fields();e.target.value=S[e.target.dataset.k];lists();upd()}commit()});
-$('name').oninput=e=>{S.name=e.target.value;if(U.mod==='achats')upd()};$('name').onchange=commit;
-$('el').addEventListener('input',e=>{const k=e.target.dataset.f;if(!k)return;const o=S[U.tab][e.target.closest('.it').dataset.i];if(k==='type'){const a=WT[e.target.value];if(!a)return;if(Object.values(WT).some(w=>o.name.startsWith(w[0]))||/^(Fenêtre|Baie vitrée)( \d+)?$/.test(o.name))o.name=a[0];o.type=e.target.value;[o.width,o.h,o.sill]=[Math.min(a[2],wl(o.wall)-10),a[3],a[4]];const ix=S.win.indexOf(o);S.win.splice(ix,1);o.pos=clamp(o.pos,0,wl(o.wall)-o.width);if(wallRects(o.wall).rects.some(q=>o.pos<q.a+q.w&&o.pos+o.width>q.a))spot(o,[o.wall,...Object.keys(WALLS).filter(w=>w!==o.wall)]);S.win.splice(ix,0,o)}else if(e.target.type==='checkbox')o[k]=e.target.checked;else if(['name','wall','kind'].includes(k))o[k]=e.target.value;else{const v=parseFloat(e.target.value);if(!(v>=(/width|depth|^h/.test(k)?5:0)))return;o[k]=v}S.manual=null;fit();upd()});
-$('el').addEventListener('change',()=>{fit();lists()});
-/* première place libre sur un mur, sans toucher porte, fenêtre ou décroché */
-function spot(o,ws){for(const w of ws){const R=wallRects(w).rects,m=wl(w)-o.width;if(m<0)continue;const c=sn(m/2);for(let k=0;k<=m;k+=5)for(const p of[c+k,c-k])if(p>=5&&p<=m-5&&!R.some(q=>p<q.a+q.w+5&&p+o.width>q.a-5)){o.wall=w;o.pos=p;return true}}return false}
-const addWin=(o,ws)=>{o.width=Math.min(o.width,Math.max(S.L,S.W)-10);const ok=spot(o,ws);if(!ok)o.pos=5;S.win.push(o);fit();lists();upd();commit();if(!ok)status('Pas de place libre pour cette fenêtre : déplacez-la.');$('e'+(S.win.length-1)+'t')?.scrollIntoView({block:'nearest'})};
-$('addw').onclick=e=>{const a=WT[e.target.dataset.w];if(a)addWin({name:a[0],wall:'top',pos:5,width:a[2],h:a[3],sill:a[4],type:e.target.dataset.w,...WX},['top','right','bottom','left'])};
-$('el').addEventListener('click',e=>{if(e.target.closest('[data-dup]')){const o=S.win[e.target.closest('.it').dataset.i];return addWin({...o},[o.wall,...Object.keys(WALLS).filter(w=>w!==o.wall)])}if(!e.target.closest('[data-del]'))return;S[U.tab].splice(+e.target.closest('.it').dataset.i,1);S.manual=null;lists();upd();commit()});
-$('tabs').onclick=e=>{if(e.target.dataset.t){U.tab=e.target.dataset.t;tabs()}};
-$('add').onclick=()=>{const k=U.tab,n=S[k].length+1;S[k].push(k==='obs'?{name:'Décroché '+n,x:sn(S.L/2-50),y:0,width:100,depth:60,height:210,kind:'meuble'}:k==='door'?{name:'Porte '+n,wall:'bottom',pos:60,width:83,h:204}:0);S.manual=null;fit();lists();upd();commit()};
-$('paints').addEventListener('input',e=>{const k=e.target.dataset.f;if(!k)return;const p=S.paints[e.target.closest('.it').dataset.i];if(k==='cov'||k==='coats'){const v=parseFloat(e.target.value);if(!(v>=1&&v<=+e.target.max))return;p[k]=k==='coats'?Math.round(v):v}else p[k]=e.target.value;upd()});
-$('paints').addEventListener('change',()=>paintsUI());
-$('paints').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;const[p]=S.paints.splice(+e.target.closest('.it').dataset.i,1);for(const k in S.surf)if(S.surf[k].p===p.id)S.surf[k].p='';paintsUI();upd();commit()});
-$('addp').onclick=()=>{S.paints.push({id:uid(),name:'Peinture '+(S.paints.length+1),hex:'#c9d3c0',fin:'Mat',cov:10,coats:2});paintsUI();upd();commit()};
-$('walls').addEventListener('change',e=>{const t=e.target;if(t.dataset.s)S.surf[t.dataset.s].p=t.value;if(t.dataset.pr)S.surf[t.dataset.pr].pr=t.checked;upd();commit()});
-$('pots').innerHTML=POTS.map(v=>`<label class="ck"><input type="checkbox" id="pot${v*10}" value="${v}">${f(v)} L</label>`).join('');
-$('pots').addEventListener('change',e=>{const a=qa('#pots input:checked').map(x=>+x.value);if(!a.length){e.target.checked=true;return}S.pots=a;upd()});
-$('tones').innerHTML=Object.entries(TONES).map(([k,t])=>`<button class="sw" data-n="${k}" style="background:${t.c}" aria-label="${t.n}" title="${t.n}"></button>`).join('');
-$('cards').onclick=e=>{const b=e.target.closest('[data-pose]');if(b){S.pose=b.dataset.pose;S.manual=null;upd();commit()}};
-$('tones').onclick=e=>{if(e.target.dataset.n){S.tone=e.target.dataset.n;fields();upd();commit()}};
-$('ori').onclick=e=>{if(e.target.dataset.o){S.orient=e.target.dataset.o;S.manual=null;fields();upd();commit()}};
-const PRE={rect:{L:480,W:360,obs:[],door:[{name:'Porte entrée',wall:'left',pos:90,width:83,h:204}],win:[{name:'Fenêtre',wall:'right',pos:100,width:160,h:125,sill:95,type:'f2',...WX}]},l:{L:560,W:440,obs:[{name:'Angle du L',x:340,y:0,width:220,depth:180,height:800,kind:'mur'}],door:[{name:'Entrée',wall:'left',pos:120,width:93,h:204}],win:[{name:'Baie vitrée',wall:'bottom',pos:160,width:220,h:215,sill:0,type:'b2',...WX}]},sej:{L:520,W:390,obs:[{name:'Placard entrée',x:0,y:0,width:120,depth:62,height:220,kind:'meuble'},{name:'Cheminée',x:210,y:345,width:110,depth:45,height:115,kind:'mur'}],door:[{name:'Porte entrée',wall:'left',pos:150,width:83,h:204}],win:[{name:'Baie vitrée',wall:'right',pos:95,width:180,h:215,sill:0,type:'b2',...WX}]}};
-qa('[data-p]').forEach(b=>b.onclick=()=>{Object.assign(S,JSON.parse(JSON.stringify(PRE[b.dataset.p])),{manual:null});fit();fields();lists();upd();commit();camera('o')});
-$('opt').onclick=()=>{optimize();upd();commit()};$('joints').onchange=$('cotes').onchange=upd;
-$('mods').onclick=e=>{if(e.target.dataset.m){U.mod=e.target.dataset.m;if(U.mod==='peinture'){U.tab='win';tabs()}layout()}};$('vm').onclick=e=>{if(e.target.dataset.v){U.v=e.target.dataset.v;layout()}};
-$('cli').onclick=()=>{U.client=!U.client;layout()};$('v3').addEventListener('click',e=>{if(e.target.dataset.c)camera(e.target.dataset.c)});
-$('copy').onclick=async()=>{const[A,B]=shopLines(),l=a=>a.map(x=>`- ${x[0]} : ${x[1]} (${x[2]})`),t=[`LISTE D’ACHATS : ${S.name}`,$('shopsub').textContent,'','PARQUET',...l(A),'','PEINTURE',...l(B)].join('\n');let ok=true;try{await navigator.clipboard.writeText(t)}catch{ok=false}$('copy').textContent=ok?'Liste copiée':'Copie refusée par le navigateur';setTimeout(()=>$('copy').textContent='Copier la liste',2200)};
-
-/* ---------- Envoi au devis ----------
-   Message { type:'parquetpro-devis', version:1, chantier, piece, date, lignes:[{lot,nature,designation,quantite,unite,detail}] }
-   transmis à la page qui a ouvert ParquetPro, et gardé dans localStorage 'parquetpro.devis' en secours. */
-function lignes(){const q=v=>Math.round(v*100)/100,o=[],a=(lot,nature,designation,quantite,unite,detail='')=>{if(quantite>0)o.push({lot,nature,designation,quantite:q(quantite),unite,detail})};
- if($('lotq').checked){const po=POSES[S.pose].n.toLowerCase();a('Parquet','fourniture','Parquet '+TONES[S.tone].n.toLowerCase(),F.boxes*S.box,'m²',`${pl_(F.boxes,'botte')} de ${f(S.box,2)} m²`);a('Parquet','pose','Pose de parquet, '+po,F.net,'m²','surface au sol');
-  a('Parquet','fourniture','Sous-couche parquet',F.rolls*S.roll,'m²',`${F.rolls} × ${f(S.roll)} m²`);a('Parquet','fourniture','Plinthes',F.bars*S.bar/100,'ml',`${pl_(F.bars,'barre')} de ${f(S.bar/100,2)} m`);a('Parquet','pose','Pose de plinthes',F.sk,'ml');a('Parquet','fourniture','Barre de seuil',S.door.length,'u')}
- if($('lotp').checked){for(const x of P.by){const L=x.pots.reduce((t,p)=>t+p.v*p.n,0);a('Peinture','fourniture',`Peinture ${x.p.name}, ${x.p.fin.toLowerCase()}`,L,'L',potTxt(x.pots));a('Peinture','pose',`Mise en peinture ${x.p.name}, ${x.p.fin.toLowerCase()}, ${pl_(x.p.coats,'couche')}`,x.a,'m²',x.ks.map(k=>SURF[k]).join(', '))}
-  if(P.prim.L>0){a('Peinture','fourniture','Sous-couche d’impression',P.prim.pots.reduce((t,p)=>t+p.v*p.n,0),'L',potTxt(P.prim.pots));a('Peinture','pose','Application sous-couche d’impression',P.prim.a,'m²',P.prim.ks.map(k=>SURF[k]).join(', '))}}
+/* ---------- calculs ---------- */
+function calc(){const V=verts(),A=area(V)/1e4,n=V.length;let per=0;for(let i=0;i<n;i++)per+=wallInfo(i,V).L;per/=100;
+ const ad=S.adv,H=S.H/100;let floorOp=0,doors=0,openA=0,furnA=0;
+ for(const o of S.ops){const k=KINDS[o.kind];if(k.floor)floorOp+=o.w/100;if(o.kind==='door'||o.kind==='pf')doors++;
+  if(o.kind==='furn'){if(o.fix!==false){furnA+=o.w*(o.d||60)/1e4;floorOp+=o.w/100;openA+=o.w*Math.min(o.h,S.H)/1e4}}else openA+=o.w*o.h/1e4}
+ const An=Math.max(0,A-furnA);
+ floorOp=Math.min(floorOp,per);
+ const sk=Math.max(0,per-floorOp),mg=1+ad.margin/100;
+ const boxes=Math.ceil(An*mg/ad.box-1e-9),rolls=Math.ceil(An*1.05/ad.roll-1e-9),bars=Math.ceil(sk*mg/(ad.bar/100)-1e-9);
+ const walls=Math.max(0,per*H-openA),ceil=A,pm=1+ad.pmargin/100;
+ return{A,An,per,sk,boxes,rolls,bars,doors,walls,ceil,H,pm}}
+function pots(L){const sizes=[.5,1,2.5,5,10];let r=L-1e-9,out=[];while(r>0){const s=r>=10?10:sizes.find(x=>x>=r);const k=out.find(o=>o.v===s);if(k)k.n++;else out.push({v:s,n:1});r-=s}return out.sort((x,y)=>y.v-x.v)}
+const potTxt=P=>P.map(p=>`${p.n} pot${p.n>1?'s':''} de ${fnum(p.v,1)} L`).join(', ');
+function lignes(){const C=calc(),ad=S.adv,o=[],a=(lot,nature,designation,quantite,unite,detail='')=>{if(quantite>0)o.push({lot,nature,designation,quantite:q2(quantite),unite,detail})};
+ if(S.onPar){a('Parquet','fourniture','Parquet '+TONES[S.tone].n.toLowerCase(),C.boxes*ad.box,'m²',`${pl_(C.boxes,'botte')} de ${fnum(ad.box,2)} m²`);a('Parquet','pose','Pose de parquet, '+POSES[S.pose].n.toLowerCase(),C.An,'m²','surface au sol');
+  a('Parquet','fourniture','Sous-couche parquet',C.rolls*ad.roll,'m²',`${C.rolls} × ${fnum(ad.roll)} m²`);a('Parquet','fourniture','Plinthes',C.bars*ad.bar/100,'ml',`${pl_(C.bars,'barre')} de ${fnum(ad.bar/100,2)} m`);a('Parquet','pose','Pose de plinthes',C.sk,'ml');a('Parquet','fourniture','Barre de seuil',C.doors,'u')}
+ if(S.onPt){const cs=S.coats,cn=pl_(cs,'couche'),L=m2=>{const P=pots(m2*cs/ad.cov*C.pm);return[P.reduce((t,p)=>t+p.v*p.n,0),potTxt(P)]};
+  if(S.pWalls&&C.walls>0){const[l,t]=L(C.walls);a('Peinture','fourniture','Peinture Blanc murs, satin',l,'L',t);a('Peinture','pose',`Mise en peinture Blanc murs, satin, ${cn}`,C.walls,'m²','Murs')}
+  if(S.pCeil&&C.ceil>0){const[l,t]=L(C.ceil);a('Peinture','fourniture','Peinture Blanc plafond, mat',l,'L',t);a('Peinture','pose',`Mise en peinture Blanc plafond, mat, ${cn}`,C.ceil,'m²','Plafond')}
+  if(S.pPrim){const m2=(S.pWalls?C.walls:0)+(S.pCeil?C.ceil:0),P=pots(m2/ad.cov*1.1);a('Peinture','fourniture','Sous-couche d’impression',P.reduce((t,p)=>t+p.v*p.n,0),'L',potTxt(P));a('Peinture','pose','Application sous-couche d’impression',m2,'m²',[S.pWalls?'Murs':'',S.pCeil?'Plafond':''].filter(Boolean).join(', '))}}
  return o}
-/* Image du plan pour le client : plan seul, sans cotes ni annotations de chantier, en clair, rognée autour de la pièce (jpeg léger) */
-function snapPlan(){const k0={mod:U.mod,v:U.v,client:U.client},th=document.documentElement.dataset.theme;let url='';
- try{U.mod='parquet';U.v='flat';U.client=true;document.documentElement.dataset.theme='light';layout();run();
-  const r=$('v2').getBoundingClientRect(),s=cv.width/Math.max(1,r.width),pd=34,sx=Math.max(0,(V.ox-pd)*s),sy=Math.max(0,(V.oy-pd)*s),sw=Math.min(cv.width-sx,(S.L*V.sc+2*pd)*s),sh=Math.min(cv.height-sy,(S.W*V.sc+2*pd)*s);
-  if(sw>20&&sh>20){const k=Math.min(1,900/sw),o=document.createElement('canvas');o.width=Math.round(sw*k);o.height=Math.round(sh*k);const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.drawImage(cv,sx,sy,sw,sh,0,0,o.width,o.height);url=o.toDataURL('image/jpeg',.85)}}
- catch{url=''}
- U.mod=k0.mod;U.v=k0.v;U.client=k0.client;if(th)document.documentElement.dataset.theme=th;else delete document.documentElement.dataset.theme;try{layout()}catch{}return url}
-function envoi(creer){const out=$('sent'),l=lignes();if(!l.length){out.textContent='Cochez Parquet ou Peinture.';return}
- const m={type:'parquetpro-devis',version:1,chantier:S.name,piece:{longueur:S.L,largeur:S.W,hauteur:S.H},date:new Date().toISOString(),lignes:l,plan:$('lotq').checked?snapPlan():''};
- if(creer)m.creer=true;
- store('parquetpro.devis',JSON.stringify(m));
- const w=window.parent!==window?window.parent:window.opener;if(w){try{w.postMessage(m,location.origin);out.textContent=creer?'Création du devis…':pl_(l.length,'ligne')+' envoyées au devis.'}catch{out.textContent='Envoi impossible : ouvrez ParquetPro depuis Julius.'}}
- else out.textContent='Lignes prêtes : ouvrez Julius sur ce même appareil pour les récupérer.'}
-$('send').onclick=()=>envoi(false);$('mk').onclick=()=>envoi(true)
 
-/* ---------- Chantiers ---------- */
-let db=null,list=[],live=false;const lget=()=>{try{const a=JSON.parse(store('pp2.list')||'[]');return Array.isArray(a)?a:[]}catch{return[]}};
-const dbp=(async()=>{try{db=await window.claude?.use?.('db')||null}catch{db=null}if(!db)return;try{db.collection('chantiers').onSnapshot(s=>{live=true;list=s.docs.map(d=>({...d.data(),id:d.id}));plist()},()=>{live=false;plist()})}catch{db=null}})();
-const wait=p=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(Error('délai')),10000))]);
-const items=()=>[...list,...lget().filter(x=>!list.some(y=>y.id===x.id)).map(x=>({...x,loc:true}))].sort((a,b)=>(+b.at||0)-(+a.at||0));
-function plist(){$('where').textContent=live?'Enregistrés avec cette application, sur tous vos appareils.':'Les chantiers sont enregistrés sur cet appareil, dans ce navigateur.';
- $('plist').innerHTML=items().map(x=>`<div class="it" data-id="${esc(x.id)}"><div class="row sp"><div class="grow"><h3>${esc(x.name||'Sans nom')}</h3><span class="m">${esc(new Date(+x.at||0).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))}</span></div><button data-a="load">Ouvrir</button><button data-a="del">Supprimer</button></div></div>`).join('')||'<p class="m">Aucun chantier enregistré pour l’instant.</p>'}
-$('save').onclick=async()=>{const b=$('save');b.disabled=true;S.id||=uid();commit();const snap=cur,rec={name:S.name,at:Date.now(),s:snap};status('Enregistrement…');let msg='';
- try{await wait(dbp);if(!db)throw 0;await wait(db.doc('chantiers/'+S.id).set(rec));store('pp2.list',JSON.stringify(lget().filter(x=>x.id!==S.id)));saved=snap}
- catch{store('pp2.list',JSON.stringify([...lget().filter(x=>x.id!==S.id),{...rec,id:S.id}]));if(lget().some(x=>x.id===S.id&&x.at===rec.at)){saved=snap;msg='Chantier enregistré sur cet appareil'}else msg='Échec de l’enregistrement. Réessayez.'}
- store('pp2.draft',JSON.stringify({s:S,saved}));b.disabled=false;status(msg);plist()};
-const sure=(b,t)=>{if(b.dataset.ok)return true;const o=b.textContent;b.dataset.ok=1;b.textContent=t;setTimeout(()=>{delete b.dataset.ok;b.textContent=o},3500);return false};
-const load=(o,isSaved)=>{S=norm(o);fit();hist=[];cur=JSON.stringify(S);saved=isSaved?cur:'';store('pp2.draft',JSON.stringify({s:S,saved}));$('dlg').close();all();camera('o');status()};
-$('open').onclick=()=>{plist();$('dlg').showModal()};$('close').onclick=()=>$('dlg').close();
-$('new').onclick=e=>{if(dirty()&&!sure(e.target,'Abandonner les modifications ?'))return;load({...base(),...PRE.rect,name:'Nouveau chantier'},false)};
-$('plist').onclick=async e=>{const a=e.target.dataset.a;if(!a)return;const id=e.target.closest('.it').dataset.id,x=items().find(y=>y.id===id);if(!x)return;
- if(a==='load'){if(dirty()&&!sure(e.target,'Abandonner les modifications ?'))return;try{load({...JSON.parse(x.s),id},true)}catch{status('Ce chantier est illisible.')}}
- else if(sure(e.target,'Confirmer ?')){try{if(!x.loc)await wait(db.doc('chantiers/'+id).delete());store('pp2.list',JSON.stringify(lget().filter(y=>y.id!==id)));if(S.id===id){S.id='';cur=JSON.stringify(S);saved='';status()}}catch{status('Suppression impossible. Réessayez.')}plist()}};
+/* ---------- dessin ---------- */
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function boards(ctx,V,sc,ox,oy){const xs=V.map(p=>p[0]),ys=V.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),ad=S.adv,
+  horiz=S.orient==='h'||(S.orient==='auto'&&x1-x0>=y1-y0),pw=ad.pw,pl=ad.pl,T=TONES[S.tone],R=rng(7);
+ ctx.save();ctx.beginPath();V.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](p[0]*sc+ox,p[1]*sc+oy));ctx.closePath();ctx.clip();
+ const along0=horiz?x0:y0,along1=horiz?x1:y1,acr0=horiz?y0:x0,acr1=horiz?y1:x1;let prev=0;
+ ctx.lineWidth=Math.max(.5,sc*.25);ctx.strokeStyle='rgba(60,35,10,.55)';
+ for(let r=0,t=acr0;t<acr1;r++,t+=pw){let off;
+  if(S.pose==='pierre')off=(r%2)*pl/2;else if(S.pose==='tiers')off=(r%3)*pl/3;else{off=R()*pl;for(let k=0;k<8&&Math.min(Math.abs(off-prev),pl-Math.abs(off-prev))<30;k++)off=R()*pl}prev=off;
+  for(let s=along0-off;s<along1;s+=pl){ctx.fillStyle=T.f[Math.floor(R()*3)];const X=horiz?s:t,Y=horiz?t:s,W=horiz?pl:pw,Hh=horiz?pw:pl;ctx.fillRect(X*sc+ox,Y*sc+oy,W*sc,Hh*sc);ctx.strokeRect(X*sc+ox,Y*sc+oy,W*sc,Hh*sc)}}
+ ctx.restore()}
+function drawFurn(ctx,o,V,sc,ox,oy,hi){const wi=wallInfo(o.wall,V),d=o.d||60,P=(t,u)=>[(wi.a[0]+wi.d[0]*t+wi.n[0]*u)*sc+ox,(wi.a[1]+wi.d[1]*t+wi.n[1]*u)*sc+oy],c=[P(o.pos,0),P(o.pos+o.w,0),P(o.pos+o.w,d),P(o.pos,d)];
+ ctx.save();ctx.beginPath();c.forEach((q,i)=>ctx[i?'lineTo':'moveTo'](...q));ctx.closePath();ctx.fillStyle=o.fix===false?'rgba(190,170,140,.45)':'#cdbba0';ctx.fill();ctx.strokeStyle=hi?'#c8401b':'#6b5a43';ctx.lineWidth=hi?3:1.5;if(o.fix===false)ctx.setLineDash([6,4]);ctx.stroke();ctx.setLineDash([]);
+ const mx=(c[0][0]+c[2][0])/2,my=(c[0][1]+c[2][1])/2,wpx=Math.hypot(c[1][0]-c[0][0],c[1][1]-c[0][1]);if(wpx>46){ctx.fillStyle='#3d2f1c';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.fix===false?'Meuble posé':'Meuble',mx,my)}ctx.restore()}
+function drawOp(ctx,o,V,sc,ox,oy,hi){if(o.kind==='furn')return drawFurn(ctx,o,V,sc,ox,oy,hi);const wi=wallInfo(o.wall,V),P=t=>[(wi.a[0]+wi.d[0]*t)*sc+ox,(wi.a[1]+wi.d[1]*t)*sc+oy],A=P(o.pos),B=P(o.pos+o.w),th=Math.max(4,sc*8)+1;
+ ctx.save();ctx.lineCap='butt';ctx.strokeStyle='#fff';ctx.lineWidth=th;ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...B);ctx.stroke();
+ const glass=o.kind!=='door',gl='#2b7fa6';
+ if(glass){ctx.strokeStyle=gl;ctx.lineWidth=Math.max(1.5,sc*2);for(const k of o.kind==='baie'?[-3,3]:[-4,0,4]){ctx.beginPath();ctx.moveTo(A[0]+wi.n[0]*k,A[1]+wi.n[1]*k);ctx.lineTo(B[0]+wi.n[0]*k,B[1]+wi.n[1]*k);ctx.stroke()}}
+ if(o.kind==='door'||o.kind==='pf'){const s=o.swing==='in'?1:-1;
+  const fx=-wi.n[0],fy=-wi.n[1],rx=-fy,ry=fx,hingeFar=(wi.d[0]*rx+wi.d[1]*ry)>0===(o.hinge==='R');
+  const Hh=hingeFar?B:A,C=hingeFar?A:B,W=o.w*sc,Op=[Hh[0]+s*wi.n[0]*W,Hh[1]+s*wi.n[1]*W];
+  const a0=Math.atan2(C[1]-Hh[1],C[0]-Hh[0]),a1=Math.atan2(Op[1]-Hh[1],Op[0]-Hh[0]),cr=(C[0]-Hh[0])*(Op[1]-Hh[1])-(C[1]-Hh[1])*(Op[0]-Hh[0]);
+  ctx.strokeStyle='#7a5230';ctx.lineWidth=Math.max(2,sc*3);ctx.beginPath();ctx.moveTo(...Hh);ctx.lineTo(...Op);ctx.stroke();
+  ctx.setLineDash([4,4]);ctx.lineWidth=1.2;ctx.strokeStyle='#7a5230';ctx.beginPath();ctx.arc(Hh[0],Hh[1],W,a0,a1,cr<0);ctx.stroke();ctx.setLineDash([])}
+ if(hi){ctx.strokeStyle='#c8401b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...B);ctx.stroke()}
+ ctx.restore()}
+function layoutView(W,H,P,m){const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),bw=Math.max(60,x1-x0),bh=Math.max(60,y1-y0),sc=Math.min((W-2*m)/bw,(H-2*m)/bh);return{sc,ox:(W-bw*sc)/2-x0*sc,oy:(H-bh*sc)/2-y0*sc}}
+let VW=null;
+function drawPlan(ctx,W,H,o){ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+ const P=pts();if(o.pend)P.push(o.pend);const V=S.closed?verts():P;if(P.length<2){ctx.fillStyle='#4b6468';ctx.font='16px system-ui';ctx.textAlign='center';ctx.fillText('Point de départ : trace le premier mur.',W/2,H/2+40);const v={sc:1,ox:W/2,oy:H/2};if(o.save)VW=v;ctx.fillStyle='#c8401b';ctx.beginPath();ctx.arc(W/2,H/2,11,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.fillText('A',W/2,H/2+.5);return}
+ const m=o.title?100:78,v=layoutView(W,H-(o.title?40:0),P,m),{sc,ox,oy}=v;if(o.title){v.oy+=40}const oy2=v.oy;if(o.save)VW={...v,V:S.closed?verts():null};
+ const X=p=>p[0]*sc+ox,Y=p=>p[1]*sc+oy2;
+ if(S.closed){ctx.beginPath();V.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](X(p),Y(p)));ctx.closePath();ctx.fillStyle='#efe9dc';ctx.fill();if(o.boards)boards(ctx,V,sc,ox,oy2)}
+ ctx.strokeStyle='#13282d';ctx.lineWidth=Math.max(4,sc*8);ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();P.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](X(p),Y(p)));if(S.closed)ctx.closePath();ctx.stroke();
+ if(o.pend){const n=P.length;ctx.strokeStyle='#c8401b';ctx.setLineDash([8,6]);ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(X(P[n-2]),Y(P[n-2]));ctx.lineTo(X(P[n-1]),Y(P[n-1]));ctx.stroke();ctx.setLineDash([])}
+ if(S.closed){S.ops.forEach(op=>drawOp(ctx,op,V,sc,ox,oy2,E&&E.id===op.id));if(E&&!E.id&&E.wall>=0)drawOp(ctx,E,V,sc,ox,oy2,true);if(o.sel>=0){const wi=wallInfo(o.sel,V);ctx.strokeStyle='#c8401b';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(X(wi.a),Y(wi.a));ctx.lineTo(X(wi.b),Y(wi.b));ctx.stroke()}}
+ /* cotes */
+ ctx.font=`bold ${o.title?Math.max(13,W/60):13}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';
+ const n=S.closed?V.length:P.length-1;for(let i=0;i<n;i++){const a=P[i],b=S.closed?V[(i+1)%V.length]:P[i+1];if(!b)continue;const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!L||(o.pend&&!S.closed&&i===n-1&&!o.lenPend))continue;
+  const mx=(X(a)+X(b))/2,my=(Y(a)+Y(b))/2;let nx=0,ny=0;if(S.closed){const wi=wallInfo(i,V);nx=-wi.n[0];ny=-wi.n[1]}else{const dx=X(b)-X(a),dy=Y(b)-Y(a),l=Math.hypot(dx,dy)||1;nx=dy/l;ny=-dx/l}
+  const tx=mx+nx*20,ty=my+ny*20,t=fM(L),tw=ctx.measureText(t).width+8;ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(tx-tw/2,ty-9,tw,18);ctx.fillStyle='#13282d';ctx.fillText(t,tx,ty)}
+ if(o.letters){const pp=S.closed?V:P;pp.forEach((p,i)=>{if(!S.closed&&o.pend&&i===pp.length-1)return;ctx.fillStyle=i===0?'#c8401b':'#123c44';ctx.beginPath();ctx.arc(X(p),Y(p),11,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.fillText(LET(i),X(p),Y(p)+.5)})}
+ if(S.closed){const xs=V.map(p=>p[0]),ys=V.map(p=>p[1]);const cx=X([(Math.min(...xs)+Math.max(...xs))/2,0]),cy=Y([0,(Math.min(...ys)+Math.max(...ys))/2]);const t=fnum(area(V)/1e4,1)+' m²';ctx.font=`bold ${o.title?Math.max(16,W/45):17}px system-ui`;const tw=ctx.measureText(t).width+14;ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillRect(cx-tw/2,cy-14,tw,28);ctx.fillStyle='#13282d';ctx.fillText(t,cx,cy)}
+ if(o.title){ctx.fillStyle='#13282d';ctx.font=`bold ${Math.max(16,W/42)}px system-ui`;ctx.textAlign='left';ctx.fillText(o.title,16,24)}}
+function snapPlan(){try{const V=verts();if(!S.closed)return'';const W=900,xs=V.map(p=>p[0]),ys=V.map(p=>p[1]),bw=Math.max(...xs)-Math.min(...xs),bh=Math.max(...ys)-Math.min(...ys),H=Math.round(Math.min(760,Math.max(420,W*bh/bw*0.9+120))),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),sv=VW,se=E;E=null;
+  drawPlan(x,W,H,{boards:true,letters:false,sel:-1,title:`Plan de pose${S.name?' · '+S.name:''} · ${fnum(area(V)/1e4,1)} m² · ${POSES[S.pose].n.toLowerCase()}`});E=se;VW=sv;return c.toDataURL('image/jpeg',.85)}catch(e){return''}}
 
-/* ---------- Démarrage ---------- */
-function start(h){let d=h?.s?h:null;if(!d)try{d=JSON.parse(store('pp2.draft'))}catch{}if(d?.s){S=norm(d.s);
-  /* brouillon encore sur les quatre peintures d'exemple de la première version : passer aux blancs */
-  if(S.paints.map(p=>p.name+p.hex).join()==='Blanc plafond#fbfaf6,Lin clair#e6dccb,Bleu canard#1f6673,Blanc boiseries#f7f7f4'){const b=base();S.paints=b.paints;S.surf=b.surf}
-  saved=String(d.saved||'')}if(h?.u&&['parquet','peinture','achats'].includes(h.u.mod))U.mod=h.u.mod;fit();cur=JSON.stringify(S);
- try{init3()}catch{ren=null;$('v3').innerHTML='<p style="padding:20px">La vue 3D n’est pas disponible sur cet appareil. Le reste fonctionne.</p>'}
- all();camera('o');status();const ro=new ResizeObserver(()=>{size3();upd()});ro.observe($('v2'));ro.observe($('v3'));
- new MutationObserver(upd).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',upd);document.fonts?.ready.then(upd)}
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:S,saved,u:{mod:U.mod}}));hot?.ready?hot.ready(start):start(hot?.data);
-}</script>
-</body></html>
+
+/* ---------- vue 3D (projection simple, sans bibliothèque) ---------- */
+let V3=false,yaw=-35,rotDrag=null;
+function draw3D(ctx,W,H){ctx.clearRect(0,0,W,H);ctx.fillStyle='#eef3f3';ctx.fillRect(0,0,W,H);const V=verts(),n=V.length;if(n<3)return;
+ const xs=V.map(q=>q[0]),ys=V.map(q=>q[1]),c0=(Math.min(...xs)+Math.max(...xs))/2,c1=(Math.min(...ys)+Math.max(...ys))/2,ya=yaw*Math.PI/180,cs=Math.cos(ya),sn=Math.sin(ya),sp=Math.sin(.62),cp=Math.cos(.62),Hc=S.H;
+ const pr=(x,y,z)=>{const dx=x-c0,dy=y-c1;return[dx*cs-dy*sn,(dx*sn+dy*cs)*sp-z*cp]};
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of V)for(const z of[0,Hc]){const r=pr(q[0],q[1],z);x0=Math.min(x0,r[0]);x1=Math.max(x1,r[0]);y0=Math.min(y0,r[1]);y1=Math.max(y1,r[1])}
+ const m=16,s=Math.min((W-2*m)/Math.max(1,x1-x0),(H-2*m-34)/Math.max(1,y1-y0)),ox=W/2-(x0+x1)/2*s,oy=H/2+14-(y0+y1)/2*s,P=(x,y,z)=>{const r=pr(x,y,z);return[r[0]*s+ox,r[1]*s+oy]};
+ /* sol */
+ ctx.save();ctx.translate(ox,oy);ctx.transform(s*cs,s*sp*sn,-s*sn,s*sp*cs,0,0);ctx.translate(-c0,-c1);ctx.beginPath();V.forEach((q,i)=>ctx[i?'lineTo':'moveTo'](q[0],q[1]));ctx.closePath();ctx.fillStyle='#efe9dc';ctx.fill();if(S.onPar)boards(ctx,V,1,0,0);ctx.restore();
+ const poly=(pts2,fill,stroke,lw)=>{ctx.beginPath();pts2.forEach((q,i)=>ctx[i?'lineTo':'moveTo'](q[0],q[1]));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1.5;ctx.lineJoin='round';ctx.stroke()}};
+ const info=[];for(let i=0;i<n;i++){const wi=wallInfo(i,V),ny=wi.n[0]*sn+wi.n[1]*cs,nx=wi.n[0]*cs-wi.n[1]*sn;info.push({i,wi,back:ny>.02,ny,nx,depth:(wi.a[0]+wi.b[0]-2*c0)/2*sn+(wi.a[1]+wi.b[1]-2*c1)/2*cs})}
+ const wallPt=(wi,t,z)=>P(wi.a[0]+wi.d[0]*t,wi.a[1]+wi.d[1]*t,z);
+ info.filter(o=>o.back).sort((a,b)=>a.depth-b.depth).forEach(o=>{const wi=o.wi,sh=Math.round(244-Math.abs(o.nx)*22);
+  poly([wallPt(wi,0,0),wallPt(wi,wi.L,0),wallPt(wi,wi.L,Hc),wallPt(wi,0,Hc)],`rgb(${sh},${sh-2},${sh-8})`,'#13282d',2);
+  for(const op of S.ops.filter(q=>q.wall===o.i&&q.kind!=='furn')){const z0=op.kind==='win'?90:0,z1=z0+Math.min(op.h,Hc-z0);poly([wallPt(wi,op.pos,z0),wallPt(wi,op.pos+op.w,z0),wallPt(wi,op.pos+op.w,z1),wallPt(wi,op.pos,z1)],op.kind==='door'?'#8a5a32':'#a9d3e6','#13282d',1.5)}});
+ /* meubles */
+ const boxes=S.ops.filter(q=>q.kind==='furn').map(q=>{const wi=wallInfo(q.wall,V),d=q.d||60,cn=[[0,0],[q.w,0],[q.w,d],[0,d]].map(([t,u])=>[wi.a[0]+wi.d[0]*(q.pos+t)+wi.n[0]*u,wi.a[1]+wi.d[1]*(q.pos+t)+wi.n[1]*u]),h=Math.min(q.h,Hc);return{cn,h,depth:cn.reduce((t,k)=>t+(k[0]-c0)*sn+(k[1]-c1)*cs,0)/4,fix:q.fix!==false}}).sort((a,b)=>a.depth-b.depth);
+ for(const b of boxes){const fc=b.fix?'#cdbba0':'#d9cdb8',faces=[];for(let k=0;k<4;k++){const a=b.cn[k],c=b.cn[(k+1)%4];faces.push({d:((a[0]+c[0])/2-c0)*sn+((a[1]+c[1])/2-c1)*cs,pts:[P(a[0],a[1],0),P(c[0],c[1],0),P(c[0],c[1],b.h),P(a[0],a[1],b.h)]})}
+  faces.sort((a,b2)=>a.d-b2.d).forEach((f,k)=>poly(f.pts,k<2?'#b9a587':fc,'#6b5a43',1.2));poly(b.cn.map(q=>P(q[0],q[1],b.h)),fc,'#6b5a43',1.5)}
+ /* murs de devant : simples rebords pour ne pas cacher la pièce */
+ info.filter(o=>!o.back).forEach(o=>{const wi=o.wi,z=Math.min(12,Hc);poly([wallPt(wi,0,0),wallPt(wi,wi.L,0),wallPt(wi,wi.L,z),wallPt(wi,0,z)],'#13282d','#13282d',1)});
+ ctx.fillStyle='#13282d';ctx.font='bold 14px system-ui';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(`${S.name||'Pièce'} · ${fnum(area(V)/1e4,1)} m² · hauteur ${fnum(Hc/100,2)} m`,12,10)}
+function sync3(){const ok=S.closed&&step>=2;$('v3bar').hidden=!ok;if(!ok)V3=false;$('v3').textContent=V3?'Vue plan':'Vue 3D';$('rotL').hidden=$('rotR').hidden=!V3}
+$('v3').onclick=()=>{V3=!V3;sync3();render()};$('rotL').onclick=()=>{yaw-=30;render()};$('rotR').onclick=()=>{yaw+=30;render()};
+
+/* canvas live */
+const cv=$('cv'),cx=cv.getContext('2d');
+function render(){const dpr=window.devicePixelRatio||1,r=cv.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(r.height);if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr}
+ cx.setTransform(dpr,0,0,dpr,0,0);if(V3&&S.closed){draw3D(cx,W,H);return}let pe=null,lp=false;
+ if(step===1&&!S.closed&&pend&&pend.a!=null){const P=pts(),l=P[P.length-1],ln=parse($('len').value,true),L=isFinite(ln)&&ln>0?ln:100;lp=isFinite(ln)&&ln>0;const r2=pend.a*Math.PI/180;pe=[l[0]+L*Math.round(Math.cos(r2)*1e6)/1e6,l[1]+L*Math.round(Math.sin(r2)*1e6)/1e6]}
+ drawPlan(cx,W,H,{pend:pe,lenPend:lp,letters:true,boards:step>=3&&S.onPar,sel:step===2?(E?E.wall:selWall):-1,save:true})}
+addEventListener('resize',render);
+
+/* ---------- étape 1 : dessiner ---------- */
+const DIRS=[[225,'↖'],[270,'↑'],[315,'↗'],[180,'←'],[null,'·'],[0,'→'],[135,'↙'],[90,'↓'],[45,'↘']];
+function padUI(){$('pad').innerHTML=DIRS.map(([a,t])=>`<button data-a="${a}" class="${a==null||(a%90&&!$('diag').checked)?'hide':''}${pend&&pend.a===a?' sel':''}" ${a==null?'disabled':''} aria-label="direction ${t}">${t}</button>`).join('')}
+$('pad').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b||b.dataset.a==='null')return;pend={a:+b.dataset.a};padUI();info();render();$('len').focus()};
+$('diag').onchange=()=>{padUI()};
+function lastPt(){const P=pts();return P[P.length-1]}
+function info(){const n=S.walls.length,t=$('hint1');
+ if(S.closed){t.textContent='La pièce est dessinée. Si le plan est faux, touche « Modifier le dessin ».'}
+ else if(!n&&!(pend&&pend.a!=null))t.textContent='Mur 1 : choisis la direction avec les flèches (ou glisse le doigt sur le dessin), puis tape sa longueur.';
+ else if(pend&&pend.a!=null)t.textContent=`Mur ${n+1} (de ${LET(n)}) : tape sa longueur puis « Ajouter ce mur ».`;
+ else t.textContent=`Mur ${n+1} : choisis la direction à partir du point ${LET(n)}. Quand tu reviens au point A, touche « Fermer la pièce ».`;
+ const L=parse($('len').value,true);$('lenv').textContent=isFinite(L)&&L>0?'= '+fM(L):'';
+ $('draw').hidden=S.closed;$('done').hidden=!S.closed;$('close').disabled=S.walls.length<2;$('undo').disabled=!S.walls.length;
+ if(S.closed)$('doneTxt').textContent=`${pl_(S.walls.length,'mur')} · ${fnum(area(verts())/1e4,1)} m²`}
+$('len').oninput=()=>{info();render()};
+$('len').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addWall()}};
+function addWall(){if(S.closed)return;if(!pend||pend.a==null){alert('Choisis d’abord la direction du mur (flèche ou glisser le doigt).');return}
+ const L=parse($('len').value,true);if(!isFinite(L)||L<5||L>3000){$('lenv').textContent='Tape une longueur (ex. 3,45).';$('len').focus();return}
+ S.walls.push({a:pend.a,len:L});pend=null;$('len').value='';padUI();save();info();render()}
+$('addw').onclick=addWall;
+$('undo').onclick=()=>{S.walls.pop();pend=null;$('len').value='';padUI();save();info();render()};
+$('close').onclick=()=>{const P=pts(),A=[0,0],p=P[P.length-1],eps=.5;
+ if(pend&&pend.a!=null&&$('len').value.trim())addWall();
+ const P2=pts(),q=P2[P2.length-1];let dx=-q[0],dy=-q[1];
+ if(Math.hypot(dx,dy)>eps){const last=S.walls[S.walls.length-1],add=[];
+  if(Math.abs(dx)<eps||Math.abs(dy)<eps||(last.a%90!==0))add.push({a:((Math.atan2(dy,dx)*180/Math.PI)+360)%360,len:Math.hypot(dx,dy)});
+  else if(last.a%180===0){add.push({a:dy>0?90:270,len:Math.abs(dy)},{a:dx>0?0:180,len:Math.abs(dx)})}
+  else{add.push({a:dx>0?0:180,len:Math.abs(dx)},{a:dy>0?90:270,len:Math.abs(dy)})}
+  add.forEach(w=>{w.len=Math.round(w.len*10)/10;w.auto=true});S.walls.push(...add)}
+ if(S.walls.length<3){alert('Il faut au moins 3 murs.');return}
+ S.closed=true;const V=verts();if(!simple(V)||area(V)<5e3){S.closed=false;S.walls=S.walls.filter(w=>!w.auto);alert('Le dessin se croise ou est trop petit. Annule le dernier mur et vérifie les directions.');info();render();return}
+ const au=S.walls.filter(w=>w.auto).length;pend=null;save();info();render();go(2);if(au)toast(`Le dernier mur a été calculé tout seul${au>1?' (2 murs)':''} : vérifie sa longueur sur le plan.`)};
+$('reopen').onclick=()=>{S.walls=S.walls.filter(w=>!w.auto);S.closed=false;S.ops=[];pend=null;save();info();render();go(1)};
+$('rect').onclick=()=>{$('rectBox').hidden=!$('rectBox').hidden;if(!$('rectBox').hidden)$('rl').focus()};
+$('rok').onclick=()=>{const L=parse($('rl').value,true),W=parse($('rw').value,true);if(!(L>=50&&W>=50)){alert('Tape la longueur et la largeur (ex. 5,20 et 3,90).');return}
+ S.walls=[{a:0,len:L},{a:90,len:W},{a:180,len:L},{a:270,len:W}];S.closed=true;S.ops=[];pend=null;$('rectBox').hidden=true;save();info();render();go(2)};
+$('hh').onchange=()=>{const v=parse($('hh').value);if(v>=180&&v<=600)S.H=v;$('hh').value=fnum(S.H/100,2);save()};
+/* glisser le doigt = direction */
+let drag=null;
+cv.addEventListener('pointerdown',e=>{if(V3){rotDrag={x:e.clientX,y:yaw};try{cv.setPointerCapture(e.pointerId)}catch{}return}if(step===2&&S.closed){if(!startMove(e))tapWall(e);return}if(step!==1||S.closed)return;const r=cv.getBoundingClientRect(),P=pts(),l=P[P.length-1];if(!VW)return;drag={x:l[0]*VW.sc+VW.ox+r.left,y:l[1]*VW.sc+VW.oy+r.top,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch{}});
+cv.addEventListener('pointermove',e=>{if(mv){doMove(e);return}if(rotDrag){yaw=rotDrag.y+(e.clientX-rotDrag.x)*.5;render();return}if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)<25)return;let ang=Math.atan2(dy,dx)*180/Math.PI,st=$('diag').checked?45:90;ang=((Math.round(ang/st)*st)%360+360)%360;if(!pend||pend.a!==ang){pend={a:ang};padUI();info();render()}});
+cv.addEventListener('pointerup',()=>{endMove();rotDrag=null;if(drag){drag=null;if(pend)$('len').focus()}});
+
+/* ---------- étape 2 : portes et fenêtres ---------- */
+/* déplacer une ouverture ou un meuble au doigt (le long du mur, ou vers un autre mur) */
+let mv=null;
+function modelPt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left-VW.ox)/VW.sc,(e.clientY-r.top-VW.oy)/VW.sc]}
+function opAt(m,V){for(const o of S.ops){if(o.kind!=='furn')continue;const wi=wallInfo(o.wall,V),dx=m[0]-wi.a[0],dy=m[1]-wi.a[1],t=dx*wi.d[0]+dy*wi.d[1],u=dx*wi.n[0]+dy*wi.n[1];if(t>=o.pos&&t<=o.pos+o.w&&u>=-8&&u<=(o.d||60)+8)return o}
+ for(const o of S.ops){if(o.kind==='furn')continue;const wi=wallInfo(o.wall,V),dx=m[0]-wi.a[0],dy=m[1]-wi.a[1],t=dx*wi.d[0]+dy*wi.d[1],u=Math.abs(dx*wi.n[0]+dy*wi.n[1]);if(t>=o.pos-6&&t<=o.pos+o.w+6&&u<=(o.kind==='door'||o.kind==='pf'?o.w:0)+Math.max(14,22/VW.sc))return o}return null}
+function startMove(e){if(!VW||!S.closed)return false;const V=verts(),m=modelPt(e),o=opAt(m,V);if(!o)return false;const wi=wallInfo(o.wall,V),t=(m[0]-wi.a[0])*wi.d[0]+(m[1]-wi.a[1])*wi.d[1];
+ mv={o,x:e.clientX,y:e.clientY,moved:false,grab:t-o.pos,orig:{wall:o.wall,pos:o.pos}};try{cv.setPointerCapture(e.pointerId)}catch{}return true}
+function doMove(e){if(Math.hypot(e.clientX-mv.x,e.clientY-mv.y)<8&&!mv.moved)return;mv.moved=true;const V=verts(),m=modelPt(e);let best=-1,bd=1e9,bt=0;
+ for(let i=0;i<V.length;i++){const wi=wallInfo(i,V),dx=m[0]-wi.a[0],dy=m[1]-wi.a[1],t=Math.max(0,Math.min(wi.L,dx*wi.d[0]+dy*wi.d[1])),px=wi.a[0]+wi.d[0]*t,py=wi.a[1]+wi.d[1]*t,d=Math.hypot(m[0]-px,m[1]-py);if(d<bd){bd=d;best=i;bt=dx*wi.d[0]+dy*wi.d[1]}}
+ if(best<0||bd*VW.sc>110)return;const o=mv.o,wi=wallInfo(best,V);if(best!==o.wall){if(o.w>wi.L)return;mv.grab=o.w/2}
+ let pos=Math.round(bt-mv.grab);pos=Math.max(0,Math.min(wi.L-o.w,pos));if(pos<6)pos=0;if(wi.L-o.w-pos<6)pos=Math.round(wi.L-o.w);
+ if(S.ops.some(q=>q!==o&&q.wall===best&&pos<q.pos+q.w&&q.pos<pos+o.w))return;
+ o.wall=best;o.pos=pos;render()}
+function endMove(){if(!mv)return;const o=mv.o,moved=mv.moved;mv=null;if(!moved){editOp(o);return}save();olist();if(E&&E.id===o.id){E={...o};showForm()}else render()}
+
+function tapWall(e){const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,V=verts();if(!VW)return;let best=-1,bd=34;
+ for(let i=0;i<V.length;i++){const wi=wallInfo(i,V),ax=wi.a[0]*VW.sc+VW.ox,ay=wi.a[1]*VW.sc+VW.oy,bx=wi.b[0]*VW.sc+VW.ox,by=wi.b[1]*VW.sc+VW.oy,dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(px-ax-t*dx,py-ay-t*dy);if(d<bd){bd=d;best=i}}
+ if(best>=0){selWall=best;const hit=S.ops.find(o=>o.wall===best&&hitOp(o,best,px,py,V));if(hit)editOp(hit);else newOp(best)}}
+function hitOp(o,i,px,py,V){const wi=wallInfo(i,V),ax=(wi.a[0]+wi.d[0]*o.pos)*VW.sc+VW.ox,ay=(wi.a[1]+wi.d[1]*o.pos)*VW.sc+VW.oy,bx=(wi.a[0]+wi.d[0]*(o.pos+o.w))*VW.sc+VW.ox,by=(wi.a[1]+wi.d[1]*(o.pos+o.w))*VW.sc+VW.oy,dx=bx-ax,dy=by-ay,t=((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1);return t>=-.1&&t<=1.1}
+function wallName(i){return`Mur ${LET(i)} → ${LET(i+1===verts().length?0:i+1)} (${fM(wallInfo(i).L)})`}
+function newOp(i){E={id:0,wall:i,kind:'door',w:83,pos:0,hinge:'L',swing:'in',h:204,d:60,fix:true};E.pos=Math.max(0,Math.round((wallInfo(i).L-E.w)/2));showForm()}
+function editOp(o){E={...o};selWall=o.wall;showForm()}
+function showForm(){$('oform').hidden=false;$('oerr').textContent='';$('otitle').textContent=(E.id?'Modifier : ':'Ajouter sur : ')+wallName(E.wall);
+ $('kinds').innerHTML=Object.entries(KINDS).map(([k,v])=>`<button class="chip${E.kind===k?' on':''}" data-k="${k}">${v.n}</button>`).join('');
+ $('ow').value=E.w;$('op').value=E.pos;$('oh').value=E.h;$('opl').textContent='Distance depuis le coin '+LET(E.wall);
+ $('odoor').hidden=!(E.kind==='door'||E.kind==='pf');$('ofurn').hidden=E.kind!=='furn';$('odl').hidden=E.kind!=='furn';$('od').value=E.d||60;$('fxN').classList.toggle('on',E.fix!==false);$('fxY').classList.toggle('on',E.fix===false);$('odel').hidden=!E.id;
+ $('hL').classList.toggle('on',E.hinge==='L');$('hR').classList.toggle('on',E.hinge==='R');$('sIn').classList.toggle('on',E.swing==='in');$('sOut').classList.toggle('on',E.swing==='out');
+ olist();render()}
+function readForm(){const w=parse($('ow').value),p=parse($('op').value),h=parse($('oh').value),dd=parse($('od').value);if(isFinite(dd)&&dd>0)E.d=dd;if(isFinite(w)&&w>0)E.w=w;if(isFinite(p)&&p>=0)E.pos=p;if(isFinite(h)&&h>0)E.h=h}
+$('kinds').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;readForm();const old=KINDS[E.kind],k=KINDS[b.dataset.k];if(E.w===old.w)E.w=k.w;if(E.h===old.h)E.h=k.h;E.kind=b.dataset.k;if(!E.id)E.pos=Math.max(0,Math.round((wallInfo(E.wall).L-E.w)/2));showForm()};
+for(const id of['ow','op','oh','od'])$(id).oninput=()=>{readForm();render()};
+$('ocent').onclick=()=>{readForm();E.pos=Math.max(0,Math.round((wallInfo(E.wall).L-E.w)/2));$('op').value=E.pos;render()};
+$('fxN').onclick=()=>{readForm();E.fix=true;showForm()};$('fxY').onclick=()=>{readForm();E.fix=false;showForm()};
+$('hL').onclick=()=>{E.hinge='L';showForm()};$('hR').onclick=()=>{E.hinge='R';showForm()};$('sIn').onclick=()=>{E.swing='in';showForm()};$('sOut').onclick=()=>{E.swing='out';showForm()};
+$('osave').onclick=()=>{readForm();const L=wallInfo(E.wall).L;if(E.kind==='furn'&&(E.d<10||E.d>400)){$('oerr').textContent='Profondeur entre 10 et 400 cm.';return}
+ if(E.w<30||E.w>L){$('oerr').textContent=`La largeur doit être entre 30 cm et ${Math.round(L)} cm (longueur du mur).`;return}
+ if(E.pos+E.w>L+.5){$('oerr').textContent=`Ça dépasse du mur : la distance maximale est ${Math.round(L-E.w)} cm.`;return}
+ if(S.ops.some(o=>o.id!==E.id&&o.wall===E.wall&&E.pos<o.pos+o.w&&o.pos<E.pos+E.w)){$('oerr').textContent='Cet emplacement chevauche une autre ouverture.';return}
+ if(E.id)S.ops=S.ops.map(o=>o.id===E.id?{...E}:o);else S.ops.push({...E,id:Date.now()%1e9+Math.floor(Math.random()*1e3)+1});
+ E=null;$('oform').hidden=true;save();olist();render()};
+$('odel').onclick=()=>{S.ops=S.ops.filter(o=>o.id!==E.id);E=null;$('oform').hidden=true;save();olist();render()};
+$('ocancel').onclick=()=>{E=null;$('oform').hidden=true;olist();render()};
+function olist(){$('olist').innerHTML=S.ops.map(o=>`<button class="chip" data-o="${o.id}">${KINDS[o.kind].n} · ${LET(o.wall)}→${LET(o.wall+1===verts().length?0:o.wall+1)} · ${fnum(o.w,0)} cm</button>`).join('')||'<span class="m">Aucune ouverture pour l’instant.</span>'}
+$('olist').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=S.ops.find(x=>x.id==b.dataset.o);if(o)editOp(o)};
+
+/* ---------- étape 3 : revêtements ---------- */
+function opts3(){$('poses').innerHTML=Object.entries(POSES).map(([k,v])=>`<button data-p="${k}" aria-pressed="${S.pose===k}">${v.n}<br><span style="font-weight:400;font-size:13px">${v.d}</span></button>`).join('');
+ $('tones').innerHTML=Object.entries(TONES).map(([k,v])=>`<button data-t="${k}" aria-pressed="${S.tone===k}"><span class="dot" style="background:${v.c}"></span>${v.n}</button>`).join('');
+ $('orients').innerHTML=[['auto','Automatique'],['h','Dans la longueur'],['v','Dans la largeur']].map(([k,t])=>`<button data-o="${k}" aria-pressed="${S.orient===k}">${t}</button>`).join('');
+ $('onPar').checked=S.onPar;$('onPt').checked=S.onPt;$('pWalls').checked=S.pWalls;$('pCeil').checked=S.pCeil;$('pPrim').checked=S.pPrim;$('coats').value=S.coats;
+ for(const k in S.adv)$('a_'+k).value=S.adv[k];$('parBody').hidden=!S.onPar;$('ptBody').hidden=!S.onPt}
+$('poses').onclick=e=>{const b=e.target.closest('[data-p]');if(b){S.pose=b.dataset.p;save();opts3();render()}};
+$('tones').onclick=e=>{const b=e.target.closest('[data-t]');if(b){S.tone=b.dataset.t;save();opts3();render()}};
+$('orients').onclick=e=>{const b=e.target.closest('[data-o]');if(b){S.orient=b.dataset.o;save();opts3();render()}};
+for(const[id,k]of[['onPar','onPar'],['onPt','onPt'],['pWalls','pWalls'],['pCeil','pCeil'],['pPrim','pPrim']])$(id).onchange=()=>{S[k]=$(id).checked;save();opts3();render()};
+$('coats').onchange=()=>{S.coats=Math.min(4,Math.max(1,Math.round(val('coats',2))));save();opts3()};
+for(const k in fresh().adv)$('a_'+k).onchange=()=>{S.adv[k]=val('a_'+k,fresh().adv[k]);save();opts3();render()};
+
+/* ---------- étape 4 : résultat + envoi ---------- */
+function summary(){const C=calc(),L=lignes();$('sumTitle').textContent=(S.name||'Pièce')+' · '+fnum(C.A,1)+' m²';const rows=[];
+ if(S.onPar){rows.push(['Surface à parqueter',fnum(C.An,1)+' m²'+(C.An<C.A-.01?' (meubles fixes retirés)':'')],['Parquet à acheter',`${fnum(C.boxes*S.adv.box,1)} m² (${pl_(C.boxes,'botte')})`],['Sous-couche',`${pl_(C.rolls,'rouleau')}`.replace('rouleaus','rouleaux')],['Plinthes',`${pl_(C.bars,'barre')} (${fnum(C.sk,1)} ml à poser)`],['Barres de seuil',String(C.doors)])}
+ if(S.onPt){const g=n=>L.find(l=>l.designation===n);for(const[n,t]of[['Peinture Blanc murs, satin','Peinture murs'],['Peinture Blanc plafond, mat','Peinture plafond'],['Sous-couche d’impression','Impression']]){const l=g(n);if(l)rows.push([t,`${fnum(l.quantite,1)} L · ${l.detail}`])}
+  if(S.pWalls)rows.push(['Surface des murs',fnum(C.walls,1)+' m²'])}
+ $('sum').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')||'<tr><td>Rien à chiffrer : coche Parquet ou Peinture.</td></tr>'}
+function envoi(creer){const out=$('sent');if(!S.closed){out.textContent='Dessine d’abord la pièce.';return}const l=lignes();if(!l.length){out.textContent='Rien à envoyer : coche Parquet ou Peinture.';return}
+ const V=verts(),xs=V.map(p=>p[0]),ys=V.map(p=>p[1]);
+ const m={type:'parquetpro-devis',version:1,chantier:S.name||'Pièce',piece:{longueur:Math.round(Math.max(...xs)-Math.min(...xs)),largeur:Math.round(Math.max(...ys)-Math.min(...ys)),hauteur:Math.round(S.H)},date:new Date().toISOString(),lignes:l,plan:S.onPar?snapPlan():''};
+ if(creer)m.creer=true;store('parquetpro.devis',JSON.stringify(m));
+ const w=window.parent!==window?window.parent:window.opener;
+ if(w){try{w.postMessage(m,location.origin);out.textContent=creer?'Création du devis…':pl_(l.length,'ligne')+' envoyées au devis.';try{localStorage.removeItem('pp3.draft')}catch{}}catch{out.textContent='Envoi impossible : ouvre ParquetPro depuis Julius.'}}
+ else out.textContent='Lignes prêtes : ouvre Julius sur ce même appareil pour les récupérer.'}
+$('mk').onclick=()=>envoi(true);$('send').onclick=()=>envoi(false);
+
+/* ---------- navigation, sauvegarde ---------- */
+function toast(t){const d=document.createElement('div');d.textContent=t;d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:78px;background:#123c44;color:#fff;padding:12px 14px;border-radius:12px;z-index:9;font-size:16px';document.body.append(d);setTimeout(()=>d.remove(),6000)}
+function go(n){if(n>1&&!S.closed){toast('Dessine d’abord la pièce, puis touche « Fermer la pièce ».');n=1}step=n;
+ for(let i=1;i<=4;i++){$('s'+i).hidden=i!==n}qa('#steps button').forEach(b=>{if(+b.dataset.s===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+ $('prev').hidden=n===1;$('next').hidden=n===4;if(n!==2){E=null;$('oform').hidden=true;selWall=-1}
+ if(n===1){padUI();info()}if(n===2)olist();if(n===3)opts3();if(n===4)summary();
+ if(n===1)V3=false;sync3();cv.parentElement.hidden=false;requestAnimationFrame(render);scrollTo(0,0)}
+qa('#steps button').forEach(b=>b.onclick=()=>go(+b.dataset.s));
+$('prev').onclick=()=>go(step-1);$('next').onclick=()=>{if(step===1&&!S.closed){$('close').click();return}go(step+1)};
+$('name').oninput=e=>{S.name=e.target.value.replace(/[<>]/g,'');save();if(step===4)summary()};
+function save(){store('pp3.draft',JSON.stringify(S))}
+function load(){try{const o=JSON.parse(localStorage.getItem('pp3.draft')||'null');if(o&&Array.isArray(o.walls)){const f=fresh();S={...f,...o,adv:{...f.adv,...(o.adv||{})},ops:Array.isArray(o.ops)?o.ops:[]}}}catch{}
+ S.H=Math.min(600,Math.max(180,+S.H||250));$('name').value=S.name||'';$('hh').value=fnum(S.H/100,2)}
+$('newp').onclick=()=>{if((S.walls.length||S.name)&&!confirm('Effacer cette pièce et recommencer ?'))return;S=fresh();pend=null;E=null;try{localStorage.removeItem('pp3.draft')}catch{}$('name').value='';$('hh').value='2,50';$('len').value='';go(1)};
+load();go(S.closed?2:1);
+</script>
+</body>
+</html>
