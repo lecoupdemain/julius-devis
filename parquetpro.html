@@ -51,7 +51,7 @@ header button{background:#ffffff1c;border-color:#ffffff55;color:#fff}
 main{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:22px;padding:18px clamp(16px,2.5vw,36px) 40px;align-items:start}
 main.wide{grid-template-columns:minmax(0,1fr)}
 @media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
-#kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-radius:12px;overflow:hidden;margin-bottom:14px}
+#kpi{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-radius:12px;overflow:hidden;margin-bottom:14px}
 #kpi>div{padding:14px 16px;min-height:112px}#kpi b{display:block;font-size:30px;line-height:1.1;font-weight:800}#kpi span{display:block;font-size:14px;font-weight:600}
 .oak{background:var(--oak);color:#2b1a08}.oak:nth-child(even){background:#d2a062}#kpi{border-radius:20px}.wall,#go,#side details,.it{border-radius:20px}
 .bar{margin-bottom:12px}
@@ -60,8 +60,8 @@ main.wide{grid-template-columns:minmax(0,1fr)}
 #cards button{display:flex;flex-direction:column;gap:6px;text-align:left;padding:10px;border-radius:12px;background:var(--pan);border:2px solid transparent;font-weight:400;line-height:1.25}#cards button[aria-pressed=true]{border-color:var(--acc);background:var(--bg)}
 #cards svg{display:block;width:100%;height:96px}#cards b{font-size:16px;line-height:1.2}#cards .q{margin-top:auto;font-weight:700;font-size:15px}
 #cuts{margin-top:22px}#cuts table{width:100%;border-collapse:collapse;margin-top:10px;font-variant-numeric:tabular-nums}#cuts th,#cuts td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line)}#cuts th:first-child,#cuts td:first-child{text-align:left}#cuts th{font-size:14px;color:var(--mut);font-weight:600}#cuts td:nth-child(3){font-weight:800}
-#views{display:grid;gap:14px}#views.both{grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))}
-.view{position:relative;height:clamp(330px,60vh,640px);background:var(--stage);border-radius:12px;overflow:hidden}
+#views{display:grid;gap:14px}#hint{margin:6px 0 4px!important}#views.both{grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))}
+.view{position:relative;height:clamp(300px,52vh,560px);background:var(--stage);border-radius:12px;overflow:hidden}
 .view canvas{display:block;width:100%;height:100%}
 .view .cam{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;flex-wrap:wrap}.cam button{min-height:44px;font-size:14px}
 #walls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:12px;align-content:start}
@@ -71,10 +71,6 @@ main.wide{grid-template-columns:minmax(0,1fr)}
 </style>
 <main id="main">
 <section id="stage">
- <div id="kpi"></div>
- <div id="pose"><div class="row sp"><h2>Type de pose</h2><div class="row" id="tones" role="group" aria-label="Teinte du bois"></div></div><div id="cards"></div></div>
- <div id="go" class="tech"></div>
- <p id="diag" class="tech m" style="margin-bottom:12px"></p>
  <div class="row sp bar"><div class="seg" id="vm"><button data-v="both">Les deux</button><button data-v="flat" id="flatb">Plan</button><button data-v="3d">3D</button></div>
   <div class="row tech" id="popt"><label class="ck"><input type="checkbox" id="joints" checked>Joints</label><label class="ck"><input type="checkbox" id="cotes" checked>Cotes</label><button id="opt" hidden>Corriger les coupes fines</button></div></div>
  <div id="views">
@@ -83,7 +79,11 @@ main.wide{grid-template-columns:minmax(0,1fr)}
   <div class="view" id="v3"><div class="cam"><button data-c="o">Global</button><button data-c="t">Dessus</button><button data-c="d">Entrée</button><button data-c="w">Vers la fenêtre</button></div></div>
  </div>
  <p class="m tech" id="hint" style="margin-top:10px"></p>
- <div id="cuts" class="tech"></div>
+ <div id="kpi"></div>
+ <div id="pose"><div class="row sp"><h2>Type de pose</h2><div class="row" id="tones" role="group" aria-label="Teinte du bois"></div></div><div id="cards"></div></div>
+ <div id="go" class="tech"></div>
+ <p id="diag" class="tech m" style="margin-bottom:12px"></p>
+  <div id="cuts" class="tech"></div>
 </section>
 
 <style>
@@ -129,7 +129,7 @@ dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:m
 #plist{display:grid;gap:8px;margin:14px 0;max-height:52vh;overflow:auto}#plist .it{background:var(--pan)}
 </style>
 <section id="shop" hidden><div class="row sp"><h2>Liste d’achats</h2><button id="copy">Copier la liste</button></div>
-<div class="row" id="env" style="background:var(--pan);border-radius:12px;padding:10px 14px;margin:14px 0"><label class="ck"><input type="checkbox" id="lotq" checked>Parquet</label><label class="ck"><input type="checkbox" id="lotp" checked>Peinture</label><button class="pri" id="send">Envoyer au devis</button><span class="m" id="sent" role="status"></span></div><p class="m" id="shopsub"></p><div class="lists"><div id="s1"></div><div id="s2"></div></div></section>
+<div class="row" id="env" style="background:var(--pan);border-radius:12px;padding:10px 14px;margin:14px 0"><label class="ck"><input type="checkbox" id="lotq" checked>Parquet</label><label class="ck"><input type="checkbox" id="lotp" checked>Peinture</label><button class="pri" id="create">Créer le devis</button><button id="send">Ajouter à un devis ouvert</button><span class="m" id="sent" role="status"></span></div><p class="m" id="shopsub"></p><div class="lists"><div id="s1"></div><div id="s2"></div></div></section>
 <dialog id="dlg" aria-label="Chantiers"><div class="row sp"><h2>Chantiers</h2><button id="close">Fermer</button></div><p class="m" id="where"></p><div id="plist"></div><button id="new" class="pri">Nouveau chantier</button></dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -279,12 +279,12 @@ let F,P,V={ox:0,oy:0,sc:1},D=null;const cv=$('cv'),css=n=>{cv.style.color=`var($
 function draw2(l){const b=$('v2').getBoundingClientRect();if(!b.width)return;const d=Math.min(devicePixelRatio||1,2);cv.width=b.width*d;cv.height=b.height*d;const x=cv.getContext('2d');x.scale(d,d);
  const ink=css('--ink'),bg=css('--stage'),pad=48,sc=Math.min((b.width-2*pad)/S.L,(b.height-2*pad)/S.W),w=S.L*sc,h=S.W*sc,ox=(b.width-w)/2,oy=(b.height-h)/2;V={ox,oy,sc};
  x.fillStyle='#fff';x.fillRect(ox,oy,w,h);const t=TONES[S.tone],jn=$('joints').checked;
- x.lineJoin='round';for(const p of l.planks){x.beginPath();p.pts.forEach(([a,b],i)=>x[i?'lineTo':'moveTo'](ox+a*sc,oy+b*sc));x.closePath();x.fillStyle=t.f[p.sh];x.fill();if(p.first&&!U.client){x.fillStyle='#C9A24B55';x.fill()}
+ x.lineJoin='round';for(const p of l.planks){x.beginPath();p.pts.forEach(([a,b],i)=>x[i?'lineTo':'moveTo'](ox+a*sc,oy+b*sc));x.closePath();x.fillStyle=t.f[p.sh];x.fill();if(p.first&&!U.client&&!U.snap){x.fillStyle='#C9A24B55';x.fill()}
   if(jn){x.strokeStyle=t.g;x.lineWidth=.8;x.stroke()}
   if(p.lab&&!U.client&&$('cotes').checked&&p.th*sc>=13&&p.len*sc>=(l.dg?64:34)){const c=p.pts.reduce((a,b)=>[a[0]+b[0]/p.pts.length,a[1]+b[1]/p.pts.length],[0,0]);let g=Math.atan2(p.d[1],p.d[0]);if(g>1.5)g-=Math.PI;x.save();x.translate(ox+c[0]*sc,oy+c[1]*sc);x.rotate(g);x.fillStyle='#1b1207';x.textAlign='center';x.textBaseline='middle';x.font='600 13px Archivo,sans-serif';x.fillText(f(p.lab),0,0);x.restore()}}
  x.textAlign='center';x.textBaseline='middle';
  for(const o of S.obs){const a=ox+o.x*sc,c=oy+o.y*sc,q=o.width*sc,r=o.depth*sc,mr=o.kind==='mur';x.fillStyle=mr?'#8b9a9c':'#e9eeee';x.fillRect(a,c,q,r);x.strokeStyle='#10282F';x.lineWidth=2;x.strokeRect(a,c,q,r);
-  if(!U.client){x.fillStyle='#C9A24B';x.fillRect(a+q-13,c+r-13,13,13)}
+  if(!U.client&&!U.snap){x.fillStyle='#C9A24B';x.fillRect(a+q-13,c+r-13,13,13)}
   if(q>70&&r>30){x.fillStyle='#10282F';x.font='600 13px Archivo,sans-serif';x.fillText(o.name,a+q/2,c+r/2-7,q-8);x.font='13px Archivo,sans-serif';x.fillText(f(o.width)+' × '+f(o.depth),a+q/2,c+r/2+9,q-8)}}
  x.strokeStyle=ink;x.lineWidth=5;x.strokeRect(ox-2.5,oy-2.5,w+5,h+5);
  const op=(i,dr)=>{const s=i.width*sc,o=i.pos*sc,tb=i.wall==='top'||i.wall==='bottom',a=i.wall==='right'?ox+w-3:i.wall==='left'?ox-7:ox+o,c=i.wall==='bottom'?oy+h-3:i.wall==='top'?oy-7:oy+o;
@@ -449,8 +449,25 @@ function lignes(){const q=v=>Math.round(v*100)/100,o=[],a=(lot,nature,designatio
  if($('lotp').checked){for(const x of P.by){const L=x.pots.reduce((t,p)=>t+p.v*p.n,0);a('Peinture','fourniture',`Peinture ${x.p.name}, ${x.p.fin.toLowerCase()}`,L,'L',potTxt(x.pots));a('Peinture','pose',`Mise en peinture ${x.p.name}, ${x.p.fin.toLowerCase()}, ${pl_(x.p.coats,'couche')}`,x.a,'m²',x.ks.map(k=>SURF[k]).join(', '))}
   if(P.prim.L>0){a('Peinture','fourniture','Sous-couche d’impression',P.prim.pots.reduce((t,p)=>t+p.v*p.n,0),'L',potTxt(P.prim.pots));a('Peinture','pose','Application sous-couche d’impression',P.prim.a,'m²',P.prim.ks.map(k=>SURF[k]).join(', '))}}
  return o}
-$('send').onclick=()=>{const l=lignes();if(!l.length){$('sent').textContent='Cochez Parquet ou Peinture.';return}
- const m={type:'parquetpro-devis',version:1,chantier:S.name,piece:{longueur:S.L,largeur:S.W,hauteur:S.H},date:new Date().toISOString(),lignes:l};store('parquetpro.devis',JSON.stringify(m));
+/* Fiche de pose jointe au devis : lames, conditionnement, coupes rangée par rangée */
+function annexe(){const[A]=shopLines(),c=F.cuts,m2=F.Hz?'mur D':'mur A',tx=h=>h.replace(/<[^>]*>/g,'');
+ const lames=[['Parquet',TONES[S.tone].n],['Pose',POSES[S.pose].n],['Lames',f(S.pw,1)+' × '+f(S.pl,1)+' cm'],['Sens de pose',S.orient==='h'?'dans la longueur':'dans la largeur'],['Jeu de dilatation',f(S.gap,1)+' cm'],['Pièce',f(S.L)+' × '+f(S.W)+' cm, hauteur '+f(S.H)+' cm'],['Portes / fenêtres',S.door.length+' / '+S.win.length]];
+ if(F.rows.length)lames.push(['Première rangée',f(F.fw)+' cm de large (dernière : '+f(F.lw)+' cm)']);
+ const cond=A.map(x=>[x[0],String(x[1]),x[2]]);
+ let depart='';try{depart=tx($('go').innerHTML.replace(/<h3>.*?<\/h3>/,''))}catch(e){}
+ return{lames,conditionnement:cond,depart:F.md?'':depart,coupesHead:['Rangée','Largeur','Départ','Entières','Fin'],
+  coupes:F.md?[]:c.map(x=>[x.i+(x.ri?' (suite)':''),f(x.w),x.s>S.pl-.05?'entière':f(x.s),String(x.n),x.one?'–':x.e?f(x.e):'entière']),
+  legende:'Cotes en cm. Portes en doré (arc = sens d’ouverture), fenêtres en bleu. Départ côté '+m2+'. Plan indicatif : mesurer sur place avant de couper.'}}
+/* Image du plan de pose (propre, sans repères d'édition) jointe au devis */
+function snapPlan(){try{const was={c:U.client,h:$('v2').hidden,k:$('cotes').checked,j:$('joints').checked};U.client=false;U.snap=true;$('cotes').checked=true;$('joints').checked=true;$('v2').hidden=false;F=floorCalc();draw2(F);
+ const w=cv.width,h=cv.height;U.client=was.c;U.snap=false;$('cotes').checked=was.k;$('joints').checked=was.j;$('v2').hidden=was.h;if(!w||!h)return '';
+ let k=Math.min(1,1000/w),q=.85,out='';
+ for(let i=0;i<6;i++){const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(cv,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<420000)break;k*=.8;q=Math.max(.6,q-.08)}
+ upd();return out.length<450000?out:''}catch(e){U.snap=false;upd();return ''}}
+$('send').onclick=()=>send(false);$('create').onclick=()=>send(true);
+function send(creer){const l=lignes();if(!l.length){$('sent').textContent='Cochez Parquet ou Peinture.';return}
+ const m={type:'parquetpro-devis',version:1,chantier:S.name,piece:{longueur:S.L,largeur:S.W,hauteur:S.H},date:new Date().toISOString(),lignes:l};if(creer)m.creer=true;
+ if($('lotq').checked){const pl=snapPlan();if(pl){m.plan=pl;m.annexe=annexe()}}store('parquetpro.devis',JSON.stringify(m));
  const w=window.parent!==window?window.parent:window.opener;if(w){try{w.postMessage(m,location.origin);$('sent').textContent=pl_(l.length,'ligne')+' envoyées au devis.'}catch{$('sent').textContent='Envoi impossible : ouvrez ParquetPro depuis votre devis.'}}
  else $('sent').textContent='Lignes prêtes : ouvrez votre devis sur ce même appareil pour les récupérer.'};
 
