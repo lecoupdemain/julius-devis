@@ -158,7 +158,7 @@ const base=()=>({id:'',name:'Séjour (exemple)',L:520,W:390,H:250,tone:'natural'
  win:[{name:'Baie vitrée',wall:'right',pos:95,width:180,h:215,sill:0,type:'b2',...WX}],
  paints:[{id:'p1',name:'Blanc plafond',hex:'#fbfaf6',fin:'Mat',cov:10,coats:2},{id:'p2',name:'Blanc murs',hex:'#f3f3ef',fin:'Satin',cov:10,coats:2}],
  surf:{top:{p:'p2',pr:false},right:{p:'p2',pr:false},bottom:{p:'p2',pr:false},left:{p:'p2',pr:false},deco:{p:'p2',pr:false},embr:{p:'p2',pr:false},menuis:{p:'p2',pr:false},plafond:{p:'p1',pr:false},plinthes:{p:'',pr:false},portes:{p:'',pr:false}},
- relief:1,pmargin:10,prim:9,skH:8,pots:[.5,1,2.5,5,10]});
+ relief:1,pmargin:10,prim:9,skH:8,pots:[1,2.5,5,10]});
 const LIM={};qa('[data-k][min]').forEach(e=>LIM[e.dataset.k]=[+e.min,+e.max]);
 /* Remet toute donnée relue (chantier, brouillon) dans une forme sûre */
 function norm(o){const d=base(),r={...d};if(!o||typeof o!=='object')return d;
@@ -171,7 +171,7 @@ function norm(o){const d=base(),r={...d};if(!o||typeof o!=='object')return d;
  for(const k of['door','win'])r[k]=arr(o[k],d[k]).map(q=>({name:nm(q.name),wall:WALLS[q.wall]?q.wall:'top',pos:n(q.pos,0,3000,50),width:n(q.width,10,1500,80),h:n(q.h,10,800,204),...(k==='win'?{sill:n(q.sill,0,500,100),type:Object.hasOwn(WT,q.type)?q.type:guess(q),emb:n(q.emb,0,80,0),frame:!!q.frame,ded:q.ded!==false}:{})}));
  r.paints=arr(o.paints,d.paints).map(q=>({id:/^\w{1,24}$/.test(q.id)?q.id:uid(),name:nm(q.name),hex:/^#[0-9a-f]{6}$/i.test(q.hex)?q.hex:'#ffffff',fin:FIN.includes(q.fin)?q.fin:'Mat',cov:n(q.cov,1,30,10),coats:n(q.coats,1,6,2)}));
  r.surf={};for(const k in SURF){const s=o.surf?.[k]||(k==='embr'||k==='menuis'?{p:o.surf?.top?.p}:{});r.surf[k]={p:r.paints.some(p=>p.id===s.p)?s.p:'',pr:!!s.pr}}
- r.pots=POTS.filter(v=>Array.isArray(o.pots)?o.pots.includes(v):d.pots.includes(v));if(!r.pots.length)r.pots=[...d.pots];
+ r.pots=POTS.filter(v=>Array.isArray(o.pots)?o.pots.includes(v):d.pots.includes(v));if(!r.pots.length)r.pots=[...d.pots];if(r.pots.join()==='0.5,1,2.5,5,10')r.pots=[...d.pots];
  return r}
 let S=base();const U={mod:'parquet',v:'both',tab:'door',client:false};
 const wl=w=>w==='top'||w==='bottom'?S.L:S.W;
@@ -276,7 +276,7 @@ function paintCalc(l){const ar={},W={};for(const w in WALLS){W[w]=wallRects(w);a
  const by=S.paints.map(p=>{const ks=Object.keys(SURF).filter(k=>S.surf[k].p===p.id&&ar[k]>0),a=ks.reduce((t,k)=>t+ar[k],0),L=ks.reduce((t,k)=>t+ar[k]*rel(k),0)*p.coats/p.cov*m;return{p,ks,a,L,pots:pots(L)}}).filter(x=>x.L>0);
  const pk=Object.keys(SURF).filter(k=>S.surf[k].p&&S.surf[k].pr&&ar[k]>0),pa=pk.reduce((t,k)=>t+ar[k],0),pL=pk.reduce((t,k)=>t+ar[k]*rel(k),0)/S.prim*m;
  let tape=l.sk+2*(S.L+S.W)/100;for(const d of S.door)tape+=(d.width+2*d.h)/100;for(const d of S.win)tape+=2*(d.width+d.h)/100;
- return{ar,W,by,prim:{a:pa,L:pL,ks:pk,pots:pots(pL)},tape:Math.ceil(tape*1.1/50),floor:l.net}}
+ return{ar,W,by,prim:{a:pa,L:pL,ks:pk,pots:pots(pL)},tape:Math.ceil(tape*1.1/55),floor:l.net}}
 
 /* ---------- Plan ---------- */
 let F,P,V={ox:0,oy:0,sc:1},D=null;const cv=$('cv'),css=n=>{cv.style.color=`var(${n})`;return getComputedStyle(cv).color};
@@ -377,7 +377,7 @@ function shopLines(){const A=[['Parquet '+TONES[S.tone].n.toLowerCase()+', pose 
  const n=ks=>ks.map(k=>SURF[k].toLowerCase().replace(/^mur (.)/,(_,c)=>'mur '+c.toUpperCase())).join(', ');
  const B=P.by.map(x=>[`${x.p.name}, ${x.p.fin.toLowerCase()}`,potTxt(x.pots),`${f(x.L)} L pour ${f(x.a)} m² en ${pl_(x.p.coats,'couche')} (${n(x.ks)})`,x.p.hex]);
  if(P.prim.L>0)B.push(['Sous-couche d’impression',potTxt(P.prim.pots),`${f(P.prim.L)} L pour ${f(P.prim.a)} m² (${n(P.prim.ks)})`]);
- if(B.length)B.push(['Ruban de masquage',pl_(P.tape,'rouleau').replace(/s$/,'x'),'rouleaux de 50 m'],['Bâche de protection',f(Math.ceil(P.floor*1.1))+' m²','surface au sol'],['Manchons de rouleau',P.by.length+(P.prim.L>0?1:0),'un par produit'],['Pinceau à réchampir','1','angles et bords']);
+ if(B.length)B.push(['Ruban de masquage',pl_(P.tape,'rouleau').replace(/s$/,'x'),'rouleaux de 55 m'],['Bâche de protection',f(Math.ceil(P.floor*1.1))+' m²','surface au sol'],['Manchons de rouleau',P.by.length+(P.prim.L>0?1:0),'un par produit'],['Pinceau à réchampir','1','angles et bords']);
  return[A,B]}
 function shop(){const[A,B]=shopLines(),h=a=>a.map(([n,q,d,c])=>`<div class="ln"><span>${c?`<i class="dot" style="background:${c}"></i>`:''}${esc(n)}</span><b>${q}</b><span class="m">${esc(d)}</span></div>`).join('');
  $('shopsub').textContent=`${S.name||'Sans nom'} : ${f(S.L)} × ${f(S.W)} cm, hauteur ${f(S.H)} cm. Marges comprises : parquet ${F.mg} %, peinture ${S.pmargin} %.`;
@@ -451,6 +451,7 @@ function lignes(){const q=v=>Math.round(v*100)/100,o=[],a=(lot,nature,designatio
  if($('lotq').checked){const po=POSES[S.pose].n.toLowerCase();a('Parquet','fourniture','Parquet '+TONES[S.tone].n.toLowerCase(),F.boxes*S.box,'m²',`${pl_(F.boxes,'botte')} de ${f(S.box,2)} m²`);a('Parquet','pose','Pose de parquet, '+po,F.net,'m²','surface au sol');
   a('Parquet','fourniture','Sous-couche parquet',F.rolls*S.roll,'m²',`${F.rolls} × ${f(S.roll)} m²`);a('Parquet','fourniture','Plinthes',F.bars*S.bar/100,'ml',`${pl_(F.bars,'barre')} de ${f(S.bar/100,2)} m`);a('Parquet','pose','Pose de plinthes',F.sk,'ml');a('Parquet','fourniture','Barre de seuil',S.door.length,'u')}
  if($('lotp').checked){for(const x of P.by){const L=x.pots.reduce((t,p)=>t+p.v*p.n,0);a('Peinture','fourniture',`Peinture ${x.p.name}, ${x.p.fin.toLowerCase()}`,L,'L',potTxt(x.pots));a('Peinture','pose',`Mise en peinture ${x.p.name}, ${x.p.fin.toLowerCase()}, ${pl_(x.p.coats,'couche')}`,x.a,'m²',x.ks.map(k=>SURF[k]).join(', '))}
+  if(P.by.length&&P.tape>0)a('Peinture','fourniture','Ruban de masquage',P.tape,'u',pl_(P.tape,'rouleau')+' de 55 m');
   if(P.prim.L>0){a('Peinture','fourniture','Sous-couche d’impression',P.prim.pots.reduce((t,p)=>t+p.v*p.n,0),'L',potTxt(P.prim.pots));a('Peinture','pose','Application sous-couche d’impression',P.prim.a,'m²',P.prim.ks.map(k=>SURF[k]).join(', '))}}
  return o}
 /* Fiche de pose jointe au devis : lames, conditionnement, coupes rangée par rangée */
