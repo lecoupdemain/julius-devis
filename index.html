@@ -908,6 +908,13 @@
           </div>
         </div>
 
+        <!-- ANNEXE : PLAN DE POSE (métré ParquetPro) -->
+        <div id="docPlanBlock" class="hidden mt-5 border border-slate-300 rounded-2xl p-4 bg-white space-y-3">
+          <div class="font-extrabold text-xs uppercase tracking-wide text-brand-800">Annexe — Plan de pose</div>
+          <div id="docPlanList" class="space-y-3"></div>
+          <p class="text-[10px] text-slate-500 leading-snug">Plan indicatif établi d'après les cotes relevées. L'implantation définitive sera ajustée sur place (coupes de rive, jeu de dilatation, seuils).</p>
+        </div>
+
         <!-- SIGNATURE CLIENT -->
        <div id="docUrgentStartBlock" class="avoid-break hidden mt-4 border border-amber-300 bg-amber-50/60 rounded-2xl p-3.5 text-[11px] space-y-1.5">
           <div class="font-extrabold uppercase tracking-wide text-amber-950">Demande d'intervention immédiate (art. L221-25 et L221-28 C. conso.)</div>
@@ -955,6 +962,12 @@
             </div>
           </div>
           <div id="signatureDateStamp" class="text-[10px] text-slate-500 mt-1 text-right"></div>
+        </div>
+
+        <!-- ANNEXE FINALE : COUPES RANGÉE PAR RANGÉE (ParquetPro) -->
+        <div id="docCoupesBlock" class="hidden mt-6 border border-slate-300 rounded-2xl p-4 bg-white space-y-2" style="page-break-before:always;break-before:page">
+          <div class="font-extrabold text-xs uppercase tracking-wide text-brand-800">Annexe — Coupes, rangée par rangée</div>
+          <div id="docCoupesList" class="space-y-4"></div>
         </div>
 
         <footer id="docLegalFooter" class="mt-6 pt-3 border-t border-slate-200 text-center text-[10px] text-slate-500 leading-relaxed"></footer>
@@ -2966,7 +2979,75 @@ const PRICE_FAMILIES = [];
       if (hasPaint && !clientSupplies && !(opts.existing || []).some(l => /^Protection de chantier/i.test(l.title || ''))) bg('pt_protection', 1);
       if (!clientSupplies && mats.some(x => /^Parquet /.test(x.title)) && !(opts.existing || []).some(l => /^Kit de finition sol/i.test(l.title || ''))) bg('sol_cale', 1);   // cales, joints, vis : petit forfait de pose d'un sol flottant
       res.lines = laborLines.concat(mats);
+      res.plan = metrePlanOf(m, src);
       return res;
+    }
+
+    // ---- Plan de pose (image envoyée par ParquetPro) : annexe du devis, visible par le client ----
+    const PLAN_IMG_RX = /^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+\/=]+$/;
+    function metrePlanOf(m, src) {
+      const img = String((m && m.plan) || '');
+      if (!img || img.length > 450000 || !PLAN_IMG_RX.test(img)) return null;
+      const pose = src.find(l => l.nature === 'pose' && /^pose de parquet/.test(l.low)), four = src.find(l => l.nature === 'fourniture' && /^parquet /.test(l.low));
+      const p = (m && m.piece) || {}, cm = v => Math.round(Number(v) || 0);
+      const info = [];
+      if (four) info.push(four.des);
+      if (pose) { const how = pose.des.replace(/^pose de parquet,?\s*/i, '').trim(); if (how) info.push('Pose ' + how); info.push(`Surface posée : ${formatQty(pose.q)} m²`); }
+      if (cm(p.longueur) > 0 && cm(p.largeur) > 0) info.push(`Pièce : ${formatQty(cm(p.longueur) / 100)} × ${formatQty(cm(p.largeur) / 100)} m`);
+      return { key: metreKeyOf(m), name: metreClean(m && m.chantier, 60) || 'Pièce', img, info: info.filter(Boolean).map(s => metreClean(s, 120)), annexe: metreAnnexeOf(m && m.annexe) };
+    }
+    // ---- Fiche de pose détaillée envoyée par ParquetPro (lames, conditionnement, coupes) : texte nettoyé, jamais de HTML brut ----
+    function metreAnnexeOf(a) {
+      if (!a || typeof a !== 'object') return null;
+      const tab = (rows, cols, max) => (Array.isArray(rows) ? rows : []).slice(0, max).map(r => (Array.isArray(r) ? r : []).slice(0, cols).map(c => metreClean(c, 140))).filter(r => r.length);
+      const out = {
+        lames: tab(a.lames, 2, 20), conditionnement: tab(a.conditionnement, 3, 20),
+        coupesHead: (Array.isArray(a.coupesHead) ? a.coupesHead : []).slice(0, 6).map(c => metreClean(c, 30)),
+        coupes: tab(a.coupes, 6, 150), depart: metreClean(a.depart, 600), legende: metreClean(a.legende, 200)
+      };
+      return (out.lames.length || out.conditionnement.length || out.coupes.length) ? out : null;
+    }
+    function annexeHtml(a) {
+      if (!a) return '';
+      const th = 'text-left px-1.5 py-1 font-extrabold text-brand-900', td = 'px-1.5 py-1 border-t border-slate-200';
+      const kv = rows => `<table class="w-full text-[11px]"><tbody>${rows.map(r => `<tr><td class="${td} text-slate-600">${escapeHtml(r[0] || '')}</td><td class="${td} font-bold text-right">${escapeHtml(r[1] || '')}</td>${r.length > 2 ? `<td class="${td} text-slate-500">${escapeHtml(r[2])}</td>` : ''}</tr>`).join('')}</tbody></table>`;
+      const h = t => `<div class="font-extrabold text-[11px] uppercase tracking-wide text-brand-800 mt-2">${t}</div>`;
+      let x = '';
+      if (a.legende) x += `<div class="text-[10px] text-slate-500">${escapeHtml(a.legende)}</div>`;
+      if (a.lames.length) x += h('Lames et pose') + kv(a.lames);
+      if (a.conditionnement.length) x += h('Conditionnement') + kv(a.conditionnement);
+      return x;
+    }
+    function annexeCoupesHtml(a) {
+      if (!a || !a.coupes.length) return '';
+      const th = 'text-left px-1.5 py-1 font-extrabold text-brand-900', td = 'px-1.5 py-1 border-t border-slate-200';
+      return (a.depart ? `<div class="text-[11px] text-slate-700 leading-snug">${escapeHtml(a.depart)}</div>` : '') +
+        `<table class="w-full text-[11px]"><thead><tr>${a.coupesHead.map((c, i) => `<th class="${th}${i ? ' text-right' : ''}">${escapeHtml(c)}</th>`).join('')}</tr></thead><tbody>${a.coupes.map(r => `<tr class="avoid-break">${r.map((c, i) => `<td class="${td}${i ? ' text-right' : ''}">${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    }
+    function renderDocPlans(doc) {
+      const box = document.getElementById('docPlanBlock'), list = document.getElementById('docPlanList'); if (!box || !list) return;
+      const plans = (doc.type === 'DEVIS' && !doc.avenantOfId && Array.isArray(doc.plans)) ? doc.plans.filter(p => p && PLAN_IMG_RX.test(String(p.img || ''))) : [];
+      box.classList.toggle('hidden', !plans.length);
+      const cb = document.getElementById('docCoupesBlock'), cl = document.getElementById('docCoupesList');
+      if (cb && cl) {
+        const withCuts = plans.filter(p => p.annexe && p.annexe.coupes && p.annexe.coupes.length);
+        cb.classList.toggle('hidden', !withCuts.length);
+        cl.innerHTML = withCuts.map(p => `<div class="space-y-1.5"><div class="text-[11px] font-extrabold uppercase text-brand-900">${escapeHtml(p.name || 'Pièce')}</div>${annexeCoupesHtml(p.annexe)}</div>`).join('');
+      }
+      list.innerHTML = plans.map((p, i) => `<div class="${p.annexe ? '' : 'avoid-break '}rounded-xl border border-slate-200 p-2.5 space-y-1.5">
+        <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-extrabold uppercase text-brand-900">${escapeHtml(p.name || 'Pièce')}</span>${doc.locked ? '' : `<button type="button" onclick="removeDocPlan(${i})" class="no-print text-xs text-red-600 font-bold hover:underline">Retirer</button>`}</div>
+        <img src="${p.img}" alt="Plan de pose" class="w-full rounded-lg border border-slate-200 bg-white" style="max-height:${p.annexe ? 480 : 300}px;object-fit:contain" />
+        <div class="text-[11px] text-slate-700 leading-snug">${(p.info || []).map(s => escapeHtml(s)).join(' · ')}</div>${annexeHtml(p.annexe)}
+      </div>`).join('');
+    }
+    function removeDocPlan(i) {
+      const doc = state.currentDoc; if (!doc || doc.locked || !Array.isArray(doc.plans)) return;
+      doc.plans.splice(i, 1); if (!doc.plans.length) delete doc.plans;
+      saveCurrentDocToHistory(); renderDocEditor(); schedulePdfCacheRefresh(); updateClientMessagePreview(true);
+    }
+    function setDocPlan(doc, plan) {
+      if (!plan) return;
+      doc.plans = (Array.isArray(doc.plans) ? doc.plans : []).filter(p => p.key !== plan.key).concat([plan]).slice(-3);
     }
 
     function takePendingMetre() {
@@ -2987,7 +3068,8 @@ const PRICE_FAMILIES = [];
       const r = metreToLines(m, { supply: (document.getElementById('supplyMode') || {}).value, tva: doc.tvaRate != null ? doc.tvaRate : getDefaultTvaRate(), existing: keep });
       if (!r.lines.length) return r;
       doc.lines = keep.concat(r.lines);
-      saveCurrentDocToHistory(); renderDocEditor(); schedulePdfCacheRefresh();
+      setDocPlan(doc, r.plan);
+      saveCurrentDocToHistory(); renderDocEditor(); schedulePdfCacheRefresh(); updateClientMessagePreview(true);
       return Object.assign(r, { replaced: had });
     }
     function metreSummary(r) {
@@ -3776,6 +3858,7 @@ pendingOptions,
         isSigned: false, signatureDataUrl: null, signedAt: null
       };
 
+      if (metreAdded && metreAdded.plan) setDocPlan(state.currentDoc, metreAdded.plan);
       state.aiHold = null; clearUnderstanding();   // les réponses sont enregistrées dans le devis : on repart propre
       saveClientIfNeeded();
       saveCurrentDocToHistory();
@@ -4074,6 +4157,7 @@ if (doc.beforePhotoDataUrl) { document.getElementById('docBeforePhotoImg').src =
 document.getElementById('docAfterPhotoCard').classList.toggle('hidden', !doc.afterPhotoDataUrl);
 if (doc.afterPhotoDataUrl) { document.getElementById('docAfterPhotoImg').src = doc.afterPhotoDataUrl; document.getElementById('docAfterPhotoStamp').textContent = doc.afterPhotoStamp ? `Prise le ${doc.afterPhotoStamp}` : ''; }
 
+try { renderDocPlans(doc); } catch (e) { console.warn('plan de pose', e); }
 document.getElementById('docTypeHeading').textContent = (doc.type === 'DEVIS' && doc.avenantOfId) ? ('AVENANT n°' + (doc.avenantNo || 1) + ' AU DEVIS ' + (doc.avenantOfNumber || '')) : getDocTypeDisplayLabel(doc.type);
 const numIn = document.getElementById('docNumberInput');
 numIn.value = doc.number || ''; numIn.disabled = isLocked || doc.type !== 'DEVIS';
@@ -4624,7 +4708,8 @@ function updateReplacedPartsUI(choice, isLocked = false) {
         return `${greeting}\n\nVeuillez trouver ci-joint votre facture n° ${doc.number}${refDevis}${acMention}, concernant : ${doc.subject}.${insuranceParagraph}\n\nRèglement possible par virement bancaire, carte bancaire ou espèces à réception.\n\n${ending}`;
       }
       const validPart = doc.validUntil ? ` (valable jusqu'au ${formatDateFr(doc.validUntil)})` : '';
-      return `${greeting}\n\nVeuillez trouver ci-joint votre devis n° ${doc.number}${validPart} d'un montant total de ${formatEuro(totals.totalTtc)} TTC, concernant : ${doc.subject}.${insuranceParagraph}\n\nPour validation, merci de nous le retourner signé avec la mention « Bon pour accord ».\n\n${ending}`;
+      const planPart = (Array.isArray(doc.plans) && doc.plans.length && !doc.avenantOfId) ? '\n\nLe plan de pose du parquet est joint en annexe du devis.' : '';
+      return `${greeting}\n\nVeuillez trouver ci-joint votre devis n° ${doc.number}${validPart} d'un montant total de ${formatEuro(totals.totalTtc)} TTC, concernant : ${doc.subject}.${insuranceParagraph}${planPart}\n\nPour validation, merci de nous le retourner signé avec la mention « Bon pour accord ».\n\n${ending}`;
     }
 
     function updateClientMessagePreview(forceReset = false) {
@@ -5424,9 +5509,10 @@ function buildReminderEmailData(doc) {
       }
 
       const validPart = doc.validUntil ? ` (valable jusqu'au ${formatDateFr(doc.validUntil)})` : '';
+      const planPart = (Array.isArray(doc.plans) && doc.plans.length && !doc.avenantOfId) ? '\n\nLe plan de pose du parquet est joint en annexe du devis.' : '';
       return {
         subject: `Devis n° ${doc.number} — ${fullCompany}`,
-        body: `${clientGreeting}\n\nVeuillez trouver ci-joint votre devis n° ${doc.number}${validPart} d'un montant total de ${formatEuro(totals.totalTtc)} TTC, concernant : ${doc.subject}.\n\nPour validation, merci de nous le retourner signé avec la mention « Bon pour accord ».\n\n${ending}`
+        body: `${clientGreeting}\n\nVeuillez trouver ci-joint votre devis n° ${doc.number}${validPart} d'un montant total de ${formatEuro(totals.totalTtc)} TTC, concernant : ${doc.subject}.${planPart}\n\nPour validation, merci de nous le retourner signé avec la mention « Bon pour accord ».\n\n${ending}`
       };
     }
 
