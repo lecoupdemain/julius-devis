@@ -16,7 +16,7 @@
   function fermer() { voile?.remove(); voile = cadre = null; }
   function ouvrir() {
     if (voile) return;
-    voile = el('div', 'position:fixed;inset:0;z-index:99999;background:#123c44;display:flex;flex-direction:column');
+    voile = el('div', 'position:fixed;inset:0;z-index:99999;background:#1c3239;display:flex;flex-direction:column');
     const x = el('button', BTN + 'align-self:flex-end;margin:6px;background:#fff;color:#13282d', 'Revenir au devis');
     x.type = 'button'; x.onclick = fermer;
     cadre = el('iframe', 'flex:1;width:100%;border:0;background:#fff'); cadre.src = PAGE; cadre.title = 'Métré parquet et peinture';
@@ -32,7 +32,7 @@
       r.append(el('span', '', l.designation + (l.detail ? ' (' + l.detail + ')' : '')), el('b', 'white-space:nowrap', Number(l.quantite).toLocaleString('fr-FR') + ' ' + l.unite)); d.append(r);
     }
     const bas = el('div', 'display:flex;gap:10px;margin-top:16px;flex-wrap:wrap');
-    const c = el('button', BTN + 'background:#c8401b;color:#fff', 'Copier les lignes'), f = el('button', BTN + 'background:#dfe8e8;color:#13282d', 'Fermer');
+    const c = el('button', BTN + 'background:#3B7764;color:#fff', 'Copier les lignes'), f = el('button', BTN + 'background:#F1ECDF;color:#10282F', 'Fermer');
     c.type = f.type = 'button';
     c.onclick = async () => { try { await navigator.clipboard.writeText(m.lignes.map(l => [l.designation, String(l.quantite).replace('.', ','), l.unite].join('\t')).join('\n')); c.textContent = 'Copié'; } catch { c.textContent = 'Copie refusée'; } };
     f.onclick = () => d.close(); d.onclose = () => d.remove();
@@ -52,7 +52,7 @@
 
   function demarrer() {
     if (!document.querySelector('[data-metre]')) {
-      const b = el('button', BTN + 'position:fixed;left:14px;bottom:14px;z-index:9999;background:#123c44;color:#fff;box-shadow:0 2px 10px #0005', 'Métré');
+      const b = el('button', BTN + 'position:fixed;left:14px;bottom:14px;z-index:9999;background:#1c3239;color:#fff;box-shadow:0 2px 10px #0005', 'Métré');
       b.type = 'button'; b.dataset.metre = ''; document.body.append(b);
     }
     document.addEventListener('click', e => { if (e.target.closest?.('[data-metre]')) ouvrir(); });
