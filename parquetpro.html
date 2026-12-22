@@ -128,7 +128,7 @@ dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:m
 #plist{display:grid;gap:8px;margin:14px 0;max-height:52vh;overflow:auto}#plist .it{background:var(--pan)}
 </style>
 <section id="shop" hidden><div class="row sp"><h2>Liste d’achats</h2><button id="copy">Copier la liste</button></div>
-<div class="row" id="env" style="background:var(--pan);border-radius:12px;padding:10px 14px;margin:14px 0"><label class="ck"><input type="checkbox" id="lotq" checked>Parquet</label><label class="ck"><input type="checkbox" id="lotp" checked>Peinture</label><button id="send">Ajouter à un devis existant</button><span class="m" id="sent" role="status"></span></div><div id="cliBox" class="tech" style="background:var(--pan);border-radius:12px;padding:10px 14px;margin:0 0 14px"><h3 style="margin:0 0 8px;font-size:16px">Client (pour créer le devis)</h3><div class="row"><input id="cl_nom" aria-label="Nom du client" placeholder="Nom du client" maxlength="80" autocomplete="off"><input id="cl_tel" aria-label="Téléphone" placeholder="Téléphone" maxlength="30" inputmode="tel" autocomplete="off"><input id="cl_mail" aria-label="E-mail" placeholder="E-mail" maxlength="80" inputmode="email" autocomplete="off"></div><div class="row" style="margin-top:8px"><input id="cl_rue" aria-label="Adresse du chantier" placeholder="Adresse du chantier (rue)" maxlength="100" autocomplete="off" style="flex:2"><input id="cl_ville" aria-label="Code postal et ville" placeholder="Code postal et ville" maxlength="60" autocomplete="off"></div><div class="row" style="margin-top:10px"><button class="pri" id="mk">Créer le devis</button><span class="m" id="mksent" role="status"></span></div></div><p class="m" id="shopsub"></p><div class="lists"><div id="s1"></div><div id="s2"></div></div></section>
+<div class="row" id="env" style="background:var(--pan);border-radius:12px;padding:10px 14px;margin:14px 0"><label class="ck"><input type="checkbox" id="lotq" checked>Parquet</label><label class="ck"><input type="checkbox" id="lotp" checked>Peinture</label><button class="pri" id="mk">Créer le devis</button><button id="send">Ajouter à un devis existant</button><span class="m" id="sent" role="status"></span></div><p class="m" id="shopsub"></p><div class="lists"><div id="s1"></div><div id="s2"></div></div></section>
 <dialog id="dlg" aria-label="Chantiers"><div class="row sp"><h2>Chantiers</h2><button id="close">Fermer</button></div><p class="m" id="where"></p><div id="plist"></div><button id="new" class="pri">Nouveau chantier</button></dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -151,7 +151,7 @@ const WALLS={top:'Mur A',right:'Mur B',bottom:'Mur C',left:'Mur D'};
 const WT={f1:['Fenêtre 1 vantail',1,60,95,120],f2:['Fenêtre 2 vantaux',2,120,125,95],f3:['Fenêtre 3 vantaux',3,180,125,95],souf:['Petite fenêtre à soufflet',1,80,45,165],fixe:['Châssis fixe',1,100,100,100],pf1:['Porte-fenêtre 1 vantail',1,80,215,0],pf2:['Porte-fenêtre 2 vantaux',2,120,215,0],b2:['Baie coulissante 2 vantaux',2,240,215,0],b3:['Baie coulissante 3 vantaux',3,300,215,0],b4:['Baie coulissante 4 vantaux',4,400,215,0]};
 const guess=q=>q.sill<20?(q.width>=170?'b2':q.width>100?'pf2':'pf1'):q.width>90?'f2':'f1',WX={emb:0,frame:false,ded:true};
 const SURF={...WALLS,deco:'Décrochés',embr:'Embrasures',plafond:'Plafond',plinthes:'Plinthes',portes:'Portes',menuis:'Cadres de fenêtres'};
-const base=()=>({id:'',cli:{nom:'',tel:'',mail:'',rue:'',ville:''},name:'Séjour (exemple)',L:520,W:390,H:250,tone:'natural',pose:'perdue',pw:19.2,pl:128.5,gap:.8,minW:5,minS:30,orient:'h',manual:null,margin:10,box:2.2,bar:240,roll:15,
+const base=()=>({id:'',name:'Séjour (exemple)',L:520,W:390,H:250,tone:'natural',pose:'perdue',pw:19.2,pl:128.5,gap:.8,minW:5,minS:30,orient:'h',manual:null,margin:10,box:2.2,bar:240,roll:15,
  obs:[{name:'Placard entrée',x:0,y:0,width:120,depth:62,height:220,kind:'meuble'}],
  door:[{name:'Porte entrée',wall:'left',pos:150,width:83,h:204}],
  win:[{name:'Baie vitrée',wall:'right',pos:95,width:180,h:215,sill:0,type:'b2',...WX}],
@@ -163,7 +163,7 @@ const LIM={};qa('[data-k][min]').forEach(e=>LIM[e.dataset.k]=[+e.min,+e.max]);
 function norm(o){const d=base(),r={...d};if(!o||typeof o!=='object')return d;
  const n=(v,a,b,z)=>{v=Number(v);return Number.isFinite(v)?clamp(v,a,b):z};
  for(const k in LIM)r[k]=n(o[k],...LIM[k],d[k]);
- r.id=/^[\w-]{1,40}$/.test(o.id)?o.id:'';{const c=(o.cli&&typeof o.cli==='object')?o.cli:{},t=(v,n)=>String(v??'').replace(/[<>]/g,'').slice(0,n);r.cli={nom:t(c.nom,80),tel:t(c.tel,30),mail:t(c.mail,80),rue:t(c.rue,100),ville:t(c.ville,60)}}r.name=String(o.name??'').slice(0,80);
+ r.id=/^[\w-]{1,40}$/.test(o.id)?o.id:'';r.name=String(o.name??'').slice(0,80);
  r.tone=TONES[o.tone]?o.tone:'natural';r.orient=o.orient==='v'?'v':'h';r.pose=Object.hasOwn(POSES,o.pose)?o.pose:'perdue';r.manual=o.manual==null?null:n(o.manual,1,60,null);r.relief=[1,1.2,1.5].includes(+o.relief)?+o.relief:1;
  const arr=(a,z)=>Array.isArray(a)?a.slice(0,40):z,nm=v=>String(v??'').slice(0,60);
  r.obs=arr(o.obs,d.obs).map(q=>({name:nm(q.name),x:n(q.x,0,3000,0),y:n(q.y,0,3000,0),width:n(q.width,5,3000,60),depth:n(q.depth,5,3000,60),height:n(q.height,5,800,210),kind:q.kind==='mur'?'mur':'meuble'}));
@@ -357,7 +357,7 @@ function lists(){const k=U.tab;put($('el'),S[k].map((o,i)=>`<div class="it" data
  $('add').hidden=k==='win';$('addw').hidden=k!=='win';$('add').textContent={door:'Ajouter une porte',win:'Ajouter une fenêtre',obs:'Ajouter un décroché'}[k]}
 function paintsUI(){put($('paints'),S.paints.map((p,i)=>`<div class="it" data-i="${i}"><div class="row nw"><input type="color" id="c${i}" data-f="hex" aria-label="Teinte" value="${p.hex}"><input id="c${i}n" data-f="name" aria-label="Nom de la peinture" value="${esc(p.name)}" maxlength="60"><button class="x" data-del aria-label="Supprimer ${esc(p.name)}">✕</button></div>
  <div class="g"><label>Finition<select id="c${i}f" data-f="fin">${FIN.map(x=>`<option ${x===p.fin?'selected':''}>${x}</option>`).join('')}</select></label>${num(`c${i}v`,'m² par litre',p.cov,'data-f="cov" min="1" max="30" step=".5"')}${num(`c${i}o`,'Couches',p.coats,'data-f="coats" min="1" max="6"')}</div></div>`).join(''))}
-function fields(){qa('[data-k]').forEach(e=>{if(document.activeElement!==e||e.type==='range')e.value=S[e.dataset.k]});$('name').value=S.name;for(const k of['nom','tel','mail','rue','ville'])$('cl_'+k).value=S.cli[k]||'';
+function fields(){qa('[data-k]').forEach(e=>{if(document.activeElement!==e||e.type==='range')e.value=S[e.dataset.k]});$('name').value=S.name;
  press('#ori button',b=>b.dataset.o===S.orient);press('#tones button',b=>b.dataset.n===S.tone);qa('#pots input').forEach(e=>e.checked=S.pots.includes(+e.value))}
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]},on=h=>lum(h)>.19?'#111d20':'#fff';
 function wallsUI(){const sel=k=>`<select id="s_${k}" data-s="${k}" aria-label="Peinture pour ${SURF[k]}"><option value="">Ne pas peindre</option>${S.paints.map(p=>`<option value="${p.id}" ${S.surf[k].p===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>`;
@@ -455,16 +455,13 @@ function snapPlan(){const k0={mod:U.mod,v:U.v,client:U.client},th=document.docum
   if(sw>20&&sh>20){const k=Math.min(1,900/sw),o=document.createElement('canvas');o.width=Math.round(sw*k);o.height=Math.round(sh*k);const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.drawImage(cv,sx,sy,sw,sh,0,0,o.width,o.height);url=o.toDataURL('image/jpeg',.85)}}
  catch{url=''}
  U.mod=k0.mod;U.v=k0.v;U.client=k0.client;if(th)document.documentElement.dataset.theme=th;else delete document.documentElement.dataset.theme;try{layout()}catch{}return url}
-function envoi(creer){const out=$(creer?'mksent':'sent'),l=lignes();if(!l.length){out.textContent='Cochez Parquet ou Peinture.';return}
- if(creer&&!S.cli.nom.trim()){out.textContent='Indiquez le nom du client.';$('cl_nom').focus();return}
+function envoi(creer){const out=$('sent'),l=lignes();if(!l.length){out.textContent='Cochez Parquet ou Peinture.';return}
  const m={type:'parquetpro-devis',version:1,chantier:S.name,piece:{longueur:S.L,largeur:S.W,hauteur:S.H},date:new Date().toISOString(),lignes:l,plan:$('lotq').checked?snapPlan():''};
- if(creer){m.creer=true;m.client={nom:S.cli.nom,tel:S.cli.tel,mail:S.cli.mail,rue:S.cli.rue,ville:S.cli.ville}}
+ if(creer)m.creer=true;
  store('parquetpro.devis',JSON.stringify(m));
- const w=window.parent!==window?window.parent:window.opener;if(w){try{w.postMessage(m,location.origin);out.textContent=creer?'Devis en cours de création…':pl_(l.length,'ligne')+' envoyées au devis.'}catch{out.textContent='Envoi impossible : ouvrez ParquetPro depuis Julius.'}}
+ const w=window.parent!==window?window.parent:window.opener;if(w){try{w.postMessage(m,location.origin);out.textContent=creer?'Création du devis…':pl_(l.length,'ligne')+' envoyées au devis.'}catch{out.textContent='Envoi impossible : ouvrez ParquetPro depuis Julius.'}}
  else out.textContent='Lignes prêtes : ouvrez Julius sur ce même appareil pour les récupérer.'}
-$('send').onclick=()=>envoi(false);$('mk').onclick=()=>envoi(true);
-for(const k of['nom','tel','mail','rue','ville'])$('cl_'+k).oninput=e=>{S.cli[k]=e.target.value};
-for(const k of['nom','tel','mail','rue','ville'])$('cl_'+k).onchange=commit;
+$('send').onclick=()=>envoi(false);$('mk').onclick=()=>envoi(true)
 
 /* ---------- Chantiers ---------- */
 let db=null,list=[],live=false;const lget=()=>{try{const a=JSON.parse(store('pp2.list')||'[]');return Array.isArray(a)?a:[]}catch{return[]}};
