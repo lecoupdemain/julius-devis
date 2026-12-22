@@ -320,10 +320,6 @@
 
     <!-- ÉTAPE 1 : CLIENT -->
     <section id="step1Section" class="no-print space-y-4">
-      <div class="bg-white rounded-2xl border border-brand-300 px-4 py-3 flex flex-wrap items-center gap-3 shadow-sm">
-        <button type="button" data-metre class="bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold px-4 py-2.5 rounded-full shadow transition">📐 Nouveau chantier parquet / peinture</button>
-        <span class="text-xs text-slate-600">Remplis la fiche client ci-dessous, puis clique ici : tu fais la pièce dans ParquetPro et « Créer le devis » génère le devis tout seul.</span>
-      </div>
       <div class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
         <div class="bg-brand-700 text-white px-5 py-5 sm:px-7 sm:py-6 flex items-center justify-between gap-4 border-b-4 border-gold-400">
           <div>
@@ -910,13 +906,6 @@
               <div id="docAfterPhotoStamp" class="text-[10px] text-slate-500 text-right"></div>
             </div>
           </div>
-        </div>
-
-        <!-- ANNEXE : PLAN DE POSE (métré ParquetPro) -->
-        <div id="docPlanBlock" class="hidden mt-5 border border-slate-300 rounded-2xl p-4 bg-white space-y-3">
-          <div class="font-extrabold text-xs uppercase tracking-wide text-brand-800">Annexe — Plan de pose</div>
-          <div id="docPlanList" class="space-y-3"></div>
-          <p class="text-[10px] text-slate-500 leading-snug">Plan indicatif établi d'après les cotes relevées. L'implantation définitive sera ajustée sur place (coupes de rive, jeu de dilatation, seuils).</p>
         </div>
 
         <!-- SIGNATURE CLIENT -->
@@ -2977,41 +2966,7 @@ const PRICE_FAMILIES = [];
       if (hasPaint && !clientSupplies && !(opts.existing || []).some(l => /^Protection de chantier/i.test(l.title || ''))) bg('pt_protection', 1);
       if (!clientSupplies && mats.some(x => /^Parquet /.test(x.title)) && !(opts.existing || []).some(l => /^Kit de finition sol/i.test(l.title || ''))) bg('sol_cale', 1);   // cales, joints, vis : petit forfait de pose d'un sol flottant
       res.lines = laborLines.concat(mats);
-      res.plan = metrePlanOf(m, src);
       return res;
-    }
-
-    // ---- Plan de pose (image envoyée par ParquetPro) : annexe du devis, visible par le client ----
-    const PLAN_IMG_RX = /^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+\/=]+$/;
-    function metrePlanOf(m, src) {
-      const img = String((m && m.plan) || '');
-      if (!img || img.length > 450000 || !PLAN_IMG_RX.test(img)) return null;
-      const pose = src.find(l => l.nature === 'pose' && /^pose de parquet/.test(l.low)), four = src.find(l => l.nature === 'fourniture' && /^parquet /.test(l.low));
-      const p = (m && m.piece) || {}, cm = v => Math.round(Number(v) || 0);
-      const info = [];
-      if (four) info.push(four.des);
-      if (pose) { const how = pose.des.replace(/^pose de parquet,?\s*/i, '').trim(); if (how) info.push('Pose ' + how); info.push(`Surface posée : ${formatQty(pose.q)} m²`); }
-      if (cm(p.longueur) > 0 && cm(p.largeur) > 0) info.push(`Pièce : ${formatQty(cm(p.longueur) / 100)} × ${formatQty(cm(p.largeur) / 100)} m`);
-      return { key: metreKeyOf(m), name: metreClean(m && m.chantier, 60) || 'Pièce', img, info: info.filter(Boolean).map(s => metreClean(s, 120)) };
-    }
-    function renderDocPlans(doc) {
-      const box = document.getElementById('docPlanBlock'), list = document.getElementById('docPlanList'); if (!box || !list) return;
-      const plans = (doc.type === 'DEVIS' && !doc.avenantOfId && Array.isArray(doc.plans)) ? doc.plans.filter(p => p && PLAN_IMG_RX.test(String(p.img || ''))) : [];
-      box.classList.toggle('hidden', !plans.length);
-      list.innerHTML = plans.map((p, i) => `<div class="avoid-break rounded-xl border border-slate-200 p-2.5 space-y-1.5">
-        <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-extrabold uppercase text-brand-900">${escapeHtml(p.name || 'Pièce')}</span>${doc.locked ? '' : `<button type="button" onclick="removeDocPlan(${i})" class="no-print text-xs text-red-600 font-bold hover:underline">Retirer</button>`}</div>
-        <img src="${p.img}" alt="Plan de pose" class="w-full rounded-lg border border-slate-200 bg-white" style="max-height:300px;object-fit:contain" />
-        <div class="text-[11px] text-slate-700 leading-snug">${(p.info || []).map(s => escapeHtml(s)).join(' · ')}</div>
-      </div>`).join('');
-    }
-    function removeDocPlan(i) {
-      const doc = state.currentDoc; if (!doc || doc.locked || !Array.isArray(doc.plans)) return;
-      doc.plans.splice(i, 1); if (!doc.plans.length) delete doc.plans;
-      saveCurrentDocToHistory(); renderDocEditor(); schedulePdfCacheRefresh(); updateClientMessagePreview(true);
-    }
-    function setDocPlan(doc, plan) {
-      if (!plan) return;
-      doc.plans = (Array.isArray(doc.plans) ? doc.plans : []).filter(p => p.key !== plan.key).concat([plan]).slice(-3);
     }
 
     function takePendingMetre() {
@@ -3032,89 +2987,18 @@ const PRICE_FAMILIES = [];
       const r = metreToLines(m, { supply: (document.getElementById('supplyMode') || {}).value, tva: doc.tvaRate != null ? doc.tvaRate : getDefaultTvaRate(), existing: keep });
       if (!r.lines.length) return r;
       doc.lines = keep.concat(r.lines);
-      setDocPlan(doc, r.plan);
-      saveCurrentDocToHistory(); renderDocEditor(); schedulePdfCacheRefresh(); updateClientMessagePreview(true);
+      saveCurrentDocToHistory(); renderDocEditor(); schedulePdfCacheRefresh();
       return Object.assign(r, { replaced: had });
     }
     function metreSummary(r) {
       const nm = r.lines.filter(l => l.kind === 'material').length, nh = r.lines.filter(l => l.kind === 'service').reduce((a, l) => a + (Number(l.qty) || 0), 0);
       return `${r.lines.length} ligne(s) (${formatQty(nh)} h de pose, ${nm} fourniture${nm > 1 ? 's' : ''})`;
     }
-
-    // Devis créé directement depuis ParquetPro (client saisi dans ParquetPro) : aucun appel IA, aucune ligne en double.
-    async function createQuoteFromMetre(m) {
-      if (state.generating) { showToast("Julius est déjà en train de chiffrer, patiente un instant…", "info"); return; }
-      state.generating = true;
-      try {
-        // Le client est celui déjà saisi dans Julius (fiche client) ; un client envoyé par le message, s'il existe, passe en premier.
-        const gv = id => ((document.getElementById(id) || {}).value || '').trim();
-        const c = (m.client && String(m.client.nom || '').trim()) ? m.client : { nom: gv('clientName'), rue: gv('clientStreet'), ville: gv('clientCity'), tel: gv('clientPhone'), mail: gv('clientEmail') };
-        if (!String(c.nom || '').trim() || /à compléter/i.test(c.nom)) { state.pendingMetre = m; try { localStorage.setItem('julius.metre.pending', JSON.stringify(m)); } catch (e) {} refreshMetreButtons(); goToStep(1); showToast('Indique d\'abord le nom du client (fiche client), puis relance « Nouveau chantier parquet / peinture » : ton métré est gardé.', 'warning'); return; }
-        const cl = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
-        const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
-        const name = cl(c.nom, 80), street = cl(c.rue, 100), city = cl(c.ville, 60);
-        state.selectedClientId = null;
-        const known = (state.clients || []).find(x => x.name && x.name.toLowerCase() === name.toLowerCase() && (!c.tel || x.phone === cl(c.tel, 30) || (x.city || '').toLowerCase() === city.toLowerCase()));
-        if (known) state.selectedClientId = known.id;
-        set('clientName', name); set('clientStreet', street); set('clientCity', city);
-        set('clientPhone', cl(c.tel, 30) || (known && known.phone) || ''); set('clientEmail', cl(c.mail, 80) || (known && known.email) || '');
-        const sameChk = document.getElementById('siteSameAsClient'); if (sameChk) sameChk.checked = true;
-        const defaultTva = getDefaultTvaRate();
-        let mapsDone = false;
-        if (street || city) { try { mapsDone = await autoZoneFromMaps(true); } catch (e) { mapsDone = false; } }
-        if (!mapsDone) { try { autoSelectTravelZoneFromAddress([street, city].filter(Boolean).join(' '), true); } catch (e) {} }
-        const zone = document.getElementById('travelZone').value;
-        const supplyMode = (document.getElementById('supplyMode') || {}).value;
-        const zoneLabels = { zone1: 'Zone 1 (≤ 20 km Kembs — 50 € HT)', zone2: 'Zone 2 (21 à 35 km Mulhouse — 60 € HT)', zone3: 'Zone 3a (36 à 55 km — 95 € HT)', zone3b: 'Zone 3b (56 à 75 km — 140 € HT)', none: 'Sans déplacement (0 €)' };
-        const lines = [];
-        const tl = travelLineForZone(defaultTva); if (tl) lines.push(tl);
-        const r = metreToLines(m, { supply: supplyMode, tva: defaultTva, existing: lines });
-        if (!r.lines.length) { showToast('Métré reçu, mais aucune ligne exploitable.', 'warning'); return; }
-        lines.push(...r.lines);
-        const lots = new Set(m.lignes.map(l => String(l.lot || '').toLowerCase()));
-        const what = lots.has('parquet') && lots.has('peinture') ? 'Pose de parquet et mise en peinture' : lots.has('peinture') ? 'Travaux de peinture' : 'Pose de parquet';
-        const piece = cl(m.chantier, 60).replace(/\s*\(exemple\)\s*/i, '');
-        const fullAddress = [street, city].filter(Boolean).join(', ') || 'Adresse à compléter';
-        const todayStr = todayLocal();
-        state.customMessageEdited = false;
-        try { saveClientIfNeeded(); } catch (e) {}
-        state.currentDoc = {
-          id: 'doc_' + Date.now(), type: 'DEVIS', locked: false, number: allocateNextQuoteNumber(),
-          date: todayStr, validUntil: addDaysLocal(todayStr, 30),
-          startDate: (document.getElementById('step2InterventionDate') || {}).value || todayStr,
-          startTime: (document.getElementById('step2InterventionTime') || {}).value || '09:00',
-          durationHours: parseFloat((document.getElementById('step2InterventionDuration') || {}).value) || 2,
-          workDate: '', sourceQuoteId: null, sourceQuoteNumber: null, sourceInvoiceId: null, sourceInvoiceNumber: null, deductedAcomptes: [],
-          rawWorkText: '', clientId: state.selectedClientId || null,
-          clientName: name, clientType: (document.getElementById('clientType') || {}).value, clientSiren: '',
-          clientAddress: fullAddress, clientPhone: document.getElementById('clientPhone').value.trim(), clientEmail: document.getElementById('clientEmail').value.trim(),
-          siteAddress: fullAddress, zoneLabel: zoneLabels[zone] || zoneLabels.zone1, subject: what + (piece ? ' : ' + piece : ''),
-          clarifications: { skipped: true, answers: [] }, exclusions: [],
-          pendingOptions: [],
-          lines, tvaRate: defaultTva, tvaAttestationChecked: false, urgentStartChecked: false, isInsuranceClaim: false,
-          beforePhotoDataUrl: null, beforePhotoStamp: null, afterPhotoDataUrl: null, afterPhotoStamp: null,
-          isSigned: false, signatureDataUrl: null, signedAt: null
-        };
-        if (r.plan) setDocPlan(state.currentDoc, r.plan);
-        state.aiHold = null; try { clearUnderstanding(); } catch (e) {}
-        saveClientIfNeeded();
-        saveCurrentDocToHistory();
-        renderDocEditor();
-        goToStep(3);
-        showToast(`📐 Devis ${state.currentDoc.number} créé pour ${name} : ${metreSummary(r)}. Vérifie les prix signalés en orange.`, 'success');
-        if (r.unknown) showToast(`${r.unknown} ligne(s) du métré non reconnue(s) : à 0 €, à compléter.`, 'warning');
-        showToast('Tu peux ajouter le reste du chantier (« + Ligne » ou dictée dans l\'étape 2) : rien n\'est chiffré en double.', 'info');
-      } catch (e) {
-        console.error('createQuoteFromMetre', e);
-        showToast('Création du devis impossible : ' + ((e && e.message) || e), 'error');
-      } finally { state.generating = false; }
-    }
     // Appelée par parquetpro-lien.js quand ParquetPro envoie son métré. Retourne false → le lien affiche les lignes à copier (filet de sécurité).
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refreshMetreButtons); else refreshMetreButtons();
     window.recevoirMetre = function (m) {
       try {
         if (!m || !Array.isArray(m.lignes) || !m.lignes.length) return false;
-        if (m.creer) { createQuoteFromMetre(m); return true; }
         const doc = state.currentDoc;
         if (state.step === 3 && doc && doc.type === 'DEVIS' && !doc.locked) {
           const r = applyMetreToCurrentDoc(m);
@@ -3892,7 +3776,6 @@ pendingOptions,
         isSigned: false, signatureDataUrl: null, signedAt: null
       };
 
-      if (metreAdded && metreAdded.plan) setDocPlan(state.currentDoc, metreAdded.plan);
       state.aiHold = null; clearUnderstanding();   // les réponses sont enregistrées dans le devis : on repart propre
       saveClientIfNeeded();
       saveCurrentDocToHistory();
@@ -4191,7 +4074,6 @@ if (doc.beforePhotoDataUrl) { document.getElementById('docBeforePhotoImg').src =
 document.getElementById('docAfterPhotoCard').classList.toggle('hidden', !doc.afterPhotoDataUrl);
 if (doc.afterPhotoDataUrl) { document.getElementById('docAfterPhotoImg').src = doc.afterPhotoDataUrl; document.getElementById('docAfterPhotoStamp').textContent = doc.afterPhotoStamp ? `Prise le ${doc.afterPhotoStamp}` : ''; }
 
-try { renderDocPlans(doc); } catch (e) { console.warn('plan de pose', e); }
 document.getElementById('docTypeHeading').textContent = (doc.type === 'DEVIS' && doc.avenantOfId) ? ('AVENANT n°' + (doc.avenantNo || 1) + ' AU DEVIS ' + (doc.avenantOfNumber || '')) : getDocTypeDisplayLabel(doc.type);
 const numIn = document.getElementById('docNumberInput');
 numIn.value = doc.number || ''; numIn.disabled = isLocked || doc.type !== 'DEVIS';
@@ -4742,8 +4624,7 @@ function updateReplacedPartsUI(choice, isLocked = false) {
         return `${greeting}\n\nVeuillez trouver ci-joint votre facture n° ${doc.number}${refDevis}${acMention}, concernant : ${doc.subject}.${insuranceParagraph}\n\nRèglement possible par virement bancaire, carte bancaire ou espèces à réception.\n\n${ending}`;
       }
       const validPart = doc.validUntil ? ` (valable jusqu'au ${formatDateFr(doc.validUntil)})` : '';
-      const planPart = (Array.isArray(doc.plans) && doc.plans.length && !doc.avenantOfId) ? '\n\nLe plan de pose du parquet est joint en annexe du devis.' : '';
-      return `${greeting}\n\nVeuillez trouver ci-joint votre devis n° ${doc.number}${validPart} d'un montant total de ${formatEuro(totals.totalTtc)} TTC, concernant : ${doc.subject}.${insuranceParagraph}${planPart}\n\nPour validation, merci de nous le retourner signé avec la mention « Bon pour accord ».\n\n${ending}`;
+      return `${greeting}\n\nVeuillez trouver ci-joint votre devis n° ${doc.number}${validPart} d'un montant total de ${formatEuro(totals.totalTtc)} TTC, concernant : ${doc.subject}.${insuranceParagraph}\n\nPour validation, merci de nous le retourner signé avec la mention « Bon pour accord ».\n\n${ending}`;
     }
 
     function updateClientMessagePreview(forceReset = false) {
@@ -5543,10 +5424,9 @@ function buildReminderEmailData(doc) {
       }
 
       const validPart = doc.validUntil ? ` (valable jusqu'au ${formatDateFr(doc.validUntil)})` : '';
-      const planPart = (Array.isArray(doc.plans) && doc.plans.length && !doc.avenantOfId) ? '\n\nLe plan de pose du parquet est joint en annexe du devis.' : '';
       return {
         subject: `Devis n° ${doc.number} — ${fullCompany}`,
-        body: `${clientGreeting}\n\nVeuillez trouver ci-joint votre devis n° ${doc.number}${validPart} d'un montant total de ${formatEuro(totals.totalTtc)} TTC, concernant : ${doc.subject}.${planPart}\n\nPour validation, merci de nous le retourner signé avec la mention « Bon pour accord ».\n\n${ending}`
+        body: `${clientGreeting}\n\nVeuillez trouver ci-joint votre devis n° ${doc.number}${validPart} d'un montant total de ${formatEuro(totals.totalTtc)} TTC, concernant : ${doc.subject}.\n\nPour validation, merci de nous le retourner signé avec la mention « Bon pour accord ».\n\n${ending}`
       };
     }
 
