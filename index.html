@@ -322,7 +322,7 @@
     <section id="step1Section" class="no-print space-y-4">
       <div class="bg-white rounded-2xl border border-brand-300 px-4 py-3 flex flex-wrap items-center gap-3 shadow-sm">
         <button type="button" data-metre class="bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold px-4 py-2.5 rounded-full shadow transition">📐 Nouveau chantier parquet / peinture</button>
-        <span class="text-xs text-slate-600">Tu saisis le client et la pièce dans ParquetPro, puis « Créer le devis » : le devis se crée tout seul.</span>
+        <span class="text-xs text-slate-600">Remplis la fiche client ci-dessous, puis clique ici : tu fais la pièce dans ParquetPro et « Créer le devis » génère le devis tout seul.</span>
       </div>
       <div class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
         <div class="bg-brand-700 text-white px-5 py-5 sm:px-7 sm:py-6 flex items-center justify-between gap-4 border-b-4 border-gold-400">
@@ -3046,7 +3046,11 @@ const PRICE_FAMILIES = [];
       if (state.generating) { showToast("Julius est déjà en train de chiffrer, patiente un instant…", "info"); return; }
       state.generating = true;
       try {
-        const c = m.client || {}, cl = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+        // Le client est celui déjà saisi dans Julius (fiche client) ; un client envoyé par le message, s'il existe, passe en premier.
+        const gv = id => ((document.getElementById(id) || {}).value || '').trim();
+        const c = (m.client && String(m.client.nom || '').trim()) ? m.client : { nom: gv('clientName'), rue: gv('clientStreet'), ville: gv('clientCity'), tel: gv('clientPhone'), mail: gv('clientEmail') };
+        if (!String(c.nom || '').trim() || /à compléter/i.test(c.nom)) { state.pendingMetre = m; try { localStorage.setItem('julius.metre.pending', JSON.stringify(m)); } catch (e) {} refreshMetreButtons(); goToStep(1); showToast('Indique d\'abord le nom du client (fiche client), puis relance « Nouveau chantier parquet / peinture » : ton métré est gardé.', 'warning'); return; }
+        const cl = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
         const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
         const name = cl(c.nom, 80), street = cl(c.rue, 100), city = cl(c.ville, 60);
         state.selectedClientId = null;
@@ -3110,7 +3114,7 @@ const PRICE_FAMILIES = [];
     window.recevoirMetre = function (m) {
       try {
         if (!m || !Array.isArray(m.lignes) || !m.lignes.length) return false;
-        if (m.creer && m.client && String(m.client.nom || '').trim()) { createQuoteFromMetre(m); return true; }
+        if (m.creer) { createQuoteFromMetre(m); return true; }
         const doc = state.currentDoc;
         if (state.step === 3 && doc && doc.type === 'DEVIS' && !doc.locked) {
           const r = applyMetreToCurrentDoc(m);
