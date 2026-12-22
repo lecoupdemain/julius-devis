@@ -3146,6 +3146,11 @@ const PRICE_FAMILIES = [];
           if (state.step !== 3) { try { goToStep(3); } catch (e) {} }
           const r = applyMetreToCurrentDoc(m);
           if (!r.lines.length) { showToast('Métré reçu, mais aucune ligne exploitable.', 'warning'); return true; }
+          try { // l'objet du devis doit citer aussi le parquet / la peinture ajoutés
+            const lots = new Set(m.lignes.map(l => String(l.lot || '').toLowerCase())), sj = String(doc.subject || '');
+            const add = lots.has('parquet') && lots.has('peinture') ? 'pose de parquet et mise en peinture' : lots.has('peinture') ? 'travaux de peinture' : lots.has('parquet') ? 'pose de parquet' : '';
+            if (add && sj && !/parquet|peinture/i.test(sj)) { doc.subject = (sj.replace(/[\s.;,]+$/, '') + ', ' + add).slice(0, 200); saveCurrentDocToHistory(); renderDocEditor(); }
+          } catch (e) {}
           showToast(`📐 Métré ${r.replaced ? 'mis à jour' : 'ajouté'} au devis : ${metreSummary(r)}.` + (r.skippedSupply ? ' Fournitures non ajoutées (le client fournit).' : '') + ' Vérifie les prix signalés en orange.', 'success');
           if (r.unknown) showToast(`${r.unknown} ligne(s) du métré non reconnue(s) : à 0 €, à compléter.`, 'warning');
           return true;
