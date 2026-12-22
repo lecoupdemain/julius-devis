@@ -2933,19 +2933,21 @@ const PRICE_FAMILIES = [];
       const mats = [], labor = [];
       const bg = (k, qty, title, desc) => {
         const it = BACKGROUND_PRICE_DB[k]; if (!it) return;
-        mats.push(Object.assign(makeLine(it.lot, it.sub, 'material', title || it.title, desc || it.desc, qty, it.unit, round2(it.cost * (1 + margin / 100)), tva, it.cost, margin, !it.confirmed), { metreKey: key }));
+        mats.push(Object.assign(makeLine(it.lot, it.sub, 'material', title || it.title, desc || it.desc, qty, it.unit, round2(it.cost * (1 + margin / 100)), tva, it.cost, margin, !it.confirmed), { metreKey: key, room: metreClean(m && m.chantier, 60) || 'Parquet / peinture', buy: cur && cur.det ? cur.det : '' }));
       };
       const free = l => {                                   // ligne non reconnue : gardée à 0 € (le devis prévient « ligne à 0 € »)
         if (l.nature !== 'pose' && clientSupplies) { res.skippedSupply++; return; }
         res.unknown++;
-        (l.nature === 'pose' ? labor : mats).push(Object.assign(makeLine(l.nature === 'pose' ? 'PRESTATION' : 'FOURNITURES', l.nature === 'pose' ? "Main-d'œuvre" : 'Fournitures & matériel', l.nature === 'pose' ? 'service' : 'material', l.des, (l.det ? l.det + '. ' : '') + 'Prix à compléter.' + where, l.q, l.nature === 'pose' ? 'u' : (l.u === 'ml' || l.u === 'm²' ? l.u : 'u'), 0, tva, null, null, true), { metreKey: key }));
+        (l.nature === 'pose' ? labor : mats).push(Object.assign(makeLine(l.nature === 'pose' ? 'PRESTATION' : 'FOURNITURES', l.nature === 'pose' ? "Main-d'œuvre" : 'Fournitures & matériel', l.nature === 'pose' ? 'service' : 'material', l.des, (l.det ? l.det + '. ' : '') + 'Prix à compléter.' + where, l.q, l.nature === 'pose' ? 'u' : (l.u === 'ml' || l.u === 'm²' ? l.u : 'u'), 0, tva, null, null, true), { metreKey: key, room: metreClean(m && m.chantier, 60) || 'Parquet / peinture', buy: cur && cur.det ? cur.det : '' }));
       };
       let hasPaint = false;
+      let cur = null;
       src.forEach(l => {
+        cur = l;
         if (l.nature === 'fourniture') {
           if (clientSupplies) { res.skippedSupply++; return; }
           if (/^sous-couche parquet/.test(l.low)) return bg('sol_souscouche', l.q, null, `Sous-couche acoustique et pare-vapeur sous parquet flottant (${l.det || l.q + ' m²'}).${where}`);
-          if (/^sous-couche d'impression/.test(l.low)) { const p = poseOf['imp']; hasPaint = true; return p ? mats.push(Object.assign(makeLine('PEINTURE', 'Fournitures & matériel', 'material', "Sous-couche d'impression avant peinture", `Impression des supports avant peinture, prix moyen estimé à confirmer.${where}`, p.q, 'm²', round2(1.2 * (1 + margin / 100)), tva, 1.2, margin, true), { metreKey: key })) : free(l); }
+          if (/^sous-couche d'impression/.test(l.low)) { const p = poseOf['imp']; hasPaint = true; return p ? mats.push(Object.assign(makeLine('PEINTURE', 'Fournitures & matériel', 'material', "Sous-couche d'impression avant peinture", `Impression des supports avant peinture, prix moyen estimé à confirmer.${where}`, p.q, 'm²', round2(1.2 * (1 + margin / 100)), tva, 1.2, margin, true), { metreKey: key, room: metreClean(m && m.chantier, 60) || 'Parquet / peinture', buy: cur && cur.det ? cur.det : '' })) : free(l); }
           if (/^plinthes?$/.test(l.low)) return bg('sol_plinthe_mdf', l.q, null, `Plinthes prépeintes (${l.det || l.q + ' ml'}), chutes comprises.${where}`);
           if (/^barre de seuil/.test(l.low)) return bg('sol_seuil', l.q, null, null);
           if (/^peinture /.test(l.low)) {
@@ -2969,13 +2971,14 @@ const PRICE_FAMILIES = [];
         if (/^application sous-couche d'impression/.test(l.low)) { hasPaint = true; return labor.push({ lot: 'PEINTURE', title: `Application de la sous-couche d'impression — ${formatQty(l.q)} m²`, desc: `Impression des supports avant peinture${l.det ? ' (' + l.det + ')' : ''}.${where}`, h: l.q / METRE_CADENCE.impression }); }
         free(l);
       });
+      cur = null;
       // Les petites tâches (< 1 h) sont rattachées à la plus grosse du même lot : évite de facturer une heure entière à chaque ligne
       ['SOLS', 'PEINTURE'].forEach(lot => {
         const grp = labor.filter(x => x.lot === lot && x.h != null).sort((a, b) => b.h - a.h);
         if (grp.length < 2) return;
         grp.slice(1).forEach(x => { if (x.h < 1) { grp[0].h += x.h; grp[0].desc += ` Comprend aussi : ${x.title.replace(/\s+—.*$/, '').toLowerCase()}.`; x.drop = true; } });
       });
-      const laborLines = labor.filter(x => !x.drop).map(x => x.h == null ? x : Object.assign(makeLine(x.lot, "Main-d'œuvre", 'service', x.title, x.desc, x.h, 'h', hr, tva), { metreKey: key }));
+      const laborLines = labor.filter(x => !x.drop).map(x => x.h == null ? x : Object.assign(makeLine(x.lot, "Main-d'œuvre", 'service', x.title, x.desc, x.h, 'h', hr, tva), { metreKey: key, room: metreClean(m && m.chantier, 60) || 'Parquet / peinture', buy: cur && cur.det ? cur.det : '' }));
       if (hasPaint && !clientSupplies && !(opts.existing || []).some(l => /^Protection de chantier/i.test(l.title || ''))) bg('pt_protection', 1);
       if (!clientSupplies && mats.some(x => /^Parquet /.test(x.title)) && !(opts.existing || []).some(l => /^Kit de finition sol/i.test(l.title || ''))) bg('sol_cale', 1);   // cales, joints, vis : petit forfait de pose d'un sol flottant
       res.lines = laborLines.concat(mats);
@@ -7324,7 +7327,7 @@ function createOptionQuote(i) {
     }
     function gShopText(d) {
       const S = gShopData(d), t = [`Liste de courses${d.clientName ? ' : ' + d.clientName : ''}${d.number ? ' (' + d.number + ')' : ''}`];
-      Object.keys(S.byRoom).forEach(r => { t.push('', r.toUpperCase()); S.byRoom[r].forEach(x => t.push(`• ${x.q} ${x.l.unit === 'u' ? '×' : x.l.unit} ${x.l.title}`)); });
+      Object.keys(S.byRoom).forEach(r => { t.push('', r.toUpperCase()); S.byRoom[r].forEach(x => t.push(`• ${x.q} ${x.l.unit === 'u' ? '×' : x.l.unit} ${x.l.title}${x.l.buy ? ' — à commander : ' + x.l.buy : ''}`)); });
       t.push('', `Achat estimé : ${fmtNum(S.achat)} € HT`);
       return t.join('\n');
     }
@@ -7337,7 +7340,7 @@ function createOptionQuote(i) {
       if (!G.cid || !docs.some(d => d.id === G.cid)) G.cid = (state.currentDoc && docs.some(d => d.id === state.currentDoc.id)) ? state.currentDoc.id : docs[0].id;
       const d = docs.find(x => x.id === G.cid), S = gShopData(d), T = computeDocTotals(d);
       const sel = `<select onchange="G.cid=this.value;gRefresh()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold bg-white">${docs.map(x => `<option value="${gEsc(x.id)}" ${x.id === G.cid ? 'selected' : ''}>${gEsc((x.number || 'Brouillon') + ' : ' + (x.clientName || 'sans client'))}</option>`).join('')}</select>`;
-      const rooms = Object.keys(S.byRoom).map(r => `<div class="bg-white border border-slate-200 rounded-xl p-2.5"><div class="text-[11px] font-extrabold uppercase text-brand-800">${gEsc(r)}</div>${S.byRoom[r].map(x => `<div class="flex justify-between gap-2 text-xs py-0.5"><span>${x.q} ${x.l.unit === 'u' ? '×' : gEsc(x.l.unit)} ${gEsc(x.l.title)}${x.l.priceUnconfirmed ? ' ⚠️' : ''}</span><span class="text-slate-500 shrink-0">${fmtNum(x.c)} €</span></div>`).join('')}</div>`).join('') || '<div class="text-xs text-slate-500">Pas de fourniture dans ce devis.</div>';
+      const rooms = Object.keys(S.byRoom).map(r => `<div class="bg-white border border-slate-200 rounded-xl p-2.5"><div class="text-[11px] font-extrabold uppercase text-brand-800">${gEsc(r)}</div>${S.byRoom[r].map(x => `<div class="flex justify-between gap-2 text-xs py-0.5"><span>${x.q} ${x.l.unit === 'u' ? '×' : gEsc(x.l.unit)} ${gEsc(x.l.title)}${x.l.buy ? ` <i class="text-slate-500">(à commander : ${gEsc(x.l.buy)})</i>` : ''}${x.l.priceUnconfirmed ? ' ⚠️' : ''}</span><span class="text-slate-500 shrink-0">${fmtNum(x.c)} €</span></div>`).join('')}</div>`).join('') || '<div class="text-xs text-slate-500">Pas de fourniture dans ce devis.</div>';
       const marge = round2(S.vente - S.achat);
       return `<div class="space-y-3">${sel}
         <div class="space-y-1.5"><div class="text-sm font-extrabold text-slate-800">🔎 Contrôle du devis</div>${gLintHtml(d)}</div>
