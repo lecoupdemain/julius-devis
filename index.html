@@ -3081,9 +3081,78 @@ const PRICE_FAMILIES = [];
     }
     // Appelée par parquetpro-lien.js quand ParquetPro envoie son métré. Retourne false → le lien affiche les lignes à copier (filet de sécurité).
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refreshMetreButtons); else refreshMetreButtons();
+    // Devis créé directement depuis ParquetPro (client saisi dans ParquetPro) : aucun appel IA, aucune ligne en double.
+    async function createQuoteFromMetre(m) {
+      if (state.generating) { showToast("Julius est déjà en train de chiffrer, patiente un instant…", "info"); return; }
+      state.generating = true;
+      try {
+        // Le client est celui déjà saisi dans Julius (fiche client) ; un client envoyé par le message, s'il existe, passe en premier.
+        const gv = id => ((document.getElementById(id) || {}).value || '').trim();
+        const c = (m.client && String(m.client.nom || '').trim()) ? m.client : { nom: gv('clientName'), rue: gv('clientStreet'), ville: gv('clientCity'), tel: gv('clientPhone'), mail: gv('clientEmail') };
+        if (!String(c.nom || '').trim() || /à compléter/i.test(c.nom)) { state.pendingMetre = m; try { localStorage.setItem('julius.metre.pending', JSON.stringify(m)); } catch (e) {} refreshMetreButtons(); goToStep(1); showToast('Indique d\'abord le nom du client (fiche client), puis relance « Nouveau chantier parquet / peinture » : ton métré est gardé.', 'warning'); return; }
+        const cl = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+        const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+        const name = cl(c.nom, 80), street = cl(c.rue, 100), city = cl(c.ville, 60);
+        state.selectedClientId = null;
+        const known = (state.clients || []).find(x => x.name && x.name.toLowerCase() === name.toLowerCase() && (!c.tel || x.phone === cl(c.tel, 30) || (x.city || '').toLowerCase() === city.toLowerCase()));
+        if (known) state.selectedClientId = known.id;
+        set('clientName', name); set('clientStreet', street); set('clientCity', city);
+        set('clientPhone', cl(c.tel, 30) || (known && known.phone) || ''); set('clientEmail', cl(c.mail, 80) || (known && known.email) || '');
+        const sameChk = document.getElementById('siteSameAsClient'); if (sameChk) sameChk.checked = true;
+        const defaultTva = getDefaultTvaRate();
+        let mapsDone = false;
+        if (street || city) { try { mapsDone = await autoZoneFromMaps(true); } catch (e) { mapsDone = false; } }
+        if (!mapsDone) { try { autoSelectTravelZoneFromAddress([street, city].filter(Boolean).join(' '), true); } catch (e) {} }
+        const zone = document.getElementById('travelZone').value;
+        const supplyMode = (document.getElementById('supplyMode') || {}).value;
+        const zoneLabels = { zone1: 'Zone 1 (≤ 20 km Kembs — 50 € HT)', zone2: 'Zone 2 (21 à 35 km Mulhouse — 60 € HT)', zone3: 'Zone 3a (36 à 55 km — 95 € HT)', zone3b: 'Zone 3b (56 à 75 km — 140 € HT)', none: 'Sans déplacement (0 €)' };
+        const lines = [];
+        const tl = travelLineForZone(defaultTva); if (tl) lines.push(tl);
+        const r = metreToLines(m, { supply: supplyMode, tva: defaultTva, existing: lines });
+        if (!r.lines.length) { showToast('Métré reçu, mais aucune ligne exploitable.', 'warning'); return; }
+        lines.push(...r.lines);
+        const lots = new Set(m.lignes.map(l => String(l.lot || '').toLowerCase()));
+        const what = lots.has('parquet') && lots.has('peinture') ? 'Pose de parquet et mise en peinture' : lots.has('peinture') ? 'Travaux de peinture' : 'Pose de parquet';
+        const piece = cl(m.chantier, 60).replace(/\s*\(exemple\)\s*/i, '');
+        const fullAddress = [street, city].filter(Boolean).join(', ') || 'Adresse à compléter';
+        const todayStr = todayLocal();
+        state.customMessageEdited = false;
+        try { saveClientIfNeeded(); } catch (e) {}
+        state.currentDoc = {
+          id: 'doc_' + Date.now(), type: 'DEVIS', locked: false, number: allocateNextQuoteNumber(),
+          date: todayStr, validUntil: addDaysLocal(todayStr, 30),
+          startDate: (document.getElementById('step2InterventionDate') || {}).value || todayStr,
+          startTime: (document.getElementById('step2InterventionTime') || {}).value || '09:00',
+          durationHours: parseFloat((document.getElementById('step2InterventionDuration') || {}).value) || 2,
+          workDate: '', sourceQuoteId: null, sourceQuoteNumber: null, sourceInvoiceId: null, sourceInvoiceNumber: null, deductedAcomptes: [],
+          rawWorkText: '', clientId: state.selectedClientId || null,
+          clientName: name, clientType: (document.getElementById('clientType') || {}).value, clientSiren: '',
+          clientAddress: fullAddress, clientPhone: document.getElementById('clientPhone').value.trim(), clientEmail: document.getElementById('clientEmail').value.trim(),
+          siteAddress: fullAddress, zoneLabel: zoneLabels[zone] || zoneLabels.zone1, subject: what + (piece ? ' : ' + piece : ''),
+          clarifications: { skipped: true, answers: [] }, exclusions: [],
+          pendingOptions: [],
+          lines, tvaRate: defaultTva, tvaAttestationChecked: false, urgentStartChecked: false, isInsuranceClaim: false,
+          beforePhotoDataUrl: null, beforePhotoStamp: null, afterPhotoDataUrl: null, afterPhotoStamp: null,
+          isSigned: false, signatureDataUrl: null, signedAt: null
+        };
+        if (r.plan) setDocPlan(state.currentDoc, r.plan);
+        state.aiHold = null; try { clearUnderstanding(); } catch (e) {}
+        saveClientIfNeeded();
+        saveCurrentDocToHistory();
+        renderDocEditor();
+        goToStep(3);
+        showToast(`📐 Devis ${state.currentDoc.number} créé pour ${name} : ${metreSummary(r)}. Vérifie les prix signalés en orange.`, 'success');
+        if (r.unknown) showToast(`${r.unknown} ligne(s) du métré non reconnue(s) : à 0 €, à compléter.`, 'warning');
+        showToast('Tu peux ajouter le reste du chantier (« + Ligne » ou dictée dans l\'étape 2) : rien n\'est chiffré en double.', 'info');
+      } catch (e) {
+        console.error('createQuoteFromMetre', e);
+        showToast('Création du devis impossible : ' + ((e && e.message) || e), 'error');
+      } finally { state.generating = false; }
+    }
     window.recevoirMetre = function (m) {
       try {
         if (!m || !Array.isArray(m.lignes) || !m.lignes.length) return false;
+        if (m.creer) { createQuoteFromMetre(m); return true; }
         const doc = state.currentDoc;
         if (doc && doc.type === 'DEVIS' && !doc.locked && (state.step === 3 || (Array.isArray(doc.lines) && doc.lines.length))) {
           if (state.step !== 3) { try { goToStep(3); } catch (e) {} }
