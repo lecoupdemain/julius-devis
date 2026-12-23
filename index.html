@@ -3048,9 +3048,13 @@ const PRICE_FAMILIES = [];
       if (!m) { try { m = JSON.parse(localStorage.getItem('julius.metre.pending') || 'null'); } catch (e) { m = null; } }
       state.pendingMetre = null; try { localStorage.removeItem('julius.metre.pending'); } catch (e) {}
       refreshMetreButtons();
-      return m && Array.isArray(m.lignes) && m.lignes.length ? m : null;
+      if (!(m && Array.isArray(m.lignes) && m.lignes.length)) return null;
+      if (!m._at || Date.now() - m._at > 3 * 3600 * 1000) return null;   // métré oublié : on ne l'ajoute plus tout seul
+      let ok = true; try { ok = confirm('Un métré parquet / peinture est en attente (' + (m.chantier || 'sans nom') + '). L\'ajouter à ce devis ?'); } catch (e) {}
+      return ok ? m : null;
     }
     function refreshMetreButtons() {
+      try { const q = JSON.parse(localStorage.getItem('julius.metre.pending') || 'null'); if (q && (!q._at || Date.now() - q._at > 3 * 3600 * 1000)) { localStorage.removeItem('julius.metre.pending'); if (state.pendingMetre && (!state.pendingMetre._at || Date.now() - state.pendingMetre._at > 3 * 3600 * 1000)) state.pendingMetre = null; } } catch (e) {}
       let pend = !!state.pendingMetre; if (!pend) { try { pend = !!localStorage.getItem('julius.metre.pending'); } catch (e) {} }
       document.querySelectorAll('[data-metre-label]').forEach(b => { b.textContent = pend ? '📐 Métré en attente ✓' : '📐 Métré parquet & peinture'; });
     }
@@ -3079,7 +3083,7 @@ const PRICE_FAMILIES = [];
         // Le client est celui déjà saisi dans Julius (fiche client) ; un client envoyé par le message, s'il existe, passe en premier.
         const gv = id => ((document.getElementById(id) || {}).value || '').trim();
         const c = (m.client && String(m.client.nom || '').trim()) ? m.client : { nom: gv('clientName'), rue: gv('clientStreet'), ville: gv('clientCity'), tel: gv('clientPhone'), mail: gv('clientEmail') };
-        if (!String(c.nom || '').trim() || /à compléter/i.test(c.nom)) { state.pendingMetre = m; try { localStorage.setItem('julius.metre.pending', JSON.stringify(m)); } catch (e) {} refreshMetreButtons(); goToStep(1); showToast('Indique d\'abord le nom du client (fiche client), puis relance « Nouveau chantier parquet / peinture » : ton métré est gardé.', 'warning'); return; }
+        if (!String(c.nom || '').trim() || /à compléter/i.test(c.nom)) { m._at = Date.now(); state.pendingMetre = m; try { localStorage.setItem('julius.metre.pending', JSON.stringify(m)); } catch (e) {} refreshMetreButtons(); goToStep(1); showToast('Indique d\'abord le nom du client (fiche client), puis relance « Nouveau chantier parquet / peinture » : ton métré est gardé.', 'warning'); return; }
         const cl = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
         const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
         const name = cl(c.nom, 80), street = cl(c.rue, 100), city = cl(c.ville, 60);
@@ -3157,7 +3161,7 @@ const PRICE_FAMILIES = [];
           if (r.unknown) showToast(`${r.unknown} ligne(s) du métré non reconnue(s) : à 0 €, à compléter.`, 'warning');
           return true;
         }
-        state.pendingMetre = m; try { localStorage.setItem('julius.metre.pending', JSON.stringify(m)); } catch (e) {}
+        m._at = Date.now(); state.pendingMetre = m; try { localStorage.setItem('julius.metre.pending', JSON.stringify(m)); } catch (e) {}
         refreshMetreButtons();
         showToast(doc && doc.locked && state.step === 3 ? '📐 Devis verrouillé : le métré sera ajouté au prochain devis généré.' : '📐 Métré enregistré : il sera ajouté au prochain devis généré.', 'success');
         return true;
