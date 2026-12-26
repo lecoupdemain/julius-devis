@@ -910,6 +910,11 @@
             <span id="docUrgentStartMirror" class="pdf-mirror font-bold text-brand-900 text-sm leading-none mr-1">☐</span>
             <span>Je demande à ce que l'intervention commence dès maintenant avant la fin du délai de rétractation de 14 jours, et j'accepte de régler les prestations déjà réalisées si je me rétracte ensuite.</span>
           </label>
+          <label class="flex items-start gap-2 cursor-pointer text-slate-800 leading-snug">
+            <input id="docUrgentRepairCheck" type="checkbox" onchange="onUrgentRepairChange()" class="pdf-hide-input mt-0.5 w-4 h-4 accent-brand-700 shrink-0" />
+            <span id="docUrgentRepairMirror" class="pdf-mirror font-bold text-brand-900 text-sm leading-none mr-1">☐</span>
+            <span><b>Réparation urgente.</b> Je demande expressément une intervention urgente à mon domicile (fuite active, porte bloquée, sécurisation) et je renonce à mon droit de rétractation pour les travaux et pièces strictement nécessaires à cette urgence (art. L221-28 3° C. conso.).</span>
+          </label>
         </div>
      <div id="docReplacedPartsBlock" class="avoid-break hidden mt-4 border border-slate-300 bg-slate-50 rounded-2xl p-3.5 text-[11px] space-y-2">
         <div class="font-extrabold uppercase tracking-wide text-brand-900">Pièces et équipements remplacés (arrêté du 24 janvier 2017)</div>
@@ -4428,6 +4433,10 @@ const hasReducedTva = tvaRates.some(r => r === 10 || r === 5.5);
         const urgMirror = document.getElementById('docUrgentStartMirror');
         if (urgCheck) { urgCheck.checked = Boolean(doc.urgentStartChecked); urgCheck.disabled = isLocked; }
         if (urgMirror) urgMirror.textContent = doc.urgentStartChecked ? '☑' : '☐';
+        const urCheck = document.getElementById('docUrgentRepairCheck');
+        const urMirror = document.getElementById('docUrgentRepairMirror');
+        if (urCheck) { urCheck.checked = Boolean(doc.urgentRepairChecked); urCheck.disabled = isLocked; }
+        if (urMirror) urMirror.textContent = doc.urgentRepairChecked ? '☑' : '☐';
       }
 const partsBlock = document.getElementById('docReplacedPartsBlock');
 if (partsBlock) {
@@ -4453,6 +4462,16 @@ if (partsBlock) {
       schedulePdfCacheRefresh();
     }
 
+   function onUrgentRepairChange() {
+      if (!state.currentDoc || state.currentDoc.locked) return;
+      const checked = document.getElementById('docUrgentRepairCheck').checked;
+      state.currentDoc.urgentRepairChecked = checked;
+      const mirror = document.getElementById('docUrgentRepairMirror');
+      if (mirror) mirror.textContent = checked ? '☑' : '☐';
+      saveCurrentDocToHistory();
+      renderDocEditor();
+      schedulePdfCacheRefresh();
+    }
    function onUrgentStartChange() {
       if (!state.currentDoc || state.currentDoc.locked) return;
       const checked = document.getElementById('docUrgentStartCheck').checked;
@@ -9599,4 +9618,3 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
 <script src="parquetpro-lien.js"></script>
 </body>
 </html>
-    
