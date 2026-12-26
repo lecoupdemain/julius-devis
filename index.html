@@ -945,7 +945,7 @@
 
         <!-- ANNEXE : PLAN DE POSE (métré ParquetPro) -->
         <div id="docPlanBlock" class="hidden mt-6 border border-slate-300 rounded-2xl p-4 bg-white space-y-3" style="page-break-before:always;break-before:page">
-          <div class="font-extrabold text-xs uppercase tracking-wide text-brand-800">Annexe — Plan de pose</div>
+          <div class="font-extrabold text-xs uppercase tracking-wide text-brand-800">Annexe — Vue 3D de la pose</div>
           <div id="docPlanList" class="space-y-3"></div>
           <p class="text-[10px] text-slate-500 leading-snug">Plan indicatif établi d'après les cotes relevées. L'implantation définitive sera ajustée sur place (coupes de rive, jeu de dilatation, seuils).</p>
         </div>
@@ -2969,7 +2969,18 @@ const PRICE_FAMILIES = [];
       const laborLines = labor.filter(x => !x.drop).map(x => x.h == null ? x : Object.assign(makeLine(x.lot, "Main-d'œuvre", 'service', x.title, x.desc, x.h, 'h', hr, tva), { metreKey: key, room: metreClean(m && m.chantier, 60) || 'Parquet / peinture', buy: cur && cur.det ? cur.det : '' }));
       if (hasPaint && !clientSupplies && !(opts.existing || []).some(l => /^Protection de chantier/i.test(l.title || ''))) bg('pt_protection', 1);
       if (!clientSupplies && mats.some(x => /^Parquet /.test(x.title)) && !(opts.existing || []).some(l => /^Kit de finition sol/i.test(l.title || ''))) bg('sol_cale', 1);   // cales, joints, vis : petit forfait de pose d'un sol flottant
-      res.lines = laborLines.concat(mats);
+      // Pose de parquet : dépose de l'ancien sol + réglage / rabotage des bas de portes ajoutés d'office (lignes supprimables avec 🗑️)
+      const extras = [], ex = opts.existing || [];
+      const poseP = src.find(l => l.nature === 'pose' && /^pose de parquet/.test(l.low));
+      if (poseP) {
+        const rm = metreClean(m && m.chantier, 60).replace(/\s*\(exemple\)\s*/i, '').trim() || 'Parquet / peinture';
+        const tag = x => Object.assign(x, { metreKey: key, room: rm, buy: '' });
+        if (!ex.some(l => /d[ée]pose.*(sol|rev[êe]tement|parquet|moquette)/i.test(l.title || '')))
+          extras.push(tag(makeLine('SOLS', "Main-d'œuvre", 'service', "Dépose de l'ancien revêtement de sol et préparation du support", `Dépose, évacuation, aspiration fine et contrôle de planéité avant pose du nouveau sol.${where}`, poseP.q, 'm²', 10, tva)));
+        if (!ex.some(l => /rabot|d[ée]gond|r[ée]glage.*porte/i.test(l.title || '')))
+          extras.push(tag(makeLine('MENUISERIE', "Main-d'œuvre", 'service', 'Réglage de porte : dégondage et rabotage des bas de portes', `Ajustement précis en partie basse des ouvrants après pose du sol, ponçage du chant et remise en place.${where}`, 1, 'h', hr, tva)));
+      }
+      res.lines = laborLines.concat(extras, mats);
       res.plan = metrePlanOf(m, src);
       return res;
     }
@@ -3028,8 +3039,7 @@ const PRICE_FAMILIES = [];
       }
       list.innerHTML = plans.map((p, i) => `<div class="${p.annexe ? '' : 'avoid-break '}rounded-xl border border-slate-200 p-2.5 space-y-1.5">
         <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-extrabold uppercase text-brand-900">${escapeHtml(p.name || 'Pièce')}</span>${doc.locked ? '' : `<button type="button" onclick="removeDocPlan(${i})" class="no-print text-xs text-red-600 font-bold hover:underline">Retirer</button>`}</div>
-        <img src="${p.img}" alt="Plan de pose" class="w-full rounded-lg border border-slate-200 bg-white" style="max-height:${p.annexe ? 480 : 300}px;object-fit:contain" />
-        ${p.img3 && PLAN_IMG_RX.test(String(p.img3)) ? `<img src="${p.img3}" alt="Vue 3D de la pièce" class="w-full rounded-lg border border-slate-200 bg-white" style="max-height:340px;object-fit:contain" />` : ''}
+        ${p.img3 && PLAN_IMG_RX.test(String(p.img3)) ? `<img src="${p.img3}" alt="Vue 3D de la pièce" class="w-full rounded-lg border border-slate-200 bg-white" style="max-height:${p.annexe ? 560 : 420}px;object-fit:contain" />` : `<img src="${p.img}" alt="Plan de pose" class="w-full rounded-lg border border-slate-200 bg-white" style="max-height:${p.annexe ? 480 : 300}px;object-fit:contain" />`}
         <div class="text-[11px] text-slate-700 leading-snug">${(p.info || []).map(s => escapeHtml(s)).join(' · ')}</div>${annexeHtml(p.annexe)}
       </div>`).join('');
     }
@@ -3330,7 +3340,7 @@ const PRICE_FAMILIES = [];
   clearUnderstanding();
 }
       const { scope, detected, suggestions } = computeJuliusSuggestions(text);
-      state.lastStep2Suggestions = suggestions.slice(0, 6);
+      { const tail = suggestions.filter(x => x.bgKey === 'dechetterie' || x.bgKey === 'protection_sols'); const head = suggestions.filter(x => tail.indexOf(x) < 0).slice(0, 6 - tail.length); state.lastStep2Suggestions = head.concat(tail); }
 
       const isInsMatch = INSURANCE_KEYWORDS_REGEX.test(text);
       const insTag = document.getElementById('insuranceAutoTag');
