@@ -21,6 +21,7 @@
     .pdf-export-mode #docLinesTbody td .text-\[11px\] { font-size: 10px !important; line-height: 1.2 !important; margin-top: 0 !important; }
     .pdf-export-mode #docLinesTbody tr.lotc td { padding-top: 4px !important; padding-bottom: 4px !important; }
     .pdf-export-mode #docTvaAttestationBlock, .pdf-export-mode #docUrgentStartBlock, .pdf-export-mode #docReplacedPartsBlock { margin-top: 8px !important; padding: 8px 10px !important; font-size: 10px !important; }
+    .pdf-export-mode #docRetractationBlock { margin-top: 8px !important; padding: 8px 12px !important; font-size: 10px !important; line-height: 1.3 !important; }
     .pdf-export-mode #docSignatureBlock { margin-top: 8px !important; padding: 8px 12px !important; }
     .pdf-export-mode #docPlanBlock, .pdf-export-mode #docCoupesBlock { margin-top: 0 !important; }
     .a4-sheet { background: #ffffff; width: 100%; max-width: 860px; margin: 0 auto; }
@@ -948,6 +949,26 @@
             </div>
           </div>
           <div id="signatureDateStamp" class="text-[10px] text-slate-500 mt-1 text-right"></div>
+        </div>
+
+        <!-- FORMULAIRE TYPE DE RÉTRACTATION (art. L221-5 et R221-1 C. conso. — contrat conclu hors établissement ou à distance) -->
+        <div id="docRetractationBlock" class="avoid-break hidden mt-5 border border-slate-400 rounded-2xl p-4 bg-white text-[11px] text-slate-800 space-y-2">
+          <div class="font-extrabold text-xs uppercase tracking-wide text-brand-800">Informations concernant l'exercice du droit de rétractation</div>
+          <p class="leading-snug"><b>Droit de rétractation.</b> Vous avez le droit de vous rétracter du présent contrat sans donner de motif dans un délai de quatorze jours. Le délai de rétractation expire quatorze jours après le jour de la conclusion du contrat. Pour exercer le droit de rétractation, vous devez nous notifier votre décision de rétractation au moyen d'une déclaration dénuée d'ambiguïté (par exemple, lettre envoyée par la poste ou courrier électronique) aux coordonnées indiquées ci-dessous. Vous pouvez utiliser le modèle de formulaire de rétractation ci-dessous, mais ce n'est pas obligatoire. Pour que le délai de rétractation soit respecté, il suffit que vous transmettiez votre communication relative à l'exercice du droit de rétractation avant l'expiration du délai.</p>
+          <p class="leading-snug"><b>Effets de la rétractation.</b> Si vous vous rétractez du présent contrat, nous vous rembourserons tous les paiements reçus de vous sans retard excessif et, en tout état de cause, au plus tard quatorze jours à compter du jour où nous sommes informés de votre décision de rétractation, en utilisant le même moyen de paiement que celui utilisé pour la transaction initiale, sauf accord exprès de votre part. Si vous avez demandé que les travaux commencent pendant le délai de rétractation, vous devrez nous payer un montant proportionnel à ce qui vous a été fourni jusqu'à ce que vous nous ayez informés de votre décision de vous rétracter, par rapport à l'ensemble des prestations prévues par le contrat.</p>
+          <div class="text-center text-slate-500 border-t-2 border-dashed border-slate-400 pt-1 ">À détacher — - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</div>
+          <div class="space-y-1.5">
+            <div class="font-extrabold uppercase tracking-wide text-brand-800 text-xs">Modèle de formulaire de rétractation</div>
+            <p class="text-slate-600">(Veuillez compléter et renvoyer le présent formulaire uniquement si vous souhaitez vous rétracter du contrat.)</p>
+            <p>À l'attention de <span id="docRetractCompany" class="font-semibold"></span>, <span id="docRetractAddress"></span>, <span id="docRetractEmail"></span> :</p>
+            <p>Je/Nous (*) vous notifie/notifions (*) par la présente ma/notre (*) rétractation du contrat portant sur la vente du bien (*)/pour la prestation de services (*) ci-dessous : <b id="docRetractRef"></b></p>
+            <p>Commandé le (*)/reçu le (*) : ____ / ____ / ________</p>
+            <p>Nom du (des) consommateur(s) : ______________________________________________</p>
+            <p>Adresse du (des) consommateur(s) : ___________________________________________</p>
+            <p>Signature du (des) consommateur(s) (uniquement en cas de notification du présent formulaire sur papier) : ______________________</p>
+            <p>Date : ____ / ____ / ________</p>
+            <p class="text-slate-500">(*) Rayez la mention inutile.</p>
+          </div>
         </div>
 
         <!-- ANNEXE : PLAN DE POSE (métré ParquetPro) -->
@@ -4391,6 +4412,14 @@ const hasReducedTva = tvaRates.some(r => r === 10 || r === 5.5);
       document.getElementById('docTvaAttestationCheck').disabled = isLocked;
       document.getElementById('docTvaAttestationMirror').textContent = doc.tvaAttestationChecked ? '☑' : '☐';
 
+      const retBlock = document.getElementById('docRetractationBlock');
+      if (retBlock) {
+        retBlock.classList.toggle('hidden', !(doc.type === 'DEVIS' && !doc.avenantOfId && doc.clientType === 'B2C'));
+        const tx = id => ((document.getElementById(id) || {}).textContent || '').trim();
+        const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+        set('docRetractCompany', tx('docCompanyName')); set('docRetractAddress', tx('docCompanyAddress')); set('docRetractEmail', tx('docCompanyEmail'));
+        set('docRetractRef', `devis N° ${doc.number || ''}${doc.date ? ' du ' + formatDateFr(doc.date) : ''}`);
+      }
       const urgentBlock = document.getElementById('docUrgentStartBlock');
       if (urgentBlock) {
         const showUrgent = doc.type === 'DEVIS' && doc.clientType === 'B2C';
@@ -4853,6 +4882,7 @@ function updateReplacedPartsUI(choice, isLocked = false) {
       const filename = buildPdfFilename(doc);
       const clone = source.cloneNode(true);
       clone.classList.add('pdf-export-mode'); clone.style.width = '794px'; clone.style.maxWidth = '794px';
+      clone.querySelectorAll('.hidden').forEach(e => e.remove());   // blocs masqués (annexes vides…) : sinon leur saut de page forcé crée une page blanche
       const clonedCanvas = clone.querySelector('#signatureCanvas');
       if (clonedCanvas) {
         if (doc.signatureDataUrl) { const img = document.createElement('img'); img.src = doc.signatureDataUrl; img.className = 'w-full h-full object-contain'; clonedCanvas.parentNode.replaceChild(img, clonedCanvas); }
