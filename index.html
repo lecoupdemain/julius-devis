@@ -1138,6 +1138,14 @@
         <h3 class="text-lg font-extrabold text-brand-900">🎁 Ajouter un geste commercial</h3>
         <button type="button" onclick="closeModal('discountModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold">✕</button>
       </div>
+      <div class="rounded-2xl p-3 space-y-2" style="background:#FFF9DB;border:1.5px solid #e0b800">
+        <div class="text-xs font-extrabold" style="color:#5c4a00">🎁 Offrir en un clic (apparaît sur le devis : valeur, puis « offert »)</div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="offerGift('deplacement')" class="text-xs font-bold px-3 py-2 rounded-full bg-white border border-amber-400 hover:bg-amber-50">🚗 Le déplacement</button>
+          <button type="button" onclick="offerGift('dechetterie')" class="text-xs font-bold px-3 py-2 rounded-full bg-white border border-amber-400 hover:bg-amber-50">🗑️ La déchetterie</button>
+          <button type="button" onclick="offerGift('heure')" class="text-xs font-bold px-3 py-2 rounded-full bg-white border border-amber-400 hover:bg-amber-50">⏱️ 1 h de main-d'œuvre</button>
+        </div>
+      </div>
       <div class="space-y-3 text-sm">
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Libellé</label>
@@ -4723,6 +4731,32 @@ function updateReplacedPartsUI(choice, isLocked = false) {
     }
 
     function openDiscountModal() { if (state.currentDoc && !state.currentDoc.locked) { document.getElementById('discountValue').value = ''; document.getElementById('discountModal').classList.remove('hidden'); } }
+    function offerGift(kind) {
+      const doc = state.currentDoc;
+      if (!doc || doc.locked) return;
+      const hr = parseFloat(state.settings.hourlyRate) || 60;
+      const tva = doc.tvaRate || 10;
+      const lines = doc.lines || [];
+      let title, amount, rate = tva;
+      const found = (rx, k) => lines.find(l => (l.puHt || 0) > 0 && l.lot !== 'REMISE' && (k ? l.kind === k : rx.test(l.title || '')));
+      if (kind === 'deplacement') {
+        const l = found(null, 'travel');
+        if (l) { amount = round2(l.qty * l.puHt); rate = l.tvaRate; }
+        else { const z = doc.travelZone || 'zone1'; amount = z === 'zone2' ? 60 : 50; }
+        title = 'Déplacement offert (Forfait Arrivée)';
+      } else if (kind === 'dechetterie') {
+        const l = found(/d[ée]chetterie|[ée]vacuation des d[ée]chets|[ée]vacuation/i);
+        if (!l) { showToast("Aucune ligne déchetterie sur ce devis : ajoute-la d'abord (bouton +).", "warning"); return; }
+        amount = round2(l.qty * l.puHt); rate = l.tvaRate; title = 'Évacuation en déchetterie offerte';
+      } else {
+        amount = hr; title = '1 heure de main-d\'œuvre offerte';
+      }
+      if (!(amount > 0)) return;
+      if (lines.some(l => l.lot === 'REMISE' && l.title === '🎁 ' + title)) { showToast("Ce cadeau est déjà sur le devis.", "warning"); return; }
+      doc.lines.push(makeLine('REMISE', 'Geste commercial', 'service', '🎁 ' + title, `Valeur ${formatEuro(amount)} HT, offerte par l'entreprise.`, 1, 'f', -amount, rate));
+      closeModal('discountModal'); saveCurrentDocToHistory(); renderDocEditor(); schedulePdfCacheRefresh();
+      showToast(`🎁 ${title} : -${formatEuro(amount)} HT.`, "success");
+    }
     function applyCommercialDiscount() {
       const doc = state.currentDoc;
       if (!doc || doc.locked) return;
@@ -9618,3 +9652,4 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
 <script src="parquetpro-lien.js"></script>
 </body>
 </html>
+    
