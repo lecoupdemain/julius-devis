@@ -8879,7 +8879,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
   const J = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
   const CL = () => { const a = J('julius_eurl_clients_v2', []); return Array.isArray(a) ? a : []; };
   const JS_ = () => J('julius_eurl_settings_v5', null) || J('julius_eurl_settings_v4', null) || {};
-  const SET = () => { const o = J(LSK.set, {}) || {}; const j = JS_(); return { bridge: o.bridge != null ? o.bridge : (j.googleBridgeUrl || ''), code: o.code || j.appCode || '117980', julius: o.julius || 'index.html', msig: o.msig || '' }; };
+  const SET = () => { const o = J(LSK.set, {}) || {}; const j = JS_(); return { bridge: o.bridge || j.googleBridgeUrl || '', code: o.code || j.appCode || '117980', julius: o.julius || 'index.html', msig: o.msig || '' }; };
   const COMP = () => Object.assign({ companyBaseName: 'Le Coup de Main Services', companyAddress: '22A rue du Rhin, 68680 KEMBS', companyPhone: '06 46 66 42 22', companyEmail: 'contact@lecoupdemain-services.fr', legalForm: 'EURL', capitalRcs: 'au capital de 1 000 € - RCS Mulhouse' }, JS_());
   async function shrink(file) { const url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }); const im = await loadImg(url); const k = Math.min(1, 1280 / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return { thumb: c.toDataURL('image/jpeg', 0.72) }; }
   const home = () => CDS.homes.find(h => h.id === CDS.hid) || null;
