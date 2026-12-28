@@ -2362,7 +2362,7 @@
         async (pos) => {
           try {
             const { latitude, longitude } = pos.coords;
-            const res = await fetch(`https://api-adresse.data.gouv.fr/reverse/?lon=${longitude}&lat=${latitude}`);
+            const res = await fetch(`https://data.geopf.fr/geocodage/reverse/?limit=1&lon=${longitude}&lat=${latitude}`);
             const data = await res.json();
             if (data && data.features && data.features.length > 0) {
               const p = data.features[0].properties;
@@ -8681,7 +8681,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     .cds-rep h2 { font-size:15px; font-stretch:110%; font-weight:680; color:#10282F; margin:16px 0 8px; padding-bottom:4px; border-bottom:2px solid #C9A24B; }
     .cds-rep .cov { display:flex; justify-content:space-between; gap:14px; align-items:flex-start; padding-bottom:12px; border-bottom:3px solid #C9A24B; }
     .cds-rep .logo { width:74px; height:74px; border-radius:50%; background:#10282F; border:2px solid #C9A24B; overflow:hidden; display:grid; place-items:center; color:#E2C04C; font-size:8px; font-weight:800; text-align:center; flex:none; } .cds-rep .logo img { width:100%; height:100%; object-fit:cover; }
-    .cds-rep .ttl { font-size:21px; font-stretch:112%; font-weight:700; color:#10282F; line-height:1.1; margin:2px 0 4px; }
+    .cds-rep .ttl { font-size:21px; font-stretch:normal; font-weight:700; color:#10282F; line-height:1.1; margin:2px 0 4px; }
     .cds-rep .sum { display:flex; gap:16px; align-items:center; background:#F1ECDF; border:1px solid #D3DDDE; border-radius:16px; padding:12px 14px; margin-top:12px; }
     .cds-rep .sum .cds-ring { width:92px; height:92px; } .cds-rep .sum .cds-ring i { font-size:1.5rem; color:#10282F; }
     .cds-rep table { width:100%; border-collapse:collapse; } .cds-rep th { background:#10282F; color:#fff; text-align:left; padding:6px 8px; font-size:10.5px; letter-spacing:.05em; text-transform:uppercase; } .cds-rep td { padding:6px 8px; border-bottom:1px solid #E3DFD0; vertical-align:top; }
@@ -8702,6 +8702,20 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
       body.cds-print .cds-rep, body.cds-print .cds-rep * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     }
 
+    .cds-steps { display:flex; gap:3px; margin:.2rem 0 .7rem; } .cds-steps div { flex:1; text-align:center; font-size:.64rem; font-weight:700; color:#9AA9AD; line-height:1.15; }
+    .cds-steps div:before { content:''; display:block; height:7px; border-radius:4px; background:#EFEAD9; margin-bottom:.25rem; }
+    .cds-steps div.ok { color:#1f5a46; } .cds-steps div.ok:before { background:#3B7764; }
+    .cds-task { display:flex; gap:.6rem; align-items:center; padding:.55rem 0; border-top:1px solid #EFEAD9; } .cds-task .ic { font-size:1.3rem; flex:none; }
+    .cds-task b { display:block; font-size:.92rem; } .cds-task small { display:block; color:#52656C; font-size:.78rem; }
+    .cds-off .cds-task b { display:inline; font-size:inherit; }
+    .cds-off .cds-task:first-child { border-top:0; }
+    .cds-btn.mini { min-height:40px; padding:.35rem .75rem; font-size:.82rem; flex:none; }
+    .abn { font-style:normal; background:#D64B3C; color:#fff; border-radius:20px; font-size:.7rem; font-weight:800; padding:0 .42rem; margin-left:.3rem; }
+    #cdsSheet { position:fixed; inset:0; z-index:95; background:rgba(16,40,47,.55); display:none; align-items:flex-end; justify-content:center; font-family:Archivo,'Helvetica Neue',Arial,sans-serif; color:#14262C; }
+    #cdsSheet.on { display:flex; } #cdsSheet * { box-sizing:border-box; }
+    #cdsSheet .bx { background:#FAF6EC; border-radius:24px 24px 0 0; width:100%; max-width:640px; max-height:88vh; overflow-y:auto; padding:1rem 1rem calc(1.1rem + env(safe-area-inset-bottom)); }
+    #cdsSheet h2 { font-size:1.05rem; font-weight:680; margin:0 0 .45rem; color:#10282F; }
+    @media print { #cdsSheet { display:none !important; } }
     .cds-abs { display:block; width:100%; margin-top:.4rem; border:1.5px dashed #9AA9AD; background:#fff; border-radius:16px; padding:.55rem; font:inherit; font-size:.8rem; font-weight:650; color:#52656C; cursor:pointer; min-height:44px; }
     .cds-abs.on { background:#EFEAD9; border:1.5px solid #6B7D83; color:#14262C; }
     .cds-pt.s-absent { border-color:#D3DDDE; background:#FAF8F2; }
@@ -8865,7 +8879,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
   const J = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
   const CL = () => { const a = J('julius_eurl_clients_v2', []); return Array.isArray(a) ? a : []; };
   const JS_ = () => J('julius_eurl_settings_v5', null) || J('julius_eurl_settings_v4', null) || {};
-  const SET = () => { const o = J(LSK.set, {}) || {}; const j = JS_(); return { bridge: o.bridge != null ? o.bridge : (j.googleBridgeUrl || ''), code: o.code || j.appCode || '117980', julius: o.julius || 'index.html' }; };
+  const SET = () => { const o = J(LSK.set, {}) || {}; const j = JS_(); return { bridge: o.bridge != null ? o.bridge : (j.googleBridgeUrl || ''), code: o.code || j.appCode || '117980', julius: o.julius || 'index.html', msig: o.msig || '' }; };
   const COMP = () => Object.assign({ companyBaseName: 'Le Coup de Main Services', companyAddress: '22A rue du Rhin, 68680 KEMBS', companyPhone: '06 46 66 42 22', companyEmail: 'contact@lecoupdemain-services.fr', legalForm: 'EURL', capitalRcs: 'au capital de 1 000 € - RCS Mulhouse' }, JS_());
   async function shrink(file) { const url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }); const im = await loadImg(url); const k = Math.min(1, 1280 / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return { thumb: c.toDataURL('image/jpeg', 0.72) }; }
   const home = () => CDS.homes.find(h => h.id === CDS.hid) || null;
@@ -8962,7 +8976,9 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     else if (v === 'domain') CDS.view = 'visit';
     else if (v === 'report' || v === 'abo') CDS.view = 'home';
     else if (v === 'aboRep') CDS.view = 'abo';
-    else if (v === 'settings') CDS.view = 'list';
+    else if (v === 'ctr') CDS.view = CDS.ctrFrom === 'offre' ? 'offre' : (CDS.ctrFrom || 'home');
+    else if (v === 'settings' || v === 'afaire' || v === 'tour') CDS.view = 'list';
+    else if (v === 'offre') CDS.view = 'home';
     render();
   }
   function render() {
@@ -8972,7 +8988,11 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
       if (view === 'list') { html = vList(); title = 'Carnet & Check-list'; sub = 'Le Coup de Main Services'; }
       else if (view === 'abo') { const h = home(); if (!h) { CDS.view = 'list'; return render(); } title = '✅ Check-list abonnement'; sub = h.clientName; html = vAbo(h); dock.innerHTML = '<div class="cds-dock"><button class="cds-btn g" onclick="CDS.aboReport()">📄 Voir la fiche d’abonnement</button></div>'; }
       else if (view === 'aboRep') { const h = home(); if (!h) { CDS.view = 'list'; return render(); } title = 'Fiche d’abonnement'; sub = h.clientName; html = aboReportHtml(h); dock.innerHTML = '<div class="cds-dock cds-noprint"><button class="cds-btn o" onclick="CDS.print()">🖨️ Imprimer</button><button class="cds-btn g" onclick="CDS.pdf()">📄 PDF / Envoyer</button></div>'; }
+      else if (view === 'ctr') { const h = home(); if (!h) { CDS.view = 'list'; return render(); } title = '📜 Contrat d’abonnement'; sub = h.clientName; html = ctrView(h); const c = ctrOf(h); dock.innerHTML = (c && c.sign) ? '<div class="cds-dock cds-noprint"><button class="cds-btn o" onclick="CDS.print()">🖨️ Imprimer</button><button class="cds-btn o" onclick="CDS.ctrDrive()">☁️ Drive</button><button class="cds-btn g" onclick="CDS.pdf()">📄 PDF / Envoyer</button></div>' : '<div class="cds-dock cds-noprint"><button class="cds-btn g" onclick="CDS.ctrSign()">✍️ Faire signer le client</button></div>'; }
       else if (view === 'settings') { title = 'Réglages'; sub = 'Connexion, IA, sauvegarde'; html = vSettings(); }
+      else if (view === 'afaire') { title = '✅ À faire'; sub = 'Visites, paiements, rappels'; html = vFaire(); }
+      else if (view === 'tour') { title = '🗺️ Tournées'; sub = 'Regrouper par secteur'; html = vTour(); }
+      else if (view === 'offre') { const h = home(); if (!h) { CDS.view = 'list'; return render(); } title = 'L’abonnement'; sub = h.clientName; html = vOffre(h); }
       else if (view === 'new') { title = 'Nouveau client'; html = vNew(); }
       else if (view === 'home') { const h = home(); if (!h) { CDS.view = 'list'; return render(); } title = h.clientName; sub = h.address || 'Carnet de santé'; html = vHome(h); }
       else if (view === 'visit') { const h = home(), v = visit(h); if (!v) { CDS.view = 'home'; return render(); } title = 'Contrôle du ' + fdate(v.date); sub = h.clientName; html = vVisit(h, v); dock.innerHTML = '<div class="cds-dock"><button class="cds-btn g" onclick="CDS.finish()">✅ Terminer et voir le rapport</button></div>'; }
@@ -9030,7 +9050,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     const hist = h.visits.filter(v => v.closed).sort((a, b) => a.date < b.date ? 1 : -1);
     const hh = hist.length ? '<div class="cds-card"><h2>Historique</h2>' + hist.map((v, i) => { const s = score(v).global; const pv = hist[i + 1]; const d = pv ? s - score(pv).global : null; return '<div class="cds-row" style="justify-content:space-between;padding:.5rem 0;border-bottom:1px solid #EFEAD9" onclick="CDS.openReport(\'' + v.id + '\')"><span><b>' + fdate(v.date) + '</b></span><span><b style="color:' + colFor(s) + '">' + s + '/100</b>' + (d != null && !isNaN(d) ? ' <small style="color:' + (d >= 0 ? '#3B7764' : '#D64B3C') + '">' + (d >= 0 ? '▲ +' : '▼ ') + d + '</small>' : '') + ' <span style="color:#9AA9AD">›</span></span></div>'; }).join('') + '</div>' : '';
     const info = '<div class="cds-card"><h2>' + (PROFILES[profOf(h)].typ === 'Copropriété' ? 'La copropriété' : 'Le logement') + '</h2><div class="cds-muted">' + (h.ctype === 'B2B' ? '🏢 Client professionnel' + (h.siren ? ' · SIREN ' + esc(h.siren) : '') : '🧑 Particulier') + '<br>' + esc(h.address || '—') + (h.phone ? '<br>📞 ' + esc(h.phone) : '') + (h.email ? ' · ✉️ ' + esc(h.email) : '') + '<br>' + esc(h.type || 'Maison') + (h.year ? ' · ' + esc(h.year) : '') + (h.surface ? ' · ' + esc(h.surface) + ' m²' : '') + '</div><label class="cds-lbl">Profil du contrôle</label><select class="cds-sel" onchange="CDS.setHomeProfil(this.value)">' + Object.keys(PROFILES).map(k => '<option value="' + k + '"' + (profOf(h) === k ? ' selected' : '') + '>' + PROFILES[k].lb + '</option>').join('') + '</select><div class="cds-row" style="margin-top:.7rem"><button class="cds-btn sm o" onclick="CDS.quoteClient()">Ouvrir Julius pour ce client</button><button class="cds-btn sm o" style="color:#B42318;border-color:#B42318" onclick="CDS.delHome()">Supprimer le carnet</button></div></div>';
-    return hero + aboCard(h) + act + doms + todo + hh + info;
+    return parcours(h) + suivi(h) + hero + act + aboCard(h) + ctrCard(h) + doms + todo + hh + info;
   }
   function vVisit(h, v) {
     const sc = score(v); const lc = lastClosed(h, v.id);
@@ -9075,7 +9095,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
   const PFH = { maison: 'Tous les points de la maison, de la plomberie aux serrures.', appart: 'Parties privatives uniquement : pas de jardin, ni garage, ni portail.', copro: 'Parties communes pour le syndic : colonnes, chaufferie, hall, accès, escaliers, parking.', agence: 'Après le départ du locataire : clés, compteurs, peinture blanche, dégradations, remise en état pour relouer.', bnb: 'Pensé pour les voyageurs : eau chaude, sécurité, accès autonome, petit mobilier.' };
   A.setProfil = k => { const P = PROFILES[k]; if (!P) return; if (P.ct) A.setCt(P.ct); const el = $('cdsPfH'); if (el) el.textContent = PFH[k] || ''; };
   A.setHomeProfil = k => { const h = home(); if (!h || !PROFILES[k]) return; h.profil = k; h.type = PROFILES[k].typ; if (PROFILES[k].ct) h.ctype = PROFILES[k].ct; h.visits.forEach(v => { if (!v.closed) v.profil = k; }); save(); render(); toast('Profil changé ✅', 'success'); };
-  A.gps = () => { if (!navigator.geolocation) return toast('Position indisponible sur cet appareil.', 'warning'); toast('Recherche de ta position…'); navigator.geolocation.getCurrentPosition(async pos => { try { const r = await fetch('https://api-adresse.data.gouv.fr/reverse/?lon=' + pos.coords.longitude + '&lat=' + pos.coords.latitude); const j = await r.json(); const l = j.features && j.features[0] && j.features[0].properties && j.features[0].properties.label; if (l) $('cdsAd').value = l; else toast('Adresse introuvable ici.', 'warning'); } catch (e) { toast('Pas de réseau pour trouver l’adresse.', 'warning'); } }, () => toast('Position refusée : autorise-la dans les réglages du navigateur.', 'warning'), { enableHighAccuracy: true, timeout: 12000 }); };
+  A.gps = () => { if (!navigator.geolocation) return toast('Position indisponible sur cet appareil.', 'warning'); toast('Recherche de ta position…'); navigator.geolocation.getCurrentPosition(async pos => { try { const r = await fetch('https://data.geopf.fr/geocodage/reverse/?limit=1&lon=' + pos.coords.longitude + '&lat=' + pos.coords.latitude); const j = await r.json(); const l = j.features && j.features[0] && j.features[0].properties && j.features[0].properties.label; if (l) $('cdsAd').value = l; else toast('Adresse introuvable ici.', 'warning'); } catch (e) { toast('Pas de réseau pour trouver l’adresse.', 'warning'); } }, () => toast('Position refusée : autorise-la dans les réglages du navigateur.', 'warning'), { enableHighAccuracy: true, timeout: 12000 }); };
   A.createHome = () => {
     const nm = ($('cdsNm').value || '').trim(); if (!nm) return toast('Indique le nom du client.', 'warning');
     const sel = $('cdsClSel'); const cid = sel && sel.value ? sel.value : (CL().find(c => String(c.name || '').trim().toLowerCase() === nm.toLowerCase()) || {}).id || '';
@@ -9283,7 +9303,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     if (typeof html2pdf === 'undefined') return toast('Génération PDF indisponible hors ligne : utilise Imprimer → Enregistrer en PDF.', 'warning');
     toast('Création du PDF…');
     try {
-      const clone = el.cloneNode(true); clone.style.width = '794px'; clone.style.maxWidth = '794px'; clone.style.border = '0'; clone.style.borderRadius = '0';
+      const clone = el.cloneNode(true); clone.style.width = '734px'; clone.style.maxWidth = '734px'; clone.style.boxSizing = 'border-box'; clone.style.border = '0'; clone.style.borderRadius = '0';
       const nm = 'Carnet_sante_' + h.clientName.replace(/[^\p{L}\p{N}]+/gu, '_') + '_' + v.date + '.pdf';
       const opt = { margin: [8, 8, 8, 8], filename: nm, image: { type: 'jpeg', quality: 0.94 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollY: 0 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'legacy'], avoid: ['.fnd', '.blk', 'tr'] } };
       const blob = await html2pdf().set(opt).from(clone).outputPdf('blob'); const file = new File([blob], nm, { type: 'application/pdf' });
@@ -9488,7 +9508,8 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     let o = '<div class="cds-card" style="background:linear-gradient(145deg,#10282F,#33555F);color:#fff;border:0"><h2 style="color:#fff">✅ Check-list abonnement</h2><div style="font-size:.86rem;opacity:.9">À parcourir <b>chez le client</b> avant de valider l’abonnement. Tout est facultatif : touche, tape, photographie.</div><div style="margin-top:.7rem;height:10px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden"><div id="aboBar" style="height:100%;width:' + pr.pct + '%;background:#C9A24B"></div></div><div style="margin-top:.35rem;font-size:.8rem"><b id="aboPct">' + pr.pct + ' %</b> complété · <span id="aboN">' + pr.n + '</span> / ' + pr.t + ' points</div></div>';
     aboFor(h).forEach(g => { o += '<div class="cds-card"><h2>' + g.ic + ' ' + esc(g.nm) + ' <span class="cds-muted" style="font-weight:500">' + pr.per[g.id].n + '/' + pr.per[g.id].t + '</span></h2>' + g.it.map(x => aItem(h, x[0])).join('') + '</div>'; });
     o += '<div class="cds-card"><h2>💶 Formule et signature</h2><div class="cds-muted">Conseillée d’après le profil : <b>' + esc(rec) + '</b></div><label class="cds-lbl">Formule retenue</label><select class="cds-sel" onchange="CDS.aField(\'plan\',this.value)"><option value="">— choisir —</option>' + PLANS.map(p => '<option' + ((ab.plan || '') === p ? ' selected' : '') + '>' + esc(p) + '</option>').join('') + '<option' + (ab.plan === 'Sur mesure' ? ' selected' : '') + '>Sur mesure</option></select><label class="cds-lbl">Tarif mensuel convenu (€ TTC)</label><input class="cds-input" inputmode="decimal" value="' + esc(ab.tarif || '') + '" oninput="CDS.aField(\'tarif\',this.value)" placeholder="Ex. 19">' +
-      '<label class="cds-lbl">Signature du client</label>' + (ab.sign ? '<img src="' + ab.sign + '" alt="" style="max-width:100%;height:90px;object-fit:contain;background:#fff;border:1px dashed #9AA9AD;border-radius:12px">' : '<div class="cds-muted">Pas encore signé.</div>') + '<div style="margin-top:.5rem"><button class="cds-btn o sm" onclick="CDS.sign()">✍️ ' + (ab.sign ? 'Refaire la signature' : 'Faire signer le client') + '</button></div></div>';
+      '<label class="cds-lbl">Signature du client</label>' + (ab.sign ? '<img src="' + ab.sign + '" alt="" style="max-width:100%;height:90px;object-fit:contain;background:#fff;border:1px dashed #9AA9AD;border-radius:12px">' : '<div class="cds-muted">Pas encore signé.</div>') + '<div style="margin-top:.5rem"><button class="cds-btn o sm" onclick="CDS.signAbo()">✍️ ' + (ab.sign ? 'Refaire la signature' : 'Faire signer le client') + '</button></div></div>';
+    o += ctrEntry(h);
     return o;
   }
   function aboRows(h, gid) { const g = aboFor(h).find(x => x.id === gid); return g.it.map(x => { const a = abo(h).a[x[0]]; if (!done_(a)) return ''; const v = x[1] === 'yn' ? (a.v === 'oui' ? '✅ Oui' : a.v === 'non' ? '❌ Non' + (a.note ? ' — ' + esc(a.note) : '') : '➖ N/A') : esc(a.v); return '<tr><td style="width:56%">' + esc(x[2]) + '</td><td><b>' + v + '</b></td></tr>'; }).join(''); }
@@ -9527,7 +9548,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
   };
   A.aPhDel = (id, i) => { if (!confirm('Supprimer cette photo ?')) return; const h = home(); const a = ans(h, id); const pid = (a.ph || [])[i]; a.ph.splice(i, 1); if (pid) phDel(pid); save(); keepScroll(render); };
   A.sign = () => {
-    const root = $('cdsAnn'); root.innerHTML = '<div class="hd"><button class="cds-ib" onclick="CDS.sigCancel()">✕</button><b>Signature du client (doigt ou S Pen)</b><button class="cds-btn sm g" onclick="CDS.sigSave()">Valider</button></div><div class="stage" style="background:#fff"><canvas id="cdsSigCv" style="background:#fff;width:100%;height:100%"></canvas></div><div class="bar"><button onclick="CDS.sigClear()">🗑️ Effacer</button></div>';
+    const root = $('cdsAnn'); root.innerHTML = '<div class="hd"><button class="cds-ib" onclick="CDS.sigCancel()">✕</button><b>' + (CDS.sigTarget === 'ctr' ? 'Contrat : « Lu et approuvé », puis signature' : CDS.sigTarget === 'me' ? 'Ta signature (reprise sur les contrats)' : 'Signature du client (doigt ou S Pen)') + '</b><button class="cds-btn sm g" onclick="CDS.sigSave()">Valider</button></div><div class="stage" style="background:#fff"><canvas id="cdsSigCv" style="background:#fff;width:100%;height:100%"></canvas></div><div class="bar"><button onclick="CDS.sigClear()">🗑️ Effacer</button></div>';
     root.classList.add('on'); const cv = $('cdsSigCv'); const r = cv.getBoundingClientRect(); cv.width = Math.max(300, Math.round(r.width * 2)); cv.height = Math.max(200, Math.round(r.height * 2));
     const x = cv.getContext('2d'); x.lineWidth = 5; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#10282F'; let dr = false, any = false; CDS.sig = { cv, get any() { return any; } };
     const p = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * cv.width / b.width, (e.clientY - b.top) * cv.height / b.height]; };
@@ -9537,35 +9558,37 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     CDS.sigClear = () => { x.clearRect(0, 0, cv.width, cv.height); any = false; };
   };
   A.sigCancel = () => { $('cdsAnn').classList.remove('on'); };
-  A.sigSave = () => { const s = CDS.sig; if (!s || !s.any) return toast('Le client doit signer avant de valider.', 'warning'); const h = home(); abo(h).sign = s.cv.toDataURL('image/png'); abo(h).signDate = today(); save(); $('cdsAnn').classList.remove('on'); keepScroll(render); toast('Signature enregistrée ✅', 'success'); };
+  A.sigSave = () => { if (CDS.sigTarget === 'ctr') return ctrSigSave(); if (CDS.sigTarget === 'me') { if (!CDS.sig || !CDS.sig.any) return toast('Signe d’abord.', 'warning'); const o = J(LSK.set, {}) || {}; o.msig = sigCrop(CDS.sig.cv); localStorage.setItem(LSK.set, JSON.stringify(o)); $('cdsAnn').classList.remove('on'); CDS.sigTarget = ''; render(); return toast('Ta signature est enregistrée ✅', 'success'); } const s = CDS.sig; if (!s || !s.any) return toast('Le client doit signer avant de valider.', 'warning'); const h = home(); abo(h).sign = s.cv.toDataURL('image/png'); abo(h).signDate = today(); save(); $('cdsAnn').classList.remove('on'); keepScroll(render); toast('Signature enregistrée ✅', 'success'); };
   A.aboReport = async () => { const h = home(); await preloadAbo(h); CDS.view = 'aboRep'; render(); };
 
   // ----- liste, réglages, sauvegarde -----
   function vList() {
     const q = (CDS.q || '').toLowerCase();
     const all = CDS.homes.slice().sort((a, b) => String(a.clientName).localeCompare(String(b.clientName), 'fr', { sensitivity: 'base' }));
-    const list = all.filter(h => !q || (h.clientName + ' ' + (h.address || '')).toLowerCase().includes(q)).map(h => {
+    const list = all.filter(h => (CDS.flt === 'arch' ? !!h.archive : !h.archive) && (!q || (h.clientName + ' ' + (h.address || '')).toLowerCase().includes(q)) && fltOk(h)).map(h => {
       const lc = lastClosed(h); const sc = lc ? score(lc) : null; const pr = aboProg(h); const run = h.visits.find(v => !v.closed); const cnt = sc ? sc.counts : null;
       return '<div class="cds-home" onclick="CDS.openHome(\'' + h.id + '\')">' + ring(sc ? sc.global : null).replace('class="cds-ring"', 'class="cds-ring" style="width:64px;height:64px"') +
         '<div style="min-width:0;flex:1"><b>' + esc(h.clientName) + (h.ctype === 'B2B' ? ' <small style="color:#33555F">· Pro</small>' : '') + '</b><span>' + esc(h.address || 'Adresse à renseigner') + '</span>' +
-        ((abo(h).sign || abo(h).plan || pr.pct > 0) ? '<i class="cds-pill" style="background:' + (abo(h).sign ? '#E0F2E6' : '#EFEAD9') + ';color:' + (abo(h).sign ? '#1f5a46' : '#52656C') + ';font-style:normal">✅ Abonnement ' + (abo(h).sign ? 'signé' : pr.pct + ' %') + '</i>' : '') +
+        ctrPill(h) +
+        ((!(ctrOf(h) && ctrOf(h).sign) && (abo(h).sign || abo(h).plan || pr.pct > 0)) ? '<i class="cds-pill" style="background:' + (abo(h).sign ? '#E0F2E6' : '#EFEAD9') + ';color:' + (abo(h).sign ? '#1f5a46' : '#52656C') + ';font-style:normal">✅ Abonnement ' + (abo(h).sign ? 'signé' : pr.pct + ' %') + '</i>' : '') +
         (run ? '<i class="cds-pill" style="background:#FFF2D0;color:#7a5a00;font-style:normal">⏳ contrôle en cours</i>' : '') +
         (cnt && cnt.urgent ? '<i class="cds-pill" style="background:#FDE4E1;color:#a3281c;font-style:normal">🚨 ' + cnt.urgent + '</i>' : '') + (cnt && cnt.corriger ? '<i class="cds-pill" style="background:#FFEADC;color:#a2470f;font-style:normal">🔧 ' + cnt.corriger + '</i>' : '') + '</div><span style="font-size:1.4rem;color:#9AA9AD">›</span></div>';
     }).join('');
-    const intro = '<div class="cds-card" style="background:linear-gradient(145deg,#10282F,#33555F);color:#fff;border:0"><h2 style="color:#fff">Carnet de santé & check-list abonnement</h2><div style="font-size:.88rem;opacity:.92;line-height:1.5">Chez le client : <b>1.</b> la check-list pour valider l’abonnement, <b>2.</b> le contrôle de la maison avec photos annotées, <b>3.</b> le rapport — puis un tap pour demander le <b>devis des travaux</b> dans Julius.</div></div>';
+    const intro = '<div class="cds-card" style="background:linear-gradient(145deg,#10282F,#33555F);color:#fff;border:0"><h2 style="color:#fff">Carnet de santé & check-list abonnement</h2><div style="font-size:.88rem;opacity:.92;line-height:1.5">Chez le client : <b>1.</b> présente l’offre, <b>2.</b> fais signer, <b>3.</b> l’appli place les visites, suit les paiements et te rappelle tout. Le contrôle avec photos et le <b>devis des travaux</b> restent à un tap.</div></div>';
     const empty = '<div class="cds-empty"><div class="big">📒</div><b>Aucun client pour l’instant</b><p class="cds-muted">Touche « Nouveau client » pour commencer la check-list d’un abonnement.</p></div>';
-    return (CDS.homes.length ? '' : intro) + (all.length > 5 ? '<input class="cds-input" style="margin-bottom:.8rem" placeholder="🔎 Chercher un client" value="' + esc(CDS.q || '') + '" oninput="CDS.search(this.value)">' : '') + '<div id="cdsListHost">' + (list || empty) + '</div><div class="cds-dock"><button class="cds-btn g" onclick="CDS.newHome()">＋ Nouveau client</button></div>';
+    return (CDS.homes.length ? '' : intro) + todoCard() + ctrFilters() + (all.length > 5 ? '<input class="cds-input" style="margin-bottom:.8rem" placeholder="🔎 Chercher un client" value="' + esc(CDS.q || '') + '" oninput="CDS.search(this.value)">' : '') + '<div id="cdsListHost">' + (list || empty) + '</div><div class="cds-dock"><button class="cds-btn g" onclick="CDS.newHome()">＋ Nouveau client</button></div>';
   }
   A.search = v => { CDS.q = v; const host = $('cdsListHost'); if (!host) return; const b = $('cdsBody'); const dock = b.querySelector('.cds-dock'); const keep = b.scrollTop; CDS.view = 'list'; const f = document.activeElement; render(); const i = b.querySelector('input.cds-input'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } b.scrollTop = keep; };
   function vSettings() {
     const s = SET(); const j = JS_();
     return '<div class="cds-card"><h2>🔗 Connexion Google (IA et synchro)</h2><label class="cds-lbl">Adresse du script Google (Apps Script)</label><input class="cds-input" id="stB" value="' + esc(s.bridge) + '" placeholder="https://script.google.com/macros/s/…/exec"><div class="cds-muted" style="margin-top:.3rem">' + (j.googleBridgeUrl ? 'Repris automatiquement de tes réglages Julius.' : 'Colle la même adresse que dans Julius.') + '</div><label class="cds-lbl">Code</label><input class="cds-input" id="stC" value="' + esc(s.code) + '"></div>' +
       '<div class="cds-card"><h2>☁️ Synchronisation (Mac · iPhone · tablette)</h2><div class="cds-muted">Clients, check-lists, contrôles, signatures et photos sont partagés via ton Google Drive, avec la même adresse de script sur chaque appareil.</div><div class="cds-row" style="margin-top:.6rem"><button class="cds-btn o sm" onclick="CDS.syncNow()">🔄 Synchroniser maintenant</button></div><div class="cds-muted" id="stSync" style="margin-top:.5rem">' + esc(syncLabel()) + '</div></div>' +
+      '<div class="cds-card"><h2>✍️ Ma signature (contrats)</h2>' + (s.msig ? '<img src="' + s.msig + '" alt="" style="max-height:70px;display:block;margin-bottom:.5rem">' : '<div class="cds-muted" style="margin-bottom:.5rem">Signe une fois : elle sera ajoutée sur chaque contrat à côté de celle du client.</div>') + '<button class="cds-btn o sm" onclick="CDS.maSignature()">' + (s.msig ? 'Refaire' : 'Signer') + '</button></div>' +
       '<div class="cds-card"><h2>💾 Sauvegarde</h2><div class="cds-muted">Tout (clients, check-lists, contrôles <b>et photos</b>) dans un seul fichier. À faire de temps en temps.</div><div class="cds-row" style="margin-top:.6rem"><button class="cds-btn o sm" onclick="CDS.exportAll()">⬇️ Exporter</button><button class="cds-btn o sm" onclick="document.getElementById(\'cdsImp\').click()">⬆️ Importer</button><input type="file" id="cdsImp" accept=".json,application/json" style="display:none" onchange="CDS.importAll(this)"></div><div class="cds-muted" id="stSz" style="margin-top:.5rem"></div></div>' +
       '<button class="cds-btn g w" onclick="CDS.saveSettings()">Enregistrer</button>';
   }
   A.openSettings = () => { CDS.view = 'settings'; render(); try { navigator.storage.estimate().then(e => { const el = $('stSz'); if (el) el.textContent = 'Espace utilisé : ' + Math.round((e.usage || 0) / 1048576) + ' Mo sur ' + Math.round((e.quota || 0) / 1048576) + ' Mo'; }); } catch (e) {} };
-  A.saveSettings = () => { try { localStorage.setItem(LSK.set, JSON.stringify({ bridge: $('stB').value.trim(), code: $('stC').value.trim() || '117980', julius: 'index.html' })); } catch (e) {} toast('Réglages enregistrés ✅', 'success'); CDS.view = 'list'; render(); };
+  A.saveSettings = () => { try { localStorage.setItem(LSK.set, JSON.stringify(Object.assign({}, J(LSK.set, {}) || {}, { bridge: $('stB').value.trim(), code: $('stC').value.trim() || '117980', julius: 'index.html' }))); } catch (e) {} toast('Réglages enregistrés ✅', 'success'); CDS.view = 'list'; render(); };
   A.exportAll = async () => {
     save(); const photos = {}; const ids = new Set(); CDS.homes.forEach(h => { (h.visits || []).forEach(v => Object.values(v.items || {}).forEach(it => (it.photos || []).forEach(p => ids.add(p.id)))); Object.values((h.abo || {}).a || {}).forEach(a => (a.ph || []).forEach(i => ids.add(i))); });
     for (const id of ids) { const d = await phGet(id); if (d) photos[id] = d; }
@@ -9587,8 +9610,8 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     if (typeof html2pdf === 'undefined') return toast('PDF indisponible hors ligne : utilise Imprimer → Enregistrer en PDF.', 'warning');
     toast('Création du PDF…');
     try {
-      const clone = el.cloneNode(true); clone.style.width = '794px'; clone.style.maxWidth = '794px'; clone.style.border = '0'; clone.style.borderRadius = '0';
-      const nm = (CDS.view === 'aboRep' ? 'Fiche_abonnement_' : 'Carnet_sante_') + h.clientName.replace(/[^\p{L}\p{N}]+/gu, '_') + '_' + ((v && CDS.view === 'report') ? v.date : today()) + '.pdf';
+      const clone = el.cloneNode(true); clone.style.width = '734px'; clone.style.maxWidth = '734px'; clone.style.boxSizing = 'border-box'; clone.style.border = '0'; clone.style.borderRadius = '0';
+      const nm = (CDS.view === 'ctr' ? ctrName(h, ctrOf(h)) : (CDS.view === 'aboRep' ? 'Fiche_abonnement_' : 'Carnet_sante_') + h.clientName.replace(/[^\p{L}\p{N}]+/gu, '_') + '_' + ((v && CDS.view === 'report') ? v.date : today()) + '.pdf');
       const opt = { margin: [8, 8, 8, 8], filename: nm, image: { type: 'jpeg', quality: 0.94 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollY: 0 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'legacy'], avoid: ['.fnd', '.blk', 'tr'] } };
       const blob = await html2pdf().set(opt).from(clone).outputPdf('blob'); const file = new File([blob], nm, { type: 'application/pdf' });
       const msg = (CDS.view === 'report') ? curMsg() : ''; if (msg) { try { navigator.clipboard.writeText(msg); } catch (e) {} }
@@ -9596,6 +9619,915 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nm; document.body.appendChild(a); a.click(); a.remove(); toast('PDF téléchargé ✅', 'success');
     } catch (e) { toast('PDF impossible ici : utilise Imprimer → Enregistrer en PDF.', 'warning'); }
   };
+
+  // ======================= CONTRAT D'ABONNEMENT =======================
+  (function () {
+    const st = document.createElement('style');
+    st.textContent = `
+    .cds-ctr { font-size:12px; line-height:1.45; }
+    .cds-ctr .sh { display:flex; align-items:center; gap:8px; background:#3B7764; color:#fff; border-radius:9px; padding:6px 11px; margin:14px 0 7px; font-weight:700; font-size:14px; }
+    .cds-ctr .sh i { width:20px; height:20px; border-radius:50%; background:#fff; color:#3B7764; display:grid; place-items:center; font-style:normal; font-size:11px; flex:none; }
+    .cds-ctr .bref { background:#E0F2E6; border-left:5px solid #3B7764; border-radius:10px; padding:9px 14px; margin-top:12px; }
+    .cds-ctr .bref b.t { color:#3B7764; font-size:14px; display:block; margin-bottom:3px; }
+    .cds-ctr .enc { background:#F1ECDF; border-left:5px solid #C9A24B; border-radius:10px; padding:7px 12px; margin:7px 0; font-size:11px; color:#33474D; }
+    .cds-ctr .prix { background:#E0F2E6; border-left:5px solid #3B7764; border-radius:10px; padding:8px 14px; margin:6px 0; font-size:12px; }
+    .cds-ctr .prix b.big { font-size:20px; color:#3B7764; }
+    .cds-ctr ul { margin:3px 0 3px 20px; padding:0; list-style:disc outside; } .cds-ctr li { margin:2px 0; display:list-item; list-style:disc outside; }
+    .cds-ctr p { margin:4px 0; }
+    .cds-ctr .fl { display:flex; gap:8px; margin:5px 0; }
+    .cds-ctr .fb { flex:1; border:1px solid #D3DDDE; border-radius:6px; padding:2px 7px; min-height:33px; background:#fff; }
+    .cds-ctr .fb small { display:block; font-size:9px; color:#52656C; }
+    .cds-ctr .cs { display:flex; gap:7px; margin:4px 0; align-items:flex-start; } .cds-ctr .cs span { font-size:15px; line-height:1.1; }
+    .cds-ctr mark.ph { background:#FFE9A8; color:#7a5a00; padding:0 3px; border-radius:3px; font-weight:600; }
+    .cds-ctr .sg { flex:1; border:1.5px dashed #33555F; border-radius:10px; min-height:98px; display:grid; place-items:center; padding:4px; }
+    .cds-ctr .sg img { max-width:100%; max-height:92px; }
+    .cds-ctr .sgh { font-weight:700; color:#33555F; margin-bottom:3px; }
+    .cds-ctr .pgb { break-before:page; page-break-before:always; }
+    .cds-ctr .small { font-size:10px; color:#52656C; }
+    `;
+    document.head.appendChild(st);
+  })();
+
+  const CTR_PX = { dep1: 50, dep2: 60, maisonTtc: 19, proTtc: 40 };
+  const nfr = n => { n = Math.round(n * 100) / 100; return n.toLocaleString('fr-FR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
+  const addM = (iso, n) => { const d = new Date(iso + 'T12:00:00'); const day = d.getDate(); d.setMonth(d.getMonth() + n); if (d.getDate() !== day) d.setDate(0); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const ansV = (h, id) => { const a = (abo(h).a || {})[id]; return a && a.v ? String(a.v) : ''; };
+  const cityOf = ad => { const m = /\b\d{5}\s+([^,]+)$/.exec(String(ad || '').trim()); return m ? m[1].trim().toLowerCase().replace(/(^|[\s-])([a-zà-ÿ])/g, (x, a, b) => a + b.toUpperCase()) : ''; };
+  const ctrOf = h => (h.abo && h.abo.ctr) || null;
+
+  function ctrInit(h) {
+    const ab = abo(h); const c = ab.ctr = ab.ctr || {};
+    if (!c.type) c.type = ((ab.plan || planAdvice(h)) === PLANS[1]) ? 'pro' : 'maison';
+    if (!c.num) { const y = new Date().getFullYear(); let n = 0; CDS.homes.forEach(x => { const k = x.abo && x.abo.ctr && x.abo.ctr.num; if (k && k.indexOf('AB-' + y + '-') === 0) n = Math.max(n, parseInt(k.slice(-3), 10) || 0); }); c.num = 'AB-' + y + '-' + String(n + 1).padStart(3, '0'); }
+    if (!c.debut) c.debut = today();
+    if (!c.paiement) c.paiement = 'vir';
+    if (c.lieu == null) c.lieu = cityOf(h.address);
+    if (c.factu == null) c.factu = '';
+    if (c.acces == null) c.acces = ansV(h, 'acc');
+    if (c.activite == null) c.activite = ansV(h, 'occ');
+    if (c.rep == null) c.rep = '';
+    if (c.cont == null) c.cont = ansV(h, 'ctc');
+    if (!Array.isArray(c.logs) || !c.logs.length) c.logs = [{ adr: h.address || '', type: h.type || '', acc: ansV(h, 'acc'), deb: '' }];
+    return c;
+  }
+  const coSiret = co => co.companySiret || co.siret || '';
+  const coTva = co => co.companyTvaIntra || co.tvaIntra || co.vatNumber || '';
+  function ctrMissing(co) { const m = []; if (!coSiret(co)) m.push('SIRET'); if (!coTva(co)) m.push('n° de TVA'); if (!co.companyRcPro) m.push('assurance RC Pro'); if (!co.companyMediator) m.push('médiateur de la consommation'); return m; }
+
+  function ctrHtml(h, c) {
+    const co = COMP(), ab = abo(h), pro = c.type === 'pro';
+    const ph = '<mark class="ph">à compléter</mark>';
+    const V = v => (v != null && String(v).trim()) ? esc(v) : ph;
+    const F = (lb, v, fl, mode) => '<div class="fb" style="flex:' + (fl || 1) + '"><small>' + esc(lb) + '</small><div>' + (mode === 'blank' ? '&nbsp;' : mode === 'opt' ? (v && String(v).trim() ? '<b>' + esc(v) + '</b>' : '—') : '<b>' + V(v) + '</b>') + '</div></div>';
+    const K = (on, t) => '<div class="cs"><span>' + (on ? '☑' : '☐') + '</span><div>' + t + '</div></div>';
+    const sec = (n, t, body) => '<div class="blk"><div class="sh">' + (n ? '<i>' + n + '</i>' : '') + '<b>' + t + '</b></div>' + body + '</div>';
+    const mgr = co.companyManager || co.managerName || 'Julien Cohen';
+    const ident = '<b>' + esc(mgr) + '</b>, ' + esc(co.companyBaseName) + ' (' + esc(((co.legalForm || 'EURL') + ' ' + (co.capitalRcs || '')).trim()) + '), ' + esc(co.companyAddress || '') + '. SIRET : ' + V(coSiret(co)) + '. TVA : ' + V(coTva(co)) + '.';
+    const assur = co.companyRcPro ? esc(co.companyRcPro) : ph;
+    const media = co.companyMediator ? esc(co.companyMediator) : ph;
+    const HR = parseFloat(JS_().hourlyRate) || 60, MO = HR * 1.2, D1 = CTR_PX.dep1 * 1.2, D2 = CTR_PX.dep2 * 1.2;
+    const tIn = parseFloat(String(ab.tarif || '').replace(',', '.'));
+    const tarif = tIn > 0 ? tIn : (pro ? CTR_PX.proTtc : CTR_PX.maisonTtc);
+    const logs = (c.logs || []).filter(l => l.adr && String(l.adr).trim());
+    const nlog = Math.max(1, logs.length), ht1 = Math.round(tarif / 1.2 * 100) / 100;
+    const signDate = c.signDate || today();
+    const payTxt = c.paiement === 'vir' ? 'virement automatique' : 'prélèvement SEPA (mandat joint)';
+    const LOI = '<div class="enc"><b>Ce que dit la loi</b> (articles L215-1 à L215-3 du Code de la consommation). Quand un contrat à durée déterminée se renouvelle automatiquement, le professionnel doit écrire au client, par lettre ou e-mail dédié, <b>au plus tôt 3 mois et au plus tard 1 mois avant la date limite</b> pour refuser le renouvellement, en rappelant cette date. S’il ne le fait pas, le client peut <b>arrêter gratuitement à tout moment</b> à partir du renouvellement, et les sommes payées d’avance pour la période suivante lui sont <b>remboursées sous 30 jours</b>, déduction faite de ce qui a été fourni jusqu’à l’arrêt. Ces règles protègent aussi les non-professionnels.</div>';
+    const logo = co.customLogoDataUrl ? '<img src="' + esc(co.customLogoDataUrl) + '" alt="">' : '<img src="./logo.png" alt="" onerror="this.outerHTML=\'<b class=cmono>CM</b>\'">';
+    let o = '<div class="cov"><div style="display:flex;gap:12px;align-items:center"><div class="logo">' + logo + '</div><div><div style="font-size:13px;font-weight:700;color:#10282F">' + esc(co.companyBaseName) + '</div><div style="font-size:10px;color:#52656C">' + esc(co.companyAddress || '') + '<br>' + esc(co.companyPhone || '') + ' · ' + esc(co.companyEmail || '') + '</div></div></div><div style="text-align:right"><div style="font-size:10px;letter-spacing:.1em;color:#8a6a1f;font-weight:700;text-transform:uppercase">Contrat n° ' + esc(c.num) + '</div><div style="font-size:11px">Fait en double exemplaire</div></div></div>' +
+      '<div class="ttl" style="margin-top:12px;font-stretch:normal">' + (pro ? 'Contrat d’abonnement pro et Airbnb' : 'Contrat d’abonnement maison') + '</div><div style="font-size:12px;color:#52656C">' + (pro ? 'Agences, syndics, conciergeries et locations courte durée' : 'Deux visites par an, la priorité en cas de panne') + '</div>';
+    o += '<div class="bref"><b class="t">En bref</b><ul>' + (pro
+      ? '<li><b>' + nfr(tarif) + ' € TTC par mois et par logement</b> (' + nfr(ht1) + ' € HT).</li><li>Je passe <b>2 fois par an</b> dans chaque logement.</li><li>Vous recevez <b>des photos</b> après chaque passage.</li><li><b>Priorité</b> en cas de panne, et <b>7 jours sur 7</b> si un voyageur est bloqué dehors.</li><li>Le contrat dure <b>1 an</b>, puis continue tout seul.</li><li>Pour arrêter, prévenez-moi <b>1 mois avant la fin</b>.</li>'
+      : '<li><b>' + nfr(tarif) + ' € par mois</b>, pour un logement.</li><li>Je passe <b>2 fois par an</b> pour tout vérifier.</li><li>En cas de panne, vous passez <b>en priorité</b>.</li><li>Le contrat dure <b>1 an</b>, puis continue tout seul.</li><li>Pour arrêter, prévenez-moi <b>1 mois avant la fin</b>.</li><li>Vous avez <b>14 jours</b> pour changer d’avis.</li>') + '</ul></div>';
+    o += '<div class="fl">' + F('Contrat n°', c.num, 1) + F('Date de signature', fdate(signDate), 1) + F('Début de l’abonnement', fdate(c.debut), 1) + '</div>';
+
+    if (!pro) {
+      o += sec('', 'Vous et moi', '<p><b>Moi :</b> ' + ident + '</p><div class="fl">' + F('Votre nom et prénom', h.clientName, 1) + '</div><div class="fl">' + F('L’adresse de la maison ou de l’appartement', h.address, 1) + '</div>' + (c.factu ? '<div class="fl">' + F('Adresse de facturation', c.factu, 1) + '</div>' : '') + '<div class="fl">' + F('Téléphone', h.phone, 1) + F('E-mail', h.email, 1.6) + '</div><div class="fl">' + F('Pour entrer : code, étage…', c.acces, 1, 'opt') + '</div>');
+      o += sec(1, 'Ce que je fais pour vous', '<ul><li><b>2 visites par an.</b> On choisit les dates ensemble.</li><li>Je vérifie <b>les serrures, les portes, les volets, les WC, les robinets</b> et les petits équipements.</li><li>Je fais <b>les petits réglages</b> sur place.</li><li>Après chaque visite, je vous envoie <b>un petit compte rendu</b>.</li><li>En cas de panne, je fais tout pour venir <b>sous 24 heures</b>, du lundi au samedi.</li><li><b>30 minutes de travail offertes</b> chaque année pour une panne.</li></ul><div class="enc"><b>Pas compris :</b> les pièces, les gros travaux, le chauffage et l’électricité. Si une pièce est à changer, je vous fais toujours un devis avant.</div>');
+      o += sec(2, 'Combien ça coûte', '<div class="prix"><b class="big">' + nfr(tarif) + ' €</b> par mois, TTC &nbsp;·&nbsp; soit ' + nfr(tarif * 12) + ' € TTC pour les 12 premiers mois</div><ul><li>Vous payez <b>chaque mois, d’avance</b>, par prélèvement ou par virement.</li><li>Le premier paiement se fait <b>au plus tôt 8 jours</b> après la signature.</li><li>Une panne entre deux visites : le <b>déplacement</b> coûte ' + nfr(D1) + ' € TTC (' + nfr(D2) + ' € loin de Kembs). Après les 30 minutes offertes, le travail coûte ' + nfr(MO) + ' € TTC de l’heure. Les pièces sont sur devis.</li><li>Le prix ne peut changer qu’au <b>1<sup>er</sup> janvier</b>. Je vous préviens 30 jours avant. Pas d’accord ? Vous arrêtez sans frais.</li></ul>' + K(c.paiement !== 'vir', 'Je paie par <b>prélèvement SEPA</b> (mandat joint)') + K(c.paiement === 'vir', 'Je paie par <b>virement automatique</b>'));
+      o += sec(3, 'Combien de temps', '<ul><li>Le contrat dure <b>1 an</b>. Ensuite, il continue tout seul pour 1 an, et ainsi de suite.</li><li><b>Mon rappel :</b> entre 4 mois et 2 mois avant la fin de chaque année, je vous envoie un courrier ou un e-mail à part. Il indique, dans un encadré, <b>la date limite pour arrêter</b>.</li><li><b>Pour arrêter :</b> un e-mail à ' + esc(co.companyEmail || '') + ' ou une lettre, au moins 1 mois avant la fin. Je confirme par écrit.</li><li>Si je ne vous ai pas envoyé ce rappel à temps, vous pouvez arrêter <b>gratuitement quand vous voulez</b> après le renouvellement.</li><li>Vous déménagez ou vendez ? L’abonnement s’arrête <b>à la fin du mois suivant</b> votre courrier, sur simple justificatif.</li></ul>' + LOI);
+      o += sec(4, 'Vous pouvez changer d’avis', '<p>Vous avez <b>14 jours après la signature</b> pour annuler, sans raison et sans frais. Envoyez-moi le formulaire de la dernière page, ou un courrier ou un e-mail clair. Si vous avez déjà payé, je vous rembourse sous 14 jours.</p><p>Vous voulez la première visite <b>avant</b> la fin des 14 jours ? Cochez la case. Si vous annulez ensuite, vous payez seulement ce qui a été fait.</p>' + K(!!c.avant14, 'Je demande que la première visite ait lieu avant la fin du délai de 14 jours.'));
+      o += '<div class="blk">' + sec(5, 'Bon à savoir', '<ul><li>Je travaille seul : je fais tout pour tenir les délais, sans pouvoir les garantir.</li><li>Mes congés sont annoncés 30 jours avant, hors vacances scolaires.</li><li>Si je suis absent plus de 15 jours, vous ne payez pas ces mois-là.</li><li>Rendez-vous annulé moins de 24 heures avant : on le reporte <b>une fois sans frais</b>. Ensuite, ou si personne n’ouvre sans m’avoir prévenu : la visite compte comme faite.</li><li>Je suis assuré en responsabilité professionnelle : ' + assur + '.</li><li>Vos coordonnées servent seulement à ce contrat.</li><li>Un souci entre nous ? On en parle d’abord. Sinon, un médiateur de la consommation, gratuit, peut nous aider : ' + media + '.</li></ul>');
+    } else {
+      o += sec('', 'Vous et moi', '<p><b>Moi :</b> ' + ident + '</p><div class="fl">' + F('Société, syndicat ou nom du propriétaire', h.clientName, 2) + F('SIRET', h.siren, 1, 'opt') + '</div><div class="fl">' + F('Activité : agence, syndic, conciergerie, propriétaire loueur', c.activite, 1, 'opt') + '</div><div class="fl">' + F('Adresse de facturation', c.factu || h.address, 1) + '</div><div class="fl">' + F('Représenté par, et fonction', c.rep, 1, 'opt') + F('Contact pour les visites', c.cont, 1, 'opt') + '</div><div class="fl">' + F('Téléphone', h.phone, 1) + F('E-mail pour les photos et les factures', h.email, 1.8) + '</div>');
+      o += sec(1, 'Vos logements', '<p>Seuls les logements écrits ici sont couverts. Les parties communes d’un immeuble comptent pour un logement.</p>' + (logs.length ? logs : [{ adr: '', type: '', acc: '', deb: '' }]).map((l, i) => '<div class="fl">' + F('Logement ' + (i + 1) + ' : adresse', l.adr, 3) + F('Type', l.type, 1, 'opt') + F('Pour entrer', l.acc, 1.5, 'opt') + F('Début', fdate(l.deb || c.debut), 1) + '</div>').join('') + '<p>Pour <b>ajouter ou retirer</b> un logement : un simple e-mail. Le changement compte à partir du mois suivant.</p>');
+      o += sec(2, 'Ce que je fais, dans chaque logement', '<ul><li><b>2 visites par an</b>, une tous les 6 mois. On choisit les dates ensemble.</li><li>Je vérifie <b>les serrures, les boîtes à clés, les volets, les WC, les robinets</b> et les petits équipements.</li><li>Je fais <b>les petits réglages</b> sur place.</li><li>Après chaque passage, vous recevez <b>un compte rendu avec photos</b>.</li><li>En cas de panne, je fais tout pour venir <b>sous 24 heures</b>. Pour un voyageur bloqué dehors : <b>7 jours sur 7</b>.</li></ul><div class="enc"><b>Pas compris :</b> les pièces, le travail des dépannages, la remise en état entre deux locataires (forfait « Prêt à relouer »), la peinture, les gros travaux, le chauffage et l’électricité. Une pièce à changer ? Toujours un devis avant.</div>');
+      o += sec(3, 'Combien ça coûte', '<div class="prix"><b class="big">' + nfr(ht1) + ' € HT</b> par mois et par logement, soit ' + nfr(tarif) + ' € TTC</div><div class="fl">' + F('Nombre de logements', String(nlog), 1) + F('Total par mois HT', nfr(ht1 * nlog) + ' €', 1) + F('Total par mois TTC', nfr(tarif * nlog) + ' €', 1) + '</div><ul><li>Vous payez <b>chaque mois, d’avance</b>, par prélèvement ou virement. Vous recevez une facture par e-mail.</li><li>Une panne entre deux visites : <b>déplacement</b> ' + CTR_PX.dep1 + ' € HT (' + CTR_PX.dep2 + ' € HT loin de Kembs), puis <b>' + nfr(HR) + ' € HT de l’heure</b>. Pièces sur devis.</li><li>La nuit, le dimanche ou un jour férié, seulement pour un voyageur bloqué et après accord : <b>50 % de plus</b>.</li><li>Le prix ne peut changer qu’au <b>1<sup>er</sup> janvier</b>, prévenu 30 jours avant. Pas d’accord ? Vous arrêtez sans frais.</li><li><b>Paiement en retard :</b> pénalités au taux de la BCE plus 10 points (au moins 3 fois le taux légal), et 40 € de frais de recouvrement. Pas de remise pour paiement en avance.</li><li>Après <b>2 mois impayés</b> et une relance restée sans réponse 15 jours, je peux suspendre les visites jusqu’au paiement.</li></ul>' + K(c.paiement !== 'vir', 'Paiement par <b>prélèvement SEPA</b> (mandat joint)') + K(c.paiement === 'vir', 'Paiement par <b>virement automatique</b>'));
+      o += sec(4, 'Les clés et les codes', '<ul><li>Vous me donnez <b>l’accès</b> : code de boîte à clés, serrure connectée, ou clé remise contre reçu.</li><li>Vous <b>prévenez l’occupant</b> avant ma visite, ou vous me laissez le faire.</li><li><b>Clés et codes secrets :</b> je les range sous clé, sans adresse écrite dessus, et je rends tout à la fin du contrat. Je ne garde aucun code après.</li><li>Je n’entre que pour le travail prévu, et je referme derrière moi.</li><li>Code faux ou personne au rendez-vous : <b>la visite compte comme faite</b>.</li></ul>');
+      o += sec(5, 'Combien de temps', '<ul><li>Le contrat dure <b>1 an</b>. Ensuite, il continue tout seul, d’année en année.</li><li><b>Pour arrêter :</b> un e-mail ou une lettre, au moins 1 mois avant la fin.</li><li><b>Syndic de copropriété :</b> je vous envoie un rappel entre 4 mois et 2 mois avant la fin de chaque période, avec la date limite dans un encadré. Sans ce rappel, vous pouvez arrêter quand vous voulez.</li></ul>' + LOI + '<ul><li><b>Petite entreprise</b> (5 salariés au plus) qui signe hors de mes locaux, pour un besoin hors de son métier : 14 jours pour changer d’avis.</li><li>Si l’un de nous ne respecte pas le contrat, et ne corrige pas 15 jours après une lettre recommandée, l’autre peut arrêter tout de suite.</li></ul>');
+      o += '<div class="blk">' + sec(6, 'Bon à savoir', '<ul><li>Je travaille seul : je fais tout pour tenir les délais, sans pouvoir les garantir.</li><li>Mes congés sont annoncés 30 jours avant, hors vacances scolaires. Je fais les visites avant de partir.</li><li>Si je suis absent plus de 15 jours, vous ne payez pas ces mois-là.</li><li>Je réponds des dégâts que je cause, selon mon assurance, mais pas des loyers ou réservations perdus à cause d’une panne.</li><li>Je suis assuré en responsabilité professionnelle : ' + assur + '.</li><li>Les coordonnées de vos occupants servent seulement aux visites, et sont effacées à la fin.</li><li>Un souci entre nous ? On en parle d’abord. Sinon, c’est le tribunal de Mulhouse, sauf si la loi en désigne un autre. Un syndic peut aussi saisir un médiateur de la consommation, gratuit : ' + media + '.</li></ul>');
+    }
+    // signatures
+    const sigBox = (c.sign && !c._freeze) ? '<img src="' + c.sign + '" alt="">' : '<span class="small" data-sig="1">« Lu et approuvé », puis signature</span>';
+    o += '<div class="sh"><b>Signatures</b></div><div class="fl">' + F('Fait à', c.lieu, 2) + F('Le', fdate(signDate), 1) + '</div>' +
+      K(!!c.cgv, pro ? 'J’ai reçu les conditions générales de vente.' : 'J’ai reçu les conditions générales de vente, ce contrat et le formulaire de rétractation.') + K(!!c.okMail, 'J’accepte de recevoir mon exemplaire signé par e-mail.') +
+      '<div class="fl" style="margin-top:8px;gap:14px"><div style="flex:1"><div class="sgh">' + (pro ? 'Le client (et cachet)' : 'Le client') + '</div><div class="fb" style="margin-bottom:6px"><small>Nom</small><div><b>' + esc(c.sign && c.signName ? c.signName : (pro ? (c.rep || h.clientName) : h.clientName)) + '</b></div></div><div class="sg">' + sigBox + '</div></div><div style="flex:1"><div class="sgh">Le Coup de Main Services</div><div class="fb" style="margin-bottom:6px"><small>Nom</small><div><b>' + esc(mgr) + ', gérant</b></div></div><div class="sg">' + ((c.msig && !c._freeze) ? '<img src="' + c.msig + '" alt="">' : '<span class="small" data-sig="2">' + esc(co.companyBaseName) + '</span>') + '</div></div></div></div>';
+    if (!pro) {
+      o += '<div class="pgb"><div class="sh"><b>Formulaire de rétractation (14 jours)</b></div><p class="small">À envoyer seulement si vous voulez annuler le contrat.</p><p>Veuillez compléter et renvoyer le présent formulaire uniquement si vous souhaitez vous rétracter du contrat.</p><p>À l’attention de ' + esc(co.companyBaseName) + ', ' + esc(co.companyAddress || '') + ', ' + esc(co.companyEmail || '') + ' :</p><p>Je vous notifie par la présente ma rétractation du contrat portant sur la prestation de services ci-dessous : abonnement d’entretien maison.</p><div class="fl">' + F('Conclu le', fdate(signDate), 1) + F('Contrat n°', c.num, 1) + '</div><div class="fl">' + F('Nom du consommateur', h.clientName, 1) + '</div><div class="fl">' + F('Adresse du consommateur', h.address, 1) + '</div><div class="fl">' + F('Date', '', 1, 'blank') + F('Signature (uniquement en cas d’envoi sur papier)', '', 2, 'blank') + '</div></div>';
+    }
+    return o;
+  }
+  const ctrWrap = (h, c) => '<div class="cds-rep cds-ctr" id="cdsRepDoc">' + ((c.sign && c.html) ? c.html.replace(/<span class="small" data-sig="1">[^<]*<\/span>/, '<img src="' + c.sign + '" alt="">').replace(/<span class="small" data-sig="2">[^<]*<\/span>/, m => (c.msig ? '<img src="' + c.msig + '" alt="">' : m)) : ctrHtml(h, c)) + '</div>';
+
+  // ----- renouvellement : rappel légal (L215-1) -----
+  function ctrRappel(h) {
+    const c = ctrOf(h); if (!c || !c.sign || !c.debut) return null;
+    const t = today(); let E = addM(c.debut, 12); while (E <= t) E = addM(E, 12);
+    const limit = addM(E, -1), wS = addM(limit, -3), wE = addM(limit, -1); const sent = (c.rappels || {})[E] || '';
+    const state = sent ? 'sent' : t < wS ? 'wait' : t <= wE ? 'now' : 'late';
+    return { E, limit, wS, wE, sent, state };
+  }
+  function ctrPill(h) {
+    const c = ctrOf(h), pl = (st, bg, col) => '<i class="cds-pill" style="background:' + bg + ';color:' + col + ';font-style:normal">' + st + '</i>', e = aboEtat(h);
+    if (e === 'termine' || e === 'retracte') return pl(e === 'termine' ? '⛔ Terminé' : '↩️ Rétracté', '#EFEAD9', '#52656C');
+    if (c && c.sign) { const r = ctrRappel(h); let o = pl('📜 Abonné', '#E0F2E6', '#1f5a46'); if (r && r.state === 'now') o += pl('⏰ rappel à envoyer', '#FFF2D0', '#7a5a00'); if (r && r.state === 'late') o += pl('⚠️ rappel en retard', '#FDE4E1', '#a3281c'); if (retards(h).length) o += pl('💶 impayé', '#FDE4E1', '#a3281c'); return o; }
+    return e === 'interesse' ? pl('🟡 Intéressé', '#FFF2D0', '#7a5a00') : '';
+  }
+  const fltOk = h => { const f = CDS.flt || ''; if (!f || f === 'arch') return true; if (f === 'abo') return vivant(h); if (f === 'int') return aboEtat(h) === 'interesse'; if (f === 'rap') { const r = ctrRappel(h); return !!(vivant(h) && r && (r.state === 'now' || r.state === 'late')); } return true; };
+  function ctrFilters() {
+    const n = CDS.homes.length; if (!n) return '';
+    const b = (k, lb) => '<button type="button" class="cds-btn sm ' + ((CDS.flt || '') === k ? 'g' : 'o') + '" style="flex:none" onclick="CDS.setFlt(\'' + k + '\')">' + lb + '</button>';
+    return '<div class="cds-row" style="margin-bottom:.7rem;gap:.4rem;flex-wrap:wrap">' + b('', 'Tous') + b('abo', '📜 Abonnés') + b('int', '🟡 Intéressés') + b('rap', '⏰ Rappels') + (CDS.homes.some(h => h.archive) ? b('arch', '🗄️ Archivés') : '') + '</div>';
+  }
+  function ctrCard(h) {
+    const c = ctrOf(h); let sub;
+    if (c && c.sign) { const r = ctrRappel(h); sub = 'Signé le ' + fdate(c.signDate) + ' · renouvellement le ' + fdate(r.E) + (r.state === 'now' ? ' · ⏰ rappel à envoyer avant le ' + fdate(r.wE) : r.state === 'late' ? ' · ⚠️ rappel en retard' : r.state === 'sent' ? ' · rappel envoyé ✓' : ' · rappel à partir du ' + fdate(r.wS)); }
+    else if (c) sub = 'Brouillon · à faire signer au client';
+    else sub = 'À préparer : tout est prérempli avec ses informations';
+    return '<div class="cds-card" onclick="CDS.openCtr(\'home\')" style="cursor:pointer;display:flex;gap:.8rem;align-items:center"><div style="font-size:2rem">📜</div><div style="flex:1"><h2 style="margin:0">Contrat d’abonnement</h2><div class="cds-muted">' + sub + '</div></div><span style="font-size:1.4rem;color:#9AA9AD">›</span></div>';
+  }
+  function ctrEntry(h) { const c = ctrOf(h); return '<div class="cds-card"><h2>📜 Contrat d’abonnement</h2><div class="cds-muted">Le contrat se remplit tout seul avec les informations du client et tes paramètres. Le client le signe sur la tablette.</div><div style="margin-top:.6rem"><button class="cds-btn g sm" onclick="CDS.openCtr(\'abo\')">' + (c && c.sign ? '📜 Voir le contrat signé' : '📜 Préparer le contrat') + '</button></div></div>'; }
+
+  // ----- formulaire + aperçu -----
+  function ctrForm(h, c) {
+    const co = COMP(), miss = ctrMissing(co), sg = !!c.sign, dis = sg ? ' disabled' : '';
+    const I = (lb, k, v, ph, ty) => '<label class="cds-lbl">' + lb + '</label><input class="cds-input"' + dis + ' ' + (ty ? 'type="' + ty + '" ' : '') + 'value="' + esc(v || '') + '" placeholder="' + esc(ph || '') + '" oninput="CDS.cF(\'' + k + '\',this.value)">';
+    let o = '<div class="cds-card cds-noprint">';
+    if (sg) o += '<div style="background:#E0F2E6;border-radius:12px;padding:.6rem .8rem;margin-bottom:.6rem">✅ <b>Signé le ' + fdate(c.signDate) + '.</b> Le contrat est figé. <button class="cds-btn sm o" style="margin-left:.4rem" onclick="CDS.ctrUnsign()">Modifier (annule la signature)</button></div>';
+    else if (miss.length) o += '<div style="background:#FFF2D0;border-radius:12px;padding:.6rem .8rem;margin-bottom:.6rem;color:#7a5a00">⚠️ Il manque dans ⚙️ Paramètres de Julius : <b>' + miss.join(', ') + '</b>. Les zones jaunes du contrat seront à compléter avant de le faire signer.</div>';
+    o += '<h2>📝 Contrat n° ' + esc(c.num) + '</h2><label class="cds-lbl">Type de contrat</label><select class="cds-sel"' + dis + ' onchange="CDS.cFull(\'type\',this.value)"><option value="maison"' + (c.type === 'maison' ? ' selected' : '') + '>🏠 Maison (particulier)</option><option value="pro"' + (c.type === 'pro' ? ' selected' : '') + '>🏢 Pro, syndic, Airbnb</option></select>' +
+      '<div class="cds-row" style="flex-wrap:nowrap"><div style="flex:1">' + I('Début de l’abonnement', 'debut', c.debut, '', 'date') + '</div><div style="flex:1">' + I('Fait à', 'lieu', c.lieu, 'Ville') + '</div></div>' +
+      '<label class="cds-lbl">Paiement</label><select class="cds-sel"' + dis + ' onchange="CDS.cFull(\'paiement\',this.value)"><option value="vir"' + (c.paiement === 'vir' ? ' selected' : '') + '>Virement automatique (conseillé)</option><option value="sepa"' + (c.paiement !== 'vir' ? ' selected' : '') + '>Prélèvement SEPA</option></select>' + (c.paiement !== 'vir' && !sg ? '<div style="background:#FFF2D0;border-radius:12px;padding:.5rem .7rem;margin-top:.4rem;color:#7a5a00;font-size:.84rem">⚠️ Le prélèvement demande un identifiant créancier (ICS) obtenu par ta banque et un mandat signé. Sans les deux, choisis le virement.</div>' : '') +
+      I(c.type === 'pro' ? 'Tarif mensuel par logement (€ TTC)' : 'Tarif mensuel (€ TTC)', 'tarif', abo(h).tarif, c.type === 'pro' ? '40' : '19');
+    if (c.type === 'maison') {
+      o += I('Pour entrer : code, étage…', 'acces', c.acces, 'Digicode, étage, gardien') + I('Adresse de facturation (si différente)', 'factu', c.factu, 'Laisser vide si identique');
+      o += '<label class="cds-lbl" style="display:flex;gap:.5rem;align-items:center;margin-top:.6rem"><input type="checkbox"' + dis + (c.avant14 ? ' checked' : '') + ' onchange="CDS.cF(\'avant14\',this.checked)" style="width:22px;height:22px"> Le client veut la 1re visite avant la fin des 14 jours</label>';
+    } else {
+      o += I('Activité du client', 'activite', c.activite, 'Agence, syndic, conciergerie, loueur') + I('Adresse de facturation', 'factu', c.factu, h.address || '') + I('Représenté par (nom et fonction)', 'rep', c.rep, '') + I('Contact pour les visites', 'cont', c.cont, '');
+      o += '<label class="cds-lbl">Logements couverts</label>' + c.logs.map((l, i) => '<div class="cds-card" style="margin:.3rem 0;padding:.6rem;background:#FAF6EC"><b>Logement ' + (i + 1) + '</b>' + (sg || c.logs.length < 2 ? '' : ' <button class="cds-btn sm o" style="float:right;color:#B42318;border-color:#B42318" onclick="CDS.cDel(' + i + ')">Retirer</button>') +
+        '<input class="cds-input"' + dis + ' style="margin-top:.3rem" placeholder="Adresse complète" value="' + esc(l.adr) + '" oninput="CDS.cL(' + i + ',\'adr\',this.value)"><div class="cds-row" style="flex-wrap:nowrap;margin-top:.3rem"><input class="cds-input"' + dis + ' placeholder="Type" value="' + esc(l.type) + '" oninput="CDS.cL(' + i + ',\'type\',this.value)"><input class="cds-input"' + dis + ' placeholder="Pour entrer" value="' + esc(l.acc) + '" oninput="CDS.cL(' + i + ',\'acc\',this.value)"></div></div>').join('') + (sg || c.logs.length >= 6 ? '' : '<button class="cds-btn sm o" onclick="CDS.cAdd()">＋ Ajouter un logement</button>');
+    }
+    o += '<label class="cds-lbl" style="display:flex;gap:.5rem;align-items:center;margin-top:.8rem"><input type="checkbox"' + dis + (c.okMail ? ' checked' : '') + ' onchange="CDS.cF(\'okMail\',this.checked)" style="width:22px;height:22px"> Le client accepte de recevoir sa copie par e-mail</label>';
+    o += '<label class="cds-lbl" style="display:flex;gap:.5rem;align-items:center;margin-top:.5rem"><input type="checkbox"' + dis + (c.cgv ? ' checked' : '') + ' onchange="CDS.cF(\'cgv\',this.checked)" style="width:22px;height:22px"> J’ai remis au client les CGV' + (c.type === 'maison' ? ' et le formulaire de rétractation' : '') + '</label></div>';
+    const r = ctrRappel(h);
+    if (r) o += '<div class="cds-card cds-noprint"><h2>🔁 Renouvellement</h2><div class="cds-muted">Le contrat se renouvelle le <b>' + fdate(r.E) + '</b>. Date limite pour arrêter : <b>' + fdate(r.limit) + '</b>.<br>Le courrier de rappel doit partir <b>entre le ' + fdate(r.wS) + ' et le ' + fdate(r.wE) + '</b>' + (r.state === 'late' ? ' — <b style="color:#B42318">délai dépassé, envoie-le quand même</b>' : '') + '.' + (r.sent ? '<br>✅ Rappel envoyé le ' + fdate(r.sent) + '.' : '') + '</div>' + (r.sent ? '' : '<div class="cds-row" style="margin-top:.6rem"><button class="cds-btn g sm" onclick="CDS.ctrRappelMail()">✉️ Préparer le rappel</button><button class="cds-btn o sm" onclick="CDS.ctrRappelSent()">✅ Marquer envoyé</button></div>') + '</div>';
+    return o;
+  }
+  function ctrView(h) { const c = ctrInit(h); return ctrForm(h, c) + '<div id="ctrPrev">' + ctrWrap(h, c) + '</div>'; }
+  function ctrRefresh() { const h = home(); if (!h) return; const c = ctrOf(h); const el = $('ctrPrev'); if (el && c) el.innerHTML = ctrWrap(h, c); }
+  A.openCtr = async from => { const h = home(); if (!h) return; CDS.ctrFrom = from || 'home'; ctrInit(h); save(); CDS.view = 'ctr'; render(); };
+  A.openCtrFor = id => { CDS.hid = id; A.openCtr('list'); };
+  A.setFlt = f => { CDS.flt = f; CDS.view = 'list'; render(); };
+  A.cF = (k, v) => { const h = home(); if (!h) return; const c = ctrOf(h); if (!c || c.sign) return; if (k === 'tarif') abo(h).tarif = v; else c[k] = v; saveSoon(); ctrRefresh(); };
+  A.cFull = (k, v) => { const h = home(); const c = ctrOf(h); if (!c || c.sign) return; c[k] = v; save(); keepScroll(render); };
+  A.cL = (i, k, v) => { const h = home(); const c = ctrOf(h); if (!c || c.sign || !c.logs[i]) return; c.logs[i][k] = v; saveSoon(); ctrRefresh(); };
+  A.cAdd = () => { const h = home(); const c = ctrOf(h); if (!c || c.sign || c.logs.length >= 6) return; c.logs.push({ adr: '', type: '', acc: '', deb: '' }); save(); keepScroll(render); };
+  A.cDel = i => { const h = home(); const c = ctrOf(h); if (!c || c.sign || c.logs.length < 2) return; c.logs.splice(i, 1); save(); keepScroll(render); };
+  A.signAbo = () => { CDS.sigTarget = 'abo'; A.sign(); };
+  A.ctrSign = () => {
+    const h = home(); const c = ctrOf(h); if (!c) return;
+    if (!c.cgv) return toast('Coche d’abord : CGV remises au client.', 'warning');
+    if (!String(h.address || '').trim() && c.type === 'maison') return toast('Il manque l’adresse du logement (fiche client).', 'warning');
+    if (!String(c.lieu || '').trim()) return toast('Indique le lieu de signature (« Fait à »).', 'warning');
+    const miss = ctrMissing(COMP()); if (miss.length && !confirm('Il manque dans ⚙️ Paramètres : ' + miss.join(', ') + '.\nLe contrat porterait des zones « à compléter ». Faire signer quand même ?')) return;
+    CDS.sigTarget = 'ctr'; A.sign();
+  };
+  function sigCrop(cv) {
+    const cx = cv.getContext('2d'); const W = cv.width, Hh = cv.height; const px = cx.getImageData(0, 0, W, Hh).data; let x0 = W, y0 = Hh, x1 = 0, y1 = 0;
+    for (let y = 0; y < Hh; y += 2) for (let x = 0; x < W; x += 2) { if (px[(y * W + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+    if (x1 <= x0 || y1 <= y0) { x0 = 0; y0 = 0; x1 = W; y1 = Hh; } const pd = 12; x0 = Math.max(0, x0 - pd); y0 = Math.max(0, y0 - pd); x1 = Math.min(W, x1 + pd); y1 = Math.min(Hh, y1 + pd);
+    const sm = document.createElement('canvas'); const k = Math.min(1, 520 / (x1 - x0), 200 / (y1 - y0)); sm.width = Math.max(1, Math.round((x1 - x0) * k)); sm.height = Math.max(1, Math.round((y1 - y0) * k)); sm.getContext('2d').drawImage(cv, x0, y0, x1 - x0, y1 - y0, 0, 0, sm.width, sm.height);
+    return sm.toDataURL('image/png');
+  }
+  function ctrSigSave() {
+    const s = CDS.sig; if (!s || !s.any) return toast('Le client doit signer avant de valider.', 'warning');
+    const h = home(); const c = ctrOf(h); if (!c) return;
+    c.sign = sigCrop(s.cv); c.signDate = today(); c.signedAt = Date.now(); c.msig = SET().msig || ''; c._freeze = true; c.html = ctrHtml(h, c); delete c._freeze;
+    const ab = abo(h); if (!ab.plan) ab.plan = c.type === 'pro' ? PLANS[1] : PLANS[0]; h.plan = ab.plan;
+    save(); $('cdsAnn').classList.remove('on'); render(); toast('Contrat signé ✅', 'success');
+    setTimeout(() => { apresSignature(h); if (SET().bridge) A.ctrDrive(true); A.copie(h.id); }, 500);
+  }
+  A.maSignature = () => { CDS.sigTarget = 'me'; A.sign(); };
+  A.ctrUnsign = () => { const h = home(); const c = ctrOf(h); if (!c || !c.sign) return; if ((svR(h).pay || []).some(p => !p.del) || (svR(h).vis || []).some(v => !v.del && v.st === 'faite')) return toast('Ce contrat a déjà des paiements ou des visites : ne l’annule pas. Utilise « Fin / rétractation » ou fais un avenant écrit.', 'warning'); if (!confirm('Annuler la signature pour modifier le contrat ? Le client devra signer de nouveau.')) return; c.sign = ''; c.html = ''; c.msig = ''; c.signDate = ''; c.unsignedAt = Date.now(); const sv = SV(h); delete sv.copie; sv.vis.forEach(v => { if (v.st !== 'faite') { v.st = 'annulee'; v.t = Date.now(); } }); save(); pushAgenda(); keepScroll(render); };
+  async function ctrBlob() {
+    const el = $('cdsRepDoc'); if (!el) throw new Error('Contrat non affiché');
+    if (typeof html2pdf === 'undefined') throw new Error('PDF indisponible hors ligne');
+    const clone = el.cloneNode(true); clone.style.width = '734px'; clone.style.maxWidth = '734px'; clone.style.boxSizing = 'border-box'; clone.style.border = '0'; clone.style.borderRadius = '0';
+    const opt = { margin: [8, 8, 8, 8], image: { type: 'jpeg', quality: 0.94 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollY: 0 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'legacy'], avoid: ['.blk', 'tr', '.fb'] } };
+    return await html2pdf().set(opt).from(clone).outputPdf('blob');
+  }
+  const ctrName = (h, c) => 'Contrat_abonnement_' + String(h.clientName).replace(/[^\p{L}\p{N}]+/gu, '_') + '_' + c.num + '.pdf';
+  A.ctrDrive = async silent => {
+    const h = home(); const c = ctrOf(h); if (!h || !c || !c.sign) return;
+    if (!SET().bridge) { if (!silent) toast('Renseigne l’adresse du script Google dans ⚙️.', 'warning'); return; }
+    if (!silent) toast('Envoi vers Drive…');
+    try {
+      const blob = await ctrBlob();
+      const b64 = await new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(String(f.result).split(',')[1]); f.onerror = rej; f.readAsDataURL(blob); });
+      await call({ action: 'save_pdf', subFolder: 'Contrats_Abonnement', filename: ctrName(h, c), base64: b64 });
+      c.drive = today(); save(); toast('☁️ Contrat enregistré sur Drive ✅', 'success');
+    } catch (e) { if (!silent) toast('Envoi Drive impossible : ' + (e.message || 'réessaie'), 'warning'); }
+  };
+  A.ctrRappelMail = () => {
+    const h = home(); const r = ctrRappel(h); const c = ctrOf(h); if (!r) return; const co = COMP();
+    const subj = 'Votre abonnement ' + co.companyBaseName + ' : date limite pour l’arrêter, ' + fdate(r.limit);
+    const body = 'Bonjour ' + h.clientName + ',\n\nVotre abonnement d’entretien (contrat n° ' + c.num + ') arrive à son terme le ' + fdate(r.E) + '. Sans démarche de votre part, il sera renouvelé automatiquement pour 1 an.\n\n=== DATE LIMITE POUR NE PAS RENOUVELER : ' + fdate(r.limit) + ' ===\n\nSi vous souhaitez arrêter, prévenez-moi au plus tard à cette date, par e-mail à ' + (co.companyEmail || '') + ' ou par lettre. Je vous le confirmerai par écrit.\nSi vous êtes d’accord pour continuer, vous n’avez rien à faire.\n\nCordialement,\n' + (co.companyManager || co.managerName || 'Julien Cohen') + '\n' + co.companyBaseName + '\n' + (co.companyPhone || '');
+    try { navigator.clipboard.writeText(subj + '\n\n' + body).catch(() => {}); } catch (e) {}
+    toast('Message copié. Ouverture de ta messagerie…', 'info');
+    if (h.email) setTimeout(() => { window.location.href = 'mailto:' + encodeURIComponent(h.email) + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body); }, 400);
+  };
+  A.ctrRappelSent = () => { const h = home(); const c = ctrOf(h); const r = ctrRappel(h); if (!r) return; c.rappels = c.rappels || {}; c.rappels[r.E] = today(); save(); pushAgenda(); keepScroll(render); toast('Rappel noté comme envoyé ✅', 'success'); };
+
+  // =====================================================================
+  // SUIVI DES ABONNEMENTS : parcours, visites, paiements, rappels, tournées, IA
+  // =====================================================================
+  const isoD = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const addD = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoD(d); };
+  const diffD = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000);
+  const maxD = (a, b) => (a > b ? a : b);
+  const jsem = iso => new Date(iso + 'T12:00:00').getDay();
+  function paques(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), j = ((h + l - 7 * m + 114) % 31) + 1; return y + '-' + String(mo).padStart(2, '0') + '-' + String(j).padStart(2, '0'); }
+  // fériés nationaux + Alsace (Vendredi saint, 26 décembre)
+  const ferie = iso => { if (['01-01', '05-01', '05-08', '07-14', '08-15', '11-01', '11-11', '12-25', '12-26'].includes(iso.slice(5))) return true; const p = paques(+iso.slice(0, 4)); return [addD(p, -2), addD(p, 1), addD(p, 39), addD(p, 50)].includes(iso); };
+  const libre = iso => jsem(iso) !== 0 && jsem(iso) !== 6 && !ferie(iso);
+  const ouvre = iso => { let d = iso; while (!libre(d)) d = addD(d, 1); return d; };
+  const fcourt = iso => { try { return new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) { return iso; } };
+  const hfr = h => String(h || '09:00').replace(':', 'h');
+  const moisFr = k => new Date(k + '-15T12:00:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  const euro = n => nfr(n) + ' €';
+  const byId = id => CDS.homes.find(h => h.id === id) || null;
+
+  const SV = h => { const ab = abo(h); const s = (ab.suivi = ab.suivi || {}); s.vis = s.vis || []; s.pay = s.pay || []; s.log = s.log || []; return s; };
+  const svR = h => (h.abo && h.abo.suivi) || {};
+  const isSigned = h => !!(ctrOf(h) && ctrOf(h).sign);
+  const isPro = h => { const c = ctrOf(h); if (c) return c.type === 'pro'; if (h.abo && h.abo.plan) return h.abo.plan === PLANS[1]; return ['copro', 'bnb', 'agence'].includes(profOf(h)) || h.ctype === 'B2B'; };
+  const logsOf = h => { const c = ctrOf(h); const L = (c && c.type === 'pro') ? (c.logs || []).filter(l => l.adr && String(l.adr).trim()) : []; return L.length ? L : [{ adr: h.address || '', type: h.type || '' }]; };
+  const tarifOf = h => { const t = parseFloat(String((h.abo && h.abo.tarif) || '').replace(',', '.')); return t > 0 ? t : (isPro(h) ? CTR_PX.proTtc : CTR_PX.maisonTtc); };
+  const moisTtc = h => Math.round(tarifOf(h) * (isPro(h) ? logsOf(h).length : 1) * 100) / 100;
+  const finDe = h => { const f = svR(h).fin; return f && f.type ? f : null; };
+
+  function aboEtat(h) {
+    const c = ctrOf(h), s = svR(h);
+    if (!c || !c.sign) return (h.plan || (h.abo && h.abo.plan) || c || (s.offre && s.offre.d)) ? 'interesse' : 'aucun';
+    const t = today(), f = finDe(h);
+    if (f && f.type === 'retract') return 'retracte';
+    if (f && f.le <= t) return 'termine';
+    if (f) return 'resilie';
+    if (c.type === 'maison' && c.signDate && t <= addD(c.signDate, 14)) return 'delai';
+    return 'actif';
+  }
+  const vivant = h => !h.archive && ['delai', 'actif', 'resilie'].includes(aboEtat(h));
+  const abos = () => CDS.homes.filter(h => !h.archive && isSigned(h));
+  const openVis = h => (svR(h).vis || []).filter(v => !v.del && (v.st === 'aplanifier' || v.st === 'prevue'));
+  function etatChip(h) {
+    const e = aboEtat(h), f = finDe(h), c = ctrOf(h);
+    const M = { aucun: ['Pas encore proposé', '#EFEAD9', '#52656C'], interesse: ['🟡 Intéressé', '#FFF2D0', '#7a5a00'], delai: ['⏳ 14 jours jusqu’au ' + (c && c.signDate ? fcourt(addD(c.signDate, 14)) : ''), '#FFF2D0', '#7a5a00'], actif: ['✅ Actif', '#E0F2E6', '#1f5a46'], resilie: ['🔚 Arrêt le ' + (f ? fdate(f.le) : ''), '#FFEADC', '#a2470f'], termine: ['⛔ Terminé', '#EFEAD9', '#52656C'], retracte: ['↩️ Rétracté', '#EFEAD9', '#52656C'] }[e];
+    return '<span class="cds-pill" style="background:' + M[1] + ';color:' + M[2] + ';margin:0">' + M[0] + '</span>';
+  }
+
+  // ---------- visites ----------
+  const minVisite = h => { const c = ctrOf(h); const deb = c.debut || c.signDate; return (c.type === 'maison' && !c.avant14) ? maxD(deb, addD(c.signDate, 15)) : maxD(deb, c.signDate); };
+  const avantDelai = (h, d) => { const c = ctrOf(h); return !!(c && c.type === 'maison' && !c.avant14 && d <= addD(c.signDate, 14)); };
+  function ensureVisits(h) {
+    if (!vivant(h)) return false; const s = SV(h), f = finDe(h); let ch = false;
+    logsOf(h).forEach((l, i) => {
+      const mine = s.vis.filter(v => v.log === i && !v.del);
+      if (mine.some(v => v.st === 'aplanifier' || v.st === 'prevue')) return;
+      const done = mine.filter(v => v.st === 'faite').sort((a, b) => (String(a.fait) < String(b.fait) ? -1 : 1));
+      const last = done[done.length - 1];
+      const cible = last ? addM(last.fait, 6) : minVisite(h);
+      if (f && cible >= f.le) return;
+      const rec = { id: 'v' + i + '_' + (done.length + 1), log: i, n: done.length + 1, cible, st: 'aplanifier', ra: maxD(addD(cible, -21), addD(today(), 1)), t: Date.now() };
+      const j = s.vis.findIndex(v => v.id === rec.id); if (j >= 0) s.vis[j] = rec; else s.vis.push(rec); ch = true;
+    });
+    return ch;
+  }
+  // Propose une date autour de la cible : même secteur d'abord, jours ouvrés, pas plus de 4 visites par jour
+  function proposeDate(h, log, cible) {
+    const sec = secteurDe(h, log), jours = {};
+    abos().forEach(o => openVis(o).forEach(w => { if (w.st === 'prevue' && o.id !== h.id) (jours[w.date] = jours[w.date] || []).push({ o, w }); }));
+    let best = null;
+    for (let k = -14; k <= 14; k++) {
+      const d = addD(cible, k); if (!libre(d) || d <= today()) continue;
+      const f = finDe(h); if (f && d >= f.le) continue;
+      const L = jours[d] || []; if (L.length >= 4) continue;
+      const same = sec ? L.filter(x => secteurDe(x.o, x.w.log) === sec).length : 0;
+      const sc = same * 100 - Math.abs(k) - (L.length - same) * 30;
+      if (!best || sc > best.sc) best = { d, sc, L, same };
+    }
+    const d = best ? best.d : ouvre(maxD(cible, addD(today(), 1)));
+    let heure = '09:00';
+    if (best && best.L.length) { const last = best.L.map(x => x.w.heure || '09:00').sort().pop().split(':').map(Number); const m = last[0] * 60 + last[1] + 90; heure = String(Math.min(17, Math.floor(m / 60))).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+    return { d, heure, groupe: !!(best && best.same) };
+  }
+  function markDone(h, v, visitId, motif) {
+    const s = SV(h); v.st = 'faite'; v.fait = today(); if (visitId) v.visitId = visitId; if (motif) v.motif = motif; v.t = Date.now();
+    ensureVisits(h);
+    const nx = s.vis.find(x => x.log === v.log && !x.del && x.st === 'aplanifier');
+    if (nx) { const p = proposeDate(h, nx.log, nx.cible); nx.st = 'prevue'; nx.date = p.d; nx.heure = p.heure; nx.aconf = true; nx.groupe = p.groupe; nx.t = Date.now(); }
+    save(); pushAgenda(); return nx;
+  }
+  function apresVisite(h, v, nx) {
+    if (!nx) return toast('Visite n°' + v.n + ' notée faite ✅', 'success');
+    sheet('<h2>✅ Visite n°' + v.n + ' faite</h2><div class="cds-ai">La suivante est placée dans ton agenda : <b>' + fcourt(nx.date) + ' à ' + hfr(nx.heure) + '</b>' + (nx.groupe ? ' (tu es déjà dans le secteur ce jour-là)' : '') + '. Demande au client maintenant.</div>' +
+      '<button class="cds-btn g w" style="margin-top:.7rem" onclick="CDS.confOk(\'' + h.id + '\',\'' + nx.id + '\')">👍 Il est d’accord</button>' +
+      '<button class="cds-btn o w" style="margin-top:.45rem" onclick="CDS.plan(\'' + h.id + '\',\'' + nx.id + '\')">📅 Choisir une autre date</button>' +
+      '<button class="cds-btn o sm w" style="margin-top:.45rem" onclick="CDS.shClose()">Plus tard (à confirmer)</button>');
+  }
+
+  // ---------- paiements ----------
+  const paie1 = c => maxD(c.debut || c.signDate, addD(c.signDate, 8));
+  function echeances(h, jusqua) {
+    const c = ctrOf(h); if (!c || !c.sign) return []; const s = svR(h), f = finDe(h);
+    if (f && f.type === 'retract') return [];
+    const d0 = paie1(c), lim = jusqua || today(), out = [];
+    for (let i = 0; i < 240; i++) {
+      const d = addM(d0, i); if (d > lim || (f && d >= f.le)) break;
+      const k = d.slice(0, 7); const r = (s.pay || []).find(p => p.k === k && !p.del);
+      const st = r ? (r.offert ? 'offert' : 'recu') : d > today() ? 'avenir' : diffD(d, today()) > 5 ? 'retard' : 'attendu';
+      out.push({ k, d, r, st, m: r && !r.offert ? r.montant : moisTtc(h) });
+    }
+    return out;
+  }
+  const retards = h => echeances(h).filter(e => e.st === 'retard');
+  const prochaine = h => { const c = ctrOf(h); if (!c || !c.sign) return null; return echeances(h, addM(maxD(today(), paie1(c)), 2)).find(e => e.d >= today() && !e.r) || null; };
+  const recu = h => (svR(h).pay || []).filter(p => !p.del && !p.offert).reduce((a, p) => a + (Number(p.montant) || 0), 0);
+  function setPay(k, o) {
+    const h = home(); if (!h) return; const s = SV(h), id = 'p' + k, j = s.pay.findIndex(p => p.id === id);
+    const rec = Object.assign({ id, k, montant: moisTtc(h), le: today(), t: Date.now() }, o);
+    if (j >= 0) s.pay[j] = rec; else s.pay.push(rec); save(); keepScroll(render); pushAgenda();
+  }
+  A.payer = k => { setPay(k, {}); toast('Paiement de ' + moisFr(k) + ' noté reçu ✅', 'success'); };
+  A.depayer = k => { if (confirm('Effacer le paiement de ' + moisFr(k) + ' ?')) setPay(k, { del: true }); };
+  A.offrirMois = k => { if (confirm('Ne rien faire payer pour ' + moisFr(k) + ' (absence de plus de 15 jours, geste commercial) ?')) setPay(k, { offert: true }); };
+  A.facture = k => {
+    const h = home(), c = ctrOf(h); const e = echeances(h, addM(today(), 3)).find(x => x.k === k); if (!e) return;
+    const m = e.m, n = logsOf(h).length, t = today();
+    if ((svR(h).fact || {})[k] && !confirm('Une facture a déjà été préparée pour ' + moisFr(k) + '. En créer une autre ?')) return;
+    if (!confirm('Préparer un brouillon de facture de ' + euro(m) + ' TTC (TVA 20 %) pour ' + moisFr(k) + ' ? Tu le relis, puis tu l’émets dans Julius.')) return;
+    const titre = 'Abonnement d’entretien — ' + moisFr(k) + (isPro(h) && n > 1 ? ' (' + n + ' logements)' : '');
+    const line = makeLine('ABONNEMENT', 'Main-d’œuvre', 'service', titre, 'Contrat n° ' + c.num + ' · 2 visites par an et priorité en cas de panne.', 1, 'u', Math.round(m / 1.2 * 100) / 100, 20);
+    state.customMessageEdited = false;
+    state.currentDoc = {
+      id: 'doc_' + Date.now(), type: 'FACTURE', locked: false, number: 'BROUILLON', date: t, validUntil: '', startDate: e.d, startTime: '09:00', durationHours: 1, workDate: e.d,
+      sourceQuoteId: null, sourceQuoteNumber: null, sourceInvoiceId: null, sourceInvoiceNumber: null, deductedAcomptes: [], rawWorkText: titre, clientId: h.clientId || null,
+      clientName: h.clientName, clientType: isPro(h) || h.ctype === 'B2B' ? 'B2B' : 'B2C', clientSiren: h.siren || '', clientAddress: c.factu || h.address || '', clientPhone: h.phone || '', clientEmail: h.email || '',
+      siteAddress: h.address || '', zoneLabel: 'Sans déplacement', subject: titre, lines: [line], tvaRate: 20, tvaAttestationChecked: false, urgentStartChecked: false, isInsuranceClaim: false,
+      beforePhotoDataUrl: null, beforePhotoStamp: null, afterPhotoDataUrl: null, afterPhotoStamp: null, isSigned: false, signatureDataUrl: null, signedAt: null
+    };
+    saveCurrentDocToHistory(); const s = SV(h); s.fact = s.fact || {}; s.fact[k] = 1; save(); hide(); renderDocEditor(); goToStep(3);
+    toast('Brouillon prêt : relis puis « Émettre ».', 'success');
+  };
+
+  // ---------- fenêtre du bas ----------
+  function sheet(html) {
+    let m = $('cdsSheet'); if (!m) { m = document.createElement('div'); m.id = 'cdsSheet'; m.className = 'no-print-app'; document.body.appendChild(m); m.addEventListener('click', e => { if (e.target === m) A.shClose(); }); }
+    m.innerHTML = '<div class="bx">' + html + '</div>'; m.classList.add('on');
+  }
+  A.shClose = () => { const m = $('cdsSheet'); if (m) { m.classList.remove('on'); m.innerHTML = ''; } };
+
+  // ---------- messages clients ----------
+  const sigMsg = () => { const co = COMP(); return '\n\n' + (co.companyManager || co.managerName || 'Julien') + ' — ' + co.companyBaseName + '\n' + (co.companyPhone || ''); };
+  const noteLog = (h, k, by, txt) => { SV(h).log.push({ id: uid('l'), d: today(), k, by, txt: String(txt || '').slice(0, 120), t: Date.now() }); };
+  function msgTxt(h, kind, o) {
+    const n = 'Bonjour ' + h.clientName + ',', v = o.v;
+    const adr = v ? adrDe(h, v.log) : h.address;
+    const quand = v && v.date ? fcourt(v.date) + ' à ' + hfr(v.heure) : '';
+    if (kind === 'proposer') { const d1 = ouvre(maxD(addD(today(), 3), v.cible)), d2 = ouvre(addD(d1, 1)); return ['Votre visite d’entretien', n + '\n\nC’est bientôt le moment de votre visite d’entretien (abonnement). Quel jour vous arrange ? Je peux vous proposer ' + fcourt(d1) + ' ou ' + fcourt(d2) + '.\n\nMerci !']; }
+    if (kind === 'demander') return ['Proposition de visite : ' + quand, n + '\n\nJe vous propose de passer ' + quand + ' pour votre visite d’entretien. Est-ce que cela vous convient ?\n\nMerci,'];
+    if (kind === 'confirmer') return ['Votre visite du ' + quand, n + '\n\nJe vous confirme mon passage ' + quand + (adr ? ', au ' + adr : '') + ', pour votre visite d’entretien.\n\nSi ce créneau ne vous convient plus, merci de me prévenir au moins 24 h avant.\n\nÀ bientôt,'];
+    if (kind === 'rappel') { const j = diffD(today(), v.date); const w = j === 0 ? 'aujourd’hui' : j === 1 ? 'demain' : fcourt(v.date); return ['Rappel : visite ' + w, n + '\n\nPetit rappel : je passe ' + w + ' à ' + hfr(v.heure) + ' pour votre visite d’entretien.\n\nÀ bientôt,']; }
+    if (kind === 'impaye') { const r = o.r; const c = ctrOf(h); const tot = r.reduce((a, e) => a + e.m, 0); return ['Paiement de votre abonnement', n + '\n\nSauf erreur de ma part, je n’ai pas reçu le paiement de votre abonnement pour ' + r.map(e => moisFr(e.k)).join(', ') + ' (' + euro(tot) + ', contrat n° ' + c.num + '). Pouvez-vous vérifier ? Si c’est déjà fait, ne tenez pas compte de ce message.' + (isPro(h) && r.length >= 2 ? '\n\nComme prévu au contrat, sans règlement sous 15 jours, les visites pourront être suspendues jusqu’au paiement.' : '') + '\n\nMerci,']; }
+    if (kind === 'suite') return ['L’abonnement d’entretien', n + '\n\nSuite à ma visite, avez-vous des questions sur l’abonnement d’entretien ? Je reste disponible pour en parler.\n\nBonne journée,'];
+    return ['Message', n + '\n\n'];
+  }
+  let MSG = null;
+  function msgSheet(h, kind, o) {
+    const x = msgTxt(h, kind, o || {}); MSG = { hid: h.id, kind, vid: o && o.v ? o.v.id : '', subj: x[0] };
+    sheet('<h2>💬 Message à ' + esc(h.clientName) + '</h2><textarea class="cds-ta" id="msgTa" style="min-height:185px">' + esc(x[1]) + '</textarea><div class="cds-muted" style="margin:.3rem 0 .5rem">Ta signature est ajoutée toute seule.</div><div class="cds-row">' + (h.phone ? '<button class="cds-btn g" style="flex:1" onclick="CDS.msgSend(\'wa\')">💬 WhatsApp</button>' : '') + (h.email ? '<button class="cds-btn o" style="flex:1" onclick="CDS.msgSend(\'mail\')">✉️ E-mail</button>' : '') + '<button class="cds-btn o sm" onclick="CDS.msgSend(\'copie\')">📋 Copier</button></div>' + (!h.phone && !h.email ? '<div class="cds-muted">Ajoute un téléphone ou un e-mail à la fiche client.</div>' : '') + '<button class="cds-btn sm o w" style="margin-top:.5rem" onclick="CDS.shClose()">Fermer</button>');
+  }
+  A.msg = (hid, kind, rid) => {
+    const h = byId(hid); if (!h) return; CDS.hid = hid;
+    if (kind === 'impaye') return msgSheet(h, kind, { r: retards(h) });
+    msgSheet(h, kind, { v: rid ? SV(h).vis.find(x => x.id === rid) : null });
+  };
+  A.msgSend = async by => {
+    if (!MSG) return; const h = byId(MSG.hid), m = MSG; const body = $('msgTa').value.trim(), full = body + sigMsg();
+    if (by === 'wa') window.open('https://wa.me/' + gPhoneIntl(h.phone) + '?text=' + encodeURIComponent(full), '_blank');
+    else if (by === 'mail') {
+      let ok = false; toast('Envoi…');
+      if (SET().bridge && navigator.onLine) { try { const d = await call({ action: 'send_quote_mail', to: h.email, subject: m.subj, body }); ok = !!d.sent; } catch (e) { ok = false; } }
+      if (ok) toast('E-mail envoyé ✅', 'success'); else window.location.href = 'mailto:' + encodeURIComponent(h.email) + '?subject=' + encodeURIComponent(m.subj) + '&body=' + encodeURIComponent(full);
+    } else { try { await navigator.clipboard.writeText(full); toast('Message copié ✅', 'success'); } catch (e) { $('msgTa').select(); return; } }
+    const v = m.vid && SV(h).vis.find(x => x.id === m.vid);
+    if (v) { if (m.kind === 'rappel') v.rap = today(); if (m.kind === 'proposer' || m.kind === 'demander') v.prop = today(); v.t = Date.now(); }
+    if (m.kind === 'suite') SV(h).suite = { d: addD(today(), 14), t: Date.now() };
+    noteLog(h, m.kind, by, m.subj); save(); pushAgenda(); A.shClose(); keepScroll(render);
+  };
+
+  // ---------- planifier / reporter / faire une visite ----------
+  let PL = null;
+  A.plan = (hid, rid) => {
+    const h = byId(hid); if (!h) return; CDS.hid = hid; const v = SV(h).vis.find(x => x.id === rid); if (!v) return;
+    const min = maxD(v.n === 1 ? minVisite(h) : today(), today());
+    const d = v.date && v.date >= min ? v.date : ouvre(maxD(maxD(addD(today(), 1), min), v.cible));
+    PL = { hid, rid, min };
+    sheet('<h2>📅 Visite n°' + v.n + ' · ' + esc(h.clientName) + '</h2><div class="cds-muted">' + esc(adrDe(h, v.log)) + ' · à faire vers le ' + fdate(v.cible) + '</div><div class="cds-row" style="flex-wrap:nowrap;margin-top:.3rem"><div style="flex:2"><label class="cds-lbl">Date</label><input type="date" class="cds-input" id="plD" min="' + min + '" value="' + d + '" onchange="CDS.planDay()"></div><div style="flex:1"><label class="cds-lbl">Heure</label><input type="time" class="cds-input" id="plH" value="' + (v.heure || '09:00') + '"></div></div><div id="plInfo" class="cds-ai" style="display:none"></div><button class="cds-btn g w" style="margin-top:.7rem" onclick="CDS.planOk()">Enregistrer (agenda + rappel)</button><button class="cds-btn o sm w" style="margin-top:.45rem" onclick="CDS.shClose()">Annuler</button>');
+    planDay();
+  };
+  async function planDay() {
+    const h = byId(PL.hid); const v = SV(h).vis.find(x => x.id === PL.rid); const box = $('plInfo'), inp = $('plD'); if (!box || !inp || !inp.value) return; const d = inp.value;
+    const sec = secteurDe(h, v.log), near = [];
+    abos().forEach(o => openVis(o).forEach(w => { if (w.st === 'prevue' && o.id !== h.id && w.date >= today() && Math.abs(diffD(v.cible, w.date)) <= 45 && sec && secteurDe(o, w.log) === sec) near.push({ o, w }); }));
+    let html = '';
+    const uniq = [...new Set(near.map(x => x.w.date))].filter(x => x !== d && x >= PL.min).sort().slice(0, 3);
+    if (uniq.length) html += '<div>💡 Tu passes déjà dans le secteur <b>' + esc(sec) + '</b> : ' + uniq.map(x => '<button type="button" class="cds-btn sm o" onclick="CDS.planDate(\'' + x + '\')">' + fcourt(x) + '</button>').join(' ') + '</div>';
+    const same = near.filter(x => x.w.date === d);
+    if (same.length) html += '<div>✅ Même jour, même secteur : ' + same.map(x => esc(x.o.clientName) + ' à ' + hfr(x.w.heure)).join(', ') + '</div>';
+    box.style.display = html ? 'block' : 'none'; box.innerHTML = html;
+    if (SET().bridge && navigator.onLine) {
+      try {
+        const r = await call({ action: 'list_events', fromIso: new Date(d + 'T00:00:00').toISOString(), toIso: new Date(d + 'T23:59:00').toISOString() });
+        if ($('plD') && $('plD').value === d && Array.isArray(r.events)) {
+          const L = r.events.filter(e => String(e.description || '').indexOf('[Julius abo_' + h.id + '_' + v.id + ']') < 0);
+          if (L.length) { box.style.display = 'block'; box.innerHTML += '<div style="margin-top:.3rem">🗓️ Déjà dans ton agenda : ' + L.map(e => '<br>• ' + (e.allDay ? 'journée' : new Date(e.startIso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })) + ' ' + esc(e.title)).join('') + '</div>'; }
+        }
+      } catch (e) {}
+    }
+  }
+  A.planDay = () => planDay();
+  A.planDate = d => { $('plD').value = d; planDay(); };
+  A.planOk = () => {
+    const h = byId(PL.hid); const v = SV(h).vis.find(x => x.id === PL.rid); const d = $('plD').value, hh = $('plH').value || '09:00';
+    if (!d) return toast('Choisis une date.', 'warning');
+    if (d < PL.min) return toast(v.n === 1 && avantDelai(h, d) ? 'Pas avant le ' + fdate(PL.min) + ' : le client n’a pas demandé la visite pendant les 14 jours.' : 'Choisis une date à partir du ' + fdate(PL.min) + '.', 'warning');
+    const f = finDe(h); if (f && d >= f.le) return toast('Le contrat sera terminé à cette date.', 'warning');
+    if ((jsem(d) === 0 || ferie(d)) && !confirm('C’est un dimanche ou un jour férié. Garder cette date ?')) return;
+    v.st = 'prevue'; v.date = d; v.heure = hh; v.aconf = false; delete v.rap; v.t = Date.now(); save(); keepScroll(render); pushAgenda(true); msgSheet(h, 'confirmer', { v });
+  };
+  A.confirmer = (hid, rid) => {
+    const h = byId(hid); if (!h) return; CDS.hid = hid; const v = SV(h).vis.find(x => x.id === rid);
+    sheet('<h2>📞 ' + esc(h.clientName) + '</h2><div class="cds-ai">Visite proposée <b>' + fcourt(v.date) + ' à ' + hfr(v.heure) + '</b>.</div><button class="cds-btn g w" style="margin-top:.7rem" onclick="CDS.confOk(\'' + hid + '\',\'' + rid + '\')">👍 Le client est d’accord</button><button class="cds-btn o w" style="margin-top:.45rem" onclick="CDS.msg(\'' + hid + '\',\'demander\',\'' + rid + '\')">💬 Lui demander par message</button><button class="cds-btn o w" style="margin-top:.45rem" onclick="CDS.plan(\'' + hid + '\',\'' + rid + '\')">📅 Changer la date</button><button class="cds-btn o sm w" style="margin-top:.45rem" onclick="CDS.shClose()">Fermer</button>');
+  };
+  A.confOk = (hid, rid) => { const h = byId(hid); CDS.hid = hid; const v = SV(h).vis.find(x => x.id === rid); v.aconf = false; v.t = Date.now(); save(); keepScroll(render); pushAgenda(true); msgSheet(h, 'confirmer', { v }); };
+  A.reporter = (hid, rid) => {
+    const h = byId(hid); CDS.hid = hid; const v = SV(h).vis.find(x => x.id === rid);
+    const b = (k, lb, cl) => '<button class="cds-btn ' + cl + ' w" style="margin-top:.45rem" onclick="CDS.report2(\'' + hid + '\',\'' + rid + '\',\'' + k + '\')">' + lb + '</button>';
+    sheet('<h2>↻ Reporter ou annuler</h2><div class="cds-muted">' + esc(h.clientName) + (v.date ? ' · ' + fcourt(v.date) : '') + '</div>' + b('libre', 'Prévenu plus de 24 h avant (ou c’est moi)', 'g') + (isPro(h) ? b('absent', 'Code faux ou personne sur place', 'o') : b('tard', 'Annulé moins de 24 h avant', 'o') + b('absent', 'Personne sur place, sans prévenir', 'o')) + '<button class="cds-btn o sm w" style="margin-top:.45rem" onclick="CDS.shClose()">Fermer</button>');
+  };
+  A.report2 = (hid, rid, k) => {
+    const h = byId(hid); CDS.hid = hid; const v = SV(h).vis.find(x => x.id === rid); A.shClose();
+    if (k === 'absent' || (k === 'tard' && v.reports)) {
+      if (!confirm('D’après le contrat, la visite compte comme faite. La noter ?')) return;
+      const nx = markDone(h, v, null, 'comptée : absence ou annulation tardive'); keepScroll(render); apresVisite(h, v, nx); return;
+    }
+    if (k === 'tard') { v.reports = 1; toast('Report gratuit utilisé (une seule fois).', 'info'); }
+    v.st = 'aplanifier'; v.date = ''; v.aconf = false; v.ra = addD(today(), 1); v.t = Date.now(); save(); pushAgenda(); keepScroll(render); A.plan(hid, rid);
+  };
+  A.faite = (hid, rid) => {
+    const h = byId(hid); CDS.hid = hid; const v = SV(h).vis.find(x => x.id === rid);
+    if (v.n === 1 && avantDelai(h, today())) return toast('Le client n’a pas demandé la visite pendant les 14 jours.', 'warning');
+    if (!confirm('Noter la visite n°' + v.n + ' comme faite aujourd’hui (sans rapport) ?')) return;
+    const nx = markDone(h, v); keepScroll(render); apresVisite(h, v, nx);
+  };
+  A.visiteGo = async (hid, rid) => {
+    const h = byId(hid); CDS.hid = hid; const v = SV(h).vis.find(x => x.id === rid);
+    if (v.n === 1 && avantDelai(h, today())) return toast('Le client n’a pas demandé la visite avant la fin des 14 jours (' + fdate(addD(ctrOf(h).signDate, 14)) + ').', 'warning');
+    await A.startVisit(); const cv = visit(h); if (cv) { cv.aboRec = rid; save(); }
+  };
+  const finishCarnet = A.finish;
+  A.finish = async () => {
+    const h = home(), cv = h && visit(h); await finishCarnet();
+    if (!h || !cv || !cv.closed || !vivant(h)) return;
+    const L = openVis(h); let v = cv.aboRec && L.find(x => x.id === cv.aboRec);
+    if (!v && logsOf(h).length === 1) v = L.find(x => (x.date && Math.abs(diffD(x.date, today())) <= 15) || Math.abs(diffD(x.cible, today())) <= 45);
+    if (!v || (v.n === 1 && avantDelai(h, today()))) return;
+    apresVisite(h, v, markDone(h, v, cv.id));
+  };
+
+  // ---------- secteurs, distances, tournées ----------
+  const BASE_GEO = { lat: 47.644594, lon: 7.509999 };
+  const adrDe = (h, log) => String(((logsOf(h)[log || 0] || {}).adr) || h.address || '').trim();
+  const geoDe = (h, log) => { const g = h.geo && h.geo[adrDe(h, log)]; return g && !g.ko ? g : null; };
+  const km = (a, b) => { const r = Math.PI / 180, dl = (b.lat - a.lat) * r, dn = (b.lon - a.lon) * r; const x = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dn / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
+  const route = (a, b) => km(a, b) * 1.3; // estimation par la route
+  const cap = (a, b) => { const r = Math.PI / 180; const y = Math.sin((b.lon - a.lon) * r) * Math.cos(b.lat * r); const x = Math.cos(a.lat * r) * Math.sin(b.lat * r) - Math.sin(a.lat * r) * Math.cos(b.lat * r) * Math.cos((b.lon - a.lon) * r); return (Math.atan2(y, x) / r + 360) % 360; };
+  function secteurDe(h, log) {
+    const g = geoDe(h, log); if (!g) return cityOf(adrDe(h, log)) || '';
+    const d = km(BASE_GEO, g), c = cap(BASE_GEO, g);
+    if (d <= 7) return 'Autour de Kembs';
+    if (d > 35) return 'Loin (plus de 35 km)';
+    if (c >= 100 && c < 225) return 'Sud · Saint-Louis';
+    if (c >= 225 && c < 290) return 'Sundgau';
+    if (c >= 290 && c < 345) return 'Mulhouse';
+    return 'Nord';
+  }
+  const geoBusy = {};
+  async function geocoder(h, log) {
+    const a = adrDe(h, log); if (a.length < 6 || (h.geo && h.geo[a]) || geoBusy[a] || !navigator.onLine) return false; geoBusy[a] = 1;
+    try {
+      const r = await fetch('https://data.geopf.fr/geocodage/search/?limit=1&lat=' + BASE_GEO.lat + '&lon=' + BASE_GEO.lon + '&q=' + encodeURIComponent(a));
+      const j = await r.json(); const f = j && j.features && j.features[0];
+      h.geo = h.geo || {};
+      h.geo[a] = f && (f.properties.score || 0) >= 0.45 ? { lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], v: f.properties.city || '' } : { ko: 1 };
+      return true;
+    } catch (e) { return false; } finally { delete geoBusy[a]; }
+  }
+  async function geoAll() {
+    let ch = false;
+    for (const h of CDS.homes.filter(x => !x.archive && aboEtat(x) !== 'aucun')) for (let i = 0; i < logsOf(h).length; i++) if (await geocoder(h, i)) ch = true;
+    return ch;
+  }
+  const ordre = L => { const rest = L.slice(), out = []; let p = BASE_GEO; while (rest.length) { let bi = 0, bd = 1e9; rest.forEach((x, i) => { const d = x.g ? route(p, x.g) : 1e8; if (d < bd) { bd = d; bi = i; } }); const x = rest.splice(bi, 1)[0]; out.push(x); if (x.g) p = x.g; } return out; };
+  function kmTournee(L) { let p = BASE_GEO, tot = 0, seul = 0; L.forEach(x => { if (!x.g) return; tot += route(p, x.g); p = x.g; seul += 2 * route(BASE_GEO, x.g); }); if (p !== BASE_GEO) tot += route(p, BASE_GEO); return { tot: Math.round(tot), gain: Math.max(0, Math.round(seul - tot)) }; }
+  const itineraire = L => { const base = encodeURIComponent(COMP().companyAddress || '22A rue du Rhin, 68680 Kembs'); return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=' + base + '&destination=' + base + '&waypoints=' + encodeURIComponent(L.slice(0, 9).map(x => x.adr).filter(Boolean).join('|')); };
+  function vTour() {
+    const t = today(), items = [];
+    abos().filter(vivant).forEach(h => openVis(h).forEach(v => { const d = v.st === 'prevue' ? v.date : v.cible; if (diffD(t, d) <= 90) items.push({ h, v, d, g: geoDe(h, v.log), adr: adrDe(h, v.log) }); }));
+    const ligne = x => '<div class="cds-task" onclick="CDS.openHome(\'' + x.h.id + '\')"><div style="flex:1"><b>' + (x.v.st === 'prevue' ? hfr(x.v.heure) + ' · ' : '') + esc(x.h.clientName) + (x.v.aconf ? ' <small>(à confirmer)</small>' : '') + '</b><small>' + esc(x.adr || 'adresse manquante') + (x.g ? ' · ' + Math.round(route(BASE_GEO, x.g)) + ' km de chez toi' : '') + '</small></div></div>';
+    let o = '';
+    const jours = {}; items.filter(x => x.v.st === 'prevue' && x.d >= t).forEach(x => (jours[x.d] = jours[x.d] || []).push(x));
+    Object.keys(jours).sort().forEach(d => {
+      const L = jours[d].sort((a, b) => (a.v.heure < b.v.heure ? -1 : 1)); const k = kmTournee(L); const secs = [...new Set(L.map(x => secteurDe(x.h, x.v.log)).filter(Boolean))];
+      o += '<div class="cds-card"><h2>📅 ' + fcourt(d) + ' · ' + L.length + ' visite' + (L.length > 1 ? 's' : '') + '</h2><div class="cds-muted">' + esc(secs.join(' + ')) + (k.tot ? ' · ≈ ' + k.tot + ' km' : '') + (L.length > 1 && k.gain ? ' · <b style="color:#1f5a46">≈ ' + k.gain + ' km économisés</b>' : '') + '</div>' + (secs.length > 1 ? '<div class="cds-muted" style="color:#a2470f">⚠️ Deux secteurs le même jour.</div>' : '') + L.map(ligne).join('') + '<a class="cds-btn o sm w" style="margin-top:.4rem;text-decoration:none" target="_blank" rel="noopener" href="' + esc(itineraire(L)) + '">🗺️ Itinéraire du jour</a></div>';
+    });
+    const sect = {}; items.filter(x => x.v.st === 'aplanifier').forEach(x => { const s = secteurDe(x.h, x.v.log) || 'Adresse à vérifier'; (sect[s] = sect[s] || []).push(x); });
+    CDS.tourG = Object.keys(sect).map(s => ({ s, L: ordre(sect[s]) }));
+    CDS.tourG.forEach((G, i) => {
+      o += '<div class="cds-card"><h2>🧭 ' + esc(G.s) + ' · à fixer</h2>' + G.L.map(x => '<label class="cds-task"><input type="checkbox" data-tour="' + i + '" value="' + x.h.id + '|' + x.v.id + '" checked style="width:22px;height:22px;flex:none"><div style="flex:1"><b>' + esc(x.h.clientName) + '</b><small>' + esc(x.adr) + ' · vers le ' + fdate(x.v.cible) + '</small></div></label>').join('') + '<button class="cds-btn g sm w" style="margin-top:.4rem" onclick="CDS.tourPlan(' + i + ')">📅 Les placer le même jour</button></div>';
+    });
+    if (!items.length) o = '<div class="cds-card"><div class="cds-muted">Aucune visite à prévoir dans les 3 prochains mois.</div></div>';
+    return o;
+  }
+  let TP = null;
+  A.tourPlan = i => {
+    const G = (CDS.tourG || [])[i]; if (!G) return; const sel = [...document.querySelectorAll('input[data-tour="' + i + '"]:checked')].map(x => x.value);
+    const L = G.L.filter(x => sel.includes(x.h.id + '|' + x.v.id)); if (!L.length) return toast('Coche au moins un client.', 'warning');
+    let min = addD(today(), 1); L.forEach(x => { if (x.v.n === 1) min = maxD(min, minVisite(x.h)); });
+    TP = { L, min };
+    sheet('<h2>📅 ' + L.length + ' visite' + (L.length > 1 ? 's' : '') + ' · ' + esc(G.s) + '</h2><div class="cds-row" style="flex-wrap:nowrap"><div style="flex:2"><label class="cds-lbl">Date</label><input type="date" class="cds-input" id="tpD" min="' + min + '" value="' + ouvre(maxD(min, L.map(x => x.v.cible).sort()[0])) + '"></div><div style="flex:1"><label class="cds-lbl">Départ</label><input type="time" class="cds-input" id="tpH" value="08:30"></div></div><div class="cds-muted" style="margin-top:.4rem">Ordre calculé pour rouler le moins possible. Les heures sont à confirmer avec chaque client.</div><button class="cds-btn g w" style="margin-top:.7rem" onclick="CDS.tourOk()">Placer dans l’agenda</button><button class="cds-btn o sm w" style="margin-top:.45rem" onclick="CDS.shClose()">Annuler</button>');
+  };
+  A.tourOk = () => {
+    const d = $('tpD').value, h0 = $('tpH').value || '08:30'; if (!d) return toast('Choisis une date.', 'warning'); if (d < TP.min) return toast('Choisis une date à partir du ' + fdate(TP.min) + '.', 'warning');
+    let p = BASE_GEO, t = Number(h0.split(':')[0]) * 60 + Number(h0.split(':')[1]); const out = [];
+    TP.L.forEach(x => {
+      t += x.g ? Math.round(route(p, x.g) / 40 * 60) + 5 : 20; t = Math.ceil(t / 5) * 5; if (x.g) p = x.g;
+      const hh = byId(x.h.id), v = hh && SV(hh).vis.find(y => y.id === x.v.id); if (!v) return; v.st = 'prevue'; v.date = d; v.heure = String(Math.min(23, Math.floor(t / 60))).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); v.aconf = true; v.t = Date.now(); out.push({ h: hh, v, adr: x.adr });
+      t += isPro(x.h) ? 45 : 60;
+    });
+    save(); pushAgenda(true); keepScroll(render);
+    sheet('<h2>✅ Tournée placée le ' + fcourt(d) + '</h2>' + out.map(x => '<div class="cds-task"><div style="flex:1"><b>' + hfr(x.v.heure) + ' · ' + esc(x.h.clientName) + '</b><small>' + esc(x.adr) + '</small></div><button class="cds-btn o mini" onclick="CDS.confirmer(\'' + x.h.id + '\',\'' + x.v.id + '\')">Confirmer</button></div>').join('') + '<a class="cds-btn o w" style="margin-top:.5rem;text-decoration:none" target="_blank" rel="noopener" href="' + esc(itineraire(out)) + '">🗺️ Itinéraire</a><button class="cds-btn o sm w" style="margin-top:.45rem" onclick="CDS.shClose()">Fermer</button>');
+  };
+  A.openTour = async () => { CDS.view = 'tour'; render(); if (await geoAll()) { save(); if (CDS.view === 'tour') render(); } };
+
+  // ---------- rentabilité ----------
+  function rentab(h) {
+    const pro = isPro(h), n = pro ? logsOf(h).length : 1, an = moisTtc(h) * 12 / 1.2, g = geoDe(h, 0), d = g ? route(BASE_GEO, g) : null;
+    const heures = 2 * (n * (pro ? 0.75 : 1) + (d != null ? 2 * d / 40 : 0.5)) + (pro ? 0 : 0.5);
+    return { an: Math.round(an), taux: Math.round(an / heures), d: d == null ? null : Math.round(d) };
+  }
+  const rentaTxt = h => { const r = rentab(h); return 'Environ <b>' + r.an + ' € HT par an</b>, soit <b style="color:' + (r.taux < 45 ? '#B42318' : '#1f5a46') + '">≈ ' + r.taux + ' € HT de l’heure</b> (2 visites' + (r.d != null ? ', trajet de ' + r.d + ' km compris' : ', trajet estimé') + ').' + (r.taux < 45 ? ' ⚠️ Peu rentable seul : groupe la visite avec d’autres clients du secteur ou augmente le tarif.' : ''); };
+
+  // ---------- agenda Google (tes rappels sur le téléphone) ----------
+  function agendaJobs() {
+    const out = [], t = today();
+    CDS.homes.forEach(h => {
+      if (h.archive) return; const s = svR(h), c = ctrOf(h); const tel = h.phone ? 'Tél : ' + h.phone + '\n' : '';
+      if (s.suite && s.suite.d && !isSigned(h)) out.push({ h, key: 'suite', d: s.suite.d, h0: '09:00', min: 15, title: '📞 Rappeler (abonnement) · ' + h.clientName, desc: tel });
+      if (!c) return;
+      (s.vis || []).forEach(v => {
+        const pushed = s.ag && s.ag[v.id];
+        const base = { h, key: v.id, loc: adrDe(h, v.log), desc: tel + 'Contrat ' + c.num + ' · visite n°' + v.n, min: c.type === 'pro' ? 45 : 60 };
+        if (v.del || v.st === 'annulee' || !vivant(h)) { if (pushed && v.st !== 'faite') out.push(Object.assign(base, { d: v.date || v.ra, h0: v.date ? v.heure : '08:30', title: '❌ Annulé · ' + h.clientName })); return; }
+        if (v.st === 'prevue') out.push(Object.assign(base, { d: v.date, h0: v.heure || '09:00', title: (v.aconf ? '📅 À confirmer · ' : '🔧 Visite abonnement · ') + h.clientName }));
+        else if (v.st === 'aplanifier') out.push(Object.assign(base, { d: v.ra || addD(t, 1), h0: '08:30', min: 15, title: '📞 Fixer la visite · ' + h.clientName }));
+        else if (v.st === 'faite' && pushed && pushed.indexOf('📞') === 0) out.push(Object.assign(base, { d: v.fait, h0: '08:30', min: 15, title: '✅ Visite faite · ' + h.clientName }));
+      });
+      if (vivant(h)) { const r = ctrRappel(h); if (r && !r.sent) out.push({ h, key: 'L' + r.E, d: r.wS, h0: '09:00', min: 30, title: '⏰ Envoyer le rappel de reconduction · ' + h.clientName, desc: tel + 'Contrat ' + c.num + ' · obligatoire, au plus tard le ' + fdate(r.wE) }); }
+    });
+    const faits = new Set(out.filter(j => j.h).map(j => j.h.id + '|' + j.key));
+    CDS.homes.forEach(h => { const ag = svR(h).ag || {}; Object.keys(ag).forEach(k => { if ((k !== 'suite' && k[0] !== 'L') || faits.has(h.id + '|' + k)) return; const p = ag[k].split('|'); if (p[0].indexOf('✔️') === 0) return; out.push({ h, key: k, d: p[1], h0: p[2], min: 15, title: '✔️ Plus à faire · ' + h.clientName, desc: '' }); }); });
+    const nx = abos().filter(vivant).map(h => prochaine(h)).filter(Boolean).map(e => e.d).sort();
+    if (nx.length) out.push({ h: null, key: 'paie', d: nx[0], h0: '09:00', min: 15, title: '💶 Vérifier les paiements des abonnés', desc: 'Julius → 📒 Abonnés → À faire' });
+    return out;
+  }
+  let agBusy = false, agAgain = false, agWarn = false;
+  async function pushAgenda(dire) {
+    if (agBusy) { agAgain = true; return; }
+    if (!SET().bridge || !navigator.onLine) { if (dire) toast(SET().bridge ? 'Agenda mis à jour au retour du réseau.' : 'Agenda : renseigne l’adresse du script Google dans ⚙️.', 'info'); return; }
+    agBusy = true; let n = 0;
+    try {
+      for (const j of agendaJobs()) {
+        if (!j.d) continue; const sig = [j.title, j.d, j.h0, j.loc || ''].join('|');
+        const old = j.h ? (svR(j.h).ag || {})[j.key] : localStorage.getItem('julius_abo_agpaie');
+        if (old === sig) continue;
+        const st = new Date(j.d + 'T' + j.h0 + ':00');
+        const r = await call({ action: 'upsert_event', docId: j.h ? 'abo_' + j.h.id + '_' + j.key : 'abo_paiements', title: j.title, startIso: st.toISOString(), endIso: new Date(st.getTime() + j.min * 60000).toISOString(), location: j.loc || '', description: j.desc || '' });
+        if (!r.eventId) throw new Error('redeploy');
+        if (j.h) { const s = SV(j.h); s.ag = s.ag || {}; s.ag[j.key] = sig; } else localStorage.setItem('julius_abo_agpaie', sig);
+        n++;
+      }
+      if (n) { save(); if (dire) toast('📅 Agenda Google à jour', 'success'); }
+    } catch (e) { if (dire || !agWarn) toast('Agenda Google non mis à jour : ' + (e.message === 'redeploy' ? 'redéploie le script Google.' : (e.message || 'réessaie')), 'warning'); agWarn = true; }
+    agBusy = false; if (agAgain) { agAgain = false; pushAgenda(); }
+  }
+  A.agendaMaj = () => { CDS.homes.forEach(h => { if (h.abo && h.abo.suivi) delete h.abo.suivi.ag; }); localStorage.removeItem('julius_abo_agpaie'); pushAgenda(true); };
+
+  // ---------- À faire ----------
+  const codesDe = h => { const a = (h.abo && h.abo.a && h.abo.a.acc) || {}; const c = ctrOf(h) || {}; return !!(String(a.v || '').trim() || String(a.note || '').trim() || String(c.acces || '').trim() || (c.logs || []).some(l => String(l.acc || '').trim())); };
+  function taches() {
+    const L = [], t = today(), add = (p, ic, h, titre, sous, act, btn) => L.push({ p, ic, h, titre, sous, act, btn });
+    CDS.homes.forEach(h => {
+      if (h.archive) return; const s = svR(h), id = h.id;
+      if (!isSigned(h)) { if (s.suite && s.suite.d && s.suite.d <= t) add(5, '📞', h, 'Intéressé : à rappeler', 'Noté pour le ' + fdate(s.suite.d), "CDS.msg('" + id + "','suite')", 'Message'); return; }
+      const etat = aboEtat(h), r = ctrRappel(h), voir = "CDS.openHome('" + id + "')";
+      if (vivant(h) && r && (r.state === 'now' || r.state === 'late')) add(r.state === 'late' ? 0 : 2, '⏰', h, 'Rappel de reconduction (obligatoire)', r.state === 'late' ? 'En retard : envoie-le aujourd’hui' : 'Avant le ' + fdate(r.wE), "CDS.openCtrFor('" + id + "')", 'Préparer');
+      if (vivant(h) && !(s.copie && s.copie.d)) add(1, '✉️', h, 'Donner sa copie du contrat', 'À faire dès la signature', "CDS.copie('" + id + "')", 'Envoyer');
+      if (vivant(h)) openVis(h).forEach(v => {
+        const a = "'" + id + "','" + v.id + "'";
+        if (v.st === 'prevue' && v.date < t) add(0, '❓', h, 'Visite du ' + fcourt(v.date) + ' : faite ?', 'Note-la ou reporte-la', voir, 'Voir');
+        else if (v.st === 'prevue' && v.aconf && diffD(t, v.date) <= 21) add(2, '📞', h, 'Confirmer la visite du ' + fcourt(v.date), 'Placée automatiquement', 'CDS.confirmer(' + a + ')', 'Confirmer');
+        else if (v.st === 'prevue' && v.date === t) add(0, '🏠', h, 'Visite aujourd’hui à ' + hfr(v.heure), adrDe(h, v.log), voir, 'Ouvrir');
+        else if (v.st === 'prevue' && !v.rap && diffD(t, v.date) <= 2) add(1, '💬', h, 'Rappeler la visite au client', fcourt(v.date) + ' à ' + hfr(v.heure), "CDS.msg('" + id + "','rappel','" + v.id + "')", 'Message');
+        else if (v.st === 'aplanifier' && diffD(t, v.cible) <= 30) add(v.cible <= t ? 1 : 3, '📅', h, 'Fixer la visite n°' + v.n + (logsOf(h).length > 1 ? ' (logement ' + (v.log + 1) + ')' : ''), v.cible <= t ? 'Dès maintenant' : 'Vers le ' + fdate(v.cible), 'CDS.plan(' + a + ')', 'Fixer');
+      });
+      const ret = retards(h); if (ret.length) add(ret.length > 1 ? 1 : 2, '💶', h, ret.length + ' paiement' + (ret.length > 1 ? 's' : '') + ' non reçu' + (ret.length > 1 ? 's' : ''), euro(ret.reduce((x, e) => x + e.m, 0)) + ' · vérifie ton compte', voir, 'Voir');
+      const att = echeances(h).filter(e => e.st === 'attendu'); if (att.length) add(4, '🔎', h, 'Paiement attendu : ' + euro(att[0].m), 'Depuis le ' + fcourt(att[0].d), voir, 'Voir');
+      const f = finDe(h); if (f && f.type === 'retract' && recu(h) > 0 && !f.rembourse) add(0, '↩️', h, 'Rembourser ' + euro(recu(h)), 'Avant le ' + fdate(addD(f.demande, 14)), voir, 'Voir');
+      if ((etat === 'termine' || etat === 'retracte') && codesDe(h)) add(3, '🔑', h, 'Effacer les codes d’accès', 'Le contrat est fini', "CDS.effacerCodes('" + id + "')", 'Effacer');
+    });
+    return L.sort((a, b) => a.p - b.p);
+  }
+  const tacheHtml = x => '<div class="cds-task"><span class="ic">' + x.ic + '</span><div style="flex:1;min-width:0" onclick="CDS.openHome(\'' + x.h.id + '\')"><b>' + esc(x.h.clientName) + '</b><small>' + esc(x.titre) + ' · ' + esc(x.sous) + '</small></div><button class="cds-btn ' + (x.p <= 1 ? 'g' : 'o') + ' mini" onclick="' + x.act + '">' + x.btn + '</button></div>';
+  function todoCard() {
+    if (!CDS.homes.some(h => !h.archive && aboEtat(h) !== 'aucun')) return '';
+    const L = taches();
+    return '<div class="cds-card" style="border-left:5px solid ' + (L.some(x => x.p <= 1) ? '#D64B3C' : '#3B7764') + '"><h2>✅ À faire (' + L.length + ')</h2>' + (L.length ? L.slice(0, 3).map(tacheHtml).join('') : '<div class="cds-muted">Rien d’urgent. 👍</div>') + '<div class="cds-row" style="margin-top:.6rem">' + (L.length > 3 ? '<button class="cds-btn g mini" style="flex:1" onclick="CDS.openFaire()">Tout voir</button>' : '<button class="cds-btn o mini" style="flex:1" onclick="CDS.openFaire()">Détail</button>') + '<button class="cds-btn o mini" style="flex:1" onclick="CDS.openTour()">🗺️ Tournées</button></div></div>';
+  }
+  function vFaire() {
+    const L = taches(), t = today(), pv = [];
+    abos().filter(vivant).forEach(h => openVis(h).forEach(v => { if (v.st === 'prevue' && v.date >= t && diffD(t, v.date) <= 30) pv.push({ h, v }); }));
+    pv.sort((a, b) => (a.v.date + a.v.heure < b.v.date + b.v.heure ? -1 : 1));
+    const mois = abos().filter(vivant).reduce((x, h) => x + moisTtc(h), 0);
+    return '<div class="cds-card"><h2>✅ À faire (' + L.length + ')</h2>' + (L.length ? L.map(tacheHtml).join('') : '<div class="cds-muted">Rien d’urgent. 👍</div>') + '</div>' +
+      '<div class="cds-card"><h2>📅 Visites des 30 prochains jours</h2>' + (pv.length ? pv.map(x => '<div class="cds-task" onclick="CDS.openHome(\'' + x.h.id + '\')"><div style="flex:1"><b>' + fcourt(x.v.date) + ' · ' + hfr(x.v.heure) + ' · ' + esc(x.h.clientName) + '</b><small>' + (isPro(x.h) ? '🏢 Pro' : '🏠 Particulier') + ' · ' + esc(secteurDe(x.h, x.v.log)) + (x.v.aconf ? ' · à confirmer' : '') + '</small></div></div>').join('') : '<div class="cds-muted">Aucune visite placée.</div>') + '</div>' +
+      (mois ? '<div class="cds-card"><h2>💶 Abonnements</h2><div class="cds-muted">' + abos().filter(vivant).length + ' contrat(s) · <b>' + euro(mois) + ' TTC par mois</b> · ' + euro(mois * 12) + ' par an</div></div>' : '') +
+      '<div class="cds-row" style="margin-bottom:.8rem"><button class="cds-btn o mini" style="flex:1" onclick="CDS.openTour()">🗺️ Tournées</button><button class="cds-btn o mini" style="flex:1" onclick="CDS.iaSemaine()">🤖 Organiser ma semaine</button><button class="cds-btn o mini" style="flex:1" onclick="CDS.agendaMaj()">📅 Refaire l’agenda</button></div>';
+  }
+  A.openFaire = () => { CDS.view = 'afaire'; render(); };
+  A.aboCount = () => { try { return taches().filter(x => x.p <= 3).length; } catch (e) { return 0; } };
+  function badge() {
+    const n = A.aboCount();
+    document.querySelectorAll('#btnAbosHeader, button[onclick*="openCarnet({})"]').forEach(b => { let i = b.querySelector('.abn'); if (!n) { if (i) i.remove(); return; } if (!i) { i = document.createElement('i'); i.className = 'abn'; b.appendChild(i); } if (i.textContent !== String(n)) i.textContent = n; });
+  }
+
+  // ---------- IA ----------
+  const masque = s => String(s || '').replace(/((?:digi)?code|cl[ée]s?|bo[iî]te [àa] cl[ée]s|alarme|iban)([^\n]{0,30}?)\b[A-Z]?\d[\dA-Z #*]{2,}\b/gi, '$1$2[masqué]');
+  function ctxClient(h) {
+    const c = ctrOf(h), L = [];
+    L.push('Client ' + (h.ctype === 'B2B' ? 'professionnel' : 'particulier') + ', ' + (h.type || 'logement') + (h.year ? ' de ' + h.year : '') + (h.surface ? ', ' + h.surface + ' m²' : '') + ', commune : ' + (cityOf(h.address) || '?'));
+    L.push((c && c.sign ? 'Abonnement signé' : 'Abonnement proposé, pas encore signé') + ' : ' + (isPro(h) ? 'pro' : 'maison') + ', ' + tarifOf(h) + ' € TTC/mois' + (isPro(h) ? ' par logement (' + logsOf(h).length + ')' : '') + '. Inclus : 2 visites par an (serrures, portes, volets, WC, robinets, petits équipements, petits réglages sur place), priorité en cas de panne' + (isPro(h) ? '' : ', 30 minutes de travail offertes par an') + '. Non inclus : pièces, gros travaux, chauffage, électricité.');
+    aboFor(h).forEach(g => g.it.forEach(x => { if (x[0] === 'acc' || /code|cl[ée]|acc[èe]s|alarme/i.test(x[2])) return; const a = ((h.abo && h.abo.a) || {})[x[0]]; if (a && String(a.v || '').trim()) L.push(x[2] + ' : ' + a.v + (a.note ? ' (' + a.note + ')' : '')); }));
+    const lc = lastClosed(h); if (lc) L.push('Dernier contrôle (' + lc.date + '), points relevés : ' + (findings(lc).map(f => f.lb + ' [' + ST[f.it.st].lb + ']' + (f.it.note ? ' ' + f.it.note.slice(0, 100) : '')).join(' ; ') || 'rien à signaler'));
+    return masque(L.join('\n'));
+  }
+  let IA = null;
+  async function askIA(titre, question, contexte) {
+    IA = { contexte, hist: [], last: '' };
+    sheet('<h2>🤖 ' + esc(titre) + '</h2><div id="iaOut" class="cds-ai" style="max-height:48vh;overflow:auto"></div><div class="cds-row" style="margin-top:.6rem;flex-wrap:nowrap"><input class="cds-input" id="iaQ" placeholder="Autre question sur le terrain"><button class="cds-btn g mini" onclick="CDS.iaPlus()">OK</button></div><div class="cds-row" style="margin-top:.45rem"><button class="cds-btn o mini" style="flex:1" onclick="CDS.iaCopy()">📋 Copier</button><button class="cds-btn o mini" style="flex:1" onclick="CDS.shClose()">Fermer</button></div>');
+    await iaRun(question);
+  }
+  async function iaRun(q) {
+    const set = x => { const o = $('iaOut'); if (o) o.innerHTML = x; };
+    set('Julius réfléchit…');
+    try {
+      if (!SET().bridge) throw new Error('renseigne l’adresse du script Google dans ⚙️');
+      const d = await call({ action: 'ask_assistant', question: q.slice(0, 1190), context: IA.contexte.slice(0, 6900), history: IA.hist });
+      if (!d.answer) throw new Error('redéploie le script Google');
+      IA.last = d.answer; IA.hist.push({ r: 'u', t: q }, { r: 'a', t: d.answer });
+      set(esc(d.answer).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'));
+    } catch (e) { set('IA indisponible : ' + esc(e.message === 'cap' ? 'quota du jour atteint' : e.message)); }
+  }
+  A.iaPlus = () => { const i = $('iaQ'); const q = i && i.value.trim(); if (!q) return; i.value = ''; iaRun(masque(q)); };
+  A.iaCopy = async () => { try { await navigator.clipboard.writeText((IA && IA.last) || ''); toast('Copié ✅', 'success'); } catch (e) {} };
+  A.iaVisite = hid => { const h = byId(hid); askIA('Préparer ma visite', 'Prépare ma visite d’entretien chez ce client. En liste courte : quoi contrôler en priorité, quoi mettre dans la camionnette (petites pièces, outils), et les points à surveiller d’après ce qu’on sait.', ctxClient(h)); };
+  A.iaArgu = hid => { const h = byId(hid); askIA('Arguments', 'Donne-moi 4 phrases simples et honnêtes pour présenter l’abonnement à ce client, puis une réponse courte à « c’est cher ». Ne promets rien qui ne soit pas dans les prestations incluses.', ctxClient(h)); };
+  A.iaSemaine = () => {
+    const t = today(), L = ['Aujourd’hui : ' + t + '. Départ : Kembs.'];
+    taches().slice(0, 25).forEach(x => L.push('- ' + x.h.clientName + ' (' + (secteurDe(x.h, 0) || 'secteur inconnu') + ') : ' + x.titre + ', ' + x.sous));
+    abos().filter(vivant).forEach(h => openVis(h).forEach(v => { if (diffD(t, v.date || v.cible) <= 30) L.push('Visite ' + (v.st === 'prevue' ? 'le ' + v.date + ' à ' + v.heure : 'à placer vers le ' + v.cible) + ' : ' + h.clientName + ', ' + secteurDe(h, v.log)); }));
+    askIA('Organiser ma semaine', 'Organise ma semaine pour mes abonnements : quoi faire en premier, quelles visites regrouper par secteur pour rouler moins, et quels appels passer. Maximum 10 lignes.', masque(L.join('\n')));
+  };
+
+  // ---------- offre à montrer au client ----------
+  A.openOffre = hid => { if (hid) CDS.hid = hid; const h = home(); if (!h) return; const s = SV(h); if (!(s.offre && s.offre.d)) { s.offre = { d: today(), t: Date.now() }; save(); } CDS.view = 'offre'; render(); geocoder(h, 0).then(ok => { if (ok) { save(); if (CDS.view === 'offre') render(); } }); };
+  A.offreType = pro => { const h = home(); abo(h).plan = PLANS[pro ? 1 : 0]; h.plan = abo(h).plan; const c = ctrOf(h); if (c && !c.sign) c.type = pro ? 'pro' : 'maison'; save(); keepScroll(render); };
+  A.offrePrix = v => { const h = home(); abo(h).tarif = v; saveSoon(); const el = $('ofPx'); if (el) el.textContent = euro(tarifOf(h)); const an = $('ofAn'); if (an) an.textContent = euro(tarifOf(h) * 12); const ht = $('ofHt'); if (ht) ht.textContent = euro(tarifOf(h) / 1.2); const r = $('ofRent'); if (r) r.innerHTML = rentaTxt(h); };
+  A.offreOui = () => { A.openCtr('offre'); };
+  A.offreAttente = () => { const h = home(); const s = SV(h); s.suite = { d: ouvre(addD(today(), 7)), t: Date.now() }; save(); pushAgenda(true); toast('Je te le rappelle le ' + fcourt(s.suite.d) + ' ✅', 'success'); CDS.view = 'home'; render(); };
+  function vOffre(h) {
+    const pro = isPro(h), t = tarifOf(h);
+    const pts = pro ? ['<b>2 visites par an</b> dans chaque logement', 'Des <b>photos et un compte rendu</b> après chaque passage', 'En cas de panne, je fais tout pour venir <b>sous 24 h</b>', '<b>7 jours sur 7</b> si un voyageur est bloqué dehors', 'Les petits réglages faits sur place', 'Une pièce à changer ? Toujours un devis avant']
+      : ['<b>2 visites par an</b> pour tout vérifier : serrures, portes, volets, WC, robinets', 'Les <b>petits réglages faits sur place</b>', 'Un <b>compte rendu</b> après chaque visite', 'En cas de panne : vous passez <b>en priorité</b> (je fais tout pour venir sous 24 h, du lundi au samedi)', '<b>30 minutes de travail offertes</b> chaque année pour une panne', 'Pas compris : les pièces, les gros travaux, le chauffage, l’électricité'];
+    return '<div class="cds-card" style="text-align:center;background:linear-gradient(145deg,#10282F,#33555F);color:#fff;border:0"><h2 style="color:#fff;font-size:1.3rem">La tranquillité toute l’année</h2><div style="font-size:2.6rem;font-weight:700;color:#E2C04C"><span id="ofPx">' + euro(t) + '</span></div><div>TTC par mois' + (pro ? ' et par logement' : '') + ' · <span id="ofAn">' + euro(t * 12) + '</span> par an' + (pro ? ' · <span id="ofHt">' + euro(t / 1.2) + '</span> HT/mois' : '') + '</div></div>' +
+      '<div class="cds-card cds-off">' + pts.map(p => '<div class="cds-task"><span class="ic">✓</span><div style="flex:1">' + p + '</div></div>').join('') + '<div class="cds-muted" style="margin-top:.6rem">Contrat d’un an, renouvelé ensuite. Arrêt possible 1 mois avant la fin.' + (pro ? '' : ' Vous avez 14 jours pour changer d’avis. Premier paiement au plus tôt 8 jours après la signature.') + '</div></div>' +
+      '<button class="cds-btn g w" onclick="CDS.offreOui()">👍 Oui : préparer le contrat</button><button class="cds-btn o w" style="margin-top:.5rem" onclick="CDS.offreAttente()">🤔 Il réfléchit : me le rappeler dans 7 jours</button>' +
+      '<details class="cds-card" style="margin-top:.8rem"><summary style="font-weight:700">🔒 Pour moi</summary><div class="cds-row" style="margin-top:.6rem"><button class="cds-btn mini ' + (pro ? 'o' : 'g') + '" style="flex:1" onclick="CDS.offreType(false)">🏠 Maison</button><button class="cds-btn mini ' + (pro ? 'g' : 'o') + '" style="flex:1" onclick="CDS.offreType(true)">🏢 Pro / Airbnb</button></div><label class="cds-lbl">Tarif mensuel TTC</label><input class="cds-input" inputmode="decimal" value="' + esc((h.abo && h.abo.tarif) || '') + '" placeholder="' + (pro ? 40 : 19) + '" oninput="CDS.offrePrix(this.value)"><div class="cds-ai" id="ofRent">' + rentaTxt(h) + '</div><button class="cds-btn o mini w" style="margin-top:.5rem" onclick="CDS.iaArgu(\'' + h.id + '\')">🤖 Quoi lui dire</button></details>';
+  }
+
+  // ---------- copie du contrat ----------
+  let PDFC = null;
+  A.copie = hid => {
+    const h = byId(hid); if (!h) return; CDS.hid = hid; const c = ctrOf(h); if (!c || !c.sign) return;
+    if (CDS.view !== 'ctr') { CDS.ctrFrom = 'home'; CDS.view = 'ctr'; render(); }
+    PDFC = null; setTimeout(() => ctrBlob().then(b => { PDFC = { id: h.id, b }; }).catch(() => {}), 250);
+    sheet('<h2>✉️ Sa copie du contrat</h2><div class="cds-muted" style="margin-bottom:.6rem">Le client doit avoir son exemplaire signé dès maintenant.</div>' +
+      (h.email ? '<button class="cds-btn g w" onclick="CDS.copieMail()">Envoyer le PDF à ' + esc(h.email) + '</button>' + (c.type === 'maison' && !c.okMail ? '<div class="cds-muted" style="margin-top:.3rem">⚠️ Il n’a pas coché « copie par e-mail » : remets-lui plutôt un exemplaire papier.</div>' : '') : '<div class="cds-muted">Pas d’e-mail dans sa fiche.</div>') +
+      '<button class="cds-btn o w" style="margin-top:.45rem" onclick="CDS.copieShare()">Partager le PDF (WhatsApp…)</button><button class="cds-btn o w" style="margin-top:.45rem" onclick="CDS.copiePapier()">Je lui ai remis un exemplaire papier signé</button><button class="cds-btn o sm w" style="margin-top:.45rem" onclick="CDS.shClose()">Plus tard</button>');
+  };
+  function copieFaite(h, par) {
+    SV(h).copie = { d: today(), par, t: Date.now() }; noteLog(h, 'copie', par, 'Copie du contrat'); save(); A.shClose(); keepScroll(render); toast('Copie notée comme remise ✅', 'success');
+    const v1 = openVis(h).find(v => v.st === 'aplanifier' && v.n === 1); if (v1) A.plan(h.id, v1.id);
+  }
+  const pdfPret = async h => (PDFC && PDFC.id === h.id ? PDFC.b : await ctrBlob());
+  A.copieMail = async () => {
+    const h = home(), c = ctrOf(h); toast('Préparation de l’e-mail…');
+    try {
+      const blob = await pdfPret(h);
+      const b64 = await new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(String(f.result).split(',')[1]); f.onerror = rej; f.readAsDataURL(blob); });
+      const d = await call({ action: 'send_quote_mail', to: h.email, subject: 'Votre contrat d’abonnement ' + c.num, body: 'Bonjour ' + h.clientName + ',\n\nMerci pour votre confiance. Vous trouverez ci-joint votre exemplaire signé du contrat d’abonnement n° ' + c.num + '.\n\nGardez-le précieusement. Je reste à votre disposition.', pdfBase64: b64, pdfName: ctrName(h, c) });
+      if (!d.sent) throw new Error('script à redéployer');
+      copieFaite(h, 'mail');
+    } catch (e) { toast('E-mail non envoyé (' + (e.message === 'brevo_missing_key' ? 'clé Brevo manquante' : e.message) + ') : utilise « Partager » ou le papier.', 'warning'); }
+  };
+  A.copieShare = async () => {
+    const h = home(), c = ctrOf(h); if (!PDFC || PDFC.id !== h.id) return toast('PDF en préparation : retouche dans 2 secondes.', 'info');
+    const file = new File([PDFC.b], ctrName(h, c), { type: 'application/pdf' });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Contrat ' + c.num }); }
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); }
+      if (confirm('Le client a bien reçu le PDF ?')) copieFaite(h, 'partage');
+    } catch (e) {}
+  };
+  A.copiePapier = () => copieFaite(home(), 'papier');
+
+  // ---------- fin de contrat ----------
+  function finDates(h) {
+    const r = ctrRappel(h), c = ctrOf(h), t = today();
+    const prev = addM(r.E, -12);
+    const oubli = prev > c.debut && !((c.rappels || {})[prev]) && (c.type === 'maison' || /syndic/i.test(c.activite || ''));
+    return { periode: t <= r.limit ? r.E : addM(r.E, 12), oubli, demenage: addM(t.slice(0, 8) + '01', 2) };
+  }
+  A.finSheet = hid => {
+    const h = byId(hid); CDS.hid = hid; const c = ctrOf(h), f = finDe(h);
+    const b = (k, lb) => '<button class="cds-btn o w" style="margin-top:.45rem" onclick="CDS.finOk(\'' + k + '\')">' + lb + '</button>';
+    let o = '<h2>🔚 Fin du contrat · ' + esc(h.clientName) + '</h2>';
+    if (f) o += '<div class="cds-ai">Fin enregistrée.</div>' + b('annule', 'Finalement il reste (annuler la fin)');
+    else {
+      const d = finDates(h);
+      if (c.type === 'maison' && today() <= addD(c.signDate, 14)) o += b('retract', '↩️ Il se rétracte (14 jours)');
+      o += b('periode', 'Il arrête : fin le ' + fdate(d.periode));
+      if (d.oubli) o += b('maintenant', 'Rappel de reconduction oublié : arrêt aujourd’hui');
+      if (c.type === 'maison') o += b('demenage', 'Déménagement / vente : fin le ' + fdate(addD(d.demenage, -1)));
+    }
+    sheet(o + '<button class="cds-btn o sm w" style="margin-top:.45rem" onclick="CDS.shClose()">Fermer</button>');
+  };
+  A.finOk = type => {
+    const h = home(), s = SV(h), t = today();
+    if (type === 'annule') s.fin = { type: '', t: Date.now() };
+    else {
+      const d = finDates(h); const le = type === 'retract' || type === 'maintenant' ? t : type === 'periode' ? d.periode : d.demenage;
+      if (!confirm(type === 'retract' ? 'Noter la rétractation ? Plus de visites ni de paiements.' + (recu(h) > 0 ? '\nÀ rembourser sous 14 jours : ' + euro(recu(h)) + '.' : '') : 'Noter la fin du contrat au ' + fdate(le) + ' ?')) return;
+      s.fin = { type: type === 'retract' ? 'retract' : 'resil', demande: t, le, motif: type, t: Date.now() };
+      s.vis.forEach(v => { if ((v.st === 'aplanifier' || v.st === 'prevue') && (type === 'retract' || (v.date || v.cible) >= le)) { v.st = 'annulee'; v.t = Date.now(); } });
+    }
+    ensureVisits(h); noteLog(h, 'fin', '', type); save(); A.shClose(); keepScroll(render); pushAgenda(true);
+  };
+  A.rembourse = () => { const h = home(), s = SV(h); if (!confirm('Noter le remboursement comme fait ?')) return; s.fin = Object.assign({}, s.fin, { rembourse: today(), t: Date.now() }); save(); keepScroll(render); };
+  A.effacerCodes = hid => {
+    const h = byId(hid); if (!confirm('Effacer les codes et accès enregistrés pour ' + h.clientName + ' ? (le contrat signé n’est pas modifié)')) return;
+    const a = (h.abo.a || {}).acc; if (a) { a.v = ''; a.note = ''; } const c = ctrOf(h); if (c) { c.acces = ''; (c.logs || []).forEach(l => { l.acc = ''; }); }
+    save(); keepScroll(render); toast('Codes effacés ✅', 'success');
+  };
+
+  // ---------- parcours et suivi sur la fiche client ----------
+  function parcours(h) {
+    if (h.archive) return '<div class="cds-card"><h2>🗄️ Client archivé</h2><button class="cds-btn o mini" onclick="CDS.desarchiver()">Remettre dans la liste</button></div>';
+    const c = ctrOf(h), s = svR(h), sg = isSigned(h), id = h.id, etat = aboEtat(h);
+    const vis = (s.vis || []).filter(v => !v.del);
+    const steps = [['Offre', !!((s.offre && s.offre.d) || c)], ['Signé', sg], ['Copie', !!(s.copie && s.copie.d)], ['1re visite', vis.some(v => v.st === 'faite')], ['2e placée', vis.some(v => v.n >= 2 && (v.st === 'prevue' || v.st === 'faite'))], ['Payé', sg && recu(h) > 0 && !retards(h).length]];
+    let nx = null; const a = v => "'" + id + "','" + v.id + "'";
+    if (!sg) nx = c ? ['📜 Faire signer le contrat', "CDS.openCtr('home')"] : ['💬 Présenter l’offre', "CDS.openOffre('" + id + "')"];
+    else if (vivant(h)) {
+      const r = ctrRappel(h), ov = openVis(h).slice().sort((x, y) => ((x.date || x.cible) < (y.date || y.cible) ? -1 : 1))[0];
+      if (r && (r.state === 'now' || r.state === 'late')) nx = ['⏰ Envoyer le rappel de reconduction', "CDS.openCtr('home')"];
+      else if (!(s.copie && s.copie.d)) nx = ['✉️ Lui donner sa copie', "CDS.copie('" + id + "')"];
+      else if (ov && ov.st === 'aplanifier') nx = ['📅 Fixer la visite n°' + ov.n, 'CDS.plan(' + a(ov) + ')'];
+      else if (ov && ov.date <= today()) nx = ['▶ Commencer la visite', 'CDS.visiteGo(' + a(ov) + ')'];
+      else if (ov && ov.aconf) nx = ['📞 Confirmer la visite du ' + fcourt(ov.date), 'CDS.confirmer(' + a(ov) + ')'];
+      else if (ov && diffD(today(), ov.date) <= 2 && !ov.rap) nx = ['💬 Lui rappeler la visite', "CDS.msg('" + id + "','rappel','" + ov.id + "')"];
+    }
+    return '<div class="cds-card"><div class="cds-row" style="justify-content:space-between;margin-bottom:.4rem"><h2 style="margin:0">🧭 Abonnement</h2>' + etatChip(h) + '</div><div class="cds-steps">' + steps.map(x => '<div class="' + (x[1] ? 'ok' : '') + '">' + x[0] + '</div>').join('') + '</div>' + (nx ? '<button class="cds-btn g w" onclick="' + nx[1] + '">' + nx[0] + '</button>' : (sg && vivant(h) ? '<div class="cds-muted">✅ Tout est à jour' + (openVis(h).some(v => v.st === 'prevue') ? ' · prochaine visite ' + fcourt(openVis(h).filter(v => v.st === 'prevue').map(v => v.date).sort()[0]) : '') + '.</div>' : '')) + (!sg ? '<div class="cds-row" style="margin-top:.45rem"><button class="cds-btn o mini" style="flex:1" onclick="CDS.openAbo()">✅ Check-list</button><button class="cds-btn o mini" style="flex:1" onclick="CDS.iaArgu(\'' + id + '\')">🤖 Quoi lui dire</button></div>' : '') + '</div>';
+  }
+  function suivi(h) {
+    if (!isSigned(h) || h.archive) return '';
+    const s = svR(h), id = h.id, f = finDe(h), live = vivant(h);
+    const ov = openVis(h).slice().sort((x, y) => ((x.date || x.cible) < (y.date || y.cible) ? -1 : 1));
+    const multi = logsOf(h).length > 1;
+    let o = '';
+    if (live) {
+      o += '<div class="cds-card"><h2>🔧 Visites</h2>' + (ov.length ? ov.map(v => { const a = "'" + id + "','" + v.id + "'"; const adr = adrDe(h, v.log);
+        return '<div style="padding:.55rem 0;border-top:1px solid #EFEAD9"><b>Visite n°' + v.n + (multi ? ' · logement ' + (v.log + 1) : '') + '</b><div class="cds-muted">' + (v.st === 'prevue' ? '📅 ' + fcourt(v.date) + ' à ' + hfr(v.heure) + (v.aconf ? ' · <b style="color:#7a5a00">à confirmer</b>' : '') : 'À fixer, vers le ' + fdate(v.cible)) + (adr ? ' · ' + esc(multi ? adr : secteurDe(h, v.log)) : '') + '</div><div class="cds-row" style="margin-top:.35rem"><button class="cds-btn o mini" onclick="CDS.plan(' + a + ')">📅 Date</button>' + (v.st === 'prevue' ? '<button class="cds-btn o mini" onclick="CDS.msg(\'' + id + '\',\'' + (v.aconf ? 'demander' : 'rappel') + '\',\'' + v.id + '\')">💬 Client</button><button class="cds-btn o mini" onclick="CDS.reporter(' + a + ')">↻ Reporter</button>' : '<button class="cds-btn o mini" onclick="CDS.msg(\'' + id + '\',\'proposer\',\'' + v.id + '\')">💬 Proposer</button>') + (adr ? '<a class="cds-btn o mini" style="text-decoration:none" target="_blank" rel="noopener" href="' + esc(gMapsUrl(adr)) + '">📍 Y aller</a>' : '') + '<button class="cds-btn g mini" onclick="CDS.visiteGo(' + a + ')">▶ Contrôle</button><button class="cds-btn o mini" onclick="CDS.faite(' + a + ')">✓ Faite</button></div></div>'; }).join('') : '<div class="cds-muted">Aucune visite à prévoir avant la fin du contrat.</div>');
+      const done = (s.vis || []).filter(v => !v.del && v.st === 'faite').sort((x, y) => (x.fait < y.fait ? 1 : -1)).slice(0, 4);
+      if (done.length) o += '<div class="cds-muted" style="margin-top:.4rem">' + done.map(v => '✓ n°' + v.n + ' le ' + fdate(v.fait) + (v.motif ? ' (' + esc(v.motif) + ')' : '')).join('<br>') + '</div>';
+      o += '<button class="cds-btn o mini w" style="margin-top:.55rem" onclick="CDS.iaVisite(\'' + id + '\')">🤖 Préparer ma visite</button></div>';
+    }
+    const ech = echeances(h), nxp = prochaine(h);
+    const ligne = e => { const k = "'" + e.k + "'"; const lab = { recu: '✅ reçu', offert: '🎁 offert', retard: '⚠️ pas reçu', attendu: '⏳ attendu' }[e.st];
+      return '<div class="cds-task"><div style="flex:1"><b>' + moisFr(e.k) + ' · ' + euro(e.m) + '</b><small>' + lab + (e.r && !e.r.offert ? ' le ' + fdate(e.r.le) : '') + ((s.fact || {})[e.k] ? ' · facture préparée' : '') + '</small></div>' + (e.r ? '<button class="cds-btn o mini" onclick="CDS.depayer(' + k + ')">↩︎</button>' : '<button class="cds-btn g mini" onclick="CDS.payer(' + k + ')">✓ Reçu</button><button class="cds-btn o mini" title="Ne pas faire payer" onclick="CDS.offrirMois(' + k + ')">🎁</button>') + '<button class="cds-btn o mini" title="Facture" onclick="CDS.facture(' + k + ')">🧾</button></div>'; };
+    const ret = retards(h);
+    o += '<div class="cds-card"><h2>💶 Paiements · ' + euro(moisTtc(h)) + '/mois</h2>' + (ech.length ? ech.slice(-6).reverse().map(ligne).join('') : '<div class="cds-muted">' + (f && f.type === 'retract' ? 'Contrat rétracté.' : 'Premier paiement le ' + fdate(paie1(ctrOf(h))) + ' (8 jours après la signature au plus tôt).') + '</div>') + (nxp && ech.length ? '<div class="cds-muted" style="margin-top:.4rem">Prochain : ' + fdate(nxp.d) + '</div>' : '') + (ret.length ? '<button class="cds-btn o mini w" style="margin-top:.5rem" onclick="CDS.msg(\'' + id + '\',\'impaye\')">💬 Relancer gentiment</button>' : '') + '</div>';
+    if (f) o += '<div class="cds-card"><h2>🔚 ' + (f.type === 'retract' ? 'Rétractation du ' + fdate(f.demande) : 'Fin du contrat le ' + fdate(f.le)) + '</h2>' + (f.type === 'retract' && recu(h) > 0 ? (f.rembourse ? '<div class="cds-muted">✅ Remboursé le ' + fdate(f.rembourse) + '</div>' : '<div class="cds-muted">À rembourser : <b>' + euro(recu(h)) + '</b> avant le ' + fdate(addD(f.demande, 14)) + '</div><button class="cds-btn g mini" onclick="CDS.rembourse()">✓ Remboursé</button>') : '') + (codesDe(h) && !live ? '<button class="cds-btn o mini" onclick="CDS.effacerCodes(\'' + id + '\')">🔑 Effacer les codes</button>' : '') + '</div>';
+    const lg = (s.log || []).slice().sort((x, y) => y.t - x.t).slice(0, 5);
+    const nom = { proposer: 'Proposition de date', demander: 'Date demandée', confirmer: 'Confirmation', rappel: 'Rappel de visite', impaye: 'Relance paiement', suite: 'Suivi', copie: 'Copie du contrat', fin: 'Fin de contrat' };
+    o += '<details class="cds-card"><summary style="font-weight:700">🗂️ Historique et fin de contrat</summary><div class="cds-muted" style="margin-top:.4rem">' + (lg.length ? lg.map(x => fdate(x.d) + ' · ' + (nom[x.k] || x.k) + (x.by ? ' (' + ({ wa: 'WhatsApp', mail: 'e-mail', copie: 'copié', papier: 'papier', partage: 'partage' }[x.by] || x.by) + ')' : '')).join('<br>') : 'Rien pour le moment.') + '</div><button class="cds-btn o mini w" style="margin-top:.5rem" onclick="CDS.finSheet(\'' + id + '\')">🔚 Fin / rétractation</button></details>';
+    return o;
+  }
+  A.desarchiver = () => { const h = home(); h.archive = false; save(); render(); };
+  A.delHome = () => {
+    const h = home(); if (!h) return;
+    if (isSigned(h) || (svR(h).pay || []).some(p => !p.del)) {
+      if (vivant(h)) return toast('Contrat en cours : termine-le d’abord (Fin / rétractation).', 'warning');
+      if (!confirm('Ce client a un contrat signé : on le garde comme preuve. L’archiver (il disparaît de la liste) ?')) return;
+      h.archive = true; save(); CDS.hid = null; CDS.view = 'list'; render(); return;
+    }
+    if (!confirm('Supprimer le carnet de ' + h.clientName + ' et tous ses contrôles ?')) return;
+    h.visits.forEach(v => Object.values(v.items || {}).forEach(it => (it.photos || []).forEach(p => phDel(p.id)))); CDS.homes = CDS.homes.filter(x => x.id !== h.id); tomb([h.id]); save(); CDS.hid = null; CDS.view = 'list'; render();
+  };
+
+  // ---------- après signature ----------
+  function apresSignature(h) {
+    const c = ctrOf(h), s = SV(h); delete s.copie; delete s.fin; s.suite = { d: '', t: Date.now() };
+    s.vis.forEach(v => { if (v.st === 'annulee') v.del = true; });
+    ensureVisits(h);
+    const cv = (h.visits || []).find(v => v.closed && v.date === today()); const v1 = openVis(h).find(v => v.n === 1 && v.st === 'aplanifier');
+    if (cv && v1 && !avantDelai(h, today()) && confirm('Le contrôle fait aujourd’hui compte-t-il comme la 1re visite du contrat ?')) markDone(h, v1, cv.id);
+    save(); pushAgenda(); keepScroll(render);
+  }
+
+  // ---------- entretien automatique ----------
+  let entBusy = false;
+  async function entretien() {
+    if (entBusy) return; entBusy = true;
+    try {
+      let ch = false; abos().forEach(h => { if (ensureVisits(h)) ch = true; });
+      if (ch) save();
+      const g = await geoAll(); if (g) save();
+      if (ch || g) { const ae = document.activeElement; if (!(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) && ['list', 'home', 'afaire', 'tour'].includes(CDS.view)) keepScroll(render); }
+      await pushAgenda(); badge();
+    } catch (e) { console.warn('entretien abonnements', e); }
+    entBusy = false;
+  }
+
+  // ---------- fusion entre appareils (on ne perd ni paiement ni visite) ----------
+  const stab = x => JSON.stringify(x, (k, v) => k === 'upd' ? undefined : Array.isArray(v) ? (v.every(e => e && e.id) ? v.slice().sort((a, b) => (a.id < b.id ? -1 : 1)) : v) : (v && typeof v === 'object') ? Object.keys(v).sort().reduce((o, kk) => { o[kk] = v[kk]; return o; }, {}) : v);
+  function mergeRec(a, b) { const m = new Map(); (a || []).concat(b || []).forEach(r => { if (!r || !r.id) return; const p = m.get(r.id); if (!p || (r.t || 0) > (p.t || 0)) m.set(r.id, r); }); return [...m.values()]; }
+  function mergeHome(win, lose) {
+    const h = JSON.parse(JSON.stringify(win));
+    h.visits = h.visits || []; const ids = new Set(h.visits.map(v => v.id)); (lose.visits || []).forEach(v => { if (!ids.has(v.id)) h.visits.push(v); });
+    if (lose.geo) h.geo = Object.assign({}, lose.geo, h.geo || {});
+    const la = lose.abo; if (!la) return h;
+    if (!h.abo) { h.abo = JSON.parse(JSON.stringify(la)); return h; }
+    const a = h.abo; a.a = a.a || {};
+    Object.keys(la.a || {}).forEach(k => { if (!a.a[k]) a.a[k] = la.a[k]; });
+    ['plan', 'tarif', 'sign', 'signDate'].forEach(k => { if (!a[k] && la[k]) a[k] = la[k]; });
+    if (la.ctr) {
+      if (!a.ctr) a.ctr = la.ctr;
+      else {
+        const rang = c => (c.sign ? c.signedAt || 1 : c.unsignedAt || 0); const rp = a.ctr.rappels, lp = la.ctr.rappels;
+        if (rang(la.ctr) > rang(a.ctr)) a.ctr = JSON.parse(JSON.stringify(la.ctr));
+        if (rp || lp) a.ctr.rappels = Object.assign({}, lp, rp);
+      }
+    }
+    if (la.suivi) {
+      const s = (a.suivi = a.suivi || {}), o = la.suivi;
+      ['vis', 'pay', 'log'].forEach(k => { if (o[k]) s[k] = mergeRec(s[k], o[k]); });
+      ['fin', 'copie', 'suite', 'offre'].forEach(k => { if (o[k] && (!s[k] || (o[k].t || 0) > (s[k].t || 0))) s[k] = o[k]; });
+      if (o.ag) s.ag = Object.assign({}, o.ag, s.ag);
+      if (o.fact) s.fact = Object.assign({}, o.fact, s.fact);
+    }
+    return h;
+  }
 
   Object.assign(CDS, A);
 
@@ -9620,10 +10552,10 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
       let remote = { homes: [], del: {} }; if (d.found && d.json) { try { remote = JSON.parse(d.json) || remote; } catch (e) {} }
       const del = Object.assign({}, J(DELK, {}) || {}); Object.keys(remote.del || {}).forEach(i => { if (!(del[i] >= remote.del[i])) del[i] = remote.del[i]; });
       const map = {}; CDS.homes.forEach(h => { map[h.id] = h; });
-      (remote.homes || []).forEach(r => { if (!r || !r.id) return; if (del[r.id] && del[r.id] >= (r.upd || 0)) return; const l = map[r.id]; if (!l) { map[r.id] = r; changed = true; } else if ((r.upd || 0) > (l.upd || 0)) { map[r.id] = r; changed = true; } });
+      (remote.homes || []).forEach(r => { if (!r || !r.id) return; if (del[r.id] && del[r.id] >= (r.upd || 0)) return; const l = map[r.id]; if (!l) { map[r.id] = r; changed = true; return; } const neuf = (r.upd || 0) > (l.upd || 0) ? r : l; const m = mergeHome(neuf, neuf === r ? l : r); if (stab(m) !== stab(neuf)) m.upd = Date.now(); if (stab(m) !== stab(l)) { changed = true; Object.keys(l).forEach(k => { delete l[k]; }); Object.assign(l, m); } else l.upd = Math.max(l.upd || 0, m.upd || 0); map[r.id] = l; });
       const merged = Object.values(map).filter(h => { if (del[h.id] && del[h.id] >= (h.upd || 0)) { changed = true; return false; } return true; });
       try { localStorage.setItem(DELK, JSON.stringify(del)); } catch (e) {}
-      if (changed) { CDS.homes = merged; snapAll(); persist(); } else { CDS.homes = merged; }
+      CDS.homes = merged; if (changed) snapAll(); persist();
       // photos : récupérer celles qui manquent, envoyer les nouvelles
       const sent = new Set(J(SENTK, []) || []); const ids = photoIds(); let got = 0;
       for (const id of ids) { const loc = await phGet(id); if (loc) continue; try { const p = await call({ action: 'load_cph', id }); if (p.found && p.data) { await phPut(id, p.data); sent.add(id); got++; } } catch (e) {} }
@@ -9635,8 +10567,8 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
       lastErr = ''; try { localStorage.setItem(LASTK, JSON.stringify(Date.now())); } catch (e) {}
       if (changed || got) {
         const ae = document.activeElement; const typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && $('cdsRoot') && $('cdsRoot').contains(ae);
-        if ($('cdsRoot') && $('cdsRoot').classList.contains('on') && !typing && ['list', 'home'].includes(CDS.view)) render();
-        toast('☁️ Carnets mis à jour depuis un autre appareil', 'success');
+        if ($('cdsRoot') && $('cdsRoot').classList.contains('on') && !typing && ['list', 'home', 'afaire'].includes(CDS.view)) keepScroll(render);
+        toast('☁️ Carnets mis à jour depuis un autre appareil', 'success'); setTimeout(entretien, 500);
       } else if (manual) toast('☁️ Carnets synchronisés ✅', 'success');
     } catch (e) { lastErr = (e && e.message) || 'Erreur'; if (manual) toast('Synchronisation impossible : ' + lastErr, 'warning'); }
     syncing = false; setStat();
@@ -9644,12 +10576,12 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
   CDS.syncNow = () => { clearTimeout(pushT); return sync(true); };
   document.addEventListener('visibilitychange', () => { if (!document.hidden && $('cdsRoot') && $('cdsRoot').classList.contains('on')) sync(false); });
   setInterval(() => { if (!document.hidden && $('cdsRoot') && $('cdsRoot').classList.contains('on')) sync(false); }, 60000);
-  window.openCarnet = function (o) { open(o); setTimeout(() => sync(false), 300); };
+  window.openCarnet = function (o) { open(o); setTimeout(async () => { await sync(false); entretien(); }, 300); };
   load();
+  setTimeout(badge, 1500); setInterval(() => { if (!document.hidden) badge(); }, 8000);
 })();
 
 </script>
 <script src="parquetpro-lien.js"></script>
 </body>
 </html>
-    
