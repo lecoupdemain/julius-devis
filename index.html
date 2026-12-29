@@ -8997,7 +8997,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
   }
   function render() {
     ensureRoot(); const body = $('cdsBody'), dock = $('cdsDockHost'), t = $('cdsTitle'); dock.innerHTML = '';
-    const view = CDS.view; let html = '', title = 'Carnet de santé de la maison', sub = 'Contrôle complet · photos annotées · suivi';
+    const view = CDS.view; let html = '', title = 'Abonnés pro', sub = 'Contrôle complet · photos annotées · suivi';
     try {
       if (view === 'list') { html = vList(); title = 'Carnet & Check-list'; sub = 'Le Coup de Main Services'; }
       else if (view === 'abo') { const h = home(); if (!h) { CDS.view = 'list'; return render(); } title = '✅ Check-list abonnement'; sub = h.clientName; html = vAbo(h); dock.innerHTML = '<div class="cds-dock"><button class="cds-btn g" onclick="CDS.aboReport()">📄 Voir la fiche d’abonnement</button></div>'; }
@@ -9017,7 +9017,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     body.innerHTML = html; if (view !== 'domain') body.scrollTop = 0;
     const bk = $('cdsBack'); if (view === 'list') { bk.style.visibility = 'visible'; bk.textContent = '←'; bk.title = 'Retour au devis'; bk.onclick = hide; } else { bk.style.visibility = 'visible'; bk.textContent = '←'; bk.title = ''; bk.onclick = back; }
     const cb = $('cdsClose'); cb.textContent = view === 'list' ? '⚙️' : '✕'; cb.onclick = view === 'list' ? A.openSettings : close;
-    if (view === 'new') { const pf = CDS.prefill || {}; A.setCt(pf.ctype || CDS.ct || 'B2C'); A.setProfil(($('cdsPf') || {}).value || 'maison'); }
+    if (view === 'new') { const pf = CDS.prefill || {}; A.setCt(pf.ctype || CDS.ct || 'B2C'); A.setProfil(($('cdsPf') || {}).value || 'agence'); }
   }
 
   // ---------- vues ----------
@@ -9037,14 +9037,15 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     return intro + (list || empty) + '<div class="cds-dock"><button class="cds-btn g" onclick="CDS.newHome()">＋ Nouveau carnet</button></div>';
   }
   function lastDate(h) { const l = lastClosed(h); return l ? l.date : null; }
+  const PROS = ['agence', 'bnb', 'copro'];
   function vNew() {
     const p = CDS.prefill || {};
     const cl = CL().slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'fr', { sensitivity: 'base' }));
     return '<div class="cds-card"><h2>Pour quel client ?</h2>' +
       (cl.length ? '<label class="cds-lbl">Client enregistré</label><select class="cds-sel" id="cdsClSel" onchange="CDS.pickClient(this.value)"><option value="">— choisir —</option>' + cl.map(c => '<option value="' + esc(c.id) + '">' + esc(c.name) + (c.city ? ' · ' + esc(String(c.city).replace(/^\d{5}\s*/, '')) : '') + '</option>').join('') + '</select>' : '') +
-      '<label class="cds-lbl">Statut du client</label><div class="cds-row" style="flex-wrap:nowrap"><button type="button" class="cds-btn sm w" id="cdsCtC" onclick="CDS.setCt(\'B2C\')">🧑 Particulier</button><button type="button" class="cds-btn sm w" id="cdsCtB" onclick="CDS.setCt(\'B2B\')">🏢 Pro / Syndic / Airbnb</button></div><input class="cds-input hidden" id="cdsSir" inputmode="numeric" maxlength="14" placeholder="SIREN ou SIRET du client pro" value="' + esc(p.siren || '') + '" style="margin-top:.5rem;display:none"><label class="cds-lbl">Nom du client</label><input class="cds-input" id="cdsNm" value="' + esc(p.clientName || '') + '" placeholder="Ex. Mme Muller">' +
-      '<div class="cds-row" style="flex-wrap:nowrap"><div style="flex:1"><label class="cds-lbl">Téléphone</label><input class="cds-input" id="cdsPh" type="tel" value="' + esc(p.phone || '') + '" placeholder="06…"></div><div style="flex:1"><label class="cds-lbl">E-mail</label><input class="cds-input" id="cdsEm" type="email" value="' + esc(p.email || '') + '" placeholder="@"></div></div><label class="cds-lbl">Adresse de la maison</label><div class="cds-row" style="flex-wrap:nowrap"><input class="cds-input" id="cdsAd" value="' + esc(p.address || '') + '" placeholder="Rue, code postal, ville"><button type="button" class="cds-btn sm o" onclick="CDS.gps()">📍</button></div>' +
-      '<label class="cds-lbl">Où fais-tu le contrôle ?</label><select class="cds-sel" id="cdsPf" onchange="CDS.setProfil(this.value)">' + Object.keys(PROFILES).map(k => '<option value="' + k + '"' + ((p.profil || 'maison') === k ? ' selected' : '') + '>' + PROFILES[k].lb + '</option>').join('') + '</select><div class="cds-muted" id="cdsPfH" style="margin-top:.3rem"></div>' +
+      '<input class="cds-input hidden" id="cdsSir" inputmode="numeric" maxlength="14" placeholder="SIREN ou SIRET du client pro" value="' + esc(p.siren || '') + '" style="margin-top:.5rem;display:none"><label class="cds-lbl">Nom du client</label><input class="cds-input" id="cdsNm" value="' + esc(p.clientName || '') + '" placeholder="Ex. Mme Muller">' +
+      '<div class="cds-row" style="flex-wrap:nowrap"><div style="flex:1"><label class="cds-lbl">Téléphone</label><input class="cds-input" id="cdsPh" type="tel" value="' + esc(p.phone || '') + '" placeholder="06…"></div><div style="flex:1"><label class="cds-lbl">E-mail</label><input class="cds-input" id="cdsEm" type="email" value="' + esc(p.email || '') + '" placeholder="@"></div></div><label class="cds-lbl">Adresse du logement</label><div class="cds-row" style="flex-wrap:nowrap"><input class="cds-input" id="cdsAd" value="' + esc(p.address || '') + '" placeholder="Rue, code postal, ville"><button type="button" class="cds-btn sm o" onclick="CDS.gps()">📍</button></div>' +
+      '<label class="cds-lbl">Où fais-tu le contrôle ?</label><select class="cds-sel" id="cdsPf" onchange="CDS.setProfil(this.value)">' + PROS.map(k => '<option value="' + k + '"' + ((PROS.includes(p.profil) ? p.profil : 'agence') === k ? ' selected' : '') + '>' + PROFILES[k].lb + '</option>').join('') + '</select><div class="cds-muted" id="cdsPfH" style="margin-top:.3rem"></div>' +
       '<div class="cds-row" style="margin-top:.2rem"><div style="flex:1"><label class="cds-lbl">Année</label><input class="cds-input" id="cdsYr" inputmode="numeric" placeholder="1985"></div><div style="flex:1"><label class="cds-lbl">Surface m²</label><input class="cds-input" id="cdsSf" inputmode="numeric" placeholder="110"></div></div>' +
       '<label class="cds-lbl">Formule</label><select class="cds-sel" id="cdsPl"><option value="">Sans abonnement</option><option value="Pack Business &amp; Airbnb">Abonnement pro / Airbnb (pros seulement)</option></select>' +
       '<button class="cds-btn g w" style="margin-top:1rem" onclick="CDS.createHome()">Créer le dossier</button></div>';
@@ -9063,7 +9064,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     }
     const hist = h.visits.filter(v => v.closed).sort((a, b) => a.date < b.date ? 1 : -1);
     const hh = hist.length ? '<div class="cds-card"><h2>Historique</h2>' + hist.map((v, i) => { const s = score(v).global; const pv = hist[i + 1]; const d = pv ? s - score(pv).global : null; return '<div class="cds-row" style="justify-content:space-between;padding:.5rem 0;border-bottom:1px solid #EFEAD9" onclick="CDS.openReport(\'' + v.id + '\')"><span><b>' + fdate(v.date) + '</b></span><span><b style="color:' + colFor(s) + '">' + s + '/100</b>' + (d != null && !isNaN(d) ? ' <small style="color:' + (d >= 0 ? '#3B7764' : '#D64B3C') + '">' + (d >= 0 ? '▲ +' : '▼ ') + d + '</small>' : '') + ' <span style="color:#9AA9AD">›</span></span></div>'; }).join('') + '</div>' : '';
-    const info = '<div class="cds-card"><h2>' + (PROFILES[profOf(h)].typ === 'Copropriété' ? 'La copropriété' : 'Le logement') + '</h2><div class="cds-muted">' + (h.ctype === 'B2B' ? '🏢 Client professionnel' + (h.siren ? ' · SIREN ' + esc(h.siren) : '') : '🧑 Particulier') + '<br>' + esc(h.address || '—') + (h.phone ? '<br>📞 ' + esc(h.phone) : '') + (h.email ? ' · ✉️ ' + esc(h.email) : '') + '<br>' + esc(h.type || 'Maison') + (h.year ? ' · ' + esc(h.year) : '') + (h.surface ? ' · ' + esc(h.surface) + ' m²' : '') + '</div><label class="cds-lbl">Profil du contrôle</label><select class="cds-sel" onchange="CDS.setHomeProfil(this.value)">' + Object.keys(PROFILES).map(k => '<option value="' + k + '"' + (profOf(h) === k ? ' selected' : '') + '>' + PROFILES[k].lb + '</option>').join('') + '</select><div class="cds-row" style="margin-top:.7rem"><button class="cds-btn sm o" onclick="CDS.quoteClient()">Ouvrir Julius pour ce client</button><button class="cds-btn sm o" style="color:#B42318;border-color:#B42318" onclick="CDS.delHome()">Supprimer le carnet</button></div></div>';
+    const info = '<div class="cds-card"><h2>' + (PROFILES[profOf(h)].typ === 'Copropriété' ? 'La copropriété' : 'Le logement') + '</h2><div class="cds-muted">' + '🏢 Client professionnel' + (h.siren ? ' · SIREN ' + esc(h.siren) : '') + '<br>' + esc(h.address || '—') + (h.phone ? '<br>📞 ' + esc(h.phone) : '') + (h.email ? ' · ✉️ ' + esc(h.email) : '') + '<br>' + esc(h.type || 'Maison') + (h.year ? ' · ' + esc(h.year) : '') + (h.surface ? ' · ' + esc(h.surface) + ' m²' : '') + '</div><label class="cds-lbl">Profil du contrôle</label><select class="cds-sel" onchange="CDS.setHomeProfil(this.value)">' + PROS.map(k => '<option value="' + k + '"' + (profOf(h) === k ? ' selected' : '') + '>' + PROFILES[k].lb + '</option>').join('') + '</select><div class="cds-row" style="margin-top:.7rem"><button class="cds-btn sm o" onclick="CDS.quoteClient()">Ouvrir Julius pour ce client</button><button class="cds-btn sm o" style="color:#B42318;border-color:#B42318" onclick="CDS.delHome()">Supprimer le carnet</button></div></div>';
     return parcours(h) + suivi(h) + hero + act + aboCard(h) + ctrCard(h) + doms + todo + hh + info;
   }
   function vVisit(h, v) {
@@ -9101,7 +9102,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
   A.newHome = () => { CDS.prefill = null; CDS.ct = 'B2C'; CDS.view = 'new'; render(); };
   A.pickClient = id => { const c = CL().find(x => x.id === id); if (!c) return; $('cdsNm').value = c.name || ''; A.setCt(c.type === 'B2B' ? 'B2B' : 'B2C'); if ($('cdsSir')) $('cdsSir').value = c.siren || ''; $('cdsAd').value = [c.street, c.city].filter(Boolean).join(', '); if ($('cdsPh')) $('cdsPh').value = c.phone || ''; if ($('cdsEm')) $('cdsEm').value = c.email || ''; };
   A.setCt = t => {
-    CDS.ct = t === 'B2B' ? 'B2B' : 'B2C'; const c = $('cdsCtC'), b = $('cdsCtB'), si = $('cdsSir');
+    CDS.ct = 'B2B'; const c = $('cdsCtC'), b = $('cdsCtB'), si = $('cdsSir');
     const on = 'background:#33555F;color:#fff', off = 'background:#fff;color:#33555F;border:2px solid #D3DDDE';
     if (c) c.style.cssText = CDS.ct === 'B2C' ? on : off; if (b) b.style.cssText = CDS.ct === 'B2B' ? on : off;
     if (si) si.style.display = CDS.ct === 'B2B' ? 'block' : 'none';
