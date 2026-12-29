@@ -9032,12 +9032,12 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
       '<div class="cds-row" style="flex-wrap:nowrap"><div style="flex:1"><label class="cds-lbl">Téléphone</label><input class="cds-input" id="cdsPh" type="tel" value="' + esc(p.phone || '') + '" placeholder="06…"></div><div style="flex:1"><label class="cds-lbl">E-mail</label><input class="cds-input" id="cdsEm" type="email" value="' + esc(p.email || '') + '" placeholder="@"></div></div><label class="cds-lbl">Adresse de la maison</label><div class="cds-row" style="flex-wrap:nowrap"><input class="cds-input" id="cdsAd" value="' + esc(p.address || '') + '" placeholder="Rue, code postal, ville"><button type="button" class="cds-btn sm o" onclick="CDS.gps()">📍</button></div>' +
       '<label class="cds-lbl">Où fais-tu le contrôle ?</label><select class="cds-sel" id="cdsPf" onchange="CDS.setProfil(this.value)">' + Object.keys(PROFILES).map(k => '<option value="' + k + '"' + ((p.profil || 'maison') === k ? ' selected' : '') + '>' + PROFILES[k].lb + '</option>').join('') + '</select><div class="cds-muted" id="cdsPfH" style="margin-top:.3rem"></div>' +
       '<div class="cds-row" style="margin-top:.2rem"><div style="flex:1"><label class="cds-lbl">Année</label><input class="cds-input" id="cdsYr" inputmode="numeric" placeholder="1985"></div><div style="flex:1"><label class="cds-lbl">Surface m²</label><input class="cds-input" id="cdsSf" inputmode="numeric" placeholder="110"></div></div>' +
-      '<label class="cds-lbl">Formule</label><select class="cds-sel" id="cdsPl"><option value="">Sans abonnement</option><option>Pack Résidentiel</option><option>Pack Business &amp; Airbnb</option></select>' +
+      '<label class="cds-lbl">Formule</label><select class="cds-sel" id="cdsPl"><option value="">Sans abonnement</option><option value="Pack Business &amp; Airbnb">Abonnement pro / Airbnb (pros seulement)</option></select>' +
       '<button class="cds-btn g w" style="margin-top:1rem" onclick="CDS.createHome()">Créer le dossier</button></div>';
   }
   function vHome(h) {
     const lc = lastClosed(h); const sc = lc ? score(lc) : null; const g = grade(sc ? sc.global : null); const run = h.visits.find(v => !v.closed);
-    const hero = '<div class="cds-hero">' + ring(sc ? sc.global : null, true) + '<div><h2>' + (sc ? g[0] : 'Premier contrôle à faire') + '</h2><p>' + (lc ? 'Contrôle du ' + fdate(lc.date) : 'Aucun contrôle terminé') + '</p>' + (lc ? '<span class="cds-grade">Prochain contrôle conseillé : ' + fdate(nextControl(lc).iso) + '</span>' : '') + (h.plan ? '<p style="margin-top:.4rem">🛡️ ' + esc(h.plan) + '</p>' : '') + '</div></div>';
+    const hero = '<div class="cds-hero">' + ring(sc ? sc.global : null, true) + '<div><h2>' + (sc ? g[0] : 'Premier contrôle à faire') + '</h2><p>' + (lc ? 'Contrôle du ' + fdate(lc.date) : 'Aucun contrôle terminé') + '</p>' + (lc ? '<span class="cds-grade">Prochain contrôle conseillé : ' + fdate(nextControl(lc).iso) + '</span>' : '') + (h.plan && proOk(h) ? '<p style="margin-top:.4rem">🛡️ ' + esc(h.plan) + '</p>' : '') + '</div></div>';
     const act = '<div class="cds-row" style="margin-bottom:.8rem"><button class="cds-btn g" style="flex:1" onclick="CDS.startVisit()">' + (run ? '▶ Reprendre le contrôle' : '＋ Nouveau contrôle') + '</button>' + (lc ? '<button class="cds-btn o" style="flex:1" onclick="CDS.openReport(\'' + lc.id + '\')">📄 Dernier rapport</button>' : '') + '</div>';
     let doms = '';
     if (sc) doms = '<div class="cds-card"><h2>Santé par domaine</h2>' + domsFor(lc).map(d => { const x = sc.dom[d.id]; const s = x ? x.score : null; return '<div class="cds-bar"><span class="nm">' + d.ic + ' ' + esc((/^Porte de garage/.test(d.nm) ? 'Garage & portail' : d.nm.split(' &')[0])) + '</span><span class="tr"><em style="width:' + (s == null ? 0 : s) + '%;background:' + colFor(s) + '"></em></span><span class="v">' + (s == null ? '–' : s) + '</span></div>'; }).join('') + '</div>';
@@ -9099,7 +9099,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
   A.createHome = () => {
     const nm = ($('cdsNm').value || '').trim(); if (!nm) return toast('Indique le nom du client.', 'warning');
     const sel = $('cdsClSel'); const cid = sel && sel.value ? sel.value : (CL().find(c => String(c.name || '').trim().toLowerCase() === nm.toLowerCase()) || {}).id || '';
-    const h = { id: uid('h'), clientId: cid, clientName: nm, address: ($('cdsAd').value || '').trim(), phone: ($('cdsPh') ? $('cdsPh').value : '').trim(), email: ($('cdsEm') ? $('cdsEm').value : '').trim(), ctype: CDS.ct === 'B2B' ? 'B2B' : 'B2C', siren: ($('cdsSir') ? $('cdsSir').value : '').trim(), profil: ($('cdsPf') ? $('cdsPf').value : 'maison'), type: PROFILES[($('cdsPf') ? $('cdsPf').value : 'maison')].typ, year: ($('cdsYr').value || '').trim(), surface: ($('cdsSf').value || '').trim(), plan: $('cdsPl').value, created: today(), visits: [] };
+    const h = { id: uid('h'), clientId: cid, clientName: nm, address: ($('cdsAd').value || '').trim(), phone: ($('cdsPh') ? $('cdsPh').value : '').trim(), email: ($('cdsEm') ? $('cdsEm').value : '').trim(), ctype: CDS.ct === 'B2B' ? 'B2B' : 'B2C', siren: ($('cdsSir') ? $('cdsSir').value : '').trim(), profil: ($('cdsPf') ? $('cdsPf').value : 'maison'), type: PROFILES[($('cdsPf') ? $('cdsPf').value : 'maison')].typ, year: ($('cdsYr').value || '').trim(), surface: ($('cdsSf').value || '').trim(), plan: (CDS.ct === 'B2B' || ['copro', 'bnb', 'agence'].includes($('cdsPf') ? $('cdsPf').value : '')) ? $('cdsPl').value : '', created: today(), visits: [] };
     CDS.homes.push(h); save(); CDS.hid = h.id; CDS.prefill = null; CDS.view = 'home'; render(); toast('Client créé ✅', 'success');
   };
   A.openHome = id => { CDS.hid = id; CDS.view = 'home'; render(); };
@@ -9486,7 +9486,9 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
   const ans = (h, id) => (abo(h).a[id] = abo(h).a[id] || { v: '', note: '', ph: [] });
   const done_ = (a) => a && a.v !== undefined && String(a.v).trim() !== '';
   function aboProg(h) { let n = 0, t = 0; const per = {}; aboFor(h).forEach(g => { let gn = 0; g.it.forEach(x => { if (done_(abo(h).a[x[0]])) { n++; gn++; } t++; }); per[g.id] = { n: gn, t: g.it.length }; }); return { n, t, pct: t ? Math.round(100 * n / t) : 0, per }; }
-  function planAdvice(h) { const o = (abo(h).a.occ || {}).v || ''; const k = profOf(h); return (k === 'copro' || k === 'bnb' || k === 'agence' || h.ctype === 'B2B' || /Gestionnaire|Airbnb/.test(o)) ? PLANS[1] : PLANS[0]; }
+  // abonnement réservé aux pros, syndics, agences et Airbnb (un contrat maison déjà signé reste suivi)
+  const proOk = h => !!(h.abo && h.abo.ctr && h.abo.ctr.sign) || ['copro', 'bnb', 'agence'].includes(profOf(h)) || h.ctype === 'B2B';
+  function planAdvice(h) { return PLANS[1]; }
   function aboAttn(h) { const out = []; aboFor(h).forEach(g => g.it.forEach(x => { const a = abo(h).a[x[0]]; if (x[1] === 'yn' && x[5] && a && a.v === 'non') out.push({ lb: x[2], note: a.note || '' }); })); return out; }
   async function preloadAbo(h) { const ids = []; Object.values(abo(h).a).forEach(a => (a.ph || []).forEach(i => ids.push(i))); await Promise.all(ids.map(phGet)); }
 
@@ -9528,6 +9530,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     return o;
   }
   function aboCard(h) {
+    if (!proOk(h)) return '';
     const pr = aboProg(h), ab = abo(h);
     return '<div class="cds-card" onclick="CDS.openAbo()" style="cursor:pointer;display:flex;gap:.8rem;align-items:center"><div class="cds-ring" style="width:64px;height:64px">' + ringSvg(pr.pct, null) + '<i style="font-size:1rem">' + pr.pct + '<small>%</small></i></div><div style="flex:1"><h2 style="margin:0">✅ Check-list abonnement</h2><div class="cds-muted">' + (ab.sign ? 'Signée · ' + esc(ab.plan || planAdvice(h)) : pr.n ? 'En cours · formule conseillée : ' + esc(planAdvice(h)) : 'À faire chez le client avant de valider l’abonnement') + '</div></div><span style="font-size:1.4rem;color:#9AA9AD">›</span></div>';
   }
@@ -9657,7 +9660,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
 
   function ctrInit(h) {
     const ab = abo(h); const c = ab.ctr = ab.ctr || {};
-    if (!c.type) c.type = ((ab.plan || planAdvice(h)) === PLANS[1]) ? 'pro' : 'maison';
+    if (!c.sign) { c.type = 'pro'; ab.plan = PLANS[1]; }
     if (!c.num) { const y = new Date().getFullYear(); let n = 0; CDS.homes.forEach(x => { const k = x.abo && x.abo.ctr && x.abo.ctr.num; if (k && k.indexOf('AB-' + y + '-') === 0) n = Math.max(n, parseInt(k.slice(-3), 10) || 0); }); c.num = 'AB-' + y + '-' + String(n + 1).padStart(3, '0'); }
     if (!c.debut) c.debut = today();
     if (!c.paiement) c.paiement = 'vir';
@@ -9750,6 +9753,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     return '<div class="cds-row" style="margin-bottom:.7rem;gap:.4rem;flex-wrap:wrap">' + b('', 'Tous') + b('abo', '📜 Abonnés') + b('int', '🟡 Intéressés') + b('rap', '⏰ Rappels') + (CDS.homes.some(h => h.archive) ? b('arch', '🗄️ Archivés') : '') + '</div>';
   }
   function ctrCard(h) {
+    if (!proOk(h)) return '';
     const c = ctrOf(h); let sub;
     if (c && c.sign) { const r = ctrRappel(h); sub = 'Signé le ' + fdate(c.signDate) + ' · renouvellement le ' + fdate(r.E) + (r.state === 'now' ? ' · ⏰ rappel à envoyer avant le ' + fdate(r.wE) : r.state === 'late' ? ' · ⚠️ rappel en retard' : r.state === 'sent' ? ' · rappel envoyé ✓' : ' · rappel à partir du ' + fdate(r.wS)); }
     else if (c) sub = 'Brouillon · à faire signer au client';
@@ -9765,7 +9769,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     let o = '<div class="cds-card cds-noprint">';
     if (sg) o += '<div style="background:#E0F2E6;border-radius:12px;padding:.6rem .8rem;margin-bottom:.6rem">✅ <b>Signé le ' + fdate(c.signDate) + '.</b> Le contrat est figé. <button class="cds-btn sm o" style="margin-left:.4rem" onclick="CDS.ctrUnsign()">Modifier (annule la signature)</button></div>';
     else if (miss.length) o += '<div style="background:#FFF2D0;border-radius:12px;padding:.6rem .8rem;margin-bottom:.6rem;color:#7a5a00">⚠️ Il manque dans ⚙️ Paramètres de Julius : <b>' + miss.join(', ') + '</b>. Les zones jaunes du contrat seront à compléter avant de le faire signer.</div>';
-    o += '<h2>📝 Contrat n° ' + esc(c.num) + '</h2><label class="cds-lbl">Type de contrat</label><select class="cds-sel"' + dis + ' onchange="CDS.cFull(\'type\',this.value)"><option value="maison"' + (c.type === 'maison' ? ' selected' : '') + '>🏠 Maison (particulier)</option><option value="pro"' + (c.type === 'pro' ? ' selected' : '') + '>🏢 Pro, syndic, Airbnb</option></select>' +
+    o += '<h2>📝 Contrat n° ' + esc(c.num) + '</h2>' +
       '<div class="cds-row" style="flex-wrap:nowrap"><div style="flex:1">' + I('Début de l’abonnement', 'debut', c.debut, '', 'date') + '</div><div style="flex:1">' + I('Fait à', 'lieu', c.lieu, 'Ville') + '</div></div>' +
       '<label class="cds-lbl">Paiement</label><select class="cds-sel"' + dis + ' onchange="CDS.cFull(\'paiement\',this.value)"><option value="vir"' + (c.paiement === 'vir' ? ' selected' : '') + '>Virement automatique (conseillé)</option><option value="sepa"' + (c.paiement !== 'vir' ? ' selected' : '') + '>Prélèvement SEPA</option></select>' + (c.paiement !== 'vir' && !sg ? '<div style="background:#FFF2D0;border-radius:12px;padding:.5rem .7rem;margin-top:.4rem;color:#7a5a00;font-size:.84rem">⚠️ Le prélèvement demande un identifiant créancier (ICS) obtenu par ta banque et un mandat signé. Sans les deux, choisis le virement.</div>' : '') +
       I(c.type === 'pro' ? 'Tarif mensuel par logement (€ TTC)' : 'Tarif mensuel (€ TTC)', 'tarif', abo(h).tarif, c.type === 'pro' ? '40' : '19');
@@ -9870,7 +9874,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
   const SV = h => { const ab = abo(h); const s = (ab.suivi = ab.suivi || {}); s.vis = s.vis || []; s.pay = s.pay || []; s.log = s.log || []; return s; };
   const svR = h => (h.abo && h.abo.suivi) || {};
   const isSigned = h => !!(ctrOf(h) && ctrOf(h).sign);
-  const isPro = h => { const c = ctrOf(h); if (c) return c.type === 'pro'; if (h.abo && h.abo.plan) return h.abo.plan === PLANS[1]; return ['copro', 'bnb', 'agence'].includes(profOf(h)) || h.ctype === 'B2B'; };
+  const isPro = h => { const c = ctrOf(h); return !(c && c.sign && c.type === 'maison'); };
   const logsOf = h => { const c = ctrOf(h); const L = (c && c.type === 'pro') ? (c.logs || []).filter(l => l.adr && String(l.adr).trim()) : []; return L.length ? L : [{ adr: h.address || '', type: h.type || '' }]; };
   const tarifOf = h => { const t = parseFloat(String((h.abo && h.abo.tarif) || '').replace(',', '.')); return t > 0 ? t : (isPro(h) ? CTR_PX.proTtc : CTR_PX.maisonTtc); };
   const moisTtc = h => Math.round(tarifOf(h) * (isPro(h) ? logsOf(h).length : 1) * 100) / 100;
@@ -9878,7 +9882,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
 
   function aboEtat(h) {
     const c = ctrOf(h), s = svR(h);
-    if (!c || !c.sign) return (h.plan || (h.abo && h.abo.plan) || c || (s.offre && s.offre.d)) ? 'interesse' : 'aucun';
+    if (!c || !c.sign) return !proOk(h) ? 'aucun' : (h.plan || (h.abo && h.abo.plan) || c || (s.offre && s.offre.d)) ? 'interesse' : 'aucun';
     const t = today(), f = finDe(h);
     if (f && f.type === 'retract') return 'retracte';
     if (f && f.le <= t) return 'termine';
@@ -10203,7 +10207,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     const out = [], t = today();
     CDS.homes.forEach(h => {
       if (h.archive) return; const s = svR(h), c = ctrOf(h); const tel = h.phone ? 'Tél : ' + h.phone + '\n' : '';
-      if (s.suite && s.suite.d && !isSigned(h)) out.push({ h, key: 'suite', d: s.suite.d, h0: '09:00', min: 15, title: '📞 Rappeler (abonnement) · ' + h.clientName, desc: tel });
+      if (s.suite && s.suite.d && !isSigned(h) && proOk(h)) out.push({ h, key: 'suite', d: s.suite.d, h0: '09:00', min: 15, title: '📞 Rappeler (abonnement) · ' + h.clientName, desc: tel });
       if (!c) return;
       (s.vis || []).forEach(v => {
         const pushed = s.ag && s.ag[v.id];
@@ -10249,7 +10253,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     const L = [], t = today(), add = (p, ic, h, titre, sous, act, btn) => L.push({ p, ic, h, titre, sous, act, btn });
     CDS.homes.forEach(h => {
       if (h.archive) return; const s = svR(h), id = h.id;
-      if (!isSigned(h)) { if (s.suite && s.suite.d && s.suite.d <= t) add(5, '📞', h, 'Intéressé : à rappeler', 'Noté pour le ' + fdate(s.suite.d), "CDS.msg('" + id + "','suite')", 'Message'); return; }
+      if (!isSigned(h)) { if (proOk(h) && s.suite && s.suite.d && s.suite.d <= t) add(5, '📞', h, 'Intéressé : à rappeler', 'Noté pour le ' + fdate(s.suite.d), "CDS.msg('" + id + "','suite')", 'Message'); return; }
       const etat = aboEtat(h), r = ctrRappel(h), voir = "CDS.openHome('" + id + "')";
       if (vivant(h) && r && (r.state === 'now' || r.state === 'late')) add(r.state === 'late' ? 0 : 2, '⏰', h, 'Rappel de reconduction (obligatoire)', r.state === 'late' ? 'En retard : envoie-le aujourd’hui' : 'Avant le ' + fdate(r.wE), "CDS.openCtrFor('" + id + "')", 'Préparer');
       if (vivant(h) && !(s.copie && s.copie.d)) add(1, '✉️', h, 'Donner sa copie du contrat', 'À faire dès la signature', "CDS.copie('" + id + "')", 'Envoyer');
@@ -10330,8 +10334,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
   };
 
   // ---------- offre à montrer au client ----------
-  A.openOffre = hid => { if (hid) CDS.hid = hid; const h = home(); if (!h) return; const s = SV(h); if (!(s.offre && s.offre.d)) { s.offre = { d: today(), t: Date.now() }; save(); } CDS.view = 'offre'; render(); geocoder(h, 0).then(ok => { if (ok) { save(); if (CDS.view === 'offre') render(); } }); };
-  A.offreType = pro => { const h = home(); abo(h).plan = PLANS[pro ? 1 : 0]; h.plan = abo(h).plan; const c = ctrOf(h); if (c && !c.sign) c.type = pro ? 'pro' : 'maison'; save(); keepScroll(render); };
+  A.openOffre = hid => { if (hid) CDS.hid = hid; const h = home(); if (!h || !proOk(h)) return; const s = SV(h); if (!(s.offre && s.offre.d)) { s.offre = { d: today(), t: Date.now() }; save(); } CDS.view = 'offre'; render(); geocoder(h, 0).then(ok => { if (ok) { save(); if (CDS.view === 'offre') render(); } }); };
   A.offrePrix = v => { const h = home(); abo(h).tarif = v; saveSoon(); const el = $('ofPx'); if (el) el.textContent = euro(tarifOf(h)); const an = $('ofAn'); if (an) an.textContent = euro(tarifOf(h) * 12); const ht = $('ofHt'); if (ht) ht.textContent = euro(tarifOf(h) / 1.2); const r = $('ofRent'); if (r) r.innerHTML = rentaTxt(h); };
   A.offreOui = () => { A.openCtr('offre'); };
   A.offreAttente = () => { const h = home(); const s = SV(h); s.suite = { d: ouvre(addD(today(), 7)), t: Date.now() }; save(); pushAgenda(true); toast('Je te le rappelle le ' + fcourt(s.suite.d) + ' ✅', 'success'); CDS.view = 'home'; render(); };
@@ -10342,7 +10345,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     return '<div class="cds-card" style="text-align:center;background:linear-gradient(145deg,#10282F,#33555F);color:#fff;border:0"><h2 style="color:#fff;font-size:1.3rem">La tranquillité toute l’année</h2><div style="font-size:2.6rem;font-weight:700;color:#E2C04C"><span id="ofPx">' + euro(t) + '</span></div><div>TTC par mois' + (pro ? ' et par logement' : '') + ' · <span id="ofAn">' + euro(t * 12) + '</span> par an' + (pro ? ' · <span id="ofHt">' + euro(t / 1.2) + '</span> HT/mois' : '') + '</div></div>' +
       '<div class="cds-card cds-off">' + pts.map(p => '<div class="cds-task"><span class="ic">✓</span><div style="flex:1">' + p + '</div></div>').join('') + '<div class="cds-muted" style="margin-top:.6rem">Contrat d’un an, renouvelé ensuite. Arrêt possible 1 mois avant la fin.' + (pro ? '' : ' Vous avez 14 jours pour changer d’avis. Premier paiement au plus tôt 8 jours après la signature.') + '</div></div>' +
       '<button class="cds-btn g w" onclick="CDS.offreOui()">👍 Oui : préparer le contrat</button><button class="cds-btn o w" style="margin-top:.5rem" onclick="CDS.offreAttente()">🤔 Il réfléchit : me le rappeler dans 7 jours</button>' +
-      '<details class="cds-card" style="margin-top:.8rem"><summary style="font-weight:700">🔒 Pour moi</summary><div class="cds-row" style="margin-top:.6rem"><button class="cds-btn mini ' + (pro ? 'o' : 'g') + '" style="flex:1" onclick="CDS.offreType(false)">🏠 Maison</button><button class="cds-btn mini ' + (pro ? 'g' : 'o') + '" style="flex:1" onclick="CDS.offreType(true)">🏢 Pro / Airbnb</button></div><label class="cds-lbl">Tarif mensuel TTC</label><input class="cds-input" inputmode="decimal" value="' + esc((h.abo && h.abo.tarif) || '') + '" placeholder="' + (pro ? 40 : 19) + '" oninput="CDS.offrePrix(this.value)"><div class="cds-ai" id="ofRent">' + rentaTxt(h) + '</div><button class="cds-btn o mini w" style="margin-top:.5rem" onclick="CDS.iaArgu(\'' + h.id + '\')">🤖 Quoi lui dire</button></details>';
+      '<details class="cds-card" style="margin-top:.8rem"><summary style="font-weight:700">🔒 Pour moi</summary><label class="cds-lbl">Tarif mensuel TTC</label><input class="cds-input" inputmode="decimal" value="' + esc((h.abo && h.abo.tarif) || '') + '" placeholder="' + (pro ? 40 : 19) + '" oninput="CDS.offrePrix(this.value)"><div class="cds-ai" id="ofRent">' + rentaTxt(h) + '</div><button class="cds-btn o mini w" style="margin-top:.5rem" onclick="CDS.iaArgu(\'' + h.id + '\')">🤖 Quoi lui dire</button></details>';
   }
 
   // ---------- copie du contrat ----------
@@ -10423,6 +10426,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
   // ---------- parcours et suivi sur la fiche client ----------
   function parcours(h) {
     if (h.archive) return '<div class="cds-card"><h2>🗄️ Client archivé</h2><button class="cds-btn o mini" onclick="CDS.desarchiver()">Remettre dans la liste</button></div>';
+    if (!proOk(h)) return '';
     const c = ctrOf(h), s = svR(h), sg = isSigned(h), id = h.id, etat = aboEtat(h);
     const vis = (s.vis || []).filter(v => !v.del);
     const steps = [['Offre', !!((s.offre && s.offre.d) || c)], ['Signé', sg], ['Copie', !!(s.copie && s.copie.d)], ['1re visite', vis.some(v => v.st === 'faite')], ['2e placée', vis.some(v => v.n >= 2 && (v.st === 'prevue' || v.st === 'faite'))], ['Payé', sg && recu(h) > 0 && !retards(h).length]];
@@ -10585,3 +10589,4 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
 <script src="parquetpro-lien.js"></script>
 </body>
 </html>
+    
