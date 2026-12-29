@@ -2,6 +2,19 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
+  <script id="raz">
+  // Remise à zéro demandée le 29/12/2026 (données d'essai) : une seule fois par appareil. Réglages, prix et signature conservés.
+  window.JULIUS_RAZ = '2026-12-29';
+  (function () {
+    try {
+      if (localStorage.getItem('julius_raz') === window.JULIUS_RAZ) return;
+      var garde = /^julius_(eurl_settings_v\d+|prices_v1|prices_csv|carnet_settings_v1)$/;
+      Object.keys(localStorage).filter(function (k) { return /^julius[_.]/.test(k) && !garde.test(k); }).forEach(function (k) { localStorage.removeItem(k); });
+      if (window.indexedDB) indexedDB.deleteDatabase('julius_cds');
+      localStorage.setItem('julius_raz', window.JULIUS_RAZ);
+    } catch (e) {}
+  })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Julius — Le Coup de Main Services</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -5191,6 +5204,7 @@ function saveCurrentDocManual() {
       if (!url) return false;
       try { await pullStateFromGoogleCloud(true); } catch (e) {}   // fusion avant envoi : l'autre appareil n'est jamais écrasé
       const payloadData = {
+        raz: window.JULIUS_RAZ,
         updatedAt: new Date().toISOString(),
         clients: state.clients,
         docs: state.docs,
@@ -5235,7 +5249,7 @@ function saveCurrentDocManual() {
         if (!data || !data.ok || !data.found || !data.stateJson) return false;
 
         const remote = JSON.parse(data.stateJson);
-        if (!remote) return false;
+        if (!remote || remote.raz !== window.JULIUS_RAZ) return false;
 
         let changed = false;
 
@@ -10559,6 +10573,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
     try {
       const d = await call({ action: 'load_carnets' });
       let remote = { homes: [], del: {} }; if (d.found && d.json) { try { remote = JSON.parse(d.json) || remote; } catch (e) {} }
+      if (remote.raz !== window.JULIUS_RAZ) remote = { homes: [], del: {} };
       const del = Object.assign({}, J(DELK, {}) || {}); Object.keys(remote.del || {}).forEach(i => { if (!(del[i] >= remote.del[i])) del[i] = remote.del[i]; });
       const map = {}; CDS.homes.forEach(h => { map[h.id] = h; });
       (remote.homes || []).forEach(r => { if (!r || !r.id) return; if (del[r.id] && del[r.id] >= (r.upd || 0)) return; const l = map[r.id]; if (!l) { map[r.id] = r; changed = true; return; } const neuf = (r.upd || 0) > (l.upd || 0) ? r : l; const m = mergeHome(neuf, neuf === r ? l : r); if (stab(m) !== stab(neuf)) m.upd = Date.now(); if (stab(m) !== stab(l)) { changed = true; Object.keys(l).forEach(k => { delete l[k]; }); Object.assign(l, m); } else l.upd = Math.max(l.upd || 0, m.upd || 0); map[r.id] = l; });
@@ -10571,7 +10586,7 @@ var n=0,t=setInterval(function(){try{inst()}catch(e){}if(document.getElementById
       for (const id of ids) { if (sent.has(id)) continue; const loc = await phGet(id); if (!loc) continue; await call({ action: 'save_cph', id, data: loc }); sent.add(id); }
       try { localStorage.setItem(SENTK, JSON.stringify([...sent])); } catch (e) {}
       const sig = x => JSON.stringify([(x.homes || []).map(h => [h.id, h.upd || 0]).sort(), Object.keys(x.del || {}).sort().map(k => [k, x.del[k]])]);
-      const out = { updatedAt: new Date().toISOString(), homes: CDS.homes, del };
+      const out = { raz: window.JULIUS_RAZ, updatedAt: new Date().toISOString(), homes: CDS.homes, del };
       if (sig(out) !== sig(remote)) await call({ action: 'save_carnets', json: JSON.stringify(out) });
       lastErr = ''; try { localStorage.setItem(LASTK, JSON.stringify(Date.now())); } catch (e) {}
       if (changed || got) {
